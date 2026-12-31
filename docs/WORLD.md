@@ -1,0 +1,90 @@
+# The walkable world
+
+One continuous map, three by three regions of 44 by 32 tiles, with no loading between them. The centre is blank until eight Holds have turned.
+
+## What is in it
+
+- 8 regions, each with a settlement, a village, a road between, and a cave or dungeon; plus the centre court.
+- 56 card opponents (45 different people; three rivals and Hesper appear more than once) and 30 people who do not play.
+- 8 champions. Each has a Crest of Mastery and a board that rewards something different. Adaeze and Isaura are fought in two stages.
+- 8 order puzzles, whose answer is always told somewhere else in the region. Six open a gate or stairway into the hidden part of a dungeon. The frozen stacks are also a sliding-ice puzzle.
+- 10 errands, 8 trades, 32 chests, 8 wild creatures, and 4 mysteries that need pieces from several places. Three of those cross regions.
+- 3 rivals with their own stories: Wren (racing you, then looking for her mother's city), Magpie Oduya (a former champion who fears she is losing her memory, and is not), Ansel Grey (of the Quiet Hand, who starts keeping his memories).
+
+## Progress gates
+
+| Gate | Opens when |
+|---|---|
+| A region | A region beside it has turned. After the first, there is always more than one way to go |
+| A champion | You have beaten three other players in that region |
+| The centre court | Eight crests |
+| The door | You win the three finals. The dial wants the number no Keeper gave you |
+
+Losing never costs a card or a crest. After two losses to a champion the result screen says what their board rewards. Losing the second stage of a champion's match lets you retry that stage.
+
+## How hard is everyone?
+
+`node tools/road-check.mjs`, 24 matches each against the real match set-up. The player is the game's own AI at a middling level with a general-purpose hand, so read these as relative difficulty, not as what a person will score.
+
+```
+cairn        ansel3               level 4  won 88%
+cairn        ilse                 level 4  won 50%
+cairn        pip                  level 3  won 96%
+cairn        sorrel               level 4  won 50%
+cairn        tacet                level 3  won 79%
+cindermarch  adaeze stage 1       level 4  won 42%
+cindermarch  adaeze stage 2       level 4  won 38%
+cindermarch  dov                  level 4  won 92%
+cindermarch  foreman              level 5  won 21%
+cindermarch  garnet               level 4  won 33%
+cindermarch  jonna                level 4  won 29%
+cindermarch  magpie3              level 4  won 63%
+cindermarch  wren3                level 4  won 33%
+gloamgate    ansel2               level 3  won 54%
+gloamgate    bertrand             level 3  won 88%
+gloamgate    nyx                  level 3  won 92%
+gloamgate    osric                level 4  won 67%
+gloamgate    sable                level 4  won 29%
+hollowmere   bly                  level 3  won 58%
+hollowmere   chorister            level 4  won 17%
+hollowmere   cressida             level 3  won 63%
+hollowmere   loris                level 3  won 63%
+hollowmere   magpie2              level 3  won 46%
+hollowmere   tobin                level 3  won 50%
+hollowmere   wren2                level 3  won 75%
+lanternquay  corvane              level 2  won 50%
+lanternquay  dorrit               level 1  won 83%
+lanternquay  hesper               level 2  won 58%
+lanternquay  magpie1              level 2  won 58%
+lanternquay  pim                  level 1  won 92%
+lanternquay  salt                 level 2  won 58%
+lanternquay  smuggler             level 3  won 29%
+lanternquay  wren1                level 2  won 92%
+ossuary      bashir               level 2  won 88%
+ossuary      dunya                level 2  won 75%
+ossuary      imre                 level 3  won 50%
+ossuary      nahla                level 3  won 58%
+ossuary      ossian               level 3  won 58%
+ossuary      petrus               level 3  won 50%
+rootholm     ansel1               level 2  won 58%
+rootholm     burr                 level 3  won 33%
+rootholm     gardener             level 4  won 29%
+rootholm     hob                  level 2  won 83%
+rootholm     oona                 level 2  won 71%
+rootholm     tamsin               level 2  won 88%
+rootholm     thistle              level 3  won 25%
+skarnspire   ambrose              level 4  won 25%
+skarnspire   isaura stage 1       level 5  won 13%
+skarnspire   isaura stage 2       level 5  won 8%
+skarnspire   quill                level 4  won 13%
+skarnspire   rook                 level 4  won 21%
+skarnspire   wren4                level 5  won 17%
+skarnspire   zephyrine            level 4  won 8%
+unwritten    ansel4               level 5  won 63%
+unwritten    magpie4              level 5  won 25%
+unwritten    redactor             level 5  won 8%
+unwritten    wren5                level 5  won 21%
+```
+
+Skarnspire is meant to look like that. A mixed hand struggles because the region rewards five cards of one faction. With a Storm hand (Thunder Roc, Voltsteed, Kite Fox, Cliff Swift, Tempest Drummer), over 24 matches each: Isaura stage one 58%, stage two 88%; Rook 63%; Zephyrine 58%; Ambrose 54%; Wren 38%.
+

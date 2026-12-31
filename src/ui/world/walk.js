@@ -25,7 +25,7 @@ export function openWorld() {
 /** The table in the centre court: three finals in order, then the door. */
 function championship() { const S = G.S, c = P.champ(S); if (c >= 3) return scene([[null, S.beat.redactor ? 'The table is yours. Nobody sits down at it now without asking you first.' : S.gate ? 'Someone has laid out two cups by the door.' : 'You won here. Everyone is looking at the door.']]); return E.talk(['ansel4', 'magpie4', 'wren5'][c]); }
 export function closeWorld() { if (R) { cancelAnimationFrame(R.raf); R = null; G.walk = null; } }
-function fit() { const dpr = Math.min(2, window.devicePixelRatio || 1), w = R.cv.clientWidth, h = R.cv.clientHeight; R.w = w; R.h = h; R.ts = Math.round(Math.max(34, Math.min(62, Math.max(w / 24, h / 15)))); R.px = Math.round(R.ts * dpr); R.dpr = R.px / R.ts; R.cv.width = Math.round(w * R.dpr); R.cv.height = Math.round(h * R.dpr); R.chunks.clear(); }
+function fit() { const dpr = Math.min(2, window.devicePixelRatio || 1), w = R.cv.clientWidth, h = R.cv.clientHeight; R.w = w; R.h = h; R.ts = Math.round(Math.max(34, Math.min(62, Math.max(w / 24, Math.min(h / 15, w / 8.5))))); R.px = Math.round(R.ts * dpr); R.dpr = R.px / R.ts; R.cv.width = Math.round(w * R.dpr); R.cv.height = Math.round(h * R.dpr); R.chunks.clear(); }
 addEventListener('resize', () => R && fit());
 const moodOf = () => (at().map === 'over' ? WD.regionAt(at().x, at().y) : WD.CAVES[at().map].region);
 const holding = () => R && !R.busy && !$('.ov') && !$('.scene');
@@ -43,7 +43,7 @@ export function goTo(gx, gy) {
   const S = G.S, w = at(), from = [w.x, w.y], free = (x, y) => WD.walkable(S, w.map, x, y), way = (to, o) => WD.path(S, w.map, from, to, o); let o = WD.objectAt(S, w.map, gx, gy); if (!o) { const u = WD.objectAt(S, w.map, gx, gy + 1); if (u && ['npc', 'folk', 'sign', 'house', 'land', 'node', 'wild'].includes(u.k)) { o = u; } }
   R.keys = {}; if (o && !['cave', 'land', 'prop'].includes(o.k)) { const [ox, oy] = w.map === 'over' ? WD.origin(o.area) : [0, 0], spot = o.k === 'house' ? doorOf(o) : [o.x, o.y], p = way([ox + spot[0], oy + spot[1]], { near: o.k !== 'house' }); if (p) { R.path = p; R.goto = o; if (!p.length) arrive(); return; } }
   if (!free(gx, gy)) { let best = null; for (let r = 1; r < 3 && !best; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (!best && free(gx + i, gy + j)) best = [gx + i, gy + j]; if (!best) return bump(gx, gy); [gx, gy] = best; }
-  const p = way([gx, gy]); if (p) { R.path = p; R.goto = null; } else toast('No way there from here.');
+  const p = way([gx, gy]); if (p) { R.path = p; R.goto = null; } else if (WD.tileAt(w.map, gx, gy) === T.ice) { const dx = gx - w.x, dy = gy - w.y; R.goto = null; R.path = []; R.t >= 1 && tryStep(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy < 0 ? 0 : 2); } else toast('No way there from here.');
 }
 function bump(gx, gy) { const l = at().map === 'over' && WD.regionAt(gx, gy); if (l && !P.isOpen(G.S, l)) toast(l === 'unwritten' ? 'The paper goes quiet here. There is nothing to stand on.' : `The road to ${HOLDS[l].name} opens when a Hold beside it turns.`); }
 function tryStep(d) {
@@ -90,7 +90,7 @@ function act(o = reach()) {
 on({ wact: () => holding() && act(), wmenu() { sheet('<h2>The Ninefold</h2><div class="list"><button class="btn" data-do="go:halls">The Halls: quick matches, puzzles, the Cup</button><button class="btn" data-do="go:codex">Codex</button><button class="btn alt" data-do="go:settings">Settings</button><button class="btn alt" data-do="go:title">Title screen</button><button class="btn alt" data-do="close">Keep walking</button></div>', { label: 'Menu' }); } });
 
 // --- signs on the glass
-function place(force) { const w = at(), id = moodOf(), l = WD.locate(w.map, w.x, w.y); if (!l) return; const name = w.map !== 'over' ? WD.CAVES[w.map].name : WD.placeName(id, l.x, l.y); if (!force && name === R.place) return; if (id !== R.region) { R.region = id; if (!force) { snd.music(id); } if (id !== 'unwritten' || G.S.gate) { if (!G.S.visited.includes(id)) { G.S.visited.push(id); if (!force) toast(`You have reached ${HOLDS[id].name}`); } } } R.place = name; const e = $('#wp'); if (e) { e.textContent = name; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); } if (w.map === 'over' && !w.seen.includes(name)) { w.seen.push(name); save(); } }
+function place(force) { const w = at(), id = moodOf(), l = WD.locate(w.map, w.x, w.y); if (!l) return; const name = w.map !== 'over' ? WD.CAVES[w.map].name : WD.placeName(id, l.x, l.y); if (!force && name === R.place) return; if (id !== R.region) { R.region = id; if (!force) { snd.music(id); } if (id !== 'unwritten' || P.isOpen(G.S, id)) { if (!G.S.visited.includes(id)) { G.S.visited.push(id); if (!force) toast(`You have reached ${HOLDS[id].name}`); } } } R.place = name; const e = $('#wp'); if (e) { e.textContent = name; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); } if (w.map === 'over' && !w.seen.includes(name)) { w.seen.push(name); save(); } }
 function goal() { const e = $('#wg'); if (e) e.textContent = J.nextGoal(G.S); }
 
 // --- drawing

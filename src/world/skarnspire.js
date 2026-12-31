@@ -13,7 +13,7 @@ export default {
       { k: 'sign', x: 9, y: 15, text: 'SKARNSPIRE. Hold on. West, Cairn Vigil, by the long bridge. South, Cindermarch, by the warm one.' }, { k: 'sign', x: 32, y: 25, text: 'TULL’S LANDING. Landings are not insured.' },
       { k: 'site', h: 'skarnspire', x: 12, y: 26 },
       { k: 'node', set: 'sk', i: 0, x: 35, y: 5 }, { k: 'node', set: 'sk', i: 1, x: 35, y: 10 }, { k: 'node', set: 'sk', i: 2, x: 39, y: 7 }, { k: 'node', set: 'sk', i: 3, x: 31, y: 7 },
-      { k: 'cave', to: 'kiteloft', x: 7, y: 9, when: { flag: 'seq:sk' } }, { k: 'chest', id: 'sk_isle', x: 6, y: 25, give: { card: 'roc', shards: 40 } }, { k: 'chest', id: 'sk_edge', x: 39, y: 10, give: { shards: 70 } },
+      { k: 'cave', to: 'kiteloft', x: 7, y: 13, when: { flag: 'seq:sk' } }, { k: 'chest', id: 'sk_isle', x: 6, y: 25, give: { card: 'roc', shards: 40 } }, { k: 'chest', id: 'sk_edge', x: 39, y: 10, give: { shards: 70 } },
       { k: 'lore', id: 'sk_cock', x: 22, y: 12, name: 'A field of weathercocks', text: 'Thirty weathercocks on thirty poles. The wind is from the east. Every one of them points south-west, toward the middle of the map, and hums with the effort.' },
       { k: 'wild', h: 'skarnspire', card: 'roc', x: 31, y: 10, spots: [[31, 10], [8, 26], [39, 27]] }] },
   puzzle: { id: 'sk', name: 'The wind-stones', kind: 'stone', order: [2, 1, 3, 0], names: ['north', 'south', 'east', 'west'], colors: ['#9ab8d8', '#c9a878', '#e0c070', '#a090c0'], done: 'Four winds arrive one after another and shake hands. Behind the wheelhouse the falls part like a curtain, and there is a stair.', give: { card: 'voltsteed', shards: 40 }, clue: 'East, south, west, north.' },

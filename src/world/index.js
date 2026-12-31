@@ -56,6 +56,7 @@ export function path(S, map, from, to, { near = false, limit = 20000 } = {}) {
   for (let i = 0; i < q.length && i < limit; i++) { const [x, y] = q[i]; if (hit(x, y)) { const out = []; let k = key(x, y); while (seen.get(k)) { const [p, via] = seen.get(k); out.unshift(...via); k = p; } return out; } for (const [X, Y, , via] of steps(S, map, x, y)) { const k = key(X, Y); if (!seen.has(k)) { seen.set(k, [key(x, y), via]); q.push([X, Y]); } } }
   return null;
 }
+export const keeper = id => HOLDS[id].keeper;
 export const adjacentPairs = Object.entries(HOLDS).flatMap(([a, h]) => (h.near || []).map(b => [b, a]));
 /** World tile where the player appears in a region: beside its Hold hall by default. */
 export function arrival(id) { const [ox, oy] = origin(id), s = REGIONS[id].start || [12, 22]; return [ox + s[0], oy + s[1]]; }

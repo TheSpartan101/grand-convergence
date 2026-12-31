@@ -1,0 +1,39 @@
+# The Grand Convergence
+
+A strategic collectible card adventure you walk around in. Eight regions, 75 cards, one blank square in the middle of the map.
+
+It is one HTML file with no server, no accounts, no purchases and no network requests. Progress is kept in the browser.
+
+## Run it
+
+```
+npm install            # only esbuild, for bundling
+npm run build          # writes dist/index.html; open it in a browser
+npm test               # rules, AI, story, map and save tests
+npm run e2e            # browser tests, all suites, desktop and phone (needs Playwright and Chromium)
+npm run e2e -- firstRegion,cairn     # just some suites
+```
+
+Controls: arrows or WASD to walk, E or Space to use what is in front of you, J for the journal, M for the map. Or tap where you want to go, and tap people and things to use them.
+
+## How it fits together
+
+| Folder | What it holds | Rule |
+|---|---|---|
+| `src/engine` | Rules, AI, seeded random numbers | Knows nothing about the page or the story. `rules.js` is the only place a match is decided |
+| `src/data` | Cards, people, Holds, dialogue, errands, puzzles | Data only. `roads.js` holds everyone added with the walkable world |
+| `src/world` | One file per region, plus `build.js` (description to tiles) and `index.js` (questions about the map) | No drawing |
+| `src/game` | Saves, rewards, story progress, the journal | No page access |
+| `src/ui` | Screens, the match table, audio; `ui/world` draws and walks the map | The only code that touches the page |
+| `tools` | Build, browser tests, balance simulations, art | Never shipped |
+
+## Common changes
+
+- **A new card:** add it to `src/data/cards.js` and a plate in `tools/art`, then `npm run art`. Tests check that it is legal and can be obtained.
+- **A new player on the road:** add them to `ROAD_PLAYERS` and `ROAD_LOOKS` in `src/data/roads.js`, place `{ k: 'npc', id, x, y }` in a region, run `node tools/render-art.mjs people <id>`. The portrait is drawn from the same look as the walking figure.
+- **A new place:** edit the region's `ops` and `objs`. `tests/map.test.js` walks the whole map and names anything that cannot be reached.
+- **Balance:** `node tools/road-check.mjs` plays every opponent with a sensible hand. `ONLY=isaura HAND=roc,voltsteed,kitefox,swift,drummer` tries another.
+
+## More
+
+`docs/WORLD.md` the walkable world. `docs/AI.md` how opponents think. `docs/BALANCE.md` and `docs/MECHANICS.md` what was measured, and what was thrown away. `docs/AUDIT.md` faults found. `docs/ROADMAP.md` what is not done.

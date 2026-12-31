@@ -1,6 +1,6 @@
 // Hollowmere: streets that are mostly boardwalk, three spires, and rain. Exits south and east.
 export default {
-  settlement: 'Hollowmere', village: 'Stilt End', road: 'The Boardwalks', start: [20, 17],
+  settlement: 'Hollowmere', village: 'Stilt End', road: 'The Boardwalks', start: [18, 14],
   places: [['Hollowmere', 5, 8, 20, 12], ['Stilt End', 27, 20, 13, 9], ['The drowned quarter', 3, 21, 17, 9]],
   pal: { ground: '#6f9488', ground2: '#5f857b', road: '#b7b6a0', road2: '#7c8478', water: '#2c6f86', water2: '#1f5570', rock: '#5f7280', plaza: '#a9b7b8', tree: '#4a8a7a', tree2: '#356a63', roof: ['#2c6f76', '#4a5a8a', '#7a5a7a'], wall: '#dfe4dc', kind: 'spire' },
   spec: { seed: 31, trees: 0.26, rim: { n: 'water', e: 'tree', s: 'water', w: 'water' }, exits: 'se',
