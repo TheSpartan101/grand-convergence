@@ -1,0 +1,17 @@
+{
+  "name": "grand-convergence",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The Grand Convergence: a strategic collectible card adventure.",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "art": "node tools/render-art.mjs",
+    "puzzles": "node tools/gen-puzzles.mjs",
+    "sim": "node tools/simulate.mjs",
+    "build": "node tools/build.mjs",
+    "e2e": "node tools/e2e.mjs",
+    "dev": "node tools/build.mjs && npx --yes http-server dist -p 8080 -c-1"
+  },
+  "devDependencies": { "esbuild": "0.25.5" }
+}
