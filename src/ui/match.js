@@ -95,7 +95,9 @@ function peek(i) {
   say(`${nm(M.sel)}: ${g ? `takes ${g}${tens ? ', by ten' : ''}` : 'takes nothing now'}${lost ? ', but is answered and lost' : ''}. ${matchMedia('(hover:none)').matches ? 'Tap again to place.' : ''}`);
 }
 function clearPeek() { if (M) M.peek = null; $$('.ghost').forEach(x => x.remove()); $$('.cell.win,.cell.lose').forEach(x => x.classList.remove('win', 'lose')); }
-document.addEventListener('pointerover', e => { if (!M || e.pointerType !== 'mouse') return; const c = e.target.closest?.('.cell'); if (c && M.sel !== null && M.peek !== +c.dataset.cell) peek(+c.dataset.cell); });
+// Browsers repeat pointerover for a mouse that has not moved whenever the page changes under it; only a real move may preview.
+let spot = ''; document.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') spot = 'touch'; }, true);
+document.addEventListener('pointermove', e => { if (!M || e.pointerType !== 'mouse') return; const at = e.clientX + ',' + e.clientY; if (at === spot) return; spot = at; const c = e.target.closest?.('.cell'); if (c && M.sel !== null && M.peek !== +c.dataset.cell) peek(+c.dataset.cell); });
 document.addEventListener('keydown', e => { if (!M || $('.ov') || $('.scene') || !myTurn()) return; const h = M.st.hands[bottom()]; if (/^[1-5]$/.test(e.key) && h[e.key - 1]) { M.sel = h[e.key - 1]; snd.play('pick'); draw(); } });
 on({
   pick(id) { if (!myTurn()) return; if (M.sel === id) return inspect(id); M.sel = id; snd.play('pick'); clearPeek(); draw(); say(`${nm(id)}. Choose a cell, or tap the card again to read it.`); },

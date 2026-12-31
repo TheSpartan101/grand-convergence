@@ -8,7 +8,7 @@ export async function open(browser, { w = 1280, h = 800, touch = false, save = n
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, deviceScaleFactor: scale }), p = await ctx.newPage(); p.errors = [];
   p.on('pageerror', e => p.errors.push(String(e.stack || e).slice(0, 600))); p.on('console', m => m.type() === 'error' && p.errors.push(m.text()));
   if (save) await p.addInitScript(s => { if (!sessionStorage.seeded) { sessionStorage.seeded = 1; for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); } }, save);
-  await p.goto(URL_); await p.waitForSelector('.title'); await p.evaluate(() => { const s = __GC.S.settings; s.motion = false; s.speed = 2.5; document.documentElement.classList.add('still'); }); p.touch = touch; return p;
+  await p.goto(URL_); await p.waitForSelector('.title'); await p.evaluate(() => { const s = __GC.S.settings; s.motion = false; s.speed = 2.5; document.documentElement.classList.add('still'); }); p.touch = touch; p.setDefaultTimeout(9000); return p;
 }
 export const act = (p, sel, o = {}) => p.locator(sel).first()[p.touch ? 'tap' : 'click']({ timeout: 5000, ...o });
 export const talkThrough = async p => { for (let i = 0; i < 80; i++) { if (!(await p.locator('.scene').count())) { await p.waitForTimeout(40); if (!(await p.locator('.scene').count())) return; } await p.keyboard.press('Enter'); await p.waitForTimeout(8); } throw new Error('dialogue never ended'); };
