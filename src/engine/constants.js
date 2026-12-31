@@ -38,7 +38,7 @@ export const HAND_SIZE = 5;
 export const WEIGHT_LIMIT = 11;
 
 export const ABILITIES = {
-  bulwark: { name: 'Bulwark', text: 'The first time this card would be captured, it holds instead. Then the shield is spent.' },
+  bulwark: { name: 'Bulwark', text: 'The first time this card would be captured, it holds instead. Then the shield is spent. The Law of Ten goes straight through.' },
   riposte: { name: 'Riposte', text: 'If a rival card placed beside it fails to capture it and shows a weaker number, that card is captured instead.' },
   silence: { name: 'Silence', text: 'When placed, rival cards beside it lose their abilities, shields included, for the rest of the match.' },
   rally: { name: 'Rally', text: 'When placed, each of your cards beside it gains +1 on every side.' },
@@ -60,7 +60,7 @@ export const RULES = {
   concord: { name: 'Concords', text: 'Certain pairs share a history. Bring them together under one owner and both gain +1. Nobody will tell you which.' },
   eclipse: { name: 'Eclipse', text: 'Lower numbers beat higher ones. The Law of Ten still holds.' },
   storm: { name: 'Stormwheel', text: 'After the third and sixth cards are played, every card on the board turns a quarter clockwise.' },
-  dusk: { name: 'Long Dusk', text: 'The last three cards played have +1 on every side.' },
+  dusk: { name: 'Long Dusk', text: 'The last four cards played have +1 on every side.' },
   vow: { name: 'The Vow', text: 'Before the first card, each player names a cell aloud. Hold the cell you named at the end and it counts as one more card. Whoever plays first names theirs last.' },
   drift: { name: 'Drifting ground', text: 'After every second card, the elements around the edge of the board move one cell clockwise.' },
   veiled: { name: 'Veiled hands', text: 'You cannot see your rival’s hand, and they cannot see yours.' },

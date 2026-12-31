@@ -51,12 +51,14 @@ export function condProblems(cond, cards) {
   if (cond?.plain && cards.some(c => CARD[c].ability)) e.push('This contest allows only cards without abilities.');
   return e;
 }
+/** The player's difficulty setting shifts how well opponents play, never their cards or their rules. */
+const skill = (s, l) => Math.max(1, Math.min(5, l + (s.settings.skill || 0)));
 /** Build a match. kind: story | feat | gauntlet | duel | survival | cup | draft | local | puzzle */
 export function storyMatch(s, npc, { kind = 'story', level, rules, board, hand, step } = {}) {
   const p = PEOPLE[npc], hid = holdOf(npc) || 'unwritten', H = HOLDS[hid];
   const mine = hand || s.hands[s.active].cards, first = s.opener[npc] ? 1 : 0;
   s.opener[npc] = first ? 0 : 1; // whoever opened last time goes second next time
-  return { cfg: { hands: [mine, opponentHand(s, npc, s.tally.played + 1)], rules: rules || (p.keeper && H.keeperRules) || H.rules, board: board || H.board, first }, moves: [], kind, npc, hold: hid, step, ai: { level: level || Math.min(5, p.level + ((s.beat[npc] || 0) >= 2 ? 1 : 0)), style: p.style, memory: memoryOf(s, npc) } };
+  return { cfg: { hands: [mine, opponentHand(s, npc, s.tally.played + 1)], rules: rules || (p.keeper && H.keeperRules) || H.rules, board: board || H.board, first }, moves: [], kind, npc, hold: hid, step, ai: { level: skill(s, level || Math.min(5, p.level + ((s.beat[npc] || 0) >= 2 ? 1 : 0))), style: p.style, memory: memoryOf(s, npc) } };
 }
 
 /** Replay a finished match and gather what happened, for both rewards and the record. */

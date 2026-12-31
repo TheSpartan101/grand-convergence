@@ -5,13 +5,13 @@ import { CARDS } from '../src/data/cards.js';
 import { PEOPLE, HOLDS, START_HAND } from '../src/data/world.js';
 import * as P from '../src/game/progress.js';
 import { fresh } from '../src/game/save.js';
-export const FULL = { converge: true, chain: true, resonance: true, abilities: true, kinship: true };
+export const FULL = { converge: true, chain: true, resonance: true, abilities: true, kinship: true, vow: true };
 const EL = ['ember', 'tide', 'stone', 'gale', 'lumen', 'umbra'];
 export function board(R) { const cells = Array(9).fill(null); for (const k of R.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, 2)) cells[k] = R.pick(EL); return { cells, walls: [] }; }
 /** Two AIs, random fair hands, chosen rules. a = side 0. */
 export function duel(a, b, rules, brd, games, seed) {
   const R = rng(seed), t = { n: 0, w: 0, first: 0, heart: 0, caps: 0, lastLead: 0 };
-  for (let g = 0; g < games; g++) { const first = g % 2, r = run({ hands: [randomHand(R), randomHand(R)], rules, board: brd || (rules.resonance ? board(R) : { cells: Array(9).fill(null), walls: [] }), first }, [a, b], R); t.n++; if (r.w === 0) t.w++; if (r.w === first) t.first++; if (r.sc[0] === 5) t.heart++; }
+  for (let g = 0; g < games; g++) { const first = g % 2, r = run({ hands: [randomHand(R), randomHand(R)], rules, board: brd || (rules.resonance ? board(R) : { cells: Array(9).fill(null), walls: [] }), first }, [a, b], R); t.n++; if (r.w === 0) t.w++; if (r.w === first) t.first++; if (r.sc[0] === r.sc[1]) t.heart++; }
   return t;
 }
 /** A player of a given level with a given hand, against a story opponent at their own table. */

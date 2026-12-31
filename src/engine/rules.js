@@ -108,7 +108,7 @@ const rotate = c => { c.v = [c.v[3], c.v[0], c.v[1], c.v[2]]; };
 /** Change ownership of cell j, honouring shields. Returns true if captured. */
 function take(s, j, to, info, log) {
   const c = s.cells[j];
-  if (c.shield && !c.silent && s.rules.abilities) {
+  if (c.shield && !c.silent && s.rules.abilities && info.how !== 'ten') { // nothing holds against the Law of Ten
     c.shield = false;
     log?.push({ t: 'shield', cell: j, ...info });
     return false;
@@ -134,7 +134,7 @@ export function play(s0, move, log) {
   const s = clone(s0), me = s.turn, foe = 1 - me, i = move.cell, R = s.rules;
   s.hands[me].splice(s.hands[me].indexOf(move.card), 1);
   const def = CARD[move.card];
-  const me1 = s.cells[i] = { id: def.id, def, owner: me, from: me, v: def.values.slice(), shield: !!R.abilities && def.ability === 'bulwark', silent: false, age: 0, late: !!R.dusk && s.placed >= s.open - 3 };
+  const me1 = s.cells[i] = { id: def.id, def, owner: me, from: me, v: def.values.slice(), shield: !!R.abilities && def.ability === 'bulwark', silent: false, age: 0, late: !!R.dusk && s.placed >= s.open - 4 };
   s.placed++;
   log?.push({ t: 'place', cell: i, card: def.id, owner: me });
   const near = [];

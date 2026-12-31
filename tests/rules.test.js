@@ -130,7 +130,7 @@ test('terrain: ice, caldera, void, storm and dusk', () => {
   assert.equal(isLegal(scene({ hand: [x], ground: { 4: 'void' } }), { card: x, cell: 4 }), false);
   const q = card([1, 2, 3, 4]); s = play(scene({ on: { 0: [W(), 0], 8: [W(), 0] }, hand: [q], rules: { storm: 1 } }), { card: q, cell: 2 }); assert.deepEqual(s.cells[2].v, [4, 1, 2, 3]);
   s = play(scene({ hand: [q], rules: { dusk: 1 }, placed: 6 }), { card: q, cell: 2 }); assert.equal(sideValue(s, 2, 0), 2);
-  s = play(scene({ hand: [q], rules: { dusk: 1 }, placed: 5 }), { card: q, cell: 2 }); assert.equal(sideValue(s, 2, 0), 1);
+  s = play(scene({ hand: [q], rules: { dusk: 1 }, placed: 4 }), { card: q, cell: 2 }); assert.equal(sideValue(s, 2, 0), 1);
 });
 test('illegal moves are rejected and leave the state untouched', () => {
   const x = W(), s = scene({ on: { 4: [W(), 1] }, hand: [x] }), before = JSON.stringify(s.cells);

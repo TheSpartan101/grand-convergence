@@ -7,7 +7,7 @@ import { rng } from '../src/engine/rng.js';
 import { CARDS, CARD } from '../src/data/cards.js';
 import { randomHand, run } from './simlib.mjs';
 
-export const FULL = { converge: true, chain: true, resonance: true, abilities: true, kinship: true };
+export const FULL = { converge: true, chain: true, resonance: true, abilities: true, kinship: true, vow: true };
 const EL = ['ember', 'tide', 'stone', 'gale', 'lumen', 'umbra'];
 const bucket = () => ({ n: 0, w: 0 });
 const add = (o, k, win) => { const b = (o[k] ??= bucket()); b.n++; if (win) b.w++; };
@@ -20,7 +20,7 @@ if (!isMainThread) {
     for (const k of R.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, 2)) cells[k] = R.pick(EL);
     const hands = [randomHand(R), randomHand(R)], first = g % 2;
     const r = run({ hands, rules: FULL, board: { cells, walls: [] }, first }, [{ level }, { level }], R);
-    t.games++; if (r.w === first) t.first++; if (r.w < 0) t.draws++; if (r.sc[0] === 5) t.tie++; if (Math.abs(r.sc[0] - r.sc[1]) >= 6) t.blow++;
+    t.games++; if (r.w === first) t.first++; if (r.w < 0) t.draws++; if (r.sc[0] === r.sc[1]) t.tie++; if (Math.abs(r.sc[0] - r.sc[1]) >= 6) t.blow++;
     for (const p of [0, 1]) for (const id of hands[p]) {
       const c = CARD[id], win = r.w === p;
       add(t.card, id, win); add(t.faction, c.faction, win); add(t.element, c.element, win); add(t.rarity, c.rarity, win); add(t.ability, c.ability || 'plain', win);

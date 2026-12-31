@@ -34,6 +34,10 @@ test('drift carries elements round the edge and leaves fixed ground alone', () =
   let s = play(s0, { card: s0.hands[0][0], cell: 8 }); assert.equal(s.ground[0], 'tide'); s = play(s, { card: s.hands[1][0], cell: 7 });
   assert.equal(s.ground[2], 'tide', 'tide steps past the ice'); assert.equal(s.ground[1], 'ice'); assert.equal(s.ground[4], 'lumen'); assert.equal(s0.ground[0], 'tide');
 });
+test('bulwark holds against a higher number but not against ten', () => {
+  const wall = Object.values(CARDS).find(c => c.ability === 'bulwark'), side = wall.values[3], hi = CARDS.find(c => c.values[1] > side && c.values[1] + side !== 10 && !c.ability), ten = CARDS.find(c => c.values[1] + side === 10 && !c.ability), rest = CARDS.filter(c => ![wall, hi, ten].includes(c)).slice(0, 8).map(c => c.id), rules = { converge: true, abilities: true };
+  for (const [c, owner] of [[hi, 0], [ten, 1]]) { let s = createMatch({ hands: [[wall.id, ...rest.slice(0, 4)], [c.id, ...rest.slice(4)]], rules }); s = play(s, { card: wall.id, cell: 1 }); s = play(s, { card: c.id, cell: 0 }); assert.equal(s.cells[1].owner, owner); }
+});
 test('opponents vow on open cells and every level solves from an odd number of cells', () => {
   const R = rng(4); for (let i = 0; i < 6; i++) { const cells = Array(9).fill(null); cells[i] = 'void'; const s = createMatch({ hands: [randomHand(R), randomHand(R)], rules: { vow: true, converge: true, veiled: i % 2 === 1 }, board: { cells, walls: [] } }), v = chooseVow(s, 1, 8, { level: 3, seed: i }); assert.notEqual(v, i); assert.ok(v >= 0 && v < 9); }
   for (const l of Object.values(LEVELS)) assert.equal(l.solve % 2, 1); void chooseMove;
