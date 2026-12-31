@@ -1,0 +1,98 @@
+{
+ "games": 30,
+ "margin": 17.9,
+ "out": {
+  "baseline": {
+   "first": 36.7,
+   "heart": 56.7,
+   "comeback": 31.6,
+   "corner": 100,
+   "skill": 90,
+   "used": 0,
+   "ms": 56
+  },
+  "A vantage": {
+   "first": 46.7,
+   "heart": 56.7,
+   "comeback": 26.3,
+   "corner": 100,
+   "skill": 90,
+   "used": 0,
+   "ms": 53
+  },
+  "C wandering ground": {
+   "first": 50,
+   "heart": 66.7,
+   "comeback": 22.2,
+   "corner": 100,
+   "skill": 86.7,
+   "used": 0,
+   "ms": 53
+  },
+  "D offering": {
+   "first": 46.7,
+   "heart": 13.3,
+   "comeback": 23.8,
+   "corner": 100,
+   "skill": 90,
+   "used": 1.33,
+   "ms": 112
+  },
+  "E rift": {
+   "first": 26.7,
+   "heart": 50,
+   "comeback": 19,
+   "corner": 100,
+   "skill": 80,
+   "used": 1.23,
+   "ms": 107
+  },
+  "F truce": {
+   "first": 26.7,
+   "heart": 36.7,
+   "comeback": 33.3,
+   "corner": 100,
+   "skill": 83.3,
+   "used": 1.9,
+   "ms": 106
+  },
+  "G siege": {
+   "first": 60,
+   "heart": 70,
+   "comeback": 16.7,
+   "corner": 100,
+   "skill": 93.3,
+   "used": 0,
+   "ms": 48
+  },
+  "I settling": {
+   "first": 56.7,
+   "heart": 43.3,
+   "comeback": 19,
+   "corner": 100,
+   "skill": 93.3,
+   "used": 0,
+   "ms": 56
+  },
+  "J quarter turn": {
+   "first": 50,
+   "heart": 30,
+   "comeback": 21.1,
+   "corner": 100,
+   "skill": 96.7,
+   "used": 1.77,
+   "ms": 527
+  },
+  "X vow": {
+   "first": 76.7,
+   "heart": 20,
+   "comeback": 33.3,
+   "corner": 100,
+   "skill": 80,
+   "used": 0,
+   "ms": 93,
+   "kept": 1,
+   "same": 0
+  }
+ }
+}

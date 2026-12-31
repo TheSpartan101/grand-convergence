@@ -34,7 +34,7 @@ on({ startMatch() { const f = G.pending; closeSheet(); f(); }, toHands() { close
 export function begin(m, after) { save(); openMatch(m, (mm, how) => conclude(mm, how, after)); }
 export async function conclude(m, how, after) {
   const S = G.S;
-  if (how === 'away') { save(); return goBack(); }
+  if (how === 'away') { S.live ??= { ...m, onEnd: undefined }; save(); return goBack(); }
   if (how === 'forfeit') { S.live = null; S.tally.played++; S.tally.streak = 0; if (m.npc) S.lostTo[m.npc] = (S.lostTo[m.npc] || 0) + 1; save(); after?.({ won: false, forfeit: true }, m); return goBack(); }
   const r = P.settle(S, m); save(); if (m.npc && PEOPLE[m.npc]) { const L = PEOPLE[m.npc]; if (L.lose && ['story', 'feat'].includes(m.kind)) await scene([[m.npc, r.won ? L.lose : L.win]]); }
   if (r.ach.length) toast(`Achievement: ${r.ach.map(a => ACHIEVEMENTS[a].name).join(', ')}`);

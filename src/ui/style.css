@@ -84,3 +84,4 @@ select,input[type=text],textarea{background:#140b16;border:2px solid var(--line)
 @media(max-width:560px){.bar{gap:0;padding:4px 4px}.bar button{padding:8px 6px;font-size:14px;flex:none}.bar .purse{padding:0 4px;font-size:14px}.bar .purse i{display:none}}
 .wrap h2{margin-bottom:6px}
 .map button.blankcell{filter:none;background:#efe4cc!important;opacity:.92}.map button.blankcell span{display:none}
+.cell .vow{position:absolute;z-index:4;width:22%;aspect-ratio:1;pointer-events:none;top:-7px;left:38%;transform:rotate(45deg);background:var(--me);box-shadow:0 0 0 2px #160b1c,0 0 0 4px #ffffff55}.cell .vow.v1{background:var(--foe);border-radius:0}.cell .vow.v0{border-radius:50%}.cell .vow.v0~.vow.v1{left:62%}.cell .vow.kept{box-shadow:0 0 0 2px #160b1c,0 0 0 5px var(--gold)}

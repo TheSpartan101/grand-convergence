@@ -8,19 +8,23 @@ export const EMPTY_BOARD = { cells: Array(9).fill(null), walls: [] };
 const wallKey = (a, b) => (a < b ? a * 9 + b : b * 9 + a);
 
 /**
- * @param {{hands:[string[],string[]], rules?:object, board?:object, first?:0|1}} cfg
+ * @param {{hands:[string[],string[]], rules?:object, board?:object, first?:0|1, vows?:[number,number]}} cfg
  * State shape: cells[i] = null | { id, def, owner, from, v:[N,E,S,W], shield, silent, age, late }
  */
-export function createMatch({ hands, rules = {}, board = EMPTY_BOARD, first = 0 }) {
+export function createMatch({ hands, rules = {}, board = EMPTY_BOARD, first = 0, vows = null }) {
   for (const h of hands) for (const id of h) if (!CARD[id]) throw new Error(`Unknown card: ${id}`);
   const ground = board.cells.slice();
+  if (vows) for (const c of vows) if (!vowable(ground, c)) throw new Error('A vow must name an open cell.');
   return {
     rules, ground, walls: new Set((board.walls || []).map(([a, b]) => wallKey(a, b))),
     cells: Array(9).fill(null), hands: [hands[0].slice(), hands[1].slice()],
-    turn: first, first, placed: 0, concords: [],
+    turn: first, first, placed: 0, concords: [], vows: rules.vow ? vows : null,
     open: ground.filter(g => g !== 'void').length,
   };
 }
+
+export const vowable = (ground, c) => Number.isInteger(c) && c >= 0 && c < 9 && ground[c] !== 'void';
+export const vowKept = (s, p) => !!s.vows && s.cells[s.vows[p]]?.owner === p;
 
 export function clone(s) {
   const cells = new Array(9);
@@ -28,7 +32,7 @@ export function clone(s) {
     const c = s.cells[i];
     cells[i] = c && { id: c.id, def: c.def, owner: c.owner, from: c.from, v: [c.v[0], c.v[1], c.v[2], c.v[3]], shield: c.shield, silent: c.silent, age: c.age, late: c.late };
   }
-  return { rules: s.rules, ground: s.ground, walls: s.walls, cells, hands: [s.hands[0].slice(), s.hands[1].slice()], turn: s.turn, first: s.first, placed: s.placed, concords: s.concords, open: s.open };
+  return { rules: s.rules, ground: s.ground, walls: s.walls, cells, hands: [s.hands[0].slice(), s.hands[1].slice()], turn: s.turn, first: s.first, placed: s.placed, concords: s.concords, open: s.open, vows: s.vows };
 }
 
 const active = (s, c, name) => s.rules.abilities && !c.silent && c.def.ability === name;
@@ -81,13 +85,14 @@ export function legalMoves(s) {
 export function isLegal(s, m) {
   return !isOver(s) && Number.isInteger(m.cell) && m.cell >= 0 && m.cell < 9 && !s.cells[m.cell] && s.ground[m.cell] !== 'void' && s.hands[s.turn].includes(m.card);
 }
-/** Cards on the board you own, plus cards still in your hand. Always totals both hands. */
+/** Cards on the board you own, plus cards still in your hand; once the board is full, plus one for a kept vow. */
 export function score(s) {
   const t = [s.hands[0].length, s.hands[1].length];
   for (const c of s.cells) if (c) t[c.owner]++;
+  if (s.vows && isOver(s)) for (const p of [0, 1]) if (vowKept(s, p)) t[p]++;
   return t;
 }
-/** 0 or 1 for the winner, null while play continues. On 5-5 the match goes to THE HEART: whoever owns
+/** 0 or 1 for the winner, null while play continues. On level scores the match goes to THE HEART: whoever owns
  *  the centre cell. -1 (a draw) is only possible when a custom board voids the centre. See docs/BALANCE.md. */
 export function winner(s) {
   if (!isOver(s)) return null;
@@ -96,6 +101,7 @@ export function winner(s) {
   return s.cells[4] ? s.cells[4].owner : -1;
 }
 
+const RING = [0, 1, 2, 5, 8, 7, 6, 3], loose = g => !g || !!ELEMENTS[g]; // elements drift; ice, void and caldera stay put
 const bump = (c, n) => { for (let d = 0; d < 4; d++) c.v[d] = clamp(c.v[d] + n); };
 const rotate = c => { c.v = [c.v[3], c.v[0], c.v[1], c.v[2]]; };
 
@@ -186,6 +192,11 @@ export function play(s0, move, log) {
   // End of turn.
   for (let k = 0; k < 9; k++) if (s.ground[k] === 'caldera' && s.cells[k]) { bump(s.cells[k], -1); log?.push({ t: 'burn', cell: k }); }
   if (R.storm && (s.placed === 3 || s.placed === 6)) { for (const c of s.cells) if (c) rotate(c); log?.push({ t: 'storm' }); }
+  if (R.drift && s.placed % 2 === 0) {
+    const g = s.ground.slice(), ring = RING.filter(c => loose(g[c]));
+    ring.forEach((c, k) => { g[ring[(k + 1) % ring.length]] = s.ground[c]; });
+    s.ground = g; log?.push({ t: 'drift' });
+  }
   s.turn = foe;
   if (R.abilities) for (let k = 0; k < 9; k++) {
     const c = s.cells[k];

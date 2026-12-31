@@ -1,11 +1,11 @@
 // The table. Holds no rules of its own: every change on screen comes from the engine's event log.
 import { G, $, $$, on, esc, asset, cardHTML, backHTML, wait, sheet, closeSheet, save, inspect, rulesHTML, faceOf } from './core.js';
-import { createMatch, play, isLegal, isOver, winner, score, sideValues, view } from '../engine/table.js';
+import { createMatch, play, isLegal, isOver, winner, score, sideValues, view, vowable, vowKept } from '../engine/table.js';
 import { CARD, CONCORDS } from '../data/cards.js';
 import { PEOPLE } from '../data/world.js';
 import { RULES, TERRAIN, ELEMENTS } from '../engine/constants.js';
 import { glyph, ELEMENT } from './glyphs.js';
-import { askMove } from './think.js';
+import { askMove, askVow } from './think.js';
 import * as snd from './audio.js';
 
 let M = null; // { m, st, shown, sel, busy, done, token }
@@ -22,7 +22,18 @@ export function openMatch(m, onEnd) {
     <div class="hand theirs" id="hz"></div><div class="board" id="bd"></div><div class="hand mine" id="hm"></div>
     <div class="side a"><span class="grow say" id="s2" style="background:none;padding:0;text-align:left" role="status"></span><span class="sc a" id="sa">5</span></div><div class="say" id="sy" role="status"></div></div>`;
   if (matchMedia('(max-width:899px)').matches) $('#sy').remove(); else $('#s2').id = '';
-  M.sy = $('#sy') || $('#s2'); M.hot = hot; snd.music('match'); draw(); proceed();
+  M.sy = $('#sy') || $('#s2'); M.hot = hot; snd.music('match'); draw(); vows();
+}
+/** The Vow: second player first, then the opener. Vows live in cfg so replays and saves carry them. */
+async function vows() {
+  const { m } = M, k = M.token; if (!m.cfg.rules.vow || m.cfg.vows) return proceed();
+  const local = m.kind === 'local', order = [1 - m.cfg.first, m.cfg.first], got = (M.vow = [null, null]); M.busy = true;
+  for (const p of order) {
+    if (p === 0 || local) { say(`${local ? `<b>${p ? 'Player two' : 'Player one'}</b>, n` : '<b>The Vow.</b> N'}ame a cell. Hold it at the end and it counts as one more.`); M.vowing = p; draw(); got[p] = await new Promise(ok => (M.vowed = ok)); M.vowing = null; snd.play('pick'); }
+    else { say(`${esc(foeName(m))} is making a vow.`); draw(); const [c] = await Promise.all([askVow(M.st, got[0] ?? undefined, { ...m.ai, seed: m.seed || Date.now() % 9973 }), wait(500)]); if (M?.token !== k) return; got[p] = c; snd.play('shield'); draw(); }
+    if (M?.token !== k) return;
+  }
+  m.cfg = { ...m.cfg, vows: got }; M.st = createMatch(m.cfg); M.busy = false; proceed();
 }
 export const inMatch = () => !!M; G.table = () => M; // G.table lets the end-to-end tests read the position
 export function endTable() { M = null; }
@@ -33,9 +44,11 @@ const nm = id => `<b>${esc(CARD[id].name)}</b>`;
 function cellHTML(i) {
   const c = M.st.cells[i], g = M.st.ground[i], el = ELEMENTS[g];
   const chip = c && g ? `<span class="chip el ${g}" title="${el?.name || TERRAIN[g].name}">${el ? glyph(ELEMENT, g) : g === 'ice' ? '❄' : '▲'}</span>` : '';
-  const can = !c && g !== 'void' && M.sel !== null && !M.busy;
-  return `<button class="cell ${i === 4 ? 'heart' : ''} ${TERRAIN[g] ? g : ''} ${can ? 'can' : ''}" data-cell="${i}" data-do="cell:${i}" data-quiet="1" aria-label="${c ? '' : `Empty cell ${i + 1}${i === 4 ? ', the heart' : ''}${g ? ', ' + (el?.name || TERRAIN[g].name) : ''}`}">${c ? cardHTML(c.id, { owner: c.owner, vals: sideValues(M.st, i), spent: c.def.ability === 'bulwark' && !c.shield, silent: c.silent }) : g ? (el ? `<span class="g el ${g}">${glyph(ELEMENT, g)}</span><span class="gt">${el.name}</span>` : `<span class="gt">${TERRAIN[g].name}</span>`) : ''}${chip}</button>`;
+  const can = !c && g !== 'void' && ((M.sel !== null && !M.busy) || (M.vowing !== null && M.vowing !== undefined));
+  return `<button class="cell ${i === 4 ? 'heart' : ''} ${TERRAIN[g] ? g : ''} ${can ? 'can' : ''}" data-cell="${i}" data-do="cell:${i}" data-quiet="1" ${flagged(i) ? 'data-vow="1"' : ''} aria-label="${c ? '' : `Empty cell ${i + 1}${i === 4 ? ', the heart' : ''}${g ? ', ' + (el?.name || TERRAIN[g].name) : ''}`}">${c ? cardHTML(c.id, { owner: c.owner, vals: sideValues(M.st, i), spent: c.def.ability === 'bulwark' && !c.shield, silent: c.silent }) : g ? (el ? `<span class="g el ${g}">${glyph(ELEMENT, g)}</span><span class="gt">${el.name}</span>` : `<span class="gt">${TERRAIN[g].name}</span>`) : ''}${chip}${flagged(i)}</button>`;
 }
+/** Small flags showing who vowed which cell. */
+function flagged(i) { const v = M.st.vows || M.vow; if (!v) return ''; const b = bottom(); return [0, 1].filter(p => v[p] === i).map(p => `<span class="vow v${p} ${M.st.cells[i]?.owner === p ? 'kept' : ''}" title="${p === b ? 'Your vow' : 'Their vow'}"></span>`).join(''); }
 function draw() {
   const { st, m } = M, b = bottom(), shown = view(st, m.kind === 'local' ? b : 0), my = m.kind === 'local' ? st.hands[b] : st.hands[0], th = m.kind === 'local' ? shown.hands[1 - b] : shown.hands[1];
   $('#bd').innerHTML = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(cellHTML).join('') + (m.cfg.board?.walls || []).map(([a, c]) => { const v = c - a === 3, r = (a / 3) | 0, k = a % 3; return `<span class="wall" style="${v ? `left:calc(8px + ${k}*(var(--c) + 6px) + 6%);width:calc(var(--c) - 8%);top:calc(8px + ${r + 1}*(var(--c)*1.2 + 6px) - 9px);height:12px` : `top:calc(8px + ${r}*(var(--c)*1.2 + 6px) + 5%);height:calc(var(--c)*1.2 - 10%);left:calc(8px + ${k + 1}*(var(--c) + 6px) - 9px);width:12px`}"></span>`; }).join('');
@@ -75,15 +88,15 @@ async function commit(mv) {
     else if (e.t === 'boost' || e.t === 'burn') { const d = e.t === 'burn' ? -1 : 1; M.st.cells = M.st.cells.slice(); M.st.cells[e.cell] = { ...c, v: c.v.map(x => Math.max(1, Math.min(9, x + d))) }; redo(e.cell, 'pulse'); badge(el(), e.t === 'burn' ? 'Burning, -1' : `${e.why} +1`); snd.play(e.t === 'burn' ? 'hush' : 'boost'); await wait(360); }
     else if (e.t === 'attune') { M.st.ground = M.st.ground.slice(); M.st.ground[e.cell] = e.element; redo(e.cell, 'pulse'); badge(el(), 'Attuned'); snd.play('boost'); await wait(360); }
     else if (e.t === 'concord') { M.st.cells = M.st.cells.map((x, i) => (x && (i === e.cell || i === e.by) ? { ...x, v: x.v.map(q => Math.min(9, q + 1)) } : x)); redo(e.cell, 'pulse'); redo(e.by, 'pulse'); badge(el(), 'Concord: ' + CONCORDS[e.key].name, true); snd.play('concord'); words.push(`<b>Concord: ${esc(CONCORDS[e.key].name)}</b>`); await wait(1150); }
+    else if (e.t === 'drift') { M.st.ground = after.ground; draw(); say('The ground drifts.'); snd.play('hush'); await wait(320); }
     else if (e.t === 'storm') { snd.play('storm'); M.st.cells = M.st.cells.map(x => x && { ...x, v: [x.v[3], x.v[0], x.v[1], x.v[2]] }); draw(); $$('#bd .card').forEach(x => x.classList.add('turnq')); say('<b>The Stormwheel turns.</b>'); await wait(640); }
-    else if (e.t === 'gap') { M.st.ground = M.st.ground.slice(); M.st.ground[e.at] = 'void'; draw(); badge($(`[data-cell="${e.at}"]`), 'Sealed'); snd.play('hush'); await wait(420); }
   }
   if (M?.token !== k) return; M.st = after; draw(); if (words.length) { say(words.join('. ') + '.'); await wait(260); } if (M?.token === k) proceed();
 }
 function redo(i, cls) { const e = $(`[data-cell="${i}"]`); if (!e) return; const t = document.createElement('div'); t.innerHTML = cellHTML(i); e.replaceWith(t.firstChild); $(`[data-cell="${i}"] .card`)?.classList.add(cls); }
 function counts() { const s = score(M.st), b = bottom(); for (const q of ['#sa', '#sa2']) if ($(q)) $(q).textContent = s[b]; $('#sz').textContent = s[1 - b]; }
 function badge(el, t, ten) { if (!el) return; const s = document.createElement('span'); s.className = 'why' + (ten ? ' ten' : ''); s.textContent = t; const r = el.getBoundingClientRect(), b = $('#bd').getBoundingClientRect(); s.style.left = r.left - b.left + r.width / 2 + 'px'; s.style.top = r.top - b.top + r.height / 2 + 'px'; $('#bd').append(s); setTimeout(() => s.remove(), 1100); }
-function finish() { const m = M.m, st = M.st; M.busy = true; draw(); const w = winner(st); if (score(st)[0] === 5) { $('[data-cell="4"] .card')?.classList.add('pulse'); $('[data-cell="4"]')?.classList.add(w === 0 ? 'win' : 'lose'); say('<b>Five-all.</b> The heart decides.'); } snd.play(m.kind === 'local' || w === 0 ? 'win' : 'lose'); const k = M.token, cb = M.onEnd; setTimeout(() => { if (M?.token === k) cb?.(m, 'over'); }, G.S.settings.motion ? 1100 : 300); }
+function finish() { const m = M.m, st = M.st; M.busy = true; draw(); const w = winner(st); const kept = [0, 1].filter(p => vowKept(st, p)); if (kept.length) say(kept.map(p => `${p === bottom() ? 'Your' : 'Their'} vow is kept, +1.`).join(' ')); if (score(st)[0] === score(st)[1]) { $('[data-cell="4"] .card')?.classList.add('pulse'); $('[data-cell="4"]')?.classList.add(w === 0 ? 'win' : 'lose'); say('<b>Level.</b> The heart decides.'); } snd.play(m.kind === 'local' || w === 0 ? 'win' : 'lose'); const k = M.token, cb = M.onEnd; setTimeout(() => { if (M?.token === k) cb?.(m, 'over'); }, G.S.settings.motion ? 1100 : 300); }
 
 /** Preview: what would this placement do, straight from the engine. */
 function peek(i) {
@@ -102,7 +115,7 @@ document.addEventListener('keydown', e => { if (!M || $('.ov') || $('.scene') ||
 on({
   pick(id) { if (!myTurn()) return; if (M.sel === id) return inspect(id); M.sel = id; snd.play('pick'); clearPeek(); draw(); say(`${nm(id)}. Choose a cell, or tap the card again to read it.`); },
   cell(i, t, e) {
-    i = +i; if (M?.st.cells[i]) { G.seeAll = [M.st.cells[i].id]; return inspect(M.st.cells[i].id); }
+    i = +i; if (M?.vowing !== null && M?.vowing !== undefined) { if (vowable(M.st.ground, i)) M.vowed(i); return; } if (M?.st.cells[i]) { G.seeAll = [M.st.cells[i].id]; return inspect(M.st.cells[i].id); }
     if (!myTurn()) return; if (M.sel === null) return say('Choose a card first.'); if (!isLegal(M.st, { card: M.sel, cell: i })) return;
     const touch = matchMedia('(hover:none)').matches && G.S.settings.hints && e.detail; if (touch && M.peek !== i) { snd.play('tap'); return peek(i); }
     commit({ card: M.sel, cell: i });

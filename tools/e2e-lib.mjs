@@ -21,8 +21,8 @@ export async function place(p, mv, n) {
 /** Play the open match to the end through the interface. level 0 = random legal clicks. */
 export async function playMatch(p, level = 5) {
   for (let g = 0; g < 400; g++) {
-    const s = await p.evaluate(() => { const M = __GC.table?.(); if (!M) return { gone: 1 }; return { over: !!document.querySelector('.ov,.scene'), busy: M.busy, cfg: M.m.cfg, kind: M.m.kind, moves: M.m.moves.map(x => ({ card: x.card, cell: x.cell })) }; });
-    if (s.gone || s.over) return; let st = createMatch(s.cfg); for (const m of s.moves) st = play(st, m);
+    const s = await p.evaluate(() => { const M = __GC.table?.(); if (!M) return { gone: 1 }; return { vowing: M.vowing === 0 || M.vowing === 1, over: !!document.querySelector('.ov,.scene'), busy: M.busy, cfg: M.m.cfg, kind: M.m.kind, moves: M.m.moves.map(x => ({ card: x.card, cell: x.cell })) }; });
+    if (s.gone || s.over) return; if (s.vowing) { await act(p, `[data-cell="${[4, 0, 2, 8, 6].find(c => s.cfg.board.cells[c] !== 'void')}"]`); await p.waitForTimeout(40); continue; } let st = createMatch(s.cfg); for (const m of s.moves) st = play(st, m);
     if (isOver(st) || s.busy || (st.turn !== 0 && s.kind !== 'local')) { await p.waitForTimeout(60); continue; }
     const mv = chooseMove(st, { level: Math.max(1, level), seed: g, maxNodes: 4e4 }); await place(p, mv, s.moves.length); await p.waitForTimeout(30);
   }

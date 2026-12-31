@@ -61,6 +61,8 @@ export const RULES = {
   eclipse: { name: 'Eclipse', text: 'Lower numbers beat higher ones. The Law of Ten still holds.' },
   storm: { name: 'Stormwheel', text: 'After the third and sixth cards are played, every card on the board turns a quarter clockwise.' },
   dusk: { name: 'Long Dusk', text: 'The last three cards played have +1 on every side.' },
+  vow: { name: 'The Vow', text: 'Before the first card, each player names a cell aloud. Hold the cell you named at the end and it counts as one more card. Whoever plays first names theirs last.' },
+  drift: { name: 'Drifting ground', text: 'After every second card, the elements around the edge of the board move one cell clockwise.' },
   veiled: { name: 'Veiled hands', text: 'You cannot see your rival’s hand, and they cannot see yours.' },
 };
 

@@ -1,25 +1,26 @@
 // Opponents. They search by calling the same play() the player uses, and see only what view() allows.
-import { play, legalMoves, isOver, score, winner, sideValues, compare, handWeight, clone } from './rules.js';
-import { NEIGHBOUR, WEIGHT_LIMIT, opposite, RARITIES } from './constants.js';
-import { CARDS } from '../data/cards.js';
+import { play, legalMoves, isOver, score, winner, sideValues, compare, handWeight, clone, vowable, vowKept } from './rules.js';
+import { NEIGHBOUR, WEIGHT_LIMIT, opposite, RARITIES, ELEMENTS } from './constants.js';
+import { CARDS, CARD } from '../data/cards.js';
 import { rng } from './rng.js';
 
 /**
  * Styles change what an opponent values; `depth`, `solve` and `slip` change how well it plays.
- * depth: plies searched. solve: exact search once this many cells remain. slip: how loosely it picks among good moves.
+ * depth: plies searched. solve: exact search once this many cells remain. It is odd at every level: an even
+ * number always falls on the second player's turn and handed them up to 70% of games (docs/AUDIT.md). slip: how loosely it picks among good moves.
  */
-export const STYLES = {
-  balanced: { capture: 1, exposure: 0.45, sting: 0 },
-  aggressive: { capture: 1.25, exposure: 0.12, sting: 0.25 },
-  defensive: { capture: 0.85, exposure: 0.85, sting: 0 },
-  planner: { capture: 1, exposure: 0.55, sting: 0.1 },
-  opportunist: { capture: 1.1, exposure: 0.35, sting: 0.4 },
-  elemental: { capture: 1, exposure: 0.45, sting: 0.05, ground: 0.5 },
+export const STYLES = { // keen: read attackers with their ground and abilities. Weights measured in docs/AI.md.
+  balanced: { capture: 1, exposure: 1.2, sting: 0.7, keen: 1 },
+  aggressive: { capture: 1.2, exposure: 0.5, sting: 1.1, keen: 1 },
+  defensive: { capture: 0.85, exposure: 1.6, sting: 0.2, keen: 1 },
+  planner: { capture: 1, exposure: 1.3, sting: 0.8, keen: 1, tempo: 0.2 },
+  opportunist: { capture: 1.1, exposure: 0.8, sting: 1.2, keen: 1 },
+  elemental: { capture: 1, exposure: 1.1, sting: 0.6, keen: 1, ground: 0.4 },
 };
 export const LEVELS = {
-  1: { depth: 1, solve: 2, slip: 1.1 },
+  1: { depth: 1, solve: 1, slip: 1.1 },
   2: { depth: 1, solve: 3, slip: 0.5 },
-  3: { depth: 2, solve: 4, slip: 0.3 },
+  3: { depth: 2, solve: 5, slip: 0.5 },
   4: { depth: 3, solve: 5, slip: 0.12 },
   5: { depth: 4, solve: 7, slip: 0 },
 };
@@ -38,6 +39,7 @@ export function evaluate(s, me, st) {
   const sc = score(s);
   let v = (sc[me] - sc[1 - me]) * st.capture;
   if (s.cells[4]) v += s.cells[4].owner === me ? 0.45 : -0.45; // a 5-5 finish goes to the centre
+  if (s.vows) v += (vowKept(s, me) ? 0.9 : 0) - (vowKept(s, 1 - me) ? 0.9 : 0);
   for (let i = 0; i < 9; i++) {
     const c = s.cells[i];
     if (!c) continue;
@@ -48,10 +50,16 @@ export function evaluate(s, me, st) {
       if (j < 0 || s.cells[j] || s.ground[j] === 'void') continue;
       const h = s.hands[1 - c.owner];
       let k = 0;
-      for (const id of h) if (compare(s.rules, HV(id)[opposite(d)], vals[d])) k++;
+      if (st.keen) for (const id of h) { // read the attacker as it would really stand on that cell
+        const a = CARD[id]; let x = a.values[opposite(d)]; const g = s.ground[j];
+        if (s.rules.resonance && g) { if (g === a.element) x++; else if (ELEMENTS[g]?.opposes === a.element) x--; }
+        if (s.rules.abilities) { if (a.ability === 'surge') x += s.rules.eclipse ? -1 : 1; if (c.def.ability === 'dread' && !c.silent) x--; }
+        if (g !== 'ice' && !s.walls.has(i < j ? i * 9 + j : j * 9 + i) && compare(s.rules, x < 1 ? 1 : x > 9 ? 9 : x, vals[d])) k++;
+      } else for (const id of h) if (compare(s.rules, HV(id)[opposite(d)], vals[d])) k++;
       if (h.length) { risk = Math.max(risk, k / h.length); wide += k / h.length; }
     }
-    risk = risk * 0.7 + wide * 0.2;
+    risk = risk * 0.7 + wide * 0.2; if (st.keen && c.shield && !c.silent) risk *= 0.4;
+    if (st.tempo) risk *= s.turn === c.owner ? 1 - st.tempo : 1 + st.tempo; // danger matters most when its owner cannot move first
     v -= sign * risk * (sign > 0 ? st.exposure : st.exposure * 0.6 + st.sting);
     if (st.ground && s.ground[i] === c.def.element) v += sign * st.ground;
   }
@@ -131,7 +139,7 @@ export function imagineHand(s, me, n, R, memory = {}) {
  * memory: { cardId: 0..1 } cards this opponent has personally seen the player use.
  */
 export function chooseMove(state, opts = {}) {
-  const me = state.turn, lv = LEVELS[opts.level || 3], st = STYLES[opts.style] || STYLES.balanced;
+  const me = state.turn, lv = opts.tune || LEVELS[opts.level || 3], st = typeof opts.style === 'object' ? opts.style : STYLES[opts.style] || STYLES.balanced; // tune and style objects let the arena test variants
   const R = rng((opts.seed ?? 7) * 977 + state.placed * 131);
   const left = state.open - state.placed;
   const seen = view(state, me);
@@ -162,6 +170,22 @@ export function chooseMove(state, opts = {}) {
   }
   const ties = ranked.filter(m => m.v > best - 1e-6);
   return R.pick(ties);
+}
+
+/** Name a cell to vow. `rival` is the other vow if it has already been spoken. Judged from quick sample matches. */
+export function chooseVow(state, me, rival, opts = {}) {
+  const R = rng((opts.seed ?? 7) * 613 + 5), n = 1 + (opts.level || 3), seen = view(state, me); let best = 4, top = -Infinity;
+  for (const c of R.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8])) {
+    if (!vowable(state.ground, c)) continue; let v = 0;
+    for (let g = 0; g < n; g++) {
+      let s = clone(seen); if (state.rules.veiled) s.hands[1 - me] = imagineHand(s, me, s.hands[1 - me].length, R, opts.memory);
+      const other = rival ?? R.pick([0, 2, 4, 6, 8].filter(x => vowable(state.ground, x)).concat(c)); s.vows = me ? [other, c] : [c, other]; s.rules = { ...s.rules, veiled: false };
+      while (!isOver(s)) s = play(s, chooseMove(s, { level: 1, seed: R.int(1e9) }));
+      const sc = score(s); v += (winner(s) === me ? 2 : 0) + (sc[me] - sc[1 - me]) / 10;
+    }
+    if (v / n > top) { top = v / n; best = c; }
+  }
+  return best;
 }
 
 /** Exact result with best play from here (open hands): positive means the side to move wins. */

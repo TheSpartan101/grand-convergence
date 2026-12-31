@@ -1,0 +1,9 @@
+// Measure each experimental mechanic on its own against the same baseline. usage: node tools/lab/run.mjs [games] [names]
+import { many, pc, moe } from '../pool.mjs';
+import { writeFileSync } from 'node:fs';
+const FULL = { converge: true, chain: true, resonance: true, abilities: true, kinship: true }, N = +(process.argv[2] || 240), T = Date.now();
+export const V = { baseline: {}, 'A vantage': { vantage: true }, 'C wandering ground': { wander: true }, 'D offering': { offering: true }, 'E rift': { rift: true }, 'F truce': { truce: true }, 'G siege': { siege: true }, 'I settling': { settle: true }, 'J quarter turn': { turn: true }, 'J turn by sixth card': { turn: 6 }, 'J turn by fifth card': { turn: 5 }, 'Combo turn+vow last': { turn: true, vow: true }, 'Combo turn+vow first': { turn: true, vow: 'opener' }, 'X vow, opener last': { vow: true }, 'X vow, opener first': { vow: 'opener' } };
+const k = Object.keys(V).filter(x => !process.argv[3] || process.argv[3].split(',').some(q => (q[0] === '-' ? !x.includes(q.slice(1)) : x.includes(q))));
+const r = await many(k.flatMap(q => [{ fn: 'lab', args: [{ level: 4 }, { level: 4 }, { ...FULL, ...V[q] }] }, { fn: 'lab', args: [{ level: 4 }, { level: 2 }, { ...FULL, ...V[q] }] }]), N, 30);
+const out = Object.fromEntries(k.map((q, i) => { const s = r[i * 2], g = r[i * 2 + 1]; return [q, { first: pc(s.first, s.n), heart: pc(s.heart, s.n), comeback: pc(s.comeback, s.behind), corner: pc(s.corner, s.n), skill: pc(g.w, g.n), used: +(s.used / s.n).toFixed(2), ms: Math.round(s.ms / s.n), ...(s.vowKept ? { kept: +(s.vowKept / s.n).toFixed(2), same: pc(s.vowSame, s.n) } : {}) }]; }));
+console.table(out); console.log(`n=${N} each, margin ±${moe(50, N)}, ${Math.round((Date.now() - T) / 1000)}s`); if (!process.argv[3]) writeFileSync(new URL('../../docs/lab.json', import.meta.url), JSON.stringify({ games: N, margin: moe(50, N), out }, null, 1));

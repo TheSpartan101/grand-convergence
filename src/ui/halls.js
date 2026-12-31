@@ -14,7 +14,7 @@ import { rng } from '../engine/rng.js';
 import * as P from '../game/progress.js';
 
 const EMPTY = { cells: Array(9).fill(null), walls: [] };
-const FULL = { converge: true, chain: true, abilities: true, resonance: true, kinship: true, concord: true };
+const FULL = { converge: true, chain: true, abilities: true, resonance: true, kinship: true, concord: true, vow: true };
 const page = html => { app().innerHTML = `<div class="screen">${bar('halls')}<div class="wrap">${html}</div></div>`; };
 const seed = () => (Date.now() % 1e9) | 0;
 export function randomHand(R, limit = WEIGHT_LIMIT, pool = CARDS) { for (;;) { const h = R.shuffle(pool).slice(0, 5).map(c => c.id), w = handWeight(h); if (w <= limit && w >= limit - 1) return h; } }
@@ -25,7 +25,7 @@ register({
   halls() {
     const S = G.S; snd.music('cup'); E.setBack(() => G.go('halls'));
     const it = (d, n, t, tag = '') => `<button class="item" data-do="${d}"><div class="grow"><h3>${n}</h3><p class="dim">${t}</p></div>${tag ? `<span class="tag">${tag}</span>` : ''}</button>`;
-    page(`<h1>The Halls</h1><p class="dim">Matches with nothing riding on them but shards and pride.</p><div class="cols" style="margin-top:16px"><div class="list">${it('duelClassic', 'Classic', 'Higher wins, nothing else. The game as it was first dealt.')}${it('duelFull', 'Advanced', 'The Law of Ten, chains, abilities, resonance and kinship.')}${it('go:puzzles', 'Fine print', 'Positions with exactly one winning move.', `${S.puzzles.length} of ${PUZZLES.length}`)}${it('draft', 'Draft duel', 'Fifteen cards face up. Take turns choosing five each, then play.')}</div><div class="list">${it('survival', 'Survival', 'One hand, one life, harder every time.', `Best ${S.survival}`)}${it('cup', 'The Nine Lamps Cup', 'Eight players, three rounds.', S.cups ? `Won ${S.cups}` : '')}${it('go:custom', 'Your own table', 'Choose the rules, build the board, play a rival or a friend beside you.')}${it('go:letters', 'By letter', 'Play a friend anywhere by sending codes back and forth.')}</div></div>`);
+    page(`<h1>The Halls</h1><p class="dim">Matches with nothing riding on them but shards and pride.</p><div class="cols" style="margin-top:16px"><div class="list">${it('duelClassic', 'Classic', 'Higher wins, nothing else. The game as it was first dealt.')}${it('duelFull', 'Advanced', 'The Law of Ten, chains, abilities, resonance, kinship and the Vow.')}${it('go:puzzles', 'Fine print', 'Positions with exactly one winning move.', `${S.puzzles.length} of ${PUZZLES.length}`)}${it('draft', 'Draft duel', 'Fifteen cards face up. Take turns choosing five each, then play.')}</div><div class="list">${it('survival', 'Survival', 'One hand, one life, harder every time.', `Best ${S.survival}`)}${it('cup', 'The Nine Lamps Cup', 'Eight players, three rounds.', S.cups ? `Won ${S.cups}` : '')}${it('go:custom', 'Your own table', 'Choose the rules, build the board, play a rival or a friend beside you.')}${it('go:letters', 'By letter', 'Play a friend anywhere by sending codes back and forth.')}</div></div>`);
   },
   puzzles() {
     const S = G.S; E.setBack(() => G.go('puzzles'));
@@ -55,8 +55,8 @@ function stay() { G.at = 'halls'; endTable(); page('<h1>The Halls</h1><p><button
 
 // --- Cup: the other matches are really played, by the same engine
 const FIELD = ['pim', 'tamsin', 'imre', 'bly', 'tacet', 'jonna', 'rook', 'sable', 'burr', 'nahla', 'loris', 'corvane', 'wren1', 'adaeze', 'osric', 'sorrel', 'isaura'];
-const CUP = { converge: true, chain: true, abilities: true, kinship: true };
-function simulate(a, b, sd) { const R = rng(sd); let s = createMatch({ hands: [PEOPLE[a].hands[0], PEOPLE[b].hands[0]], rules: CUP, first: sd % 2 }); while (!isOver(s)) { const L = PEOPLE[s.turn ? b : a]; s = play(s, chooseMove(s, { level: Math.min(3, L.level), style: L.style, seed: R.int(1e9), maxNodes: 6000 })); } return winner(s) === 0 ? a : b; }
+const CUP = { converge: true, chain: true, abilities: true, kinship: true, vow: true };
+function simulate(a, b, sd) { const R = rng(sd); let s = createMatch({ hands: [PEOPLE[a].hands[0], PEOPLE[b].hands[0]], rules: CUP, first: sd % 2, vows: [R.pick([0, 2, 4, 6, 8]), R.pick([0, 2, 4, 6, 8])] }); while (!isOver(s)) { const L = PEOPLE[s.turn ? b : a]; s = play(s, chooseMove(s, { level: Math.min(3, L.level), style: L.style, seed: R.int(1e9), maxNodes: 6000 })); } return winner(s) === 0 ? a : b; }
 function cupScreen() {
   const S = G.S; if (!S.cup) { const R = rng(seed()), strong = S.turned.length, pool = R.shuffle([...FIELD].sort((a, b) => PEOPLE[a].level - PEOPLE[b].level).slice(0, 8 + strong)); S.cup = { round: 0, field: ['you', ...pool.slice(0, 7)], log: [] }; save(); }
   const C = S.cup, n = x => (x === 'you' ? 'You' : PEOPLE[x].name), foe = C.field[1], names = ['First round', 'Semi-final', 'Final'];

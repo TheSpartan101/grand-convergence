@@ -25,7 +25,7 @@ export const PEOPLE = {
     lose: 'Healthy. Very healthy. I’m a bit annoyed.', win: 'Take two days’ rest and come back.', gossip: 'Leave a card beside its own kind and it stands taller. People, too. That’s Kinship. Burr will bore you about it.' },
   burr: { name: 'Elder Burr', title: 'Keeper of Rootholm', style: 'defensive', level: 3, keeper: true, hands: [['burrowking', 'mosshog', 'antlershrine', 'grove', 'beetle']],
     intro: 'Hm? Oh. I was listening to the roots. There’s one that goes down and in, toward the middle of everything, and stops. Cut clean. Never mind. Sit where the moss is thin.', again: 'You’ve grown. No, I mean it. Half an inch.',
-    lose: 'There. The wood leans to you now. Don’t lean back too hard; it’s been leaning a long time.', win: 'You planted in a hurry. It shows by the third card.', gossip: 'Grandmother Yew says there was an oath made to her before she was a tree. I said, who swears an oath to an acorn? She said: another acorn.' },
+    lose: 'There. The wood leans to you now. Don’t lean back too hard; it’s been leaning a long time.', win: 'You planted in a hurry. It shows by the third card.', gossip: 'Grandmother Yew says there was an oath made to her before she was a tree. I said, who swears an oath to an acorn? She said: another acorn. Name your cell before you play here. We still take vows seriously.' },
   gardener: { name: 'The Gardener', title: 'Wears a face that isn’t theirs', style: 'planner', level: 4, needs: { evolved: 'acorn' }, secret: true, hands: [['hollowstag', 'weaver', 'blightsquire', 'capsentinel', 'antlershrine']],
     intro: 'You chose for the Squire. I felt it. Every tree in the wood felt it. I tend what is left over when people choose. Show me your hands.', again: 'Something you decided has flowered. Come and see.',
     lose: 'Pruned. Good. Things grow back in the direction of the cut.', win: 'Compost.', gossip: 'The Quiet Hand sends people to pull up memories by the root. I let them think they got it all.' },
@@ -100,7 +100,7 @@ export const HOLDS = {
     feat: { name: 'One small light', text: 'Beat Corvane using only common cards.', vs: 'corvane', level: 3, cond: { rarity: 'common' }, card: 'orsolya' } },
   rootholm: { name: 'Rootholm', cell: 3, number: 3, faction: 'root', people: ['tamsin', 'burr', 'gardener'], keeper: 'burr', near: ['lanternquay'],
     blurb: 'A town grown rather than built, inside and around a tree that was old when the maps were young.', turned: 'The paths have moved overnight so that they lead to wherever you are standing.',
-    rules: { ...TEN, kinship: true, concord: true }, board: ground({}, [[0, 1], [7, 8]]),
+    rules: { ...TEN, kinship: true, concord: true, vow: true }, board: ground({}, [[0, 1], [7, 8]]),
     testimony: 'We are three rings: the bark, the wood, the heart. There was a root that ran from our heart to another. When it was cut we wept sap for a year, and could not remember what we were crying about.',
     site: { id: 'cellar', name: 'The root cellar', text: 'Three doors under the tree, marked with acorns: two, three and four. A voice like a hinge says: “How many rings has Rootholm?”', answer: { ask: 'Which door?', options: ['Two', 'Three', 'Four'], right: 1 }, then: 'Behind the door is a very small knight standing very straight. He has been guarding an empty shelf for a week because no one told him to stop. He asks if you are a tree. You say you will try.', wrong: 'The door opens on a wall. Something giggles in the plaster.', card: 'acorn' },
     feat: { name: 'Kith and kin', text: 'Beat Burr with a hand of five Rootbound cards.', vs: 'burr', level: 4, cond: { faction: 'root' }, card: 'yew' } },
@@ -112,7 +112,7 @@ export const HOLDS = {
     feat: { name: 'To the minute', text: 'Beat Nahla by seven cards to three, or better.', vs: 'nahla', level: 3, cond: { margin: 7 }, shards: 220 } },
   hollowmere: { name: 'Hollowmere', cell: 0, number: 4, faction: 'choir', people: ['bly', 'loris', 'wren2'], keeper: 'loris', near: ['rootholm'],
     blurb: 'Three spires and a great deal of water. Services are held at low tide, in boots.', turned: 'The bells have changed key. It is subtle, and everyone is in a slightly better mood.',
-    rules: { ...CH, resonance: true }, board: ground({ 0: 'tide', 8: 'tide', 2: 'ember', 4: 'umbra' }),
+    rules: { ...CH, resonance: true }, board: ground({ 0: 'tide', 8: 'tide', 2: 'ember', 4: 'umbra' }), keeperRules: { ...CH, resonance: true, drift: true },
     testimony: 'Four quarters lie under the water: the market, the school, the gardens, the gate. The gate faced inland, down a road with no other end. Ysmere covered it so that nobody would ask where it used to go.',
     shop: { name: 'The Dry Shelf', keeper: 'bly', stock: ['eel', 'idol', 'pearlfry', 'crab', 'carp', 'maren', 'ferryman'] },
     site: { id: 'chapel', name: 'The flooded chapel', text: 'A bell-rope hangs into the water. Carved in the stone above it: RING FOR EVERY HOLD THAT STILL ANSWERS.', answer: { ask: 'How many times do you ring?', options: ['7', '8', '9', '10'], right: 1 }, then: 'Eight. The note goes down a long way, and from far below something answers it, a ninth time, very quietly. A card floats up.', wrong: 'The bell sulks. The water looks at you.', card: 'drownedbell' },
@@ -132,19 +132,19 @@ export const HOLDS = {
     feat: { name: 'Plainsong', text: 'Beat Sorrel using only cards without abilities.', vs: 'sorrel', level: 4, cond: { plain: true }, shards: 300 } },
   cindermarch: { name: 'Cindermarch', cell: 5, number: 7, faction: 'kiln', people: ['jonna', 'adaeze', 'wren3'], keeper: 'adaeze', near: ['gloamgate'],
     blurb: 'Seven furnaces, one volcano, and no working definition of “too hot”.', turned: 'The night shift has been humming. Nobody will say what the tune is. It smells, faintly, of oranges.',
-    rules: { ...CH, abilities: true, resonance: true }, board: ground({ 4: 'caldera', 0: 'ember', 8: 'ember' }),
+    rules: { ...CH, abilities: true, resonance: true, vow: true }, board: ground({ 4: 'caldera', 0: 'ember', 8: 'ember' }),
     testimony: 'Seven furnaces. But the great flue was cut to draw for more than seven, and it draws from the middle of the map. We cast nine colossi. I have the bill. We were paid for nine.',
     shop: { name: 'Seconds and Offcuts', keeper: 'jonna', stock: ['slag', 'kettleknight', 'whelp', 'toad', 'anvilsaint', 'mantis', 'colossus'] },
     site: { id: 'moulds', name: 'The mould store', text: 'Nine great racks. Eight are empty. In the ninth, asleep in the curve where a colossus’s hand should be, is something small that smells of bread.', choices: [{ label: 'Let it sleep', then: 'You sit with it a while. Eventually it wakes, sneezes a spark, and gets into your pocket as though that had been agreed.', card: 'whelp' }, { label: 'Wake it', then: 'It wakes, is outraged, and disappears up a flue. It leaves a small scorch in the shape of an opinion.' }] },
     feat: { name: 'Trial by fire', text: 'Beat Adaeze with a hand of five Kilnborn cards.', vs: 'adaeze', level: 4, cond: { faction: 'kiln' }, card: 'vael' } },
   skarnspire: { name: 'Skarnspire', cell: 2, number: 2, faction: 'storm', people: ['rook', 'isaura', 'wren4'], keeper: 'isaura', near: ['cairn', 'cindermarch'],
     blurb: 'Towers above the cloud, joined by rope bridges and a shared disregard for falling.', turned: 'Every weathercock in the city has swung to face the centre, and stopped.',
-    rules: { ...CH, abilities: true, storm: true, kinship: true }, board: ground({}),
+    rules: { ...CH, abilities: true, storm: true, kinship: true, vow: true }, board: ground({}),
     testimony: 'Two strikes: light, then sound. Three hundred years ago the light came from the middle of the map. We are still waiting for the sound. I believe that you may be it.',
     site: { id: 'rail', name: 'The launching rail', text: 'A Spark Fledgling stands on the rail, looking down, making a noise like a kettle deciding.', choices: [{ label: 'Stand beside it', then: 'You both look at the drop. After a time it leans on your shoulder, and then it is asleep there, crackling faintly.', card: 'fledgling' }, { label: 'Give it a push', then: 'It flaps, falls, swears, and climbs all the way back up the tower to give you a look.' }] },
     feat: { name: 'Travelling light', text: 'Beat Isaura with a hand weighing 7 or less.', vs: 'isaura', level: 5, cond: { weight: 7 }, card: 'caelith' } },
   unwritten: { name: 'The Unwritten', cell: 4, number: 5, faction: 'none', people: [], keeper: null, near: [],
-    blurb: 'The middle of the map. The paper goes quiet here.', rules: { ...CH, abilities: true, resonance: true, kinship: true }, board: ground({ 4: 'lumen', 0: 'tide', 2: 'gale', 6: 'lumen', 8: 'umbra' }) },
+    blurb: 'The middle of the map. The paper goes quiet here.', rules: { ...CH, abilities: true, resonance: true, kinship: true, vow: true }, board: ground({ 4: 'lumen', 0: 'tide', 2: 'gale', 6: 'lumen', 8: 'umbra' }) },
 };
 export const HOLD_ORDER = ['hollowmere', 'cairn', 'skarnspire', 'rootholm', 'unwritten', 'cindermarch', 'lanternquay', 'ossuary', 'gloamgate'];
 
@@ -186,6 +186,6 @@ export const PRICES = { common: 40, uncommon: 90, rare: 180 };
 
 export const ACHIEVEMENTS = {
   first: { name: 'First hand', text: 'Win a match.' }, ten: { name: 'The One and the Nine', text: 'Take a 9 with a 1.' }, chain3: { name: 'Well-kept sentence', text: 'Take three or more cards in a single placement, at least one by chain.' }, deep: { name: 'Running on', text: 'Reach a chain three links deep.' },
-  heart: { name: 'By the heart', text: 'Win a match at five-all by holding the centre.' }, sweep: { name: 'Clean table', text: 'Win nine cards to one, or better.' }, humble: { name: 'Common ground', text: 'Beat a level 4 opponent with an all-common hand.' }, evolve: { name: 'A choice, kept', text: 'Take a card down one of its two paths.' },
+  heart: { name: 'By the heart', text: 'Win a level match by holding the centre.' }, sweep: { name: 'Clean table', text: 'Win nine cards to one, or better.' }, humble: { name: 'Common ground', text: 'Beat a level 4 opponent with an all-common hand.' }, evolve: { name: 'A choice, kept', text: 'Take a card down one of its two paths.' },
   concord: { name: 'They know each other', text: 'Discover a Concord.' }, concordAll: { name: 'All the old friends', text: 'Discover every Concord.' }, half: { name: 'Half remembered', text: 'Own 38 different Vestiges.' }, survive5: { name: 'Still here', text: 'Win 5 in a row in Survival.' }, cup: { name: 'Nine Lamps', text: 'Win the Nine Lamps Cup.' }, puzzle10: { name: 'Fine print', text: 'Solve 10 puzzles.' }, wren: { name: 'All right. You’re better.', text: 'Beat Wren at every meeting.' }, end: { name: 'On the coins by spring', text: 'Finish the story.' }, gilt: { name: 'Worn at the corners', text: 'Win 12 matches with one card.' },
 };

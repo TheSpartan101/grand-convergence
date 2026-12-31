@@ -77,7 +77,7 @@ export function inspect(id) {
   sheet(`<div class="insp"><div>${cardHTML(id)}<div id="fins"></div></div><div><h2>${esc(c.name)}</h2><p class="dim">${RARITIES[c.rarity].name}, weight ${RARITIES[c.rarity].weight}. ${ELEMENTS[c.element].name} ${c.kind.toLowerCase()} ${c.faction === 'none' ? 'of no Hold' : 'of the ' + FACTIONS[c.faction].name}. ${esc(c.role)}.</p>${c.ability ? `<p><b class="gold">${glyph(ABILITY, c.ability)} ${ABILITIES[c.ability].name}.</b> ${ABILITIES[c.ability].text}</p>` : ''}<p><em>${esc(c.lore)}</em></p>${extra(id)}</div></div>`, { wide: true, label: c.name });
 }
 export const rulesHTML = (rules, board, RULES, TERRAIN) => {
-  const li = [`<li><b>Higher wins.</b> A placed card captures each rival card it touches where its number is ${rules.eclipse ? 'lower' : 'higher'}.</li>`, '<li><b>Five-all goes to the heart.</b> If scores are level, whoever owns the centre cell wins.</li>'];
+  const li = [`<li><b>Higher wins.</b> A placed card captures each rival card it touches where its number is ${rules.eclipse ? 'lower' : 'higher'}.</li>`, '<li><b>A level score goes to the heart.</b> If you finish equal, whoever owns the centre cell wins.</li>'];
   if (rules.eclipse) li[0] = '<li><b>Eclipse.</b> Lower numbers win here.</li>';
   for (const k in RULES) if (rules[k] && k !== 'eclipse') li.push(`<li><b>${RULES[k].name}.</b> ${RULES[k].text}</li>`);
   for (const t of new Set(board?.cells || [])) if (TERRAIN[t]) li.push(`<li><b>${TERRAIN[t].name}.</b> ${TERRAIN[t].text}</li>`);
