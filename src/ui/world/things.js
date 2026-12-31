@@ -1,0 +1,45 @@
+// What happens when you use something in the world that is not a card match with a known player.
+import { G, $, on, esc, cardHTML, sheet, closeSheet, save, toast, scene } from '../core.js';
+import * as snd from '../audio.js';
+import * as E from '../encounters.js';
+import * as WD from '../../world/index.js';
+import * as P from '../../game/progress.js';
+import * as J from '../../game/journal.js';
+import { CARD, CARDS } from '../../data/cards.js';
+import { PEOPLE, HOLDS } from '../../data/world.js';
+import { FOLK, QUESTS, LOOKS } from '../../data/folk.js';
+import { handWeight } from '../../engine/rules.js';
+import { WEIGHT_LIMIT } from '../../engine/constants.js';
+import { rng } from '../../engine/rng.js';
+
+const PLAIN = [['#c98f66', '#2a1a14', '#5a7a8a', 'none'], ['#8a5a3c', '#1c1210', '#8c5a3a', 'cap'], ['#e2b592', '#8c5a2c', '#5a6a4a', 'scarf']];
+export const lookOf = o => (o.k === 'folk' ? FOLK[o.id].look : LOOKS[o.id] || LOOKS[PEOPLE[o.id].face] || LOOKS[o.id.replace(/\d$/, '')] || PLAIN[o.id.length % 3]);
+const told = r => [r.card ? CARD[r.card].name + ' joins your collection' : '', r.shards ? `+${r.shards} shards` : ''].filter(Boolean).join('. ');
+export const gift = g => { const r = P.reward(G.S, g); save(); snd.play(r.card ? 'concord' : 'coin'); toast(told(r)); return r; };
+export async function openChest(o) { const f = G.S.world.flags, k = 'chest:' + o.id; if (f[k]) return scene([[null, 'Empty. You check again anyway.']]); f[k] = 1; const r = gift(o.give); if (r.card) await new Promise(ok => { const s = sheet(`<h2>${esc(CARD[r.card].name)}</h2><div class="insp" style="grid-template-columns:150px 1fr">${cardHTML(r.card)}<div><p><em>${esc(CARD[r.card].lore)}</em></p>${r.shards ? `<p class="gold">+${r.shards} shards</p>` : ''}<button class="btn" data-do="close">Take it</button></div></div>`, { label: 'Found' }); const t = setInterval(() => { if (!s.isConnected) { clearInterval(t); ok(); } }, 60); }); }
+export async function readLore(o) { const c = G.S.world.clues, fresh = !c.includes(o.id); await scene([[null, o.text]]); if (fresh) { c.push(o.id); save(); toast(`Noted in your journal: ${o.name}`); await J.answered(G.S).reduce((p, m) => p.then(() => scene(m.lines)).then(() => gift(m.give || {})), Promise.resolve()); } }
+/** Ordered puzzles: a wrong touch puts everything out. */
+export async function useNode(o) {
+  const w = G.S.world, z = WD.puzzleOf(o.set); if (w.flags['seq:' + o.set]) return scene([[null, 'It stays as you left it.']]);
+  const q = (w.seq[o.set] ??= []); if (q.includes(o.i)) return; if (z.order[q.length] !== o.i) { w.seq[o.set] = []; snd.play('hush'); toast(q.length ? 'Everything goes quiet again. That was not the order.' : 'It wakes for a moment, then fades. Not first, then.'); return; }
+  q.push(o.i); snd.play('capture', q.length + 1); if (q.length === z.order.length) { w.flags['seq:' + o.set] = 1; await scene([[null, z.done]]); gift(z.give); }
+}
+export async function folkTalk(id) {
+  const S = G.S, F = FOLK[id], w = S.world, line = J.saying(S, F), q = F.quest && QUESTS[F.quest], st = q && w.quests[F.quest]; w.spoke[id] = 1; if (F.clue && !w.clues.includes(F.clue)) { w.clues.push(F.clue); }
+  if (q && st !== 'done') {
+    if (P.met(S, q.after) && P.met(S, q.need) && st === 'on') { w.quests[F.quest] = 'done'; save(); await say(F, q.done); gift(q.give); return; }
+    if (P.met(S, q.after)) { if (!st) { w.quests[F.quest] = 'on'; save(); await say(F, q.ask); toast(`New in your journal: ${q.name}`); if (P.met(S, q.need)) return folkTalk(id); return; } return say(F, q.ask); }
+  }
+  if (F.trade && !S.owned.includes(F.trade.get)) { await say(F, line); return tradeSheet(id); } return say(F, line);
+}
+const say = (F, t) => scene([[null, `${F.name}: ${t}`]]);
+function tradeSheet(id) { const S = G.S, F = FOLK[id], t = F.trade, has = S.owned.includes(t.give); sheet(`<h2>Trade with ${esc(F.name)}</h2><div class="row" style="align-items:center;gap:18px;margin:10px 0"><div style="width:130px">${cardHTML(t.give, { plain: true })}<div class="nm">${esc(CARD[t.give].name)}</div></div><h3>for</h3><div style="width:130px">${cardHTML(t.get, { plain: true })}<div class="nm">${esc(CARD[t.get].name)}</div></div></div><p class="dim">${has ? 'You give the card up. It leaves your hands and your collection, though it can be won again.' : `You do not have ${esc(CARD[t.give].name)}. ${esc(P.whereFrom(t.give))}`}</p><div class="row"><button class="btn hot" data-do="tradeGo:${id}" ${has && S.owned.length > 5 ? '' : 'disabled'}>Make the trade</button><button class="btn alt" data-do="close">Not today</button></div>`, { label: 'Trade' }); }
+on({ tradeGo(id) { const t = FOLK[id].trade; closeSheet(); if (P.trade(G.S, t)) { save(); snd.play('concord'); toast(`${CARD[t.get].name} joins your collection`); const bad = E.handProblem(); if (bad) setTimeout(() => toast('Your hand is a card short now. Open Hands to fill it.'), 1800); G.refresh?.(); } } });
+export function inn(o) { const S = G.S, live = Object.entries(J.gossipFor(S)).slice(0, 1).map(x => x[1]); return scene([[null, `${o.name}. You take the chair by the window. ${live[0] || 'Nobody has any news, which is news in itself.'}`]]); }
+/** A Vestige met in the open: one match against a hand of its own kind. Win and it comes with you. */
+export function meetWild(o) {
+  const S = G.S, c = CARD[o.card], R = rng(c.name.length * 77 + S.tally.played), kin = CARDS.filter(x => x.faction === c.faction && x.id !== o.card && x.rarity !== 'legendary'); let hand; for (let k = 0; k < 400; k++) { hand = [o.card, ...R.shuffle(kin).slice(0, 4).map(x => x.id)]; const w = handWeight(hand); if (w <= WEIGHT_LIMIT && w >= 7) break; }
+  const level = Math.max(1, Math.min(5, 1 + Math.floor(S.turned.length / 2) + (S.settings.skill || 0))); E.ask(() => ({ title: `A wild Vestige: ${c.name}`, rules: { ...HOLDS[o.h].rules, abilities: true }, board: HOLDS[o.h].board, level, note: `<br>${esc(c.lore)}`, start: () => E.begin({ cfg: { hands: [E.activeHand().slice(), hand], rules: { ...HOLDS[o.h].rules, abilities: true }, board: HOLDS[o.h].board, first: S.tally.played % 2 }, moves: [], kind: 'wild', wild: o.card, hold: o.h, resume: 'world', vsName: c.name, vs: 'Wild ' + c.name, ai: { level, style: 'opportunist' } }) }));
+}
+/** Passive discoveries as you walk. */
+export function onArrive(S, l) { for (const q of J.autoQuests(S)) { S.world.quests[q.id] = 'done'; gift(q.give); toast(`${q.name}: done. +${q.give.shards} shards`); } void l; void $; }

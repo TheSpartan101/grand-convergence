@@ -9,8 +9,9 @@ import { PEOPLE, HOLDS, SCENES, PRICES, ACHIEVEMENTS } from '../data/world.js';
 import { RULES, TERRAIN, WEIGHT_LIMIT } from '../engine/constants.js';
 import { handWeight, validateHand } from '../engine/rules.js';
 import * as P from '../game/progress.js';
+import { CRESTS } from '../data/folk.js';
 
-let back = () => G.go('home'); export const setBack = f => (back = f); export const goBack = () => { endTable(); closeSheet(); save(); back(); };
+let back = () => G.go('world'); export const setBack = f => (back = f); export const goBack = () => { endTable(); closeSheet(); save(); back(); };
 export const levelText = l => ['', 'Novice', 'Steady', 'Sharp', 'Expert', 'Master'][l] || 'Master';
 export const rulesOf = h => rulesHTML(HOLDS[h].rules, HOLDS[h].board, RULES, TERRAIN);
 export const activeHand = () => G.S.hands[G.S.active].cards;
@@ -43,7 +44,7 @@ export async function conclude(m, how, after) {
 function showResult(m, r, after) {
   G.result = { m, r, after }; const again = m.again;
   sheet(`<h1>${r.won ? 'The board is yours' : r.draw ? 'No one holds it' : 'The board turns away'}</h1><p style="font-size:22px"><b>${r.score[0]} to ${r.score[1]}</b>${r.heart ? `, decided by the heart` : ''}. <span class="gold">+${r.shards} shards</span></p>
-    ${r.turned ? `<p class="tag done" style="font-size:18px;padding:5px 12px">${esc(HOLDS[r.turned].name)} has turned</p>` : ''}${r.notes.map(n => `<p>${esc(n)}</p>`).join('')}${r.concords.map(k => `<p class="gold"><b>Concord discovered: ${esc(CONCORDS[k].name)}.</b> ${esc(CONCORDS[k].text)}</p>`).join('')}
+    ${r.turned ? `<p class="tag done" style="font-size:18px;padding:5px 12px">${esc(CRESTS[r.turned] || HOLDS[r.turned].name)}</p><p>${esc(HOLDS[r.turned].turned || '')} <b>The roads beyond ${esc(HOLDS[r.turned].name)} are open.</b></p>` : ''}${r.notes.map(n => `<p>${esc(n)}</p>`).join('')}${r.concords.map(k => `<p class="gold"><b>Concord discovered: ${esc(CONCORDS[k].name)}.</b> ${esc(CONCORDS[k].text)}</p>`).join('')}
     ${r.cards.length ? `<h3>A new Vestige</h3><div class="cards big">${r.cards.map(c => `<div>${cardHTML(c, { el: 'button', attrs: `data-do="inspect:${c}"` })}<div class="nm">${esc(CARD[c].name)}</div></div>`).join('')}</div>` : ''}
     <div id="spoil">${r.spoils.length ? `<h3>Choose one to keep</h3><p class="dim">${esc(PEOPLE[m.npc].name)} slides their hand across the table.</p><div class="cards">${r.spoils.map(c => `<div>${cardHTML(c, { el: 'button', attrs: `data-do="spoil:${c}"` })}<div class="nm">${esc(CARD[c].name)}</div></div>`).join('')}</div>` : ''}</div>
     <div id="turnp"></div><div class="row" style="margin-top:18px"><button class="btn" data-do="resultDone" ${r.spoils.length ? 'disabled id="rd"' : ''}>Continue</button>${again ? `<button class="btn alt" data-do="again" ${r.spoils.length ? 'disabled id="ra"' : ''}>Play again</button>` : ''}<button class="btn alt" data-do="turning">Where did it turn?</button></div>`, { hold: true, label: 'Result' });
@@ -78,11 +79,20 @@ on({ async end(w) { closeSheet(); const c = P.chooseEnding(G.S, w); save(); awai
 export async function talk(npc, opts = {}) {
   const S = G.S, L = PEOPLE[npc], first = !S.met.includes(npc);
   if (first) { S.met.push(npc); save(); }
-  await scene([[npc, first ? L.intro : L.again]]);
+  const mem = first ? '' : recall(npc); await scene([[npc, first ? L.intro : L.again], ...(mem ? [[npc, mem]] : [])]);
   if (opts.direct) return challenge(npc);
+  if (L.keeper && !P.keeperReady(S, P.holdOf(npc))) { const need = P.KNOWN - P.beatenIn(S, P.holdOf(npc)); return scene([[npc, `Not yet. I sit down with people this place already knows. Win against ${need} more of ours, and come back.`]]); }
   const won = S.beat[npc] || 0, lost = S.lostTo[npc] || 0, h = P.holdOf(npc), H = HOLDS[h], shop = H?.shop?.keeper === npc, feat = H?.feat?.vs === npc && won, g = H?.gauntlet && npc === 'sable' && won;
   sheet(`<div class="row" style="flex-wrap:nowrap;align-items:start"><img src="${asset('people', faceOf(npc))}" alt="" style="width:110px;border-radius:6px"><div><h2>${esc(L.name)}</h2><p class="dim">${esc(L.title)}. ${levelText(L.level)} player.</p>${won + lost ? `<p>You have won ${won} and lost ${lost}.</p>` : ''}</div></div>
     <div class="list" style="margin-top:12px"><button class="btn hot" data-do="challenge:${npc}">Play a match</button>${feat ? `<button class="btn" data-do="feat:${h}">Attempt the feat: ${esc(H.feat.name)}${S.feats.includes(h) ? ' (done)' : ''}</button>` : ''}${g ? `<button class="btn" data-do="gauntlet:${h}">${esc(H.gauntlet.name)}${S.gauntlets.includes(H.gauntlet.id) ? ' (cleared)' : ''}</button>` : ''}${shop ? `<button class="btn" data-do="shop:${h}">See what is for sale</button>` : ''}${L.gossip ? `<button class="btn alt" data-do="gossip:${npc}">Ask for news</button>` : ''}${L.keeper && S.turned.includes(h) ? `<button class="btn alt" data-do="testimony:${h}">Hear their testimony</button>` : ''}<button class="btn alt" data-do="close">Take your leave</button></div>`, { label: L.name });
+}
+/** People remember: what you play, who is ahead, how the last game went. Built from the record, never invented. */
+export function recall(npc) {
+  const S = G.S, won = S.beat[npc] || 0, lost = S.lostTo[npc] || 0, L = PEOPLE[npc]; if (!(won + lost) || L.style === undefined || npc === 'tacet' || npc === 'dealer') return '';
+  const fav = P.favourite(S, npc), last = S.history.find(h => h.vs === npc), c = fav && CARD[fav].name, k = (won + lost + npc.length) % 3;
+  if (last && Math.abs(last.score[0] - last.score[1]) <= 1 && k === 0) return last.won === 0 ? 'I went over that last one in my head. One card. It was one card in it.' : 'You nearly had me last time. One card in it.';
+  if (c && k === 1) return `You brought ${c} again last time, didn’t you? I’ve been thinking about what to do about ${c}.`;
+  return won > lost + 1 ? `That’s ${won} to you now, by my count.` : lost > won + 1 ? `${lost} to me so far. You keep coming back, though. I like that.` : won === lost ? 'Level between us. That won’t do.' : won > lost ? 'You’re ahead of me. Enjoy it.' : 'I’m ahead of you, just.';
 }
 export function challenge(npc) { ask(() => { const L = PEOPLE[npc], h = P.holdOf(npc) || 'unwritten', H = HOLDS[h]; return { title: L.name, npc, rules: (L.keeper && H.keeperRules) || H.rules, board: H.board, level: L.level, start: () => begin(Object.assign(P.storyMatch(G.S, npc), { again: () => challenge(npc) })) }; }); }
 export function feat(h) { const F = HOLDS[h].feat; ask(() => ({ title: F.name, npc: F.vs, rules: HOLDS[h].keeperRules || HOLDS[h].rules, board: HOLDS[h].board, level: F.level, note: `<br><b class="gold">${esc(F.text)}</b>`, problems: P.condProblems(F.cond, activeHand()), start: () => begin(Object.assign(P.storyMatch(G.S, F.vs, { kind: 'feat', level: F.level }), { again: () => feat(h) })) })); }

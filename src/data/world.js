@@ -1,6 +1,7 @@
 // The Ninefold. The map is itself a 3x3 board; each Hold sits in the cell given by `cell`.
 // `number` is each Hold's count. Opposite Holds always make ten, and the missing centre is the only
 // number that makes ten with itself. That is the main mystery; testimonies each give up one number.
+import { PLAYERS } from './folk.js';
 const TEN = { converge: true }, CH = { converge: true, chain: true, concord: true };
 export const START_HAND = ['wickmoth', 'tollgull', 'mosshog', 'kitefox', 'toad'];
 export const START_CARDS = [...START_HAND, 'crab', 'mask'];
@@ -146,6 +147,7 @@ export const HOLDS = {
   unwritten: { name: 'The Unwritten', cell: 4, number: 5, faction: 'none', people: [], keeper: null, near: [],
     blurb: 'The middle of the map. The paper goes quiet here.', rules: { ...CH, abilities: true, resonance: true, kinship: true, vow: true }, board: ground({ 4: 'lumen', 0: 'tide', 2: 'gale', 6: 'lumen', 8: 'umbra' }) },
 };
+for (const [id, p] of Object.entries(PLAYERS)) { PEOPLE[id] = p; if (p.hold !== 'unwritten') HOLDS[p.hold].people.push(id); }
 export const HOLD_ORDER = ['hollowmere', 'cairn', 'skarnspire', 'rootholm', 'unwritten', 'cindermarch', 'lanternquay', 'ossuary', 'gloamgate'];
 
 /** Story scenes: [speaker or null, line]. */

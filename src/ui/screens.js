@@ -11,7 +11,7 @@ import * as P from '../game/progress.js';
 import { fresh, exportCode, importCode } from '../game/save.js';
 
 export const app = () => $('#app');
-const TABS = [['home', 'World'], ['cards', 'Collection'], ['hands', 'Hands'], ['halls', 'Halls'], ['codex', 'Codex'], ['settings', 'Settings']];
+const TABS = [['world', 'World'], ['journal', 'Journal'], ['map', 'Map'], ['cards', 'Cards'], ['hands', 'Hands'], ['halls', 'Halls'], ['codex', 'Codex'], ['settings', 'Settings']];
 export const bar = at => `<nav class="bar" aria-label="Main">${TABS.map(([k, n]) => `<button data-do="go:${k}" class="${k === at ? 'on' : ''}" ${k === at ? 'aria-current="page"' : ''}>${n}</button>`).join('')}<span class="purse">${G.S.shards}<i style="font-style:normal"> shards</i></span></nav>`;
 const page = (at, html, hero = '') => { app().innerHTML = `<div class="screen">${bar(at)}${hero}<div class="wrap">${html}</div></div>`; };
 const F = { faction: '', element: '', rarity: '', show: 'all', sort: 'set' };
@@ -19,11 +19,7 @@ const F = { faction: '', element: '', rarity: '', show: 'all', sort: 'set' };
 const SCREENS = {
   title() {
     const S = G.S, has = S.scenes.includes('opening'); snd.music('title');
-    app().innerHTML = `<div class="screen title" style="background-image:linear-gradient(#160b1c00 45%,#160b1ce6 88%),url(${asset('places', 'title')})"><div class="in"><h1>The Grand Convergence</h1><p class="lead">Eight Holds. One blank square. Five cards in your hand.</p>${S.live ? '<button class="btn hot" data-do="resume">Return to your match</button>' : ''}<button class="btn ${S.live ? '' : 'hot'}" data-do="${has ? 'go:home' : 'newGame'}">${has ? 'Continue' : 'Begin'}</button><button class="btn alt" data-do="go:halls">The Halls</button><button class="btn alt" data-do="go:settings">Settings</button></div></div>`;
-  },
-  home() {
-    const S = G.S; snd.music('title');
-    page('home', `<h1>The Ninefold</h1><p class="dim">${S.turned.length < 8 ? `${S.turned.length} of 8 Holds have turned. Beat a Keeper to turn a Hold and open the ones beside it.` : S.ending ? 'The board is complete.' : 'All eight have turned. Something in the middle has edges now.'}</p><div class="map">${HOLD_ORDER.map(id => { const H = HOLDS[id], open = P.isOpen(S, id), mine = S.turned.includes(id); return `<button data-do="${open ? 'hold:' + id : 'farHold:' + id}" class="${mine ? 'mine' : ''} ${open ? '' : 'far'} ${id === 'unwritten' && !open ? 'blankcell' : ''}" style="${id === 'unwritten' && !open ? '' : `background-image:url(${asset('places', id)})`}"><span>${id === 'unwritten' && !open ? '&nbsp;' : esc(H.name)}</span>${mine && id !== 'unwritten' ? `<i aria-label="counts ${H.number}">${H.number}</i>` : ''}</button>`; }).join('')}</div>`);
+    app().innerHTML = `<div class="screen title" style="background-image:linear-gradient(#160b1c00 45%,#160b1ce6 88%),url(${asset('places', 'title')})"><div class="in"><h1>The Grand Convergence</h1><p class="lead">Eight Holds. One blank square. Five cards in your hand.</p>${S.live ? '<button class="btn hot" data-do="resume">Return to your match</button>' : ''}<button class="btn ${S.live ? '' : 'hot'}" data-do="${has ? 'go:world' : 'newGame'}">${has ? 'Continue' : 'Begin'}</button><button class="btn alt" data-do="go:halls">The Halls</button><button class="btn alt" data-do="go:settings">Settings</button></div></div>`;
   },
   cards() {
     const S = G.S;
@@ -59,20 +55,13 @@ const SCREENS = {
 };
 export const motion = () => document.body.classList.toggle('still', !G.S.settings.motion);
 export const register = m => Object.assign(SCREENS, m);
-G.go = (s, a) => { endTable(); closeSheet(); G.onClose = null; G.at = s; if (!['match', 'title', 'settings', 'codex', 'cards', 'hands'].includes(s)) G.base = s; if (s === 'home' && !G.S.scenes.includes('opening')) return start(); SCREENS[s](a); G.refresh = () => { if (G.at === s && !$('.match')) { const y = $('.screen')?.scrollTop; SCREENS[s](a); if ($('.screen')) $('.screen').scrollTop = y; } }; };
-async function start() { G.S.scenes.push('opening'); save(); await scene(SCENES.opening); G.go('home'); }
-export function resume() { const m = G.S.live; if (!m) return G.go('home'); E.setBack(() => G.go(G.base || 'home')); if (m.resume === 'halls') return G.resumeHall(m); E.begin(m); }
+G.go = (s, a) => { endTable(); closeSheet(); G.onClose = null; G.at = s; if (s === 'world' && !G.S.scenes.includes('opening')) return start(); SCREENS[s](a); G.refresh = () => { if (G.at === s && !$('.match')) { const y = $('.screen')?.scrollTop; SCREENS[s](a); if ($('.screen')) $('.screen').scrollTop = y; } }; };
+async function start() { G.S.scenes.push('opening'); save(); await scene(SCENES.opening); G.go('world'); }
+export function resume() { const m = G.S.live; if (!m) return G.go('world'); E.setBack(() => G.go('world')); if (m.resume === 'halls') return G.resumeHall(m); E.begin(m); }
 
-export function holdPage(id) {
-  const S = G.S, H = HOLDS[id]; snd.music(id); if (!S.visited.includes(id)) { S.visited.push(id); save(); }
-  const mine = S.turned.includes(id), person = n => { const L = PEOPLE[n], ok = P.available(S, n); if (!ok && L.secret) return ''; return `<button class="item ${ok ? '' : 'shut'}" ${ok ? `data-do="talk:${n}"` : 'disabled'}><img src="${asset('people', faceOf(n))}" alt="" ${ok ? '' : 'style="filter:brightness(0)"'}><div class="grow"><h3>${ok ? esc(L.name) : 'Not here yet'}</h3><p class="dim">${ok ? `${esc(L.title)}. ${E.levelText(L.level)}.` : esc(P.needText(n))}</p></div>${S.beat[n] ? '<span class="tag done">Beaten</span>' : ''}</button>`; };
-  const people = id === 'unwritten' ? (S.gate ? ['redactor', ...(S.beat.redactor ? ['dealer'] : [])] : []) : H.people;
-  page('home', `<p>${esc(H.blurb)}${mine && H.turned ? ` <em>${esc(H.turned)}</em>` : ''}</p><div class="cols" style="margin-top:14px"><div><h2>People</h2><div class="list" style="margin-top:8px">${people.map(person).join('')}${id === 'unwritten' && !S.gate ? '<button class="item" data-do="gate"><div><h3>The door</h3><p>It wants a number.</p></div></button>' : ''}</div></div><div>${H.site ? `<h2>Look around</h2><button class="item" style="margin:8px 0 18px" data-do="site:${id}"><div class="grow"><h3>${esc(H.site.name)}</h3></div>${S.sites[H.site.id] ? '<span class="tag done">Settled</span>' : ''}</button>` : ''}${id === 'unwritten' ? '' : `<h2>The local game</h2>`}${E.rulesOf(id)}</div></div><p style="margin-top:20px"><button class="btn alt" data-do="go:home">Back to the map</button></p>`, `<div class="hero" style="background-image:url(${asset('places', id)})"><h1>${esc(H.name)}</h1></div>`);
-}
-register({ hold: holdPage });
 const setHand = f => { f(G.S.hands[G.S.active], G.S); save(); const y = $('.screen').scrollTop; SCREENS.hands(); $('.screen').scrollTop = y; };
 on({
-  go: s => G.go(s), resume, newGame: () => { E.setBack(() => G.go(G.base || 'home')); G.go('home'); }, hold: id => { E.setBack(() => G.go('hold', id)); G.go('hold', id); G.base = 'home'; }, farHold: id => toast(id === 'unwritten' ? 'The paper goes quiet here.' : `The road to ${HOLDS[id].name} opens when a Hold beside it turns.`), gate: () => E.gate(),
+  go: s => G.go(s), resume, newGame: () => { E.setBack(() => G.go('world')); G.go('world'); }, 
   codex: k => { G.codex = k; SCREENS.codex(); }, replay: i => { const r = G.S.history[i]; replayMatch(r, () => G.go('codex')); },
   useHand: i => setHand((h, S) => (S.active = +i)), newHand: () => setHand((h, S) => { S.hands.push({ name: `Hand ${S.hands.length + 1}`, cards: [] }); S.active = S.hands.length - 1; }), dropHand: () => setHand((h, S) => { S.hands.splice(S.active, 1); S.active = 0; }), clearHand: () => setHand(h => (h.cards = [])),
   handOut: id => setHand(h => (h.cards = h.cards.filter(c => c !== id))),

@@ -107,6 +107,7 @@ export function settle(s, m) {
     else if (!condMet(F.cond, d)) out.notes.push(`You won, but the feat asks for more: ${F.text}`);
   }
   if (m.kind === 'gauntlet' && won && m.step === 2) { const G = HOLDS[m.hold].gauntlet; if (!s.gauntlets.includes(G.id)) { s.gauntlets.push(G.id); if (grant(s, G.card)) out.cards.push(G.card); out.shards += 80; } out.notes.push(`${G.name} cleared`); }
+  if (m.kind === 'wild' && won && m.wild) { if (grant(s, m.wild)) out.cards.push(m.wild); }
   if (m.kind === 'survival') { if (won) s.survival = Math.max(s.survival, m.step + 1); }
   s.shards += out.shards;
   for (const id of mine) if (canEvolve(s, id) && !out.evolve.includes(id)) out.evolve.push(id);
@@ -160,3 +161,17 @@ export function whereFrom(id) {
   return out.slice(0, 3).join('. ') + (out.length ? '.' : 'One of your first cards.');
 }
 export { ACHIEVEMENTS, RARITIES, validateHand };
+
+/** Conditions shared by errands, dialogue and world objects. */
+export const beatenIn = (s, h) => HOLDS[h].people.filter(p => s.beat[p] && !PEOPLE[p].keeper).length;
+export function met(s, n) {
+  if (!n) return true; const w = s.world;
+  return !(n.card && !s.owned.includes(n.card)) && !(n.flag && !w.flags[n.flag]) && !(n.not && w.flags[n.not]) && !(n.beat && !s.beat[n.beat]) && !(n.holds && s.turned.length < n.holds) && !(n.turned && !s.turned.includes(n.turned)) && !(n.beatIn && beatenIn(s, n.beatIn[0]) < n.beatIn[1]) && !(n.ending && s.ending !== n.ending) && !(n.quests && Object.values(w.quests).filter(q => q === 'done').length < n.quests) && !(n.clues && !n.clues.every(c => w.clues.includes(c)));
+}
+/** A Keeper sits down only with someone the region already knows. Older saves that turned the Hold are never locked out. */
+export const KNOWN = 3;
+export const keeperReady = (s, h) => s.turned.includes(h) || beatenIn(s, h) >= KNOWN;
+export function reward(s, g = {}) { const out = { shards: g.shards || 0, card: null }; if (g.card) { if (grant(s, g.card)) out.card = g.card; else out.shards += 40; } s.shards += out.shards; sweepAch(s); return out; }
+export function trade(s, t) { if (!s.owned.includes(t.give) || s.owned.includes(t.get) || s.owned.length <= 5) return false; s.owned = s.owned.filter(c => c !== t.give); for (const h of s.hands) h.cards = h.cards.filter(c => c !== t.give); grant(s, t.get); return true; }
+/** The last card this opponent has seen most often, for dialogue that remembers you. */
+export const favourite = (s, npc) => Object.entries(s.seen[npc] || {}).sort((a, b) => b[1] - a[1])[0]?.[0];
