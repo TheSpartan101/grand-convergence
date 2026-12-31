@@ -1,0 +1,120 @@
+// The Halls: every mode outside the adventure. Each builds an ordinary match for the same table and engine.
+import { G, $, $$, on, esc, asset, cardHTML, sheet, closeSheet, save, toast, faceOf } from './core.js';
+import { register, bar, app } from './screens.js';
+import * as E from './encounters.js';
+import { openMatch, endTable } from './match.js';
+import * as snd from './audio.js';
+import { CARD, CARDS } from '../data/cards.js';
+import { PEOPLE } from '../data/world.js';
+import { PUZZLES } from '../data/puzzles.js';
+import { RULES, TERRAIN, ELEMENTS, WEIGHT_LIMIT, RARITIES } from '../engine/constants.js';
+import { validateHand, handWeight, createMatch, play, isOver, winner, replay } from '../engine/rules.js';
+import { chooseMove, STYLES } from '../engine/ai.js';
+import { rng } from '../engine/rng.js';
+import * as P from '../game/progress.js';
+
+const EMPTY = { cells: Array(9).fill(null), walls: [] };
+const FULL = { converge: true, chain: true, abilities: true, resonance: true, kinship: true, concord: true };
+const page = html => { app().innerHTML = `<div class="screen">${bar('halls')}<div class="wrap">${html}</div></div>`; };
+const seed = () => (Date.now() % 1e9) | 0;
+export function randomHand(R, limit = WEIGHT_LIMIT, pool = CARDS) { for (;;) { const h = R.shuffle(pool).slice(0, 5).map(c => c.id), w = handWeight(h); if (w <= limit && w >= limit - 1) return h; } }
+const evens = R => { const b = { cells: Array(9).fill(null), walls: [] }; for (const i of R.shuffle([0, 1, 2, 3, 5, 6, 7, 8]).slice(0, 2)) b.cells[i] = R.pick(Object.keys(ELEMENTS)); return b; };
+const home = () => { E.setBack(() => G.go('halls')); G.go('halls'); };
+
+register({
+  halls() {
+    const S = G.S; snd.music('cup'); E.setBack(() => G.go('halls'));
+    const it = (d, n, t, tag = '') => `<button class="item" data-do="${d}"><div class="grow"><h3>${n}</h3><p class="dim">${t}</p></div>${tag ? `<span class="tag">${tag}</span>` : ''}</button>`;
+    page(`<h1>The Halls</h1><p class="dim">Matches with nothing riding on them but shards and pride.</p><div class="cols" style="margin-top:16px"><div class="list">${it('duelClassic', 'Classic', 'Higher wins, nothing else. The game as it was first dealt.')}${it('duelFull', 'Advanced', 'The Law of Ten, chains, abilities, resonance and kinship.')}${it('go:puzzles', 'Fine print', 'Positions with exactly one winning move.', `${S.puzzles.length} of ${PUZZLES.length}`)}${it('draft', 'Draft duel', 'Fifteen cards face up. Take turns choosing five each, then play.')}</div><div class="list">${it('survival', 'Survival', 'One hand, one life, harder every time.', `Best ${S.survival}`)}${it('cup', 'The Nine Lamps Cup', 'Eight players, three rounds.', S.cups ? `Won ${S.cups}` : '')}${it('go:custom', 'Your own table', 'Choose the rules, build the board, play a rival or a friend beside you.')}${it('go:letters', 'By letter', 'Play a friend anywhere by sending codes back and forth.')}</div></div>`);
+  },
+  puzzles() {
+    const S = G.S; E.setBack(() => G.go('puzzles'));
+    page(`<h1>Fine print</h1><p class="dim">It is your move. One placement wins against perfect play; every other loses. Each position has been checked by exhaustive search.</p><div class="cols" style="margin-top:16px;gap:10px">${PUZZLES.map((p, i) => `<button class="item" data-do="puzzle:${i}"><div class="grow"><h3>${esc(p.name)}</h3><p class="dim">${p.left} cells left. ${Object.keys(RULES).filter(k => p.cfg.rules[k]).map(k => RULES[k].name).join(', ')}.</p></div>${S.puzzles.includes(p.id) ? '<span class="tag done">Solved</span>' : ''}</button>`).join('')}</div><p><button class="btn alt" data-do="go:halls">Back to the Halls</button></p>`);
+  },
+  custom() {
+    const C = (G.custom ??= { rules: { converge: true, chain: true, abilities: true }, cells: Array(9).fill(null), walls: [], brush: 'ember', foe: 'ai', level: 3, style: 'balanced', theirs: 'random' });
+    const brushes = [...Object.keys(ELEMENTS), ...Object.keys(TERRAIN)];
+    page(`<h1>Your own table</h1><div class="cols" style="margin-top:14px"><div><h2>Rules</h2>${Object.entries(RULES).map(([k, r]) => `<label class="set"><span><b>${r.name}</b><br><span class="dim small">${r.text}</span></span><input type="checkbox" id="r-${k}" data-r="${k}" ${C.rules[k] ? 'checked' : ''}></label>`).join('')}</div><div><h2>Board</h2><p class="dim">Pick a ground, then tap cells. Tap again to clear.</p><div class="chips" style="margin:8px 0">${brushes.map(b => `<button class="${C.brush === b ? 'on' : ''}" data-do="brush:${b}">${ELEMENTS[b]?.name || TERRAIN[b].name}</button>`).join('')}</div><div class="edit">${C.cells.map((c, i) => `<button data-do="paint:${i}" aria-label="Cell ${i + 1}: ${c || 'plain'}">${c ? ELEMENTS[c]?.name || TERRAIN[c].name : ''}</button>`).join('')}</div><h2 style="margin-top:22px">Players</h2><label class="set">Against<select id="cfoe">${[['ai', 'A computer rival'], ['local', 'A friend at this screen']].map(([v, n]) => `<option value="${v}" ${C.foe === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>${C.foe === 'ai' ? `<label class="set">Strength<select id="clevel">${[1, 2, 3, 4, 5].map(v => `<option value="${v}" ${C.level === v ? 'selected' : ''}>${E.levelText(v)}</option>`).join('')}</select></label><label class="set">Temperament<select id="cstyle">${Object.keys(STYLES).map(v => `<option value="${v}" ${C.style === v ? 'selected' : ''}>${v[0].toUpperCase() + v.slice(1)}</option>`).join('')}</select></label>` : ''}<label class="set">Their hand<select id="ctheirs"><option value="random">Random and fair</option>${G.S.hands.map((h, i) => `<option value="${i}" ${C.theirs === String(i) ? 'selected' : ''} ${validateHand(h.cards).length ? 'disabled' : ''}>${esc(h.name)}</option>`).join('')}</select></label><p class="row" style="margin-top:16px"><button class="btn hot" data-do="playCustom">Deal</button><button class="btn alt" data-do="go:halls">Back to the Halls</button></p></div></div>`);
+    $$('[data-r]').forEach(e => (e.onchange = () => (C.rules[e.dataset.r] = e.checked)));
+    for (const [id, k, f] of [['cfoe', 'foe', String], ['clevel', 'level', Number], ['cstyle', 'style', String], ['ctheirs', 'theirs', String]]) if ($('#' + id)) $('#' + id).onchange = e => { C[k] = f(e.target.value); if (k === 'foe') keep(); };
+  },
+  letters() {
+    const L = Object.values((G.S.letters ??= {}));
+    page(`<h1>By letter</h1><p class="dim">There is no server and no matchmaking here. You make a code, send it any way you like, and your friend sends one back. Every code replays the whole match through the rules, so an illegal or altered move is refused.</p><div class="cols" style="margin-top:14px"><div><h2>Open a code</h2><textarea id="lcode" aria-label="Match code" placeholder="Paste the code your friend sent"></textarea><p class="row"><button class="btn" data-do="openLetter">Open</button></p></div><div><h2>Start a match</h2><p>You play your active hand, <b>${esc(G.S.hands[G.S.active].name)}</b>, with advanced rules. Your friend moves first.</p><p class="row"><button class="btn hot" data-do="newLetter">Make an invitation</button><button class="btn alt" data-do="go:halls">Back to the Halls</button></p></div></div>${L.length ? `<h2>In progress</h2><div class="list" style="margin-top:8px">${L.map(x => `<div class="item"><div class="grow"><b>Match ${esc(x.id)}</b> <span class="dim">${x.moves.length} cards played${x.done ? ', finished' : ''}</span></div><button class="btn alt sm" data-do="showLetter:${esc(x.id)}">Open</button><button class="btn alt sm" data-do="dropLetter:${esc(x.id)}">Remove</button></div>`).join('')}</div>` : ''}`);
+  },
+});
+const keep = () => { const y = $('.screen').scrollTop; G.go(G.at); $('.screen').scrollTop = y; };
+const duel = (rules, title, board) => { let level = Math.min(5, 1 + Math.floor(G.S.turned.length / 2)); E.ask(() => ({ title, rules, board: board || EMPTY, level, note: 'A fair random rival.', start: () => { const R = rng(seed()), b = board || (rules.resonance ? evens(R) : EMPTY); G.S.duels = (G.S.duels || 0) + 1; E.begin({ cfg: { hands: [E.activeHand().slice(), randomHand(R)], rules, board: b, first: G.S.duels % 2 }, moves: [], kind: 'duel', resume: 'halls', vsName: 'A stranger', vs: 'A stranger', ai: { level, style: R.pick(Object.keys(STYLES)) }, again: () => duel(rules, title, board) }); } })); };
+
+// --- Survival
+const TWISTS = [{ converge: true }, { converge: true, chain: true }, { converge: true, chain: true, abilities: true }, { ...FULL }, { ...FULL, storm: true }, { ...FULL, eclipse: true }, { ...FULL, veiled: true }, { ...FULL, dusk: true, storm: true }];
+function survive(step = 0) { const rules = TWISTS[Math.min(step, TWISTS.length - 1) === TWISTS.length - 1 ? step % 4 + 4 : step], level = Math.min(5, 1 + Math.floor(step / 2)); E.ask(() => ({ title: `Survival, round ${step + 1}`, rules, board: EMPTY, level, note: `Best so far: ${G.S.survival}.`, start: () => { const R = rng(seed()); E.begin({ cfg: { hands: [E.activeHand().slice(), randomHand(R, Math.min(WEIGHT_LIMIT, 6 + step))], rules, board: rules.resonance ? evens(R) : EMPTY, first: step % 2 }, moves: [], kind: 'survival', step, resume: 'halls', vsName: `Challenger ${step + 1}`, vs: `Survival round ${step + 1}`, ai: { level, style: R.pick(Object.keys(STYLES)) } }, survived); } })); }
+const survived = (r, m) => { if (r.won) { survive(m.step + 1); return stay(); } };
+/** Show the Halls behind a follow-up dialog, so closing it lands somewhere sensible. */
+function stay() { G.at = 'halls'; endTable(); page('<h1>The Halls</h1><p><button class="btn alt" data-do="go:halls">Back to the Halls</button></p>'); return true; }
+
+// --- Cup: the other matches are really played, by the same engine
+const FIELD = ['pim', 'tamsin', 'imre', 'bly', 'tacet', 'jonna', 'rook', 'sable', 'burr', 'nahla', 'loris', 'corvane', 'wren1', 'adaeze', 'osric', 'sorrel', 'isaura'];
+const CUP = { converge: true, chain: true, abilities: true, kinship: true };
+function simulate(a, b, sd) { const R = rng(sd); let s = createMatch({ hands: [PEOPLE[a].hands[0], PEOPLE[b].hands[0]], rules: CUP, first: sd % 2 }); while (!isOver(s)) { const L = PEOPLE[s.turn ? b : a]; s = play(s, chooseMove(s, { level: Math.min(3, L.level), style: L.style, seed: R.int(1e9), maxNodes: 6000 })); } return winner(s) === 0 ? a : b; }
+function cupScreen() {
+  const S = G.S; if (!S.cup) { const R = rng(seed()), strong = S.turned.length, pool = R.shuffle([...FIELD].sort((a, b) => PEOPLE[a].level - PEOPLE[b].level).slice(0, 8 + strong)); S.cup = { round: 0, field: ['you', ...pool.slice(0, 7)], log: [] }; save(); }
+  const C = S.cup, n = x => (x === 'you' ? 'You' : PEOPLE[x].name), foe = C.field[1], names = ['First round', 'Semi-final', 'Final'];
+  E.setBack(() => G.go('halls')); G.at = 'cup'; snd.music('cup');
+  page(`<h1>The Nine Lamps Cup</h1><p class="dim">${names[C.round]}. Winning lets the five cards in your hand wear the Nocturne finish.</p><div class="list" style="max-width:640px;margin:14px 0">${Array.from({ length: C.field.length / 2 }, (_, i) => [C.field[i * 2], C.field[i * 2 + 1]]).map(([a, b]) => `<div class="item">${[a, b].map(x => (x === 'you' ? '' : `<img src="${asset('people', faceOf(x))}" alt="" style="width:46px;height:46px">`)).join('')}<h3>${esc(n(a))} against ${esc(n(b))}</h3></div>`).join('')}</div>${C.log.map(l => `<p class="dim">${esc(l)}</p>`).join('')}<div class="row"><button class="btn hot" data-do="cupPlay">Play ${esc(PEOPLE[foe].name)}</button><button class="btn alt" data-do="go:halls">Back to the Halls</button></div>`);
+}
+register({ cup: cupScreen });
+function cupDone(r) {
+  const S = G.S, C = S.cup; if (!C) return; if (!r.won) { S.cup = null; toast('Out of the Cup. There is always another.'); return; }
+  const next = ['you']; for (let i = 2; i < C.field.length; i += 2) { const w = simulate(C.field[i], C.field[i + 1], seed() + i), l = w === C.field[i] ? C.field[i + 1] : C.field[i]; next.push(w); C.log.unshift(`${PEOPLE[w].name} beat ${PEOPLE[l].name}.`); }
+  C.log = C.log.slice(0, 4); C.round++; C.field = next;
+  if (C.round > 2) { S.cups++; S.shards += 150; for (const c of G.result.m.cfg.hands[0]) (S.stats[c] ??= { p: 0, w: 0, c: 0, h: 0 }).cup = true; S.cup = null; P.sweepAch(S); save(); toast('You have won the Nine Lamps Cup. +150 shards'); return; }
+  save(); G.go('cup'); return true;
+}
+// --- Draft: a shared face-up pool, alternating picks
+function draftScreen() {
+  const D = G.draft; E.setBack(() => G.go('halls')); G.at = 'draft';
+  page(`<h1>Draft duel</h1><p>${D.mine.length < 5 ? 'Choose a card. Your rival answers from what is left.' : 'Both hands are full.'} <span class="dim">Weight does not matter here; both of you see everything.</span></p><div class="cols" style="margin:12px 0"><div><h3>Yours</h3><div class="five">${[0, 1, 2, 3, 4].map(i => (D.mine[i] ? cardHTML(D.mine[i], { owner: 0 }) : '<div class="empty"></div>')).join('')}</div></div><div><h3>Theirs</h3><div class="five">${[0, 1, 2, 3, 4].map(i => (D.theirs[i] ? cardHTML(D.theirs[i], { owner: 1 }) : '<div class="empty"></div>')).join('')}</div></div></div>${D.mine.length < 5 ? `<div class="cards">${D.pool.map(c => `<div>${cardHTML(c, { el: 'button', attrs: `data-do="draftPick:${c}"`, plain: true })}<div class="nm">${esc(CARD[c].name)}</div></div>`).join('')}</div>` : '<button class="btn hot" data-do="draftGo">Deal</button>'}`);
+}
+register({ draft: draftScreen });
+const worth = (c, have) => { const v = CARD[c].values; return v.reduce((a, b) => a + b, 0) + (CARD[c].ability ? 2 : 0) + Math.max(v[1] + v[2], v[2] + v[3], v[0] + v[1], v[0] + v[3]) * 0.35 + have.filter(h => CARD[h].faction === CARD[c].faction).length * 0.7; };
+// --- Puzzles
+function openPuzzle(i) {
+  const p = PUZZLES[i]; openMatch({ cfg: p.cfg, moves: p.moves.map(m => ({ ...m })), kind: 'puzzle', vsName: p.name, sub: 'You to move and win', prompt: 'Find the one move that wins.', ai: { level: 5, style: 'planner', maxNodes: 4e6 }, seed: 5 }, (m, how) => {
+    if (how === 'left') return G.go('puzzles'); const won = winner(replay(m.cfg, m.moves)) === 0, first = m.moves[p.moves.length], right = first.card === p.key.card && first.cell === p.key.cell, S = G.S; let sh = 0;
+    if (won && !S.puzzles.includes(p.id)) { S.puzzles.push(p.id); sh = 25; S.shards += sh; P.sweepAch(S); save(); }
+    sheet(`<h1>${won ? 'Solved' : 'Not this time'}</h1><p>${won ? `${sh ? '<span class="gold">+25 shards.</span> ' : ''}That was the only winning move on the table.` : right ? 'Your first move was the right one. The win slipped away afterwards.' : 'That first move cannot win against best play.'}</p><div class="row"><button class="btn" data-do="puzzle:${i}">${won ? 'Play it again' : 'Try again'}</button>${PUZZLES[i + 1] ? `<button class="btn ${won ? 'hot' : 'alt'}" data-do="puzzle:${i + 1}">Next puzzle</button>` : ''}<button class="btn alt" data-do="go:puzzles">All puzzles</button></div>`, { hold: true, label: 'Puzzle result' });
+  }); snd.music('unwritten');
+}
+// --- Letters
+const enc = o => 'GCL1.' + btoa(JSON.stringify(o)), dec = t => { t = t.trim(); if (!t.startsWith('GCL1.')) throw new Error('A match code starts with GCL1.'); try { return JSON.parse(atob(t.slice(5))); } catch { throw new Error('That code is damaged or incomplete.'); } };
+export { enc, dec };
+function letterView(x) { const flip = x.me === 1, cfg = flip ? { ...x.cfg, hands: [x.cfg.hands[1], x.cfg.hands[0]], first: 1 - x.cfg.first } : x.cfg; openMatch({ cfg, moves: x.moves.map(m => ({ ...m })), kind: 'letter', vsName: 'Your friend', sub: `By letter, match ${x.id}` }, (m, how) => { x.moves = m.moves.map(q => ({ card: q.card, cell: q.cell })); if (how === 'left') { save(); return G.go('letters'); } const w = how === 'over' ? winner(replay(m.cfg, m.moves)) : null; if (how === 'over') x.done = true; save(); letterCode(x, w === null ? 'Your move is made. Send this code to your friend.' : w === 0 ? 'You win. Send this last code so they can see how it ended.' : 'They win this one. Send this code if they have not seen the end.'); }); }
+function letterCode(x, text) { const c = enc({ id: x.id, cfg: x.cfg, moves: x.moves }); sheet(`<h2>Match ${esc(x.id)}</h2><p>${text}</p><textarea id="lout" readonly aria-label="Code to send">${c}</textarea><p class="row"><button class="btn" data-do="copyLetter">Copy code</button><button class="btn alt" data-do="go:letters">Done</button></p>`, { hold: true, label: 'Match code' }); }
+const LR = { converge: true, chain: true, abilities: true, kinship: true };
+
+on({
+  duelClassic: () => duel({}, 'Classic', EMPTY), duelFull: () => duel(FULL, 'Advanced'), survival: () => survive(0), cup: () => G.go('cup'),
+  cupPlay() { const foe = G.S.cup.field[1]; E.ask(() => ({ title: PEOPLE[foe].name, npc: foe, rules: CUP, board: EMPTY, level: PEOPLE[foe].level, start: () => { const m = P.storyMatch(G.S, foe, { kind: 'cup', rules: CUP, board: EMPTY, level: Math.min(5, PEOPLE[foe].level + (G.S.cup.round > 1 ? 1 : 0)) }); m.resume = 'halls'; E.begin(m, cupDone); } })); },
+  draft() { const R = rng(seed()); G.draft = { pool: R.shuffle(CARDS.filter(c => RARITIES[c.rarity].weight < 4)).slice(0, 15).map(c => c.id), mine: [], theirs: [], R }; G.go('draft'); },
+  draftPick(c) { const D = G.draft; if (D.mine.length >= 5 || !D.pool.includes(c)) return; D.mine.push(c); D.pool = D.pool.filter(x => x !== c); const t = D.pool.map(x => [worth(x, D.theirs) + D.R() * 1.5, x]).sort((a, b) => b[0] - a[0])[0][1]; D.theirs.push(t); D.pool = D.pool.filter(x => x !== t); G.go('draft'); },
+  draftGo() { const D = G.draft; E.begin({ cfg: { hands: [D.mine, D.theirs], rules: FULL, board: evens(D.R), first: 1 }, moves: [], kind: 'draft', resume: 'halls', vsName: 'The other drafter', vs: 'Draft duel', ai: { level: Math.min(5, 2 + Math.floor(G.S.turned.length / 3)), style: 'balanced' } }); },
+  puzzle: i => { closeSheet(); openPuzzle(+i); }, brush: b => { G.custom.brush = b; keep(); }, paint: i => { const C = G.custom; C.cells[i] = C.cells[i] === C.brush ? null : C.brush; keep(); },
+  playCustom() {
+    const C = G.custom, hand = E.activeHand(), bad = E.handProblem(), R = rng(seed()); if (bad) return toast(bad); if (C.cells.filter(c => c === 'void').length > 5) return toast('Leave at least four cells open.');
+    const theirs = C.theirs === 'random' ? randomHand(R) : G.S.hands[+C.theirs]?.cards.slice() || randomHand(R), board = { cells: C.cells.slice(), walls: [] }, m = { cfg: { hands: [hand.slice(), theirs], rules: { ...C.rules }, board, first: R.int(2) }, moves: [], kind: C.foe === 'local' ? 'local' : 'duel', resume: 'halls', vsName: C.foe === 'local' ? 'Player two' : 'Your rival', vs: 'Your own table', ai: { level: C.level, style: C.style } };
+    E.setBack(() => G.go('custom')); if (C.foe === 'local') openMatch(m, (mm, how) => { if (how !== 'over') return G.go('custom'); const r = P.settle(G.S, mm); save(); sheet(`<h1>${r.draw ? 'A level board' : `Player ${r.won ? 'one' : 'two'} wins`}</h1><p style="font-size:22px"><b>${r.score[0]} to ${r.score[1]}</b></p><div class="row"><button class="btn hot" data-do="playCustom">Play again</button><button class="btn alt" data-do="go:custom">Change the table</button></div>`, { hold: true, label: 'Result' }); }); else E.begin(m);
+  },
+  newLetter() { const bad = E.handProblem(); if (bad) return toast(bad); const id = Math.random().toString(36).slice(2, 7), x = { id, me: 0, cfg: { hands: [E.activeHand().slice(), null], rules: LR, board: EMPTY, first: 1 }, moves: [] }; G.S.letters[id] = x; save(); letterCode(x, 'Send this invitation to your friend. They open it in The Halls, By letter.'); },
+  openLetter() {
+    try {
+      const d = dec($('#lcode').value), S = G.S; let x = S.letters[d.id]; if (typeof d.id !== 'string' || !/^[a-z0-9]{1,8}$/.test(d.id) || !d.cfg?.hands || !Array.isArray(d.moves)) throw new Error('That code is damaged or incomplete.');
+      if (!x) { if (d.cfg.hands[1]) throw new Error('This match belongs to two other players.'); const bad = E.handProblem(); if (bad) throw new Error(bad); if (validateHand(d.cfg.hands[0]).length) throw new Error('The hand in that invitation is not legal.'); x = { id: d.id, me: 1, cfg: { hands: [d.cfg.hands[0], E.activeHand().slice()], rules: LR, board: EMPTY, first: 1 }, moves: [] }; }
+      else { if (!d.cfg.hands[1]) throw new Error('You are already in this match. Open it from the list.'); if (validateHand(d.cfg.hands[1]).length || JSON.stringify(d.cfg.hands[x.me]) !== JSON.stringify(x.cfg.hands[x.me]) || (x.cfg.hands[1] && JSON.stringify(x.cfg.hands) !== JSON.stringify(d.cfg.hands))) throw new Error('The hands in that code do not match this game.'); if (JSON.stringify(d.moves.slice(0, x.moves.length)) !== JSON.stringify(x.moves)) throw new Error('That code rewrites moves already played, so it was refused.'); if (d.moves.length > x.moves.length + 1) throw new Error('That code contains more than one new move.'); x.cfg = { ...x.cfg, hands: d.cfg.hands }; replay(x.cfg, d.moves); x.moves = d.moves.map(m => ({ card: m.card, cell: m.cell })); }
+      S.letters[d.id] = x; save(); letterView(x);
+    } catch (e) { toast(e.message.startsWith('Illegal') ? 'That code contains an illegal move, so it was refused.' : e.message); }
+  },
+  showLetter(id) { const x = G.S.letters[id]; if (!x) return; if (!x.cfg.hands[1]) return letterCode(x, 'Still waiting for your friend’s first move. This is the invitation.'); const s = replay(x.cfg, x.moves); if (isOver(s) || s.turn !== x.me) return letterCode(x, isOver(s) ? 'This match is finished.' : 'It is your friend’s turn. Send this code if you have not yet.'); letterView(x); },
+  dropLetter(id) { delete G.S.letters[id]; save(); keep(); }, async copyLetter() { try { await navigator.clipboard.writeText($('#lout').value); toast('Code copied'); } catch { $('#lout').select(); toast('Select and copy the code above'); } },
+});
+G.resumeHall = m => { const after = { survival: survived, cup: cupDone }[m.kind]; home(); E.begin(m, after); };

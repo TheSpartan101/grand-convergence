@@ -1,0 +1,21 @@
+// Runs opponents and analysis in a worker so the table stays smooth; falls back to the main thread.
+import { chooseMove, solve } from '../engine/ai.js';
+import { createMatch, play } from '../engine/rules.js';
+import { CARD } from '../data/cards.js';
+const revive = s => ({ ...s, walls: new Set(s.walls), cells: s.cells.map(c => c && { ...c, def: CARD[c.id] }) });
+export const pack = s => ({ ...s, walls: [...s.walls], cells: s.cells.map(c => c && { ...c, def: undefined }) });
+/** Find the player's last placement that gave away a won position. Exact for the last `depth` cells. */
+export function turningPoint(cfg, moves, depth = 6) {
+  let s = createMatch(cfg); const pts = []; for (const m of moves) { pts.push(s); s = play(s, m); } pts.push(s);
+  for (let k = moves.length - 1; k >= 0; k--) {
+    const st = pts[k]; if (st.turn !== 0 || st.open - st.placed > depth) continue;
+    const best = solve(st, 1.5e6); if (!best) return null;
+    if (best.v > 0) return { index: k, played: moves[k], better: { card: best.card, cell: best.cell }, state: pack(st) };
+  }
+  return { none: true };
+}
+export function handle({ id, kind, args }) {
+  if (kind === 'move') { const m = chooseMove(revive(args.state), args.opts); return { id, out: { card: m.card, cell: m.cell } }; }
+  if (kind === 'solve') { const m = solve(revive(args.state)); return { id, out: m }; }
+  if (kind === 'turning') return { id, out: turningPoint(args.cfg, args.moves) };
+}

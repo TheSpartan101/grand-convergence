@@ -1,0 +1,120 @@
+// The table. Holds no rules of its own: every change on screen comes from the engine's event log.
+import { G, $, $$, on, esc, asset, cardHTML, backHTML, wait, sheet, closeSheet, save, inspect, rulesHTML, faceOf } from './core.js';
+import { createMatch, play, isLegal, isOver, winner, score, sideValues, view } from '../engine/table.js';
+import { CARD, CONCORDS } from '../data/cards.js';
+import { PEOPLE } from '../data/world.js';
+import { RULES, TERRAIN, ELEMENTS } from '../engine/constants.js';
+import { glyph, ELEMENT } from './glyphs.js';
+import { askMove } from './think.js';
+import * as snd from './audio.js';
+
+let M = null; // { m, st, shown, sel, busy, done, token }
+const foeName = m => m.vsName || PEOPLE[m.npc]?.name || (m.kind === 'local' ? 'Player two' : 'Rival');
+const myName = m => (m.kind === 'local' ? 'Player one' : 'You');
+
+/** Start or resume a match. `m.moves` may already hold moves. onEnd(m) fires once when it finishes. */
+export function openMatch(m, onEnd) {
+  const token = {}; let st = createMatch(m.cfg); for (const mv of m.moves) st = play(st, mv);
+  M = { m, st, sel: null, busy: false, token, onEnd, peek: null };
+  const hot = m.kind === 'local' || m.kind === 'letter';
+  $('#app').innerHTML = `<div class="match bgd" style="background-image:url(${asset('places', m.hold || 'title')})">
+    <div class="side z">${m.npc ? `<img src="${asset('people', faceOf(m.npc))}" alt="">` : ''}<div class="grow"><div class="who">${esc(foeName(m))}</div><div class="sub">${esc(m.sub || Object.keys(RULES).filter(k => m.cfg.rules[k]).map(k => RULES[k].name).join(', ') || 'Classic rules')}</div></div><span class="sc a" id="sa2">5</span><span class="vs dim">to</span><span class="sc z" id="sz">5</span><button class="btn alt sm" data-do="rules">Rules</button><button class="btn alt sm" data-do="leave">Leave</button></div>
+    <div class="hand theirs" id="hz"></div><div class="board" id="bd"></div><div class="hand mine" id="hm"></div>
+    <div class="side a"><span class="grow say" id="s2" style="background:none;padding:0;text-align:left" role="status"></span><span class="sc a" id="sa">5</span></div><div class="say" id="sy" role="status"></div></div>`;
+  if (matchMedia('(max-width:899px)').matches) $('#sy').remove(); else $('#s2').id = '';
+  M.sy = $('#sy') || $('#s2'); M.hot = hot; snd.music('match'); draw(); proceed();
+}
+export const inMatch = () => !!M; G.table = () => M; // G.table lets the end-to-end tests read the position
+export function endTable() { M = null; }
+const bottom = () => (M.m.kind === 'local' ? M.st.turn : 0);
+function say(t) { if (M?.sy) M.sy.innerHTML = t; }
+const nm = id => `<b>${esc(CARD[id].name)}</b>`;
+
+function cellHTML(i) {
+  const c = M.st.cells[i], g = M.st.ground[i], el = ELEMENTS[g];
+  const chip = c && g ? `<span class="chip el ${g}" title="${el?.name || TERRAIN[g].name}">${el ? glyph(ELEMENT, g) : g === 'ice' ? '❄' : '▲'}</span>` : '';
+  const can = !c && g !== 'void' && M.sel !== null && !M.busy;
+  return `<button class="cell ${i === 4 ? 'heart' : ''} ${TERRAIN[g] ? g : ''} ${can ? 'can' : ''}" data-cell="${i}" data-do="cell:${i}" data-quiet="1" aria-label="${c ? '' : `Empty cell ${i + 1}${i === 4 ? ', the heart' : ''}${g ? ', ' + (el?.name || TERRAIN[g].name) : ''}`}">${c ? cardHTML(c.id, { owner: c.owner, vals: sideValues(M.st, i), spent: c.def.ability === 'bulwark' && !c.shield, silent: c.silent }) : g ? (el ? `<span class="g el ${g}">${glyph(ELEMENT, g)}</span><span class="gt">${el.name}</span>` : `<span class="gt">${TERRAIN[g].name}</span>`) : ''}${chip}</button>`;
+}
+function draw() {
+  const { st, m } = M, b = bottom(), shown = view(st, m.kind === 'local' ? b : 0), my = m.kind === 'local' ? st.hands[b] : st.hands[0], th = m.kind === 'local' ? shown.hands[1 - b] : shown.hands[1];
+  $('#bd').innerHTML = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(cellHTML).join('') + (m.cfg.board?.walls || []).map(([a, c]) => { const v = c - a === 3, r = (a / 3) | 0, k = a % 3; return `<span class="wall" style="${v ? `left:calc(8px + ${k}*(var(--c) + 6px) + 6%);width:calc(var(--c) - 8%);top:calc(8px + ${r + 1}*(var(--c)*1.2 + 6px) - 9px);height:12px` : `top:calc(8px + ${r}*(var(--c)*1.2 + 6px) + 5%);height:calc(var(--c)*1.2 - 10%);left:calc(8px + ${k + 1}*(var(--c) + 6px) - 9px);width:12px`}"></span>`; }).join('');
+  const slot = (id, o, mine) => `<div class="slot ${mine && M.sel === id ? 'sel' : ''}">${id ? cardHTML(id, { owner: o, el: 'button', attrs: mine ? `data-do="pick:${id}" data-quiet="1"` : `data-do="inspectAny:${id}"` }) : backHTML()}</div>`;
+  $('#hm').innerHTML = my.map(id => slot(id, b, true)).join(''); $('#hm').classList.toggle('wait', !myTurn());
+  $('#hz').innerHTML = th.map(id => slot(id, 1 - b, false)).join('');
+  const sc = score(st); for (const q of ['#sa', '#sa2']) if ($(q)) $(q).textContent = sc[b]; $('#sz').textContent = sc[1 - b];
+}
+const myTurn = () => M && !M.busy && !isOver(M.st) && (M.m.kind === 'local' || M.st.turn === 0);
+async function proceed() {
+  const k = M.token; if (M.m.kind === 'replay') { M.busy = true; return draw(); }
+  if (isOver(M.st)) return finish();
+  if (M.m.kind === 'letter' && M.st.turn !== 0) { M.onEnd?.(M.m, 'sent'); return; }
+  if (M.m.kind === 'local' || M.st.turn === 0) { M.busy = false; draw(); say(M.m.kind === 'local' ? `<b>${M.st.turn ? 'Player two' : 'Player one'}</b>, choose a card.` : M.m.prompt || (M.m.moves.length ? 'Your turn. Choose a card.' : 'You open. Choose a card.')); return; }
+  M.busy = true; draw(); say(`${esc(foeName(M.m))} is thinking.`);
+  const [mv] = await Promise.all([askMove(M.st, { ...M.m.ai, seed: M.m.moves.length * 31 + (M.m.seed || Date.now() % 9973) }), wait(620)]);
+  if (M?.token !== k) return; await commit(mv);
+}
+async function commit(mv) {
+  const k = M.token, before = M.st, log = [], who = before.turn; const after = play(before, mv, log);
+  M.busy = true; M.sel = null; M.peek = null; M.m.moves.push({ card: mv.card, cell: mv.cell });
+  if (!['puzzle', 'letter', 'replay'].includes(M.m.kind)) { G.S.live = { ...M.m, onEnd: undefined }; save(); }
+  // Show the card arriving before its battle resolves.
+  const tmp = { ...before, cells: before.cells.slice(), hands: after.hands, ground: before.ground }; const mid = structuredClone({ v: CARD[mv.card].values });
+  tmp.cells[mv.cell] = { id: mv.card, def: CARD[mv.card], owner: who, from: who, v: mid.v, shield: CARD[mv.card].ability === 'bulwark' && !!before.rules.abilities, silent: false, age: 0, late: after.cells[mv.cell].late }; tmp.placed++;
+  M.st = tmp; draw(); snd.play('place'); $(`[data-cell="${mv.cell}"] .card`)?.classList.add('drop'); await wait(330);
+  let n = 0; const words = [];
+  for (const e of log) {
+    if (M?.token !== k) return; const c = M.st.cells[e.cell], el = () => $(`[data-cell="${e.cell}"]`);
+    if (e.t === 'capture') {
+      M.st.cells = M.st.cells.slice(); M.st.cells[e.cell] = { ...c, owner: e.to }; redo(e.cell, e.dir === 0 || e.dir === 2 ? 'flipv' : 'flip');
+      const why = e.how === 'ten' ? `${e.at} + ${e.df} = 10` : e.how === 'riposte' ? 'Riposte!' : `${e.at} ${before.rules.eclipse ? 'under' : 'beats'} ${e.df}`; badge(el(), (e.depth ? 'Chain: ' : '') + why, e.how === 'ten');
+      snd.play(e.how === 'ten' ? 'ten' : 'capture', n++); words.push(`${nm(c.id)} taken, ${why}${e.depth ? ' by chain' : ''}`); counts(); await wait(e.depth ? 620 : 470);
+    } else if (e.t === 'shield') { M.st.cells = M.st.cells.slice(); M.st.cells[e.cell] = { ...c, shield: false }; redo(e.cell, 'shake'); badge(el(), 'Bulwark holds'); snd.play('shield'); words.push(`${nm(c.id)} holds`); await wait(520); }
+    else if (e.t === 'silence') { M.st.cells = M.st.cells.slice(); M.st.cells[e.cell] = { ...c, silent: true }; redo(e.cell, 'pulse'); badge(el(), 'Silenced'); snd.play('hush'); await wait(380); }
+    else if (e.t === 'turn') { M.st.cells = M.st.cells.slice(); M.st.cells[e.cell] = { ...c, v: [c.v[3], c.v[0], c.v[1], c.v[2]] }; redo(e.cell, 'turnq'); badge(el(), 'Turned'); snd.play('hush'); await wait(460); }
+    else if (e.t === 'boost' || e.t === 'burn') { const d = e.t === 'burn' ? -1 : 1; M.st.cells = M.st.cells.slice(); M.st.cells[e.cell] = { ...c, v: c.v.map(x => Math.max(1, Math.min(9, x + d))) }; redo(e.cell, 'pulse'); badge(el(), e.t === 'burn' ? 'Burning, -1' : `${e.why} +1`); snd.play(e.t === 'burn' ? 'hush' : 'boost'); await wait(360); }
+    else if (e.t === 'attune') { M.st.ground = M.st.ground.slice(); M.st.ground[e.cell] = e.element; redo(e.cell, 'pulse'); badge(el(), 'Attuned'); snd.play('boost'); await wait(360); }
+    else if (e.t === 'concord') { M.st.cells = M.st.cells.map((x, i) => (x && (i === e.cell || i === e.by) ? { ...x, v: x.v.map(q => Math.min(9, q + 1)) } : x)); redo(e.cell, 'pulse'); redo(e.by, 'pulse'); badge(el(), 'Concord: ' + CONCORDS[e.key].name, true); snd.play('concord'); words.push(`<b>Concord: ${esc(CONCORDS[e.key].name)}</b>`); await wait(1150); }
+    else if (e.t === 'storm') { snd.play('storm'); M.st.cells = M.st.cells.map(x => x && { ...x, v: [x.v[3], x.v[0], x.v[1], x.v[2]] }); draw(); $$('#bd .card').forEach(x => x.classList.add('turnq')); say('<b>The Stormwheel turns.</b>'); await wait(640); }
+    else if (e.t === 'gap') { M.st.ground = M.st.ground.slice(); M.st.ground[e.at] = 'void'; draw(); badge($(`[data-cell="${e.at}"]`), 'Sealed'); snd.play('hush'); await wait(420); }
+  }
+  if (M?.token !== k) return; M.st = after; draw(); if (words.length) { say(words.join('. ') + '.'); await wait(260); } if (M?.token === k) proceed();
+}
+function redo(i, cls) { const e = $(`[data-cell="${i}"]`); if (!e) return; const t = document.createElement('div'); t.innerHTML = cellHTML(i); e.replaceWith(t.firstChild); $(`[data-cell="${i}"] .card`)?.classList.add(cls); }
+function counts() { const s = score(M.st), b = bottom(); for (const q of ['#sa', '#sa2']) if ($(q)) $(q).textContent = s[b]; $('#sz').textContent = s[1 - b]; }
+function badge(el, t, ten) { if (!el) return; const s = document.createElement('span'); s.className = 'why' + (ten ? ' ten' : ''); s.textContent = t; const r = el.getBoundingClientRect(), b = $('#bd').getBoundingClientRect(); s.style.left = r.left - b.left + r.width / 2 + 'px'; s.style.top = r.top - b.top + r.height / 2 + 'px'; $('#bd').append(s); setTimeout(() => s.remove(), 1100); }
+function finish() { const m = M.m, st = M.st; M.busy = true; draw(); const w = winner(st); if (score(st)[0] === 5) { $('[data-cell="4"] .card')?.classList.add('pulse'); $('[data-cell="4"]')?.classList.add(w === 0 ? 'win' : 'lose'); say('<b>Five-all.</b> The heart decides.'); } snd.play(m.kind === 'local' || w === 0 ? 'win' : 'lose'); const k = M.token, cb = M.onEnd; setTimeout(() => { if (M?.token === k) cb?.(m, 'over'); }, G.S.settings.motion ? 1100 : 300); }
+
+/** Preview: what would this placement do, straight from the engine. */
+function peek(i) {
+  clearPeek(); if (!myTurn() || M.sel === null || !isLegal(M.st, { card: M.sel, cell: i })) return; M.peek = i; const e = $(`[data-cell="${i}"]`), log = []; play(M.st, { card: M.sel, cell: i }, log); const me = M.st.turn;
+  if (!G.S.settings.hints) return;
+  e.insertAdjacentHTML('beforeend', cardHTML(M.sel, { owner: me, vals: undefined, cls: 'ghost' })); let g = 0, lost = false;
+  for (const ev of log) if (ev.t === 'capture') { if (ev.to === me) { g++; $(`[data-cell="${ev.cell}"]`)?.classList.add('win'); } else if (ev.cell === i) lost = true; }
+  e.classList.add(lost ? 'lose' : 'win'); const tens = log.filter(x => x.t === 'capture' && x.how === 'ten').length;
+  say(`${nm(M.sel)}: ${g ? `takes ${g}${tens ? ', by ten' : ''}` : 'takes nothing now'}${lost ? ', but is answered and lost' : ''}. ${matchMedia('(hover:none)').matches ? 'Tap again to place.' : ''}`);
+}
+function clearPeek() { if (M) M.peek = null; $$('.ghost').forEach(x => x.remove()); $$('.cell.win,.cell.lose').forEach(x => x.classList.remove('win', 'lose')); }
+document.addEventListener('pointerover', e => { if (!M || e.pointerType !== 'mouse') return; const c = e.target.closest?.('.cell'); if (c && M.sel !== null && M.peek !== +c.dataset.cell) peek(+c.dataset.cell); });
+document.addEventListener('keydown', e => { if (!M || $('.ov') || $('.scene') || !myTurn()) return; const h = M.st.hands[bottom()]; if (/^[1-5]$/.test(e.key) && h[e.key - 1]) { M.sel = h[e.key - 1]; snd.play('pick'); draw(); } });
+on({
+  pick(id) { if (!myTurn()) return; if (M.sel === id) return inspect(id); M.sel = id; snd.play('pick'); clearPeek(); draw(); say(`${nm(id)}. Choose a cell, or tap the card again to read it.`); },
+  cell(i, t, e) {
+    i = +i; if (M?.st.cells[i]) { G.seeAll = [M.st.cells[i].id]; return inspect(M.st.cells[i].id); }
+    if (!myTurn()) return; if (M.sel === null) return say('Choose a card first.'); if (!isLegal(M.st, { card: M.sel, cell: i })) return;
+    const touch = matchMedia('(hover:none)').matches && G.S.settings.hints && e.detail; if (touch && M.peek !== i) { snd.play('tap'); return peek(i); }
+    commit({ card: M.sel, cell: i });
+  },
+  inspectAny(id) { G.seeAll = [id]; inspect(id); },
+  rules() { sheet(`<h2>Rules at this table</h2>${rulesHTML(M.m.cfg.rules, M.m.cfg.board, RULES, TERRAIN)}`, { label: 'Rules' }); },
+  leave() { const free = ['puzzle', 'letter', 'replay', 'local'].includes(M.m.kind); if (free) { const cb = M.onEnd, m = M.m; M = null; return cb?.(m, 'left'); } sheet(`<h2>Leave this match?</h2><p>You can step away and come back to it from the title screen, or give it up, which counts as a loss.</p><div class="row"><button class="btn" data-do="close">Keep playing</button><button class="btn alt" data-do="stepaway">Step away</button><button class="btn hot" data-do="giveup">Give it up</button></div>`, { label: 'Leave match' }); },
+  stepaway() { closeSheet(); const cb = M.onEnd, m = M.m; M = null; cb?.(m, 'away'); },
+  giveup() { closeSheet(); const cb = M.onEnd, m = M.m; M = null; cb?.(m, 'forfeit'); },
+});
+/** Non-interactive playback of a recorded match. */
+export async function replayMatch(rec, back) {
+  const m = { cfg: rec.cfg, moves: [], kind: 'replay', npc: PEOPLE[rec.vs] ? rec.vs : null, vsName: PEOPLE[rec.vs] ? undefined : rec.vs || 'Rival', sub: 'Replay' };
+  openMatch({ ...m, cfg: rec.cfg }, () => back()); const k = M.token; say('Replay');
+  for (const mv of rec.moves) { await wait(700); if (M?.token !== k) return; await commit(mv); if (M?.token !== k) return; }
+  say('<b>End of replay.</b>');
+}

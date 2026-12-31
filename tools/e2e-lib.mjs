@@ -1,0 +1,33 @@
+// Shared browser-test helpers. The player here really clicks the page; only the choice of move comes from the engine.
+import pw from '/opt/node22/lib/node_modules/playwright/index.js';
+import { createMatch, play, isOver } from '../src/engine/rules.js';
+import { chooseMove } from '../src/engine/ai.js';
+export const URL_ = 'file://' + new URL('../dist/index.html', import.meta.url).pathname;
+export const launch = () => pw.chromium.launch();
+export async function open(browser, { w = 1280, h = 800, touch = false, save = null, scale = 1 } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, deviceScaleFactor: scale }), p = await ctx.newPage(); p.errors = [];
+  p.on('pageerror', e => p.errors.push(String(e.stack || e).slice(0, 600))); p.on('console', m => m.type() === 'error' && p.errors.push(m.text()));
+  if (save) await p.addInitScript(s => { if (!sessionStorage.seeded) { sessionStorage.seeded = 1; for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); } }, save);
+  await p.goto(URL_); await p.waitForSelector('.title'); await p.evaluate(() => { const s = __GC.S.settings; s.motion = false; s.speed = 2.5; document.documentElement.classList.add('still'); }); p.touch = touch; return p;
+}
+export const act = (p, sel, o = {}) => p.locator(sel).first()[p.touch ? 'tap' : 'click']({ timeout: 5000, ...o });
+export const talkThrough = async p => { for (let i = 0; i < 80; i++) { if (!(await p.locator('.scene').count())) { await p.waitForTimeout(40); if (!(await p.locator('.scene').count())) return; } await p.keyboard.press('Enter'); await p.waitForTimeout(8); } throw new Error('dialogue never ended'); };
+/** Choose a card and put it down, waiting for the page to register each tap. On touch the first tap previews. */
+export async function place(p, mv, n) {
+  await act(p, `#hm [data-do="pick:${mv.card}"]`); await p.waitForFunction(c => __GC.table()?.sel === c, mv.card); await act(p, `[data-cell="${mv.cell}"]`);
+  const done = ([c, n]) => !__GC.table() || __GC.table().m.moves.length > n || (matchMedia('(hover:none)').matches && __GC.table().peek === c); await p.waitForFunction(done, [mv.cell, n]);
+  if (await p.evaluate(n => __GC.table()?.m.moves.length === n, n)) { await act(p, `[data-cell="${mv.cell}"]`); await p.waitForFunction(n => !__GC.table() || __GC.table().m.moves.length > n, n); }
+}
+/** Play the open match to the end through the interface. level 0 = random legal clicks. */
+export async function playMatch(p, level = 5) {
+  for (let g = 0; g < 400; g++) {
+    const s = await p.evaluate(() => { const M = __GC.table?.(); if (!M) return { gone: 1 }; return { over: !!document.querySelector('.ov,.scene'), busy: M.busy, cfg: M.m.cfg, kind: M.m.kind, moves: M.m.moves.map(x => ({ card: x.card, cell: x.cell })) }; });
+    if (s.gone || s.over) return; let st = createMatch(s.cfg); for (const m of s.moves) st = play(st, m);
+    if (isOver(st) || s.busy || (st.turn !== 0 && s.kind !== 'local')) { await p.waitForTimeout(60); continue; }
+    const mv = chooseMove(st, { level: Math.max(1, level), seed: g, maxNodes: 4e4 }); await place(p, mv, s.moves.length); await p.waitForTimeout(30);
+  }
+  throw new Error('match never finished');
+}
+/** Clear the result sheet: take the first spoil, first evolution path, dialogue. */
+export async function closeResult(p) { for (let i = 0; i < 30; i++) { await p.waitForTimeout(60); if (await p.locator('.scene').count()) { await talkThrough(p); continue; } if (await p.locator('[data-do^="spoil:"]').count()) { await act(p, '[data-do^="spoil:"]'); continue; } if (await p.locator('[data-do^="evolve:"]').count()) { await act(p, '[data-do^="evolve:"]'); continue; } if (await p.locator('[data-do="resultDone"]').count()) { await act(p, '[data-do="resultDone"]'); await p.waitForTimeout(80); if (await p.locator('.scene,[data-do^="evolve:"]').count()) continue; return; } if (await p.evaluate(() => !!__GC.table?.())) continue; return; } }
+export const overflow = p => p.evaluate(() => { const w = document.documentElement.clientWidth; return Math.max(document.documentElement.scrollWidth - w, ...[...document.querySelectorAll('.screen,.match,.sheet')].map(e => e.scrollWidth - e.clientWidth)); });
