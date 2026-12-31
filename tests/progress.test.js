@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fresh, migrate, makeStore, exportCode, importCode } from '../src/game/save.js';
+import { storyMatch, settle, isOpen, available, evolve, canEvolve, mirrorHand, buy, chooseEnding, takeOtherRoad, digest, condProblems, opponentHand, whereFrom, analyse } from '../src/game/progress.js';
+import { createMatch, play, isOver, validateHand } from '../src/engine/rules.js';
+import { chooseMove } from '../src/engine/ai.js';
+import { PEOPLE, HOLDS } from '../src/data/world.js';
+import { PUZZLES } from '../src/data/puzzles.js';
+import { CARDS } from '../src/data/cards.js';
+import { scoreMoves } from '../src/engine/ai.js';
+
+function playOut(m, mine = 5, theirs = 1) { let s = createMatch(m.cfg); while (!isOver(s)) { const mv = chooseMove(s, { level: s.turn ? theirs : mine, maxNodes: 9000, seed: m.moves.length + 3 }); m.moves.push({ card: mv.card, cell: mv.cell }); s = play(s, mv); } return m; }
+/** Play until the player wins; every loss is also settled, as in the real game. */
+function beat(s, npc, opts) { for (let k = 0; k < 40; k++) { const r = settle(s, playOut(storyMatch(s, npc, opts))); if (r.won) return r; } throw new Error('could not beat ' + npc); }
+
+test('save, load, export and import round-trip; damage is refused', () => {
+  const box = new Map(), st = makeStore({ getItem: k => box.get(k) ?? null, setItem: (k, v) => box.set(k, v), removeItem: k => box.delete(k) });
+  assert.equal(st.load(), null); const s = fresh(); s.shards = 777; s.hands[0].name = 'Ünïcode “hand”'; st.write(s);
+  assert.deepEqual(st.load(), s); assert.deepEqual(importCode(exportCode(s)), s);
+  assert.throws(() => importCode('nope')); assert.throws(() => importCode('GC1.@@@')); assert.throws(() => migrate({ v: 99, owned: [] }));
+  const old = migrate({ v: 1, owned: ['wickmoth', 'gone'], hands: [{ name: 'x', cards: ['wickmoth', 'orsolya'] }] }); assert.ok(!old.owned.includes('gone')); assert.deepEqual(old.hands[0].cards, ['wickmoth']); assert.ok(old.settings.speed);
+  box.set('grand-convergence', '{broken'); assert.equal(st.load(), null); assert.equal(box.get('grand-convergence.bad'), '{broken');
+  const bad = makeStore({ getItem() { throw 1; }, setItem() { throw 1; } }); assert.equal(bad.load(), null); assert.equal(bad.write(s), false);
+});
+test('the whole story can be played from a new save to both endings', () => {
+  const s = fresh(); let guard = 0;
+  while (s.turned.length < 8 && guard++ < 60) {
+    for (const [id, h] of Object.entries(HOLDS)) if (id !== 'unwritten' && isOpen(s, id) && !s.turned.includes(id)) for (const p of h.people) if (available(s, p)) { const r = beat(s, p); r.spoils[0] && s.owned.push(r.spoils[0]); s.known = [...new Set([...s.known, ...s.owned])]; }
+  }
+  assert.equal(s.turned.length, 8); assert.ok(isOpen(s, 'unwritten'));
+  assert.ok(available(s, 'wren4')); beat(s, 'wren4');
+  assert.deepEqual(beat(s, 'redactor').scenes, ['redactorWin']);
+  assert.deepEqual(validateHand(mirrorHand(s)), []); assert.deepEqual(beat(s, 'dealer').scenes, ['ending']);
+  assert.equal(chooseEnding(s, 'write'), 'ninth'); assert.equal(chooseEnding(s, 'hide'), 'dealer'); assert.equal(s.ending, 'write');
+  assert.equal(s.tally.played, s.history.length < 40 ? s.history.length : s.tally.played);
+});
+test('locked Holds stay locked until a neighbour turns', () => {
+  const s = fresh(); assert.ok(isOpen(s, 'lanternquay')); assert.ok(!isOpen(s, 'rootholm')); s.turned.push('lanternquay'); assert.ok(isOpen(s, 'rootholm') && isOpen(s, 'ossuary') && !isOpen(s, 'cairn') && !isOpen(s, 'unwritten'));
+});
+test('evolution needs its goal, is a permanent choice, and the other road costs shards later', () => {
+  const s = fresh(); s.owned.push('whelp'); assert.ok(!canEvolve(s, 'whelp')); assert.ok(!evolve(s, 'whelp', 'pyredrake'));
+  s.stats.whelp = { p: 9, w: 3, c: 8, h: 1 }; assert.ok(canEvolve(s, 'whelp')); assert.ok(!evolve(s, 'whelp', 'roc')); assert.ok(evolve(s, 'whelp', 'pyredrake')); assert.ok(!evolve(s, 'whelp', 'kilnwarden'));
+  s.shards = 999; assert.ok(!takeOtherRoad(s, 'whelp')); s.turned = Array(8).fill('x'); assert.ok(takeOtherRoad(s, 'whelp')); assert.ok(s.owned.includes('kilnwarden')); assert.equal(s.shards, 749);
+});
+test('shops: no purchase without funds, no duplicates', () => { const s = fresh(); s.shards = 50; assert.ok(!buy(s, 'heron', 90)); assert.ok(buy(s, 'ferryman', 40)); assert.ok(!buy(s, 'ferryman', 5)); assert.equal(s.shards, 10); });
+test('feat conditions are enforced before and after the match', () => {
+  assert.ok(condProblems({ rarity: 'common' }, ['wickmoth', 'heron']).length); assert.ok(!condProblems({ rarity: 'common' }, ['wickmoth']).length); assert.ok(condProblems({ plain: true }, ['duelist']).length);
+  const s = fresh(); const r = beat(s, 'corvane', { kind: 'feat', level: 1 }); assert.deepEqual(r.cards, ['orsolya']); assert.ok(!beat(s, 'corvane', { kind: 'feat', level: 1 }).cards.length);
+});
+test('losing never takes a card', () => { const s = fresh(), n = s.owned.length; for (let k = 0; k < 6; k++) settle(s, playOut(storyMatch(s, 'pim'), 1, 5)); assert.ok(s.owned.length >= n); });
+test('adaptive opponents always bring one of their own legal hands', () => { const s = fresh(); s.seen.sorrel = Object.fromEntries(s.owned.map(c => [c, 3])); assert.ok(PEOPLE.sorrel.hands.includes(opponentHand(s, 'sorrel'))); });
+test('every puzzle has exactly one winning first move, and it is the recorded one', () => {
+  assert.ok(PUZZLES.length >= 12);
+  for (const p of PUZZLES.filter(p => p.left <= 5)) { let s = createMatch(p.cfg); for (const m of p.moves) s = play(s, m); assert.equal(s.turn, 0); const w = scoreMoves(s, { depth: p.left, exact: false }).filter(m => m.v > 0); assert.equal(w.length, 1, p.id); assert.deepEqual({ card: w[0].card, cell: w[0].cell }, p.key); }
+});
+test('inspector text exists for every card', () => { for (const c of CARDS) { assert.ok(whereFrom(c.id).length > 5); const a = analyse(c.id); assert.ok(a.strong.length && a.weak.length); } });

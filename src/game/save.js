@@ -1,0 +1,35 @@
+// Save data: one versioned JSON document. Works without storage (private windows) by falling back to memory.
+import { START_CARDS, START_HAND } from '../data/world.js';
+import { CARD } from '../data/cards.js';
+export const KEY = 'grand-convergence';
+export const VERSION = 1;
+export const fresh = () => ({
+  v: VERSION, owned: [...START_CARDS], known: [...START_CARDS], hands: [{ name: 'First hand', cards: [...START_HAND] }], active: 0, shards: 60,
+  turned: [], visited: [], sites: {}, feats: [], gauntlets: [], beat: {}, lostTo: {}, met: [], opener: {}, seen: {}, scenes: [], gate: false, ending: null,
+  stats: {}, paths: {}, finish: {}, concords: [], ach: [], history: [], puzzles: [], survival: 0, cups: 0, tally: { played: 0, won: 0, captures: 0, tens: 0, chains: 0, best: 0, streak: 0 },
+  live: null, settings: { sfx: 0.7, music: 0.35, speed: 1, motion: true, hints: true },
+});
+/** Bring any stored document up to the current shape; unknown cards are dropped, missing fields filled in. */
+export function migrate(d) {
+  if (!d || typeof d !== 'object' || !Array.isArray(d.owned)) throw new Error('This is not a Grand Convergence save.');
+  if (d.v > VERSION) throw new Error('This save comes from a newer version of the game.');
+  const f = fresh(), s = { ...f, ...d, v: VERSION, settings: { ...f.settings, ...d.settings }, tally: { ...f.tally, ...d.tally } };
+  s.owned = [...new Set(s.owned.filter(c => CARD[c]))]; s.known = [...new Set([...s.known, ...s.owned].filter(c => CARD[c]))];
+  if (s.owned.length < 5) s.owned = [...new Set([...s.owned, ...START_CARDS])];
+  s.hands = (Array.isArray(s.hands) ? s.hands : []).map(h => ({ name: String(h.name || 'Hand').slice(0, 24), cards: (h.cards || []).filter(c => s.owned.includes(c)).slice(0, 5) }));
+  if (!s.hands.length) s.hands = f.hands;
+  s.active = Math.min(Math.max(0, s.active | 0), s.hands.length - 1);
+  return s;
+}
+export function makeStore(storage) {
+  let ok = true;
+  return {
+    get persistent() { return ok; },
+    load() { try { const t = storage.getItem(KEY); return t ? migrate(JSON.parse(t)) : null; } catch (e) { try { storage.getItem(KEY) && storage.setItem(KEY + '.bad', storage.getItem(KEY)); } catch { ok = false; } return null; } },
+    write(s) { try { storage.setItem(KEY, JSON.stringify(s)); ok = true; } catch { ok = false; } return ok; },
+    clear() { try { storage.removeItem(KEY); } catch { /* nothing stored */ } },
+  };
+}
+const b64 = s => btoa(unescape(encodeURIComponent(s))), un64 = s => decodeURIComponent(escape(atob(s.trim())));
+export const exportCode = s => 'GC1.' + b64(JSON.stringify({ ...s, live: null }));
+export function importCode(t) { t = t.trim(); if (!t.startsWith('GC1.')) throw new Error('A save code starts with GC1.'); let d; try { d = JSON.parse(un64(t.slice(4))); } catch { throw new Error('That code is damaged or incomplete.'); } return migrate(d); }

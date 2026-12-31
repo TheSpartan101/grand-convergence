@@ -1,0 +1,160 @@
+// Progression rules. Pure functions over the save document: no DOM, no timers, fully testable.
+import { CARD, EVOLUTIONS, CONCORDS } from '../data/cards.js';
+import { PEOPLE, HOLDS, SPOILS_BLOCK, ACHIEVEMENTS } from '../data/world.js';
+import { RARITIES, WEIGHT_LIMIT } from '../engine/constants.js';
+import { createMatch, play, winner, score, handWeight, validateHand } from '../engine/rules.js';
+import { chooseMove } from '../engine/ai.js';
+import { rng } from '../engine/rng.js';
+
+const EVOLVED = new Set(Object.values(EVOLUTIONS).flatMap(e => e.into));
+export const holdOf = npc => Object.keys(HOLDS).find(h => HOLDS[h].people.includes(npc));
+export const isOpen = (s, id) => id === 'unwritten' ? s.turned.length >= 8 : !!(HOLDS[id].open || s.turned.includes(id) || HOLDS[id].near.some(n => s.turned.includes(n)));
+export const holdsTurned = s => s.turned.length;
+export function available(s, npc) {
+  const n = PEOPLE[npc].needs;
+  if (!n) return true;
+  if (n.beat && !s.beat[n.beat]) return false;
+  if (n.holds && s.turned.length < n.holds) return false;
+  if (n.evolved && !s.paths[n.evolved]) return false;
+  return true;
+}
+export function needText(npc) { const n = PEOPLE[npc].needs || {}; return n.beat ? `Beat ${PEOPLE[n.beat].name} first` : n.holds ? `Turns up once ${n.holds} Holds are yours` : 'Someone is not here yet'; }
+
+/** The five cards you have played most, trimmed to a legal weight. Used by the First Dealer. */
+export function mirrorHand(s) {
+  const used = [...s.owned].sort((a, b) => (s.stats[b]?.p || 0) - (s.stats[a]?.p || 0)), out = [];
+  for (const c of used) { const left = 4 - out.length; if (out.length < 5 && handWeight([...out, c]) + left <= WEIGHT_LIMIT) out.push(c); }
+  return out;
+}
+/** Which hand an opponent brings. Adaptive ones test their hands against cards they have watched you play. */
+export function opponentHand(s, npc, seed = 1) {
+  const p = PEOPLE[npc];
+  if (p.mirror) return mirrorHand(s);
+  if (p.hands.length === 1) return p.hands[0];
+  const seen = Object.entries(s.seen[npc] || {}).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => x[0]);
+  if (!p.adaptive || seen.length < 5) return p.hands[(s.beat[npc] || 0) % p.hands.length];
+  const R = rng(seed); let best = p.hands[0], top = -1;
+  for (const h of p.hands) {
+    let w = 0;
+    for (let g = 0; g < 8; g++) { let m = createMatch({ hands: [h, seen], rules: HOLDS[holdOf(npc)].rules, first: g % 2 }); while (winner(m) === null) m = play(m, chooseMove(m, { level: 2, seed: R.int(1e9), maxNodes: 4000 })); if (winner(m) === 0) w++; }
+    if (w > top) { top = w; best = h; }
+  }
+  return best;
+}
+export function memoryOf(s, npc) { const m = s.seen[npc] || {}, n = Math.max(1, (s.beat[npc] || 0) + (s.lostTo[npc] || 0)); return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, Math.min(1, v / n)])); }
+
+export function condProblems(cond, cards) {
+  const e = [];
+  if (cond?.rarity && cards.some(c => CARD[c].rarity !== cond.rarity)) e.push(`This contest allows only ${cond.rarity} cards.`);
+  if (cond?.faction && cards.some(c => CARD[c].faction !== cond.faction)) e.push('Every card must belong to the named faction.');
+  if (cond?.weight && handWeight(cards) > cond.weight) e.push(`This hand weighs ${handWeight(cards)}. The contest allows ${cond.weight}.`);
+  if (cond?.plain && cards.some(c => CARD[c].ability)) e.push('This contest allows only cards without abilities.');
+  return e;
+}
+/** Build a match. kind: story | feat | gauntlet | duel | survival | cup | draft | local | puzzle */
+export function storyMatch(s, npc, { kind = 'story', level, rules, board, hand, step } = {}) {
+  const p = PEOPLE[npc], hid = holdOf(npc) || 'unwritten', H = HOLDS[hid];
+  const mine = hand || s.hands[s.active].cards, first = s.opener[npc] ? 1 : 0;
+  s.opener[npc] = first ? 0 : 1; // whoever opened last time goes second next time
+  return { cfg: { hands: [mine, opponentHand(s, npc, s.tally.played + 1)], rules: rules || (p.keeper && H.keeperRules) || H.rules, board: board || H.board, first }, moves: [], kind, npc, hold: hid, step, ai: { level: level || Math.min(5, p.level + ((s.beat[npc] || 0) >= 2 ? 1 : 0)), style: p.style, memory: memoryOf(s, npc) } };
+}
+
+/** Replay a finished match and gather what happened, for both rewards and the record. */
+export function digest(m) {
+  let st = createMatch(m.cfg); const all = [], perTurn = [];
+  for (const mv of m.moves) { const log = [], who = st.turn; st = play(st, mv, log); all.push({ who, mv, log }); if (who === 0) perTurn.push(log.filter(e => e.t === 'capture' && e.to === 0)); }
+  const sc = score(st), caps = {}; let tens = 0, chains = 0, deep = 0, one9 = false, biggest = 0, chainInBiggest = false;
+  const idAt = {};
+  for (const { who, mv, log } of all) { idAt[mv.cell] = mv.card; for (const e of log) if (e.t === 'capture' && e.to === 0) { caps[idAt[e.by]] = (caps[idAt[e.by]] || 0) + 1; if (e.how === 'ten') { tens++; if (e.at === 1 && e.df === 9) one9 = true; } if (e.depth) { chains++; deep = Math.max(deep, e.depth); } } }
+  for (const t of perTurn) if (t.length > biggest) { biggest = t.length; chainInBiggest = t.some(e => e.depth); }
+  return { winner: winner(st), score: sc, state: st, caps, tens, chains, deep, one9, biggest, chainInBiggest, concords: st.concords, heart: sc[0] === 5, held: st.cells.filter(c => c && c.owner === 0).map(c => c.id) };
+}
+const condMet = (c, d) => !(c?.margin && d.score[0] < c.margin) && !(c?.chain && d.chains < c.chain);
+export function grant(s, id) { if (s.owned.includes(id)) return false; s.owned.push(id); if (!s.known.includes(id)) s.known.push(id); return true; }
+
+/** Apply a finished match to the save. Returns what to show on the result screen. */
+export function settle(s, m) {
+  const d = digest(m), won = d.winner === 0, out = { won, draw: d.winner === -1, score: d.score, heart: d.heart, digest: d, shards: 0, cards: [], notes: [], spoils: [], evolve: [], concords: [], ach: [], turned: null, scenes: [] };
+  const mine = m.cfg.hands[0], p = m.npc && PEOPLE[m.npc];
+  const friendly = m.kind === 'local' || m.kind === 'puzzle' || m.kind === 'letter';
+  s.live = null;
+  const rec = { at: Date.now(), kind: m.kind, vs: m.npc || m.vs || null, won: d.winner, score: d.score, cfg: m.cfg, moves: m.moves };
+  if (m.kind !== 'puzzle') s.history = [rec, ...s.history].slice(0, 40);
+  if (friendly) return out;
+  const T = s.tally; T.played++; if (won) { T.won++; T.streak++; T.best = Math.max(T.best, T.streak); } else T.streak = 0;
+  for (const v of Object.values(d.caps)) T.captures += v; T.tens += d.tens; T.chains += d.chains;
+  for (const id of mine) if (s.owned.includes(id)) { const q = (s.stats[id] ??= { p: 0, w: 0, c: 0, h: 0 }); q.p++; if (won) { q.w++; if (d.held.includes(id) || !m.moves.some(x => x.card === id)) q.h++; } q.c += d.caps[id] || 0; }
+  for (const k of d.concords) if (!s.concords.includes(k)) { s.concords.push(k); out.concords.push(k); }
+  if (m.npc) {
+    const mem = (s.seen[m.npc] ??= {}); for (const mv of m.moves) if (mine.includes(mv.card)) mem[mv.card] = (mem[mv.card] || 0) + 1;
+    if (won) s.beat[m.npc] = (s.beat[m.npc] || 0) + 1; else s.lostTo[m.npc] = (s.lostTo[m.npc] || 0) + 1;
+    if (!s.met.includes(m.npc)) s.met.push(m.npc);
+  }
+  const lv = m.ai?.level || 1;
+  out.shards = won ? 12 + lv * 6 : 5;
+  if (won && m.kind === 'story' && p) {
+    if (s.beat[m.npc] === 1) out.shards += 20;
+    out.spoils = [...new Set([...m.cfg.hands[1]])].filter(c => !s.owned.includes(c) && !SPOILS_BLOCK.has(c) && !EVOLVED.has(c));
+    if (p.keeper && !s.turned.includes(m.hold)) { s.turned.push(m.hold); out.turned = m.hold; out.shards += 60; if (s.turned.length === 3) out.scenes.push('afterThree'); if (s.turned.length === 8) out.scenes.push('allEight'); }
+    if (m.npc === 'redactor' && s.beat.redactor === 1) out.scenes.push('redactorWin');
+    if (m.npc === 'dealer' && !s.ending) out.scenes.push('ending');
+  }
+  if (m.kind === 'feat' && won) {
+    const F = HOLDS[m.hold].feat;
+    if (condMet(F.cond, d) && !s.feats.includes(m.hold)) { s.feats.push(m.hold); if (F.card && grant(s, F.card)) out.cards.push(F.card); out.shards += F.shards || 40; out.notes.push(`Feat complete: ${F.name}`); }
+    else if (!condMet(F.cond, d)) out.notes.push(`You won, but the feat asks for more: ${F.text}`);
+  }
+  if (m.kind === 'gauntlet' && won && m.step === 2) { const G = HOLDS[m.hold].gauntlet; if (!s.gauntlets.includes(G.id)) { s.gauntlets.push(G.id); if (grant(s, G.card)) out.cards.push(G.card); out.shards += 80; } out.notes.push(`${G.name} cleared`); }
+  if (m.kind === 'survival') { if (won) s.survival = Math.max(s.survival, m.step + 1); }
+  s.shards += out.shards;
+  for (const id of mine) if (canEvolve(s, id) && !out.evolve.includes(id)) out.evolve.push(id);
+  const A = k => { if (!s.ach.includes(k)) { s.ach.push(k); out.ach.push(k); } };
+  if (won) { A('first'); if (d.heart) A('heart'); if (d.score[0] >= 9) A('sweep'); if (lv >= 4 && mine.every(c => CARD[c].rarity === 'common')) A('humble'); }
+  if (d.one9) A('ten'); if (d.biggest >= 3 && d.chainInBiggest) A('chain3'); if (d.deep >= 3) A('deep');
+  if (s.survival >= 5) A('survive5'); if (['wren1', 'wren2', 'wren3', 'wren4'].every(w => s.beat[w])) A('wren'); if (Object.values(s.stats).some(q => q.w >= 12)) A('gilt');
+  sweepAch(s).forEach(k => out.ach.push(k));
+  return out;
+}
+/** Achievements that depend on the collection rather than on one match. */
+export function sweepAch(s) {
+  const got = [], A = (k, ok) => { if (ok && !s.ach.includes(k)) { s.ach.push(k); got.push(k); } };
+  A('concord', s.concords.length > 0); A('concordAll', s.concords.length >= Object.keys(CONCORDS).length); A('half', s.known.length >= 38); A('evolve', Object.keys(s.paths).length > 0);
+  A('puzzle10', s.puzzles.length >= 10); A('cup', s.cups > 0); A('end', !!s.ending);
+  return got;
+}
+export function evolution(s, id) { const e = EVOLUTIONS[id]; if (!e || !s.owned.includes(id)) return null; const q = s.stats[id] || { p: 0, w: 0, c: 0, h: 0 }, have = { plays: q.p, wins: q.w, captures: q.c, held: q.h }[e.goal]; return { ...e, have: Math.min(have, e.need), ready: have >= e.need && !s.paths[id], chosen: s.paths[id] || null }; }
+export const canEvolve = (s, id) => !!evolution(s, id)?.ready;
+export function evolve(s, id, into) { const e = evolution(s, id); if (!e?.ready || !e.into.includes(into)) return false; s.paths[id] = into; grant(s, into); return true; }
+export const OTHER_ROAD = 250;
+export function takeOtherRoad(s, id) { const e = evolution(s, id), o = e?.chosen && e.into.find(x => x !== e.chosen); if (!o || s.owned.includes(o) || s.shards < OTHER_ROAD || s.turned.length < 8) return false; s.shards -= OTHER_ROAD; return grant(s, o); }
+export function buy(s, id, price) { if (s.owned.includes(id) || s.shards < price) return false; s.shards -= price; return grant(s, id); }
+
+/** Finishes are cosmetic and are earned by playing the card, never bought. */
+export const FINISHES = { plain: { name: 'Plate', wins: 0 }, sepia: { name: 'First Print', wins: 4 }, gilt: { name: 'Gilt', wins: 12 }, noct: { name: 'Nocturne', cup: true } };
+export const finishOpen = (s, id, f) => f === 'plain' || (f === 'noct' ? !!s.stats[id]?.cup : (s.stats[id]?.w || 0) >= FINISHES[f].wins);
+
+export function chooseEnding(s, which) { s.ending ??= which; const c = which === 'write' ? 'ninth' : 'dealer'; if (which === 'write' && !s.turned.includes('unwritten')) s.turned.push('unwritten'); const g = grant(s, c); sweepAch(s); return g ? c : null; }
+
+/** Facts for the card inspector, always computed from live data so they can never go stale. */
+export function analyse(id) {
+  const c = CARD[id], v = c.values, D = ['north', 'east', 'south', 'west'], hi = Math.max(...v), lo = Math.min(...v), sum = v.reduce((a, b) => a + b, 0);
+  const list = f => v.map((x, i) => (f(x) ? D[i] : null)).filter(Boolean).join(' and ');
+  const strong = [], weak = [];
+  strong.push(`Hits hard to the ${list(x => x === hi)} (${hi}).`); if (lo <= 3) strong.push(`Its low ${lo} topples a ${10 - lo} under the Law of Ten.`);
+  const corner = [[1, 2, 'top left'], [2, 3, 'top right'], [0, 1, 'bottom left'], [0, 3, 'bottom right']].map(([a, b, n]) => [v[a] + v[b], n]).sort((a, b) => b[0] - a[0])[0]; strong.push(`Best corner: ${corner[1]}.`);
+  weak.push(`Exposed to the ${list(x => x === lo)}.`); weak.push(`Any ${10 - hi} turns its ${hi} under the Law of Ten.`);
+  return { sum, strong, weak };
+}
+export function whereFrom(id) {
+  if (id === 'ninth' || id === 'dealer') return 'Given at the end of the story.';
+  const parent = Object.entries(EVOLUTIONS).find(([, e]) => e.into.includes(id)); if (parent) return `A path taken by ${CARD[parent[0]].name}.`;
+  const out = [];
+  for (const h of Object.values(HOLDS)) {
+    if (h.feat?.card === id) out.push(`Feat in ${h.name}`); if (h.gauntlet?.card === id) out.push(`${h.gauntlet.name}, ${h.name}`);
+    if (h.site?.card === id || h.site?.choices?.some(c => c.card === id)) out.push(`Something to find in ${h.name}`);
+    if (!SPOILS_BLOCK.has(id)) for (const p of h.people) if (PEOPLE[p].hands.some(x => x.includes(id))) out.push(`Won from ${PEOPLE[p].secret ? 'someone' : PEOPLE[p].name} in ${h.name}`);
+    if (h.shop?.stock.includes(id)) out.push(`${h.shop.name}, ${h.name}`);
+  }
+  return out.slice(0, 3).join('. ') + (out.length ? '.' : 'One of your first cards.');
+}
+export { ACHIEVEMENTS, RARITIES, validateHand };
