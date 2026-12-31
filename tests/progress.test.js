@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fresh, migrate, makeStore, exportCode, importCode } from '../src/game/save.js';
-import { storyMatch, settle, isOpen, available, evolve, canEvolve, mirrorHand, buy, chooseEnding, takeOtherRoad, digest, condProblems, opponentHand, whereFrom, analyse } from '../src/game/progress.js';
+import { champ, storyMatch, settle, isOpen, available, evolve, canEvolve, mirrorHand, buy, chooseEnding, takeOtherRoad, digest, condProblems, opponentHand, whereFrom, analyse } from '../src/game/progress.js';
 import { createMatch, play, isOver, validateHand } from '../src/engine/rules.js';
 import { chooseMove } from '../src/engine/ai.js';
 import { PEOPLE, HOLDS } from '../src/data/world.js';
@@ -11,7 +11,7 @@ import { scoreMoves } from '../src/engine/ai.js';
 
 function playOut(m, mine = 5, theirs = 1) { let s = createMatch(m.cfg); while (!isOver(s)) { const mv = chooseMove(s, { level: s.turn ? theirs : mine, maxNodes: 9000, seed: m.moves.length + 3 }); m.moves.push({ card: mv.card, cell: mv.cell }); s = play(s, mv); } return m; }
 /** Play until the player wins; every loss is also settled, as in the real game. */
-function beat(s, npc, opts) { for (let k = 0; k < 40; k++) { const r = settle(s, playOut(storyMatch(s, npc, opts))); if (r.won) return r; } throw new Error('could not beat ' + npc); }
+function beat(s, npc, opts) { for (let k = 0; k < 40; k++) { const r = settle(s, playOut(storyMatch(s, npc, opts))); if (r.won) { const st = PEOPLE[npc].stages; if (st && !opts && r.stage !== undefined) return beat(s, npc, { step: r.stage + 1 }); return r; } } throw new Error('could not beat ' + npc); }
 
 test('save, load, export and import round-trip; damage is refused', () => {
   const box = new Map(), st = makeStore({ getItem: k => box.get(k) ?? null, setItem: (k, v) => box.set(k, v), removeItem: k => box.delete(k) });
@@ -28,7 +28,7 @@ test('the whole story can be played from a new save to both endings', () => {
     for (const [id, h] of Object.entries(HOLDS)) if (id !== 'unwritten' && isOpen(s, id) && !s.turned.includes(id)) for (const p of h.people) if (available(s, p)) { const r = beat(s, p); r.spoils[0] && s.owned.push(r.spoils[0]); s.known = [...new Set([...s.known, ...s.owned])]; }
   }
   assert.equal(s.turned.length, 8); assert.ok(isOpen(s, 'unwritten'));
-  assert.ok(available(s, 'wren4')); beat(s, 'wren4');
+  assert.ok(available(s, 'wren4')); beat(s, 'wren4'); assert.equal(champ(s), 0); assert.ok(!available(s, 'wren5')); beat(s, 'ansel4'); beat(s, 'magpie4'); assert.equal(champ(s), 2); assert.deepEqual(beat(s, 'wren5').scenes, ['champion']); assert.equal(champ(s), 3); assert.ok(s.ach.includes('champion'));
   assert.deepEqual(beat(s, 'redactor').scenes, ['redactorWin']);
   assert.deepEqual(validateHand(mirrorHand(s)), []); assert.deepEqual(beat(s, 'dealer').scenes, ['ending']);
   assert.equal(chooseEnding(s, 'write'), 'ninth'); assert.equal(chooseEnding(s, 'hide'), 'dealer'); assert.equal(s.ending, 'write');
@@ -54,3 +54,7 @@ test('every puzzle has exactly one winning first move, and it is the recorded on
   for (const p of PUZZLES.filter(p => p.left <= 5)) { let s = createMatch(p.cfg); for (const m of p.moves) s = play(s, m); assert.equal(s.turn, 0); const w = scoreMoves(s, { depth: p.left, exact: false }).filter(m => m.v > 0); assert.equal(w.length, 1, p.id); assert.deepEqual({ card: w[0].card, cell: w[0].cell }, p.key); }
 });
 test('inspector text exists for every card', () => { for (const c of CARDS) { assert.ok(whereFrom(c.id).length > 5); const a = analyse(c.id); assert.ok(a.strong.length && a.weak.length); } });
+test('staged champions: only the last stage turns the Hold, and losing it starts again', () => {
+  const s = fresh(); s.turned = ['lanternquay', 'ossuary', 'gloamgate']; const one = storyMatch(s, 'adaeze'); assert.equal(one.kind, 'stage'); let r; for (let k = 0; k < 40 && !r?.won; k++) r = settle(s, playOut(storyMatch(s, 'adaeze'))); assert.equal(r.stage, 0); assert.equal(r.turned, null); assert.ok(!s.beat.adaeze); assert.equal(r.spoils.length, 0);
+  const two = storyMatch(s, 'adaeze', { step: 1 }); assert.equal(two.kind, 'story'); assert.notDeepEqual(two.cfg.hands[1], one.cfg.hands[1]); assert.equal(two.cfg.board.cells[4], 'caldera'); r = null; for (let k = 0; k < 40 && !r?.won; k++) r = settle(s, playOut(storyMatch(s, 'adaeze', { step: 1 }))); assert.equal(r.turned, 'cindermarch'); assert.ok(s.beat.adaeze);
+});

@@ -1,5 +1,6 @@
 // The people of the walkable world: route players, the two other rivals, and those who do not play.
 // Same shape as PEOPLE in world.js, which merges PLAYERS in. `look` drives the walking figure; portraits are drawn from art/people.
+import { ROAD_PLAYERS, ROAD_FOLK, ROAD_QUESTS, ROAD_LOOKS, ROAD_MYSTERIES } from './roads.js';
 export const PLAYERS = {
   // --- Lanternquay and the Salt Road
   dorrit: { hold: 'lanternquay', name: 'Dorrit Pell', title: 'Walks the Salt Road', style: 'defensive', level: 1, hands: [['ledgercat', 'belljelly', 'ferryman', 'mosshog', 'heron']],
@@ -61,3 +62,4 @@ export const CRESTS = { lanternquay: 'Crest of the Kept Light', rootholm: 'Crest
 export const MYSTERIES = {
   harbour: { name: 'The landing nobody uses', about: 'Something is missing from the harbour. Three people who never speak to each other each know a third of it.', clues: ['lq_steps', 'tc_mark', 'lq_rhyme'], lines: [[null, 'You lay it out in your journal. Nine steps, the last one worn. NINE LANDINGS in chalk. A rhyme with a line gone from the end.'], [null, 'There was a ninth pier. It was not pulled down. It was unremembered, so thoroughly that the sea closed over the space.']], give: { shards: 60, card: 'straylight' } },
 };
+for (const [a, b] of [[PLAYERS, ROAD_PLAYERS], [FOLK, ROAD_FOLK], [QUESTS, ROAD_QUESTS], [LOOKS, ROAD_LOOKS], [MYSTERIES, ROAD_MYSTERIES]]) Object.assign(a, b);

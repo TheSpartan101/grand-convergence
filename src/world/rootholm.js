@@ -1,0 +1,24 @@
+// Rootholm: a mushroom wood grown round one enormous tree. Exits north, south and (once the paper has edges) east.
+export default {
+  settlement: 'Rootholm', village: 'Knotwick', road: 'The Moving Path', start: [16, 18],
+  places: [['Rootholm', 6, 8, 16, 13], ['Knotwick', 29, 20, 12, 9], ['The stone clearing', 28, 3, 13, 9]],
+  pal: { ground: '#5f7f45', ground2: '#50703c', road: '#b99a6b', road2: '#7c6240', water: '#3a7a6a', water2: '#295a50', rock: '#5a5148', plaza: '#a89a78', tree: '#3a7d4e', tree2: '#2b5f49', roof: ['#b8503a', '#c98a35', '#7a5a9a'], wall: '#e8d6b0', kind: 'cap' },
+  spec: { seed: 11, trees: 0.6, rim: { n: 'tree', e: 'tree', s: 'tree', w: 'tree' }, exits: 'nse',
+    ops: [['water', 8, 26, 4.5, 2.6], ['water', 27, 24, 2, 3], ['road', 22, 1, 22, 30], ['road', 22, 16, 42, 16], ['plaza', 7, 12, 14, 8], ['road', 19, 16, 22, 16], ['lane', 35, 17, 35, 22], ['plaza', 31, 22, 9, 6], ['trail', 24, 7, 30, 7], ['plaza', 30, 5, 9, 5], ['trail', 11, 12, 11, 6, 5, 6], ['trail', 14, 20, 14, 28, 21, 28]],
+    objs: [
+      { k: 'land', type: 'greattree', x: 11, y: 11, w: 5, h: 3 }, { k: 'cave', to: 'rootcellar', x: 13, y: 14 },
+      { k: 'house', x: 7, y: 15, w: 3, h: 2, name: 'Tamsin’s still-room', act: 'text', text: 'Jars to the ceiling. One label says GRIEF, MILD. One says HICCUPS. One has been left blank on purpose and says so.' },
+      { k: 'house', x: 17, y: 11, w: 4, h: 2, name: 'The Leaning Inn', act: 'inn' }, { k: 'house', x: 7, y: 11, w: 3, h: 2, name: 'Moss-warden’s', act: 'text', text: 'A bed of moss, made neatly. A note: “Gone to see where the path has got to.”' },
+      { k: 'house', x: 32, y: 20, w: 3, h: 2, name: 'Peg’s', act: 'text', text: 'Rows of full honey jars with the lids sealed in green wax. The same jar, going back forty-one years.' }, { k: 'house', x: 36, y: 20, w: 3, h: 2, name: 'The path-counter’s', act: 'text', text: 'A map of the wood with nineteen dates on it and nineteen different woods.' },
+      { k: 'npc', id: 'burr', x: 16, y: 16 }, { k: 'npc', id: 'tamsin', x: 9, y: 18 }, { k: 'npc', id: 'oona', x: 21, y: 24, dir: 1, sight: 2 }, { k: 'npc', id: 'hob', x: 29, y: 15, dir: 2, sight: 2 }, { k: 'npc', id: 'ansel1', x: 21, y: 9, dir: 1, sight: 2 }, { k: 'npc', id: 'gardener', x: 4, y: 6 },
+      { k: 'folk', id: 'peg', x: 33, y: 24 }, { k: 'folk', id: 'jun', x: 24, y: 14 }, { k: 'folk', id: 'rh_trader', x: 38, y: 25 },
+      { k: 'sign', x: 21, y: 21, text: 'ROOTHOLM. (Yesterday this sign was on the other side of the road.) South to Lanternquay, north to Hollowmere.' }, { k: 'sign', x: 34, y: 18, text: 'KNOTWICK. Honey. Please do not count the paths.' },
+      { k: 'node', set: 'rh', i: 0, x: 31, y: 6 }, { k: 'node', set: 'rh', i: 1, x: 34, y: 5 }, { k: 'node', set: 'rh', i: 2, x: 37, y: 6 }, { k: 'node', set: 'rh', i: 3, x: 34, y: 9 },
+      { k: 'chest', id: 'rh_pond', x: 13, y: 27, give: { card: 'beetle', shards: 25 } }, { k: 'chest', id: 'rh_wood', x: 40, y: 10, give: { shards: 45 } },
+      { k: 'lore', id: 'rh_stump', x: 7, y: 5, name: 'A cut root', text: 'A root as thick as a cart, sawn through and polished smooth by three hundred years of rain. It runs east, dead straight, toward the middle of the map.' },
+      { k: 'wild', h: 'rootholm', card: 'antlershrine', x: 26, y: 5, spots: [[26, 5], [25, 20], [40, 14]] }] },
+  puzzle: { id: 'rh', name: 'The waking stones', kind: 'stone', order: [2, 1, 3, 0], names: ['owl', 'stag', 'hare', 'moth'], colors: ['#8a8aa0', '#b08a5a', '#c9b890', '#9a7ab0'], done: 'Owl, stag, hare and moth glow like embers under moss. Somewhere under the great tree, a gate unlatches itself.', give: { card: 'oakmarshal', shards: 20 }, clue: 'Hare, stag, moth, owl.' },
+  caves: { rootcellar: { name: 'Under the Tree', region: 'rootholm', dark: true, pal: { ground: '#4b3a2a', ground2: '#40311f', rock: '#22160f', plaza: '#6b5236' }, spec: { w: 28, h: 20, seed: 4, base: 'rock',
+    ops: [['room', 11, 14, 6, 4], ['hall', 13, 14, 13, 9], ['room', 9, 5, 9, 4], ['crawl', 9, 7, 5, 7], ['room', 2, 5, 4, 5], ['crawl', 17, 7, 21, 7], ['room', 21, 5, 5, 5], ['crawl', 4, 10, 4, 15, 7, 15], ['room', 6, 14, 3, 3]],
+    objs: [{ k: 'cave', to: 'out', x: 13, y: 17 }, { k: 'site', h: 'rootholm', x: 11, y: 5 }, { k: 'gate', flag: 'seq:rh', x: 19, y: 7, text: 'A gate of living root, shut tight. Four animals are carved in it: hare, stag, moth, owl. They are carved asleep.' }, { k: 'npc', id: 'thistle', x: 23, y: 6 }, { k: 'chest', id: 'rc_1', x: 25, y: 8, give: { card: 'weaver', shards: 40 } }, { k: 'chest', id: 'rc_2', x: 7, y: 14, give: { shards: 50 } }, { k: 'lore', id: 'rh_label', x: 3, y: 5, name: 'A scratched label', text: 'A shelf of preserves, dated in a row. One label has been scratched out, so neatly that you only notice because of the neatness. What is left is the tail of a letter g, with a small careful loop.' }] } } },
+};

@@ -1,10 +1,18 @@
 // Assembles regions into one continuous map and answers questions about it. No drawing, no DOM.
-import { buildMap, W, H, solidTile, size, doorOf, route } from './build.js';
+import { buildMap, W, H, T, solidTile, size, doorOf } from './build.js';
 import { HOLDS } from '../data/world.js';
 import * as P from '../game/progress.js';
 import lanternquay from './lanternquay.js';
-export const REGIONS = { lanternquay };
-export { W, H, size, doorOf, route };
+import rootholm from './rootholm.js';
+import ossuary from './ossuary.js';
+import hollowmere from './hollowmere.js';
+import gloamgate from './gloamgate.js';
+import cairn from './cairn.js';
+import cindermarch from './cindermarch.js';
+import skarnspire from './skarnspire.js';
+import unwritten from './unwritten.js';
+export const REGIONS = { lanternquay, rootholm, ossuary, hollowmere, gloamgate, cairn, cindermarch, skarnspire, unwritten };
+export { W, H, size, doorOf };
 export const CAVES = {};
 for (const [id, r] of Object.entries(REGIONS)) { r.id = id; for (const [c, v] of Object.entries(r.caves || {})) CAVES[c] = v; }
 const cellOf = id => HOLDS[id].cell, byCell = Object.fromEntries(Object.keys(HOLDS).map(h => [cellOf(h), h]));
@@ -20,7 +28,7 @@ export const tileAt = (map, gx, gy) => { const l = locate(map, gx, gy); return l
 export const spotOf = (S, o) => (o.spots ? o.spots[S.tally.played % o.spots.length] : [o.x, o.y]);
 /** Is this object part of the world for this player right now? */
 export function present(S, o) {
-  if (o.k === 'npc') return P.available(S, o.id) && !(o.until && S.beat[o.until]) && !(o.when && !P.met(S, o.when));
+  if (o.k === 'npc') return P.available(S, o.id) && P.met(S, o.when);
   if (o.k === 'wild') return S.turned.length >= (o.holds || 0) && !S.owned.includes(o.card) && !!S.beat.pim;
   if (o.when && !P.met(S, o.when)) return false;
   return true;
@@ -37,6 +45,16 @@ export function walkable(S, map, gx, gy) {
   if (map === 'over' && !P.isOpen(S, l.id)) return false;
   if (solidTile(l.a.t[l.y * l.a.w + l.x])) return false;
   const o = objectAt(S, map, gx, gy); return !o || o.k === 'cave' || (o.k === 'gate' && !!S.world.flags[o.flag]);
+}
+/** Where one step from here leads: a list of [x, y, direction, tiles passed]. Ice carries you on until something stops you. */
+export function steps(S, map, x, y) {
+  const out = []; [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([a, b], d) => { let [X, Y] = [x + a, y + b]; if (!walkable(S, map, X, Y)) return; const via = [[X, Y]]; while (tileAt(map, X, Y) === T.ice && walkable(S, map, X + a, Y + b)) { X += a; Y += b; via.push([X, Y]); } out.push([X, Y, d, via]); }); return out;
+}
+/** Shortest walk to a tile (or beside it, with `near`), as single tiles, sliding on ice where there is ice. */
+export function path(S, map, from, to, { near = false, limit = 20000 } = {}) {
+  const key = (x, y) => x * 4096 + y, seen = new Map([[key(...from), null]]), q = [from], hit = (x, y) => (near ? Math.abs(x - to[0]) + Math.abs(y - to[1]) === 1 : x === to[0] && y === to[1]);
+  for (let i = 0; i < q.length && i < limit; i++) { const [x, y] = q[i]; if (hit(x, y)) { const out = []; let k = key(x, y); while (seen.get(k)) { const [p, via] = seen.get(k); out.unshift(...via); k = p; } return out; } for (const [X, Y, , via] of steps(S, map, x, y)) { const k = key(X, Y); if (!seen.has(k)) { seen.set(k, [key(x, y), via]); q.push([X, Y]); } } }
+  return null;
 }
 export const adjacentPairs = Object.entries(HOLDS).flatMap(([a, h]) => (h.near || []).map(b => [b, a]));
 /** World tile where the player appears in a region: beside its Hold hall by default. */

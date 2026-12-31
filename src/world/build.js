@@ -1,7 +1,7 @@
 // Turns a compact region description into tiles and objects. Pure and seeded: the same description always gives the same place.
 import { rng } from '../engine/rng.js';
 export const W = 44, H = 32; // tiles in one region
-export const T = { ground: 0, road: 1, water: 2, rock: 3, plank: 4, plaza: 5, tree: 6, paper: 7, floor: 8 };
+export const T = { ground: 0, road: 1, water: 2, rock: 3, plank: 4, plaza: 5, tree: 6, paper: 7, floor: 8, ice: 9 };
 const SOLID = new Set([T.water, T.rock, T.tree, T.paper]);
 export const solidTile = t => SOLID.has(t);
 /** Object footprints that block walking: [w, h]. The object's x,y is its top-left tile. */
@@ -35,13 +35,4 @@ export function buildMap(spec) {
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = y * w + x; if (t[q] !== T[spec.base || 'ground'] || keep[q] || R() > spec.trees * f(x, y) * 1.6) continue; let near = false; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = get(x + i, y + j); if (n === T.road || n === T.plaza || n === T.plank) near = R() < 0.75; } if (!near) t[q] = T.tree; }
   }
   return { w, h, t, objs, blocked };
-}
-/** Breadth-first search. `free(x, y)` says whether a tile can be walked. Returns the steps, or null. */
-export function route(from, to, free, { near = false, limit = 9000 } = {}) {
-  const key = (x, y) => x * 4096 + y, seen = new Map([[key(...from), null]]), q = [from], hit = (x, y) => (near ? Math.abs(x - to[0]) + Math.abs(y - to[1]) === 1 : x === to[0] && y === to[1]);
-  for (let i = 0; i < q.length && i < limit; i++) {
-    const [x, y] = q[i]; if (hit(x, y)) { const out = []; let c = [x, y]; while (c) { out.push(c); c = seen.get(key(...c)); } return out.reverse().slice(1); }
-    for (const [a, b] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const n = [x + a, y + b], k = key(...n); if (!seen.has(k) && free(...n)) { seen.set(k, [x, y]); q.push(n); } }
-  }
-  return null;
 }

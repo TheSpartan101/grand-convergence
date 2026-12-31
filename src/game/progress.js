@@ -58,7 +58,8 @@ export function storyMatch(s, npc, { kind = 'story', level, rules, board, hand, 
   const p = PEOPLE[npc], hid = holdOf(npc) || 'unwritten', H = HOLDS[hid];
   const mine = hand || s.hands[s.active].cards, first = s.opener[npc] ? 1 : 0;
   s.opener[npc] = first ? 0 : 1; // whoever opened last time goes second next time
-  return { cfg: { hands: [mine, opponentHand(s, npc, s.tally.played + 1)], rules: rules || (p.keeper && H.keeperRules) || H.rules, board: board || H.board, first }, moves: [], kind, npc, hold: hid, step, ai: { level: skill(s, level || Math.min(5, p.level + ((s.beat[npc] || 0) >= 2 ? 1 : 0))), style: p.style, memory: memoryOf(s, npc) } };
+  const n = kind === 'story' && p.stages ? step || 0 : -1, G = p.stages?.[n]; // some champions are fought in stages; only the last one counts
+  return { cfg: { hands: [mine, G ? p.hands[G.hand] : opponentHand(s, npc, s.tally.played + 1)], rules: rules || G?.rules || (p.keeper && H.keeperRules) || H.rules, board: board || G?.board || H.board, first }, moves: [], kind: G && n < p.stages.length - 1 ? 'stage' : kind, npc, hold: hid, step: G ? n : step, ai: { level: skill(s, level || Math.min(5, p.level + ((s.beat[npc] || 0) >= 2 ? 1 : 0))), style: p.style, memory: memoryOf(s, npc) } };
 }
 
 /** Replay a finished match and gather what happened, for both rewards and the record. */
@@ -89,15 +90,17 @@ export function settle(s, m) {
   for (const k of d.concords) if (!s.concords.includes(k)) { s.concords.push(k); out.concords.push(k); }
   if (m.npc) {
     const mem = (s.seen[m.npc] ??= {}); for (const mv of m.moves) if (mine.includes(mv.card)) mem[mv.card] = (mem[mv.card] || 0) + 1;
-    if (won) s.beat[m.npc] = (s.beat[m.npc] || 0) + 1; else s.lostTo[m.npc] = (s.lostTo[m.npc] || 0) + 1;
+    if (won) { if (m.kind !== 'stage') s.beat[m.npc] = (s.beat[m.npc] || 0) + 1; } else s.lostTo[m.npc] = (s.lostTo[m.npc] || 0) + 1;
     if (!s.met.includes(m.npc)) s.met.push(m.npc);
   }
   const lv = m.ai?.level || 1;
   out.shards = won ? 12 + lv * 6 : 5;
+  if (won && m.kind === 'stage') out.stage = m.step;
   if (won && m.kind === 'story' && p) {
     if (s.beat[m.npc] === 1) out.shards += 20;
     out.spoils = [...new Set([...m.cfg.hands[1]])].filter(c => !s.owned.includes(c) && !SPOILS_BLOCK.has(c) && !EVOLVED.has(c));
     if (p.keeper && !s.turned.includes(m.hold)) { s.turned.push(m.hold); out.turned = m.hold; out.shards += 60; if (s.turned.length === 3) out.scenes.push('afterThree'); if (s.turned.length === 8) out.scenes.push('allEight'); }
+    if (m.npc === 'wren5' && s.beat.wren5 === 1) out.scenes.push('champion');
     if (m.npc === 'redactor' && s.beat.redactor === 1) out.scenes.push('redactorWin');
     if (m.npc === 'dealer' && !s.ending) out.scenes.push('ending');
   }
@@ -122,7 +125,7 @@ export function settle(s, m) {
 export function sweepAch(s) {
   const got = [], A = (k, ok) => { if (ok && !s.ach.includes(k)) { s.ach.push(k); got.push(k); } };
   A('concord', s.concords.length > 0); A('concordAll', s.concords.length >= Object.keys(CONCORDS).length); A('half', s.known.length >= 38); A('evolve', Object.keys(s.paths).length > 0);
-  A('puzzle10', s.puzzles.length >= 10); A('cup', s.cups > 0); A('end', !!s.ending);
+  A('puzzle10', s.puzzles.length >= 10); A('cup', s.cups > 0); A('end', !!s.ending); A('champion', !!s.beat.wren5);
   return got;
 }
 export function evolution(s, id) { const e = EVOLUTIONS[id]; if (!e || !s.owned.includes(id)) return null; const q = s.stats[id] || { p: 0, w: 0, c: 0, h: 0 }, have = { plays: q.p, wins: q.w, captures: q.c, held: q.h }[e.goal]; return { ...e, have: Math.min(have, e.need), ready: have >= e.need && !s.paths[id], chosen: s.paths[id] || null }; }
@@ -162,11 +165,14 @@ export function whereFrom(id) {
 }
 export { ACHIEVEMENTS, RARITIES, validateHand };
 
+/** How far through the Grand Championship: 0 to 3 finals won, in order. */
+export const champ = s => (!s.beat.ansel4 ? 0 : !s.beat.magpie4 ? 1 : !s.beat.wren5 ? 2 : 3);
+
 /** Conditions shared by errands, dialogue and world objects. */
 export const beatenIn = (s, h) => HOLDS[h].people.filter(p => s.beat[p] && !PEOPLE[p].keeper).length;
 export function met(s, n) {
   if (!n) return true; const w = s.world;
-  return !(n.card && !s.owned.includes(n.card)) && !(n.flag && !w.flags[n.flag]) && !(n.not && w.flags[n.not]) && !(n.beat && !s.beat[n.beat]) && !(n.holds && s.turned.length < n.holds) && !(n.turned && !s.turned.includes(n.turned)) && !(n.beatIn && beatenIn(s, n.beatIn[0]) < n.beatIn[1]) && !(n.ending && s.ending !== n.ending) && !(n.quests && Object.values(w.quests).filter(q => q === 'done').length < n.quests) && !(n.clues && !n.clues.every(c => w.clues.includes(c)));
+  return !(n.card && !s.owned.includes(n.card)) && !(n.flag && !w.flags[n.flag]) && !(n.not && w.flags[n.not]) && !(n.beat && !s.beat[n.beat]) && !(n.holds && s.turned.length < n.holds) && !(n.turned && !s.turned.includes(n.turned)) && !(n.beatIn && beatenIn(s, n.beatIn[0]) < n.beatIn[1]) && !(n.ending && s.ending !== n.ending) && !(n.gate && !s.gate) && !(n.champ && champ(s) < n.champ && !s.gate) && !(n.quests && Object.values(w.quests).filter(q => q === 'done').length < n.quests) && !(n.clues && !n.clues.every(c => w.clues.includes(c)));
 }
 /** A Keeper sits down only with someone the region already knows. Older saves that turned the Hold are never locked out. */
 export const KNOWN = 3;

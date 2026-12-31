@@ -3,6 +3,7 @@
 // number that makes ten with itself. That is the main mystery; testimonies each give up one number.
 import { PLAYERS } from './folk.js';
 const TEN = { converge: true }, CH = { converge: true, chain: true, concord: true };
+const ground = (o, walls = []) => ({ cells: Array.from({ length: 9 }, (_, i) => o[i] || null), walls });
 export const START_HAND = ['wickmoth', 'tollgull', 'mosshog', 'kitefox', 'toad'];
 export const START_CARDS = [...START_HAND, 'crab', 'mask'];
 
@@ -66,6 +67,7 @@ export const PEOPLE = {
     intro: 'See the middle of the board? That’s a caldera. Anything you set there cooks down, one off every side, every turn. But hold the middle at five-all and you’ve won. So. How brave are you?', again: 'Pull up an anvil.',
     lose: 'Good clean strike. I felt that in my teeth.', win: 'Hot, wasn’t it?', gossip: 'In the mould store there’s racks for the colossi. Eight colossi. Go and count the racks.' },
   adaeze: { name: 'Forgemistress Adaeze Kohl', title: 'Keeper of Cindermarch', style: 'aggressive', level: 4, keeper: true, hands: [['colossus', 'anvilsaint', 'cinderhare', 'mantis', 'kilnwarden'], ['colossus', 'pyredrake', 'toad', 'slag', 'anvilsaint']],
+    stages: [{ name: 'The first heating', hand: 0, board: ground({ 0: 'ember', 2: 'ember', 6: 'ember', 8: 'ember' }) }, { name: 'The second heating', hand: 1, line: 'Good. That was the first heating. Anyone can stand up to one. Now we light the middle.' }],
     intro: 'I do not hold this Hold because I am clever. I hold it because when I hit something it stays hit. You may take that as advice or as a warning. I find it works as both.', again: 'You came back. Good. Metal wants the second heating.',
     lose: 'Well struck. The March is yours. Feed the furnaces; they get lonely.', win: 'You flinched at the fourth card. I heard it.', gossip: 'Vael burned the sun’s name out of the sky so nobody could call it. I have always thought that was a strange sort of crime. Protective.' },
   wren3: { name: 'Wren Castellane', title: 'Rival', style: 'planner', level: 4, needs: { holds: 5 }, hands: [['pyredrake', 'mantis', 'voltsteed', 'swift', 'cinderhare']],
@@ -76,6 +78,7 @@ export const PEOPLE = {
     intro: 'Hold on to the table. After the third card and again after the sixth, the whole board turns a quarter. Every card, clockwise. Plan for where your numbers are going to be, not where they are.', again: 'Wind’s up. Sit down before you don’t.',
     lose: 'Smooth landing. I’d fly with you.', win: 'You forgot the turn. Everyone forgets the turn. I once forgot the turn over open sea.', gossip: 'Every weathercock in the Ninefold points at the middle of the map. I flew there once. The compass went round twice and the clouds were the colour of paper.' },
   isaura: { name: 'Wheelwarden Isaura', title: 'Keeper of Skarnspire', style: 'planner', level: 5, keeper: true, hands: [['stormwheel', 'voltsteed', 'drummer', 'weathercock', 'swift'], ['stormwheel', 'roc', 'skywhale', 'kitefox', 'drummer']],
+    stages: [{ name: 'The light', hand: 1, rules: { converge: true, chain: true, concord: true, abilities: true, kinship: true, vow: true } }, { name: 'The sound', hand: 0, line: 'That was the light. You were quick. Now the wind comes up, and the whole board turns under your hands. This is the sound.' }],
     intro: 'Two strikes. That is what a storm is: the light, and then the sound. Between them is the only time anyone has ever had to think. I have made a career of that gap. Sit.', again: 'I heard you coming. Then I saw you. You are doing it backwards.',
     lose: 'Ah. There it is. I have waited for that sound for forty years. The Wheel is yours, and so, I think, is the middle of the map.', win: 'You saw the light. You did not wait for the sound.', gossip: 'Caelith has been in the air for three hundred years. We send up food on kites. She sends down one word, always the same: “Is it back?”' },
   wren4: { name: 'Wren Castellane', title: 'Rival, and possibly friend', style: 'planner', level: 5, needs: { holds: 7 }, hands: [['voltsteed', 'colossus', 'mantis', 'papercrow', 'swift']],
@@ -90,7 +93,6 @@ export const PEOPLE = {
     lose: 'OH. YES. THAT IS HOW IT SHOULD HAVE GONE THE FIRST TIME. THE DEBT IS PAID. WHAT WOULD YOU LIKE WRITTEN IN THE SPACE?', win: 'NOT YET. I DO NOT MIND. I HAVE HELD THIS HAND FOR THREE HUNDRED YEARS.', gossip: '' },
 };
 
-const ground = (o, walls = []) => ({ cells: Array.from({ length: 9 }, (_, i) => o[i] || null), walls });
 export const HOLDS = {
   lanternquay: { name: 'Lanternquay', cell: 6, number: 8, faction: 'lantern', people: ['pim', 'hesper', 'wren1', 'corvane'], keeper: 'corvane', open: true,
     blurb: 'A harbour city of lamps and ledgers. The sea is excellent for business and never answers questions.', turned: 'The lamps along the harbour have been turned to face the hills. People say it was always like that.',
@@ -156,11 +158,17 @@ export const SCENES = {
     [null, 'The Ninefold has eight Holds. Everyone knows this. It is on the coins.'],
     [null, 'You were left two things by someone whose name you can’t quite bring to mind: a hand of old cards, and a map drawn on a grid of nine squares. The middle one is blank.'],
     [null, 'The cards are called Vestiges. Each holds something the world has mostly forgotten. When two players set them down, the world leans toward whoever holds more of the board.'],
-    [null, 'Turn a Keeper’s board and the Hold turns with it. Turn all eight, and you may find out what the paper is being so quiet about.']],
+    [null, 'Turn a Keeper’s board and the Hold turns with it. Earn the crests of all eight, and you will sit at the Grand Championship as one of the great players. That is why you are going. You may also find out what the paper is being so quiet about.']],
   afterThree: [[null, 'Three Holds have turned. On the road, a stranger in grey tips their hat and says, very pleasantly, “You might stop there. A lot of people do.” When you look back the road is empty, and you can’t remember the face.'], ['wren1', 'You saw one too? Grey coat? That’s the Quiet Hand. My mother used to cross the street.']],
   allEight: [
     [null, 'The eighth Hold turns. On your map, eight squares are your colour. The middle one is still blank, but now it has edges.'],
-    ['wren4', 'There’s a door. There is an actual door in the middle of the map. It wants a number. Listen, every Keeper told you theirs, didn’t they? Lay them out. Look at what’s opposite what.']],
+    ['wren4', 'That’s where they hold the Grand Championship. Every year, in the middle of nothing, and nobody’s ever asked why. Eight crests gets you a seat. Me too. And listen, every Keeper gave you a number, didn’t they? Hang on to those. Look at what’s opposite what.']],
+  champion: [
+    [null, 'The last card goes down and the whole court breathes out. Someone starts to clap and then stops, puzzled, because the applause is coming back a half-second late. As if from the far side of a wall. As if from a much larger crowd.'],
+    ['magpie4', 'That’s it. That’s the sound. That’s the final I could never account for. I won it HERE.'],
+    ['ansel4', 'I took that from you. I remember now. I’m so sorry. I took it from everybody.'],
+    ['wren5', 'Champion of the Ninefold. You did it. So why does it feel like that was only the thing that got everyone looking the right way?'],
+    [null, 'At the north side of the court, where there was nothing, there is a red door. It has a dial on it, from one to nine.']],
   gateRight: [
     [null, 'Five. The number that makes ten with itself.'],
     [null, 'Eight and two. Four and six. Three and seven. One and nine. Every Hold leaned on the one across from it, and all of them leaned on this. The Law of Ten was never a rule of the game. It was a map.'],
@@ -189,5 +197,5 @@ export const PRICES = { common: 40, uncommon: 90, rare: 180 };
 export const ACHIEVEMENTS = {
   first: { name: 'First hand', text: 'Win a match.' }, ten: { name: 'The One and the Nine', text: 'Take a 9 with a 1.' }, chain3: { name: 'Well-kept sentence', text: 'Take three or more cards in a single placement, at least one by chain.' }, deep: { name: 'Running on', text: 'Reach a chain three links deep.' },
   heart: { name: 'By the heart', text: 'Win a level match by holding the centre.' }, sweep: { name: 'Clean table', text: 'Win nine cards to one, or better.' }, humble: { name: 'Common ground', text: 'Beat a level 4 opponent with an all-common hand.' }, evolve: { name: 'A choice, kept', text: 'Take a card down one of its two paths.' },
-  concord: { name: 'They know each other', text: 'Discover a Concord.' }, concordAll: { name: 'All the old friends', text: 'Discover every Concord.' }, half: { name: 'Half remembered', text: 'Own 38 different Vestiges.' }, survive5: { name: 'Still here', text: 'Win 5 in a row in Survival.' }, cup: { name: 'Nine Lamps', text: 'Win the Nine Lamps Cup.' }, puzzle10: { name: 'Fine print', text: 'Solve 10 puzzles.' }, wren: { name: 'All right. You’re better.', text: 'Beat Wren at every meeting.' }, end: { name: 'On the coins by spring', text: 'Finish the story.' }, gilt: { name: 'Worn at the corners', text: 'Win 12 matches with one card.' },
+  concord: { name: 'They know each other', text: 'Discover a Concord.' }, concordAll: { name: 'All the old friends', text: 'Discover every Concord.' }, half: { name: 'Half remembered', text: 'Own 38 different Vestiges.' }, survive5: { name: 'Still here', text: 'Win 5 in a row in Survival.' }, cup: { name: 'Nine Lamps', text: 'Win the Nine Lamps Cup.' }, puzzle10: { name: 'Fine print', text: 'Solve 10 puzzles.' }, wren: { name: 'All right. You’re better.', text: 'Beat Wren at every meeting.' }, champion: { name: 'Champion of the Ninefold', text: 'Win the Grand Championship.' }, end: { name: 'On the coins by spring', text: 'Finish the story.' }, gilt: { name: 'Worn at the corners', text: 'Win 12 matches with one card.' },
 };

@@ -10,9 +10,9 @@ import * as J from '../src/game/journal.js';
 import * as P from '../src/game/progress.js';
 
 /** A save in which everything that can appear has appeared, so every object must be reachable. */
-export function grown(open) { const s = fresh(); s.turned = open; for (const p of Object.keys(PEOPLE)) if (p !== 'x') s.beat[p] = 1; s.paths.acorn = 'blightsquire'; s.gate = open.length >= 8; for (const r of Object.values(WD.REGIONS)) for (const o of r.spec.objs) if (o.flag) s.world.flags[o.flag] = 1; return s; }
+export function grown(open) { const s = fresh(); s.turned = open; for (const p of Object.keys(PEOPLE)) if (p !== 'x') s.beat[p] = 1; s.paths.acorn = 'blightsquire'; s.gate = open.length >= 8; s.ending = 'write'; for (const r of Object.values(WD.REGIONS)) if (r.puzzle) s.world.flags['seq:' + r.puzzle.id] = 1; return s; }
 const regions = Object.keys(WD.REGIONS), all = Object.keys(HOLDS).filter(h => h !== 'unwritten');
-const flood = (s, map, from) => { const seen = new Set([from.join()]), q = [from]; for (const [x, y] of q) for (const [a, b] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) { const k = [x + a, y + b]; if (!seen.has(k.join()) && WD.walkable(s, map, ...k)) { seen.add(k.join()); q.push(k); } } return seen; };
+const flood = (s, map, from) => { const seen = new Set([from.join()]), q = [from]; for (const [x, y] of q) for (const [X, Y] of WD.steps(s, map, x, y)) if (!seen.has(`${X},${Y}`)) { seen.add(`${X},${Y}`); q.push([X, Y]); } return seen; };
 const beside = (seen, x, y) => [[0, 1], [1, 0], [0, -1], [-1, 0]].some(([a, b]) => seen.has([x + a, y + b].join()));
 
 test('the player starts on dry land', () => { const s = fresh(); assert.ok(WD.walkable(s, 'over', s.world.x, s.world.y)); });
@@ -30,13 +30,13 @@ test('closed regions cannot be entered and open ones connect on foot', () => {
 test('everyone placed exists, everyone who exists is placed, every hand is legal', () => {
   const placed = [...regions.flatMap(r => WD.area(r).objs), ...Object.keys(WD.CAVES).flatMap(c => WD.area(c).objs)], ids = placed.filter(o => o.k === 'npc').map(o => o.id);
   for (const i of ids) assert.ok(PEOPLE[i], i); assert.equal(new Set(ids).size, ids.length, 'nobody is in two places'); for (const r of regions) if (r !== 'unwritten') for (const p of HOLDS[r].people) assert.ok(ids.includes(p), `${p} is somewhere`);
-  for (const o of placed) { if (o.k === 'folk') assert.ok(FOLK[o.id], o.id); if (o.give?.card) assert.ok(CARD[o.give.card], o.give.card); if (o.k === 'wild') assert.ok(CARD[o.card]); if (o.k === 'cave') assert.ok(o.to === 'out' || WD.CAVES[o.to], o.to); if (o.k === 'node') assert.ok(WD.puzzleOf(o.set).names[o.i]); }
+  for (const o of placed) { if (o.k === 'folk') assert.ok(FOLK[o.id], o.id); if (o.give?.card) assert.ok(CARD[o.give.card], o.give.card); if (o.k === 'wild') assert.ok(CARD[o.card]); if (o.k === 'cave') assert.ok(o.to === 'out' || WD.CAVES[o.to], o.to); if (o.k === 'node') { assert.ok(WD.puzzleOf(o.set).names[o.i]); } if (o.k === 'gate') assert.ok(WD.puzzleOf(o.flag.slice(4)), o.flag); }
   for (const [id, p] of Object.entries(PLAYERS)) { assert.ok(p.hold in HOLDS); for (const h of p.hands) assert.deepEqual(validateHand(h), [], id); for (const k of ['intro', 'again', 'lose', 'win']) assert.ok(p[k], `${id} ${k}`); }
   const chests = placed.filter(o => o.k === 'chest').map(o => o.id); assert.equal(new Set(chests).size, chests.length);
 });
 test('every errand, trade, puzzle and mystery refers to things that exist', () => {
   const lore = new Set([...regions.flatMap(r => WD.area(r).objs), ...Object.keys(WD.CAVES).flatMap(c => WD.area(c).objs)].filter(o => o.k === 'lore').map(o => o.id).concat(Object.values(FOLK).map(f => f.clue).filter(Boolean)));
-  for (const [id, m] of Object.entries(MYSTERIES)) { for (const c of m.clues) assert.ok(lore.has(c), `${id}: ${c}`); assert.ok(CARD[m.give.card]); } for (const [id, q] of Object.entries(QUESTS)) { assert.ok(q.auto || Object.values(FOLK).some(f => f.quest === id), id); if (q.give.card) assert.ok(CARD[q.give.card], id); if (q.need?.card) assert.ok(CARD[q.need.card]); if (q.need?.beat) assert.ok(PEOPLE[q.need.beat]); }
+  for (const [id, m] of Object.entries(MYSTERIES)) { for (const c of m.clues) assert.ok(lore.has(c), `${id}: ${c}`); assert.ok(!m.give.card || CARD[m.give.card], id); } for (const [id, q] of Object.entries(QUESTS)) { assert.ok(q.auto || Object.values(FOLK).some(f => f.quest === id), id); if (q.give.card) assert.ok(CARD[q.give.card], id); if (q.need?.card) assert.ok(CARD[q.need.card]); if (q.need?.beat) assert.ok(PEOPLE[q.need.beat]); }
   for (const f of Object.values(FOLK)) { assert.ok(f.say.at(-1).text && !f.say.at(-1).when, f.name); if (f.trade) assert.ok(CARD[f.trade.give] && CARD[f.trade.get]); } for (const r of Object.values(WD.REGIONS)) if (r.puzzle) assert.deepEqual([...r.puzzle.order].sort(), r.puzzle.names.map((_, i) => i)); assert.equal(Object.keys(CRESTS).length, 8);
 });
 test('a champion waits until you are known; an old save keeps its progress', () => {

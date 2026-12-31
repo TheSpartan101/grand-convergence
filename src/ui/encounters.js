@@ -29,7 +29,7 @@ export function confirmMatch({ title, npc, rules, board, level, problems = [], s
 }
 /** `make` rebuilds the question, so changing hands re-checks every condition. */
 export function ask(make) { G.lastAsk = make; confirmMatch(make()); }
-on({ startMatch() { const f = G.pending; closeSheet(); f(); }, toHands() { closeSheet(); G.go('hands'); } });
+on({ stageLeave() { closeSheet(); goBack(); }, startMatch() { const f = G.pending; closeSheet(); f(); }, toHands() { closeSheet(); G.go('hands'); } });
 
 /** Play a story-side match and then show its outcome. */
 export function begin(m, after) { save(); openMatch(m, (mm, how) => conclude(mm, how, after)); }
@@ -38,8 +38,15 @@ export async function conclude(m, how, after) {
   if (how === 'away') { S.live ??= { ...m, onEnd: undefined }; save(); return goBack(); }
   if (how === 'forfeit') { S.live = null; S.tally.played++; S.tally.streak = 0; if (m.npc) S.lostTo[m.npc] = (S.lostTo[m.npc] || 0) + 1; save(); after?.({ won: false, forfeit: true }, m); return goBack(); }
   const r = P.settle(S, m); save(); if (m.npc && PEOPLE[m.npc]) { const L = PEOPLE[m.npc]; if (L.lose && ['story', 'feat'].includes(m.kind)) await scene([[m.npc, r.won ? L.lose : L.win]]); }
+  if (m.kind === 'stage' && r.won) { await stageOn(m, r); return; }
   if (r.ach.length) toast(`Achievement: ${r.ach.map(a => ACHIEVEMENTS[a].name).join(', ')}`);
   showResult(m, r, after);
+}
+/** Between the stages of a champion's match: their word, then a breath to change hands, then the next stage. */
+async function stageOn(m, r) {
+  const st = PEOPLE[m.npc].stages, n = m.step + 1, go = () => begin(Object.assign(P.storyMatch(G.S, m.npc, { step: n }), { again: () => challenge(m.npc) })); G.onClose = null; endTable(); await scene([[m.npc, st[n].line]]); G.pending = go;
+  const H = HOLDS[m.hold]; sheet(`<h1>${esc(st[m.step].name)}: won</h1><p style="font-size:22px"><b>${r.score[0]} to ${r.score[1]}</b>. <span class="gold">+${r.shards} shards</span></p><h2>${esc(st[n].name)}</h2><p>Stage ${n + 1} of ${st.length}. The rules change; your hand can too.</p>${rulesHTML(st[n].rules || H.keeperRules || H.rules, st[n].board || H.board, RULES, TERRAIN)}<div class="row" style="margin:14px 0 8px"><h3>Your hand</h3><select id="ssel" aria-label="Choose a hand">${G.S.hands.map((h, i) => `<option value="${i}" ${i === G.S.active ? 'selected' : ''} ${validateHand(h.cards, { owned: G.S.owned }).length ? 'disabled' : ''}>${esc(h.name)} (${handWeight(h.cards)} of ${WEIGHT_LIMIT})</option>`).join('')}</select></div><div id="shand">${miniHand(activeHand())}</div><div class="row" style="margin-top:16px"><button class="btn hot" data-do="startMatch">Deal</button><button class="btn alt" data-do="stageLeave">Leave it there</button></div>`, { hold: true, label: 'Next stage' });
+  $('#ssel').onchange = e => { G.S.active = +e.target.value; save(); $('#shand').innerHTML = miniHand(activeHand()); };
 }
 function showResult(m, r, after) {
   G.result = { m, r, after }; const again = m.again;
@@ -94,7 +101,7 @@ export function recall(npc) {
   if (c && k === 1) return `You brought ${c} again last time, didn’t you? I’ve been thinking about what to do about ${c}.`;
   return won > lost + 1 ? `That’s ${won} to you now, by my count.` : lost > won + 1 ? `${lost} to me so far. You keep coming back, though. I like that.` : won === lost ? 'Level between us. That won’t do.' : won > lost ? 'You’re ahead of me. Enjoy it.' : 'I’m ahead of you, just.';
 }
-export function challenge(npc) { ask(() => { const L = PEOPLE[npc], h = P.holdOf(npc) || 'unwritten', H = HOLDS[h]; return { title: L.name, npc, rules: (L.keeper && H.keeperRules) || H.rules, board: H.board, level: L.level, start: () => begin(Object.assign(P.storyMatch(G.S, npc), { again: () => challenge(npc) })) }; }); }
+export function challenge(npc) { ask(() => { const L = PEOPLE[npc], h = P.holdOf(npc) || 'unwritten', H = HOLDS[h]; const Q = L.stages?.[0]; return { title: L.name, npc, rules: Q?.rules || (L.keeper && H.keeperRules) || H.rules, board: Q?.board || H.board, level: L.level, note: Q ? `<br><b class="gold">A match in ${L.stages.length} stages. This is the first: ${esc(Q.name)}.</b>` : '', start: () => begin(Object.assign(P.storyMatch(G.S, npc), { again: () => challenge(npc) })) }; }); }
 export function feat(h) { const F = HOLDS[h].feat; ask(() => ({ title: F.name, npc: F.vs, rules: HOLDS[h].keeperRules || HOLDS[h].rules, board: HOLDS[h].board, level: F.level, note: `<br><b class="gold">${esc(F.text)}</b>`, problems: P.condProblems(F.cond, activeHand()), start: () => begin(Object.assign(P.storyMatch(G.S, F.vs, { kind: 'feat', level: F.level }), { again: () => feat(h) })) })); }
 export function gauntlet(h, step = 0) { const g = HOLDS[h].gauntlet, npc = g.foes[step]; ask(() => ({ title: `${g.name}, match ${step + 1} of 3`, npc, rules: HOLDS[h].rules, board: HOLDS[h].board, level: 3 + (step > 1 ? 1 : 0), note: esc(g.text), start: () => { const m = P.storyMatch(G.S, npc, { kind: 'gauntlet', rules: HOLDS[h].rules, board: HOLDS[h].board, level: 3 + (step > 1 ? 1 : 0), step }); m.hold = h; begin(m, r => { if (r.won && step < 2) { gauntlet(h, step + 1); G.onClose = () => { G.onClose = null; if (!$('.match') || !$('.ov')) goBack(); }; return true; } }); } })); }
 export async function site(h) {

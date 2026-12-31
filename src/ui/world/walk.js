@@ -22,6 +22,8 @@ export function openWorld() {
   fit(); place(true); hint(); goal(); R.raf = requestAnimationFrame(frame); cv.focus({ preventScroll: true });
   cv.addEventListener('pointerdown', tap); E.setBack(() => G.go('world')); G.refresh = () => { goal(); hint(); };
 }
+/** The table in the centre court: three finals in order, then the door. */
+function championship() { const S = G.S, c = P.champ(S); if (c >= 3) return scene([[null, S.beat.redactor ? 'The table is yours. Nobody sits down at it now without asking you first.' : S.gate ? 'Someone has laid out two cups by the door.' : 'You won here. Everyone is looking at the door.']]); return E.talk(['ansel4', 'magpie4', 'wren5'][c]); }
 export function closeWorld() { if (R) { cancelAnimationFrame(R.raf); R = null; G.walk = null; } }
 function fit() { const dpr = Math.min(2, window.devicePixelRatio || 1), w = R.cv.clientWidth, h = R.cv.clientHeight; R.w = w; R.h = h; R.ts = Math.round(Math.max(34, Math.min(62, Math.max(w / 24, h / 15)))); R.px = Math.round(R.ts * dpr); R.dpr = R.px / R.ts; R.cv.width = Math.round(w * R.dpr); R.cv.height = Math.round(h * R.dpr); R.chunks.clear(); }
 addEventListener('resize', () => R && fit());
@@ -38,15 +40,15 @@ function tap(e) {
 }
 /** Walk to a tile; if something stands there, walk up to it and use it. Tall things are also picked by their upper half. */
 export function goTo(gx, gy) {
-  const S = G.S, w = at(), free = (x, y) => WD.walkable(S, w.map, x, y); let o = WD.objectAt(S, w.map, gx, gy); if (!o) { const u = WD.objectAt(S, w.map, gx, gy + 1); if (u && ['npc', 'folk', 'sign', 'house', 'land', 'node', 'wild'].includes(u.k)) { o = u; } }
-  const from = [w.x, w.y]; R.keys = {}; if (o && o.k !== 'cave' && o.k !== 'land') { const [ox, oy] = w.map === 'over' ? WD.origin(o.area) : [0, 0], spot = o.k === 'house' ? doorOf(o) : [o.x, o.y], p = o.k === 'house' ? WD.route(from, [ox + spot[0], oy + spot[1]], free) : WD.route(from, [ox + spot[0], oy + spot[1]], free, { near: true }); if (p) { R.path = p; R.goto = o; if (!p.length) arrive(); return; } }
+  const S = G.S, w = at(), from = [w.x, w.y], free = (x, y) => WD.walkable(S, w.map, x, y), way = (to, o) => WD.path(S, w.map, from, to, o); let o = WD.objectAt(S, w.map, gx, gy); if (!o) { const u = WD.objectAt(S, w.map, gx, gy + 1); if (u && ['npc', 'folk', 'sign', 'house', 'land', 'node', 'wild'].includes(u.k)) { o = u; } }
+  R.keys = {}; if (o && !['cave', 'land', 'prop'].includes(o.k)) { const [ox, oy] = w.map === 'over' ? WD.origin(o.area) : [0, 0], spot = o.k === 'house' ? doorOf(o) : [o.x, o.y], p = way([ox + spot[0], oy + spot[1]], { near: o.k !== 'house' }); if (p) { R.path = p; R.goto = o; if (!p.length) arrive(); return; } }
   if (!free(gx, gy)) { let best = null; for (let r = 1; r < 3 && !best; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (!best && free(gx + i, gy + j)) best = [gx + i, gy + j]; if (!best) return bump(gx, gy); [gx, gy] = best; }
-  const p = WD.route(from, [gx, gy], free); if (p) { R.path = p; R.goto = null; } else toast('No way there from here.');
+  const p = way([gx, gy]); if (p) { R.path = p; R.goto = null; } else toast('No way there from here.');
 }
 function bump(gx, gy) { const l = at().map === 'over' && WD.regionAt(gx, gy); if (l && !P.isOpen(G.S, l)) toast(l === 'unwritten' ? 'The paper goes quiet here. There is nothing to stand on.' : `The road to ${HOLDS[l].name} opens when a Hold beside it turns.`); }
 function tryStep(d) {
-  const w = at(), [a, b] = DIR[d], x = w.x + a, y = w.y + b; w.dir = d; if (!WD.walkable(G.S, w.map, x, y)) { if (!R.bumped) { R.bumped = 1; if (w.map === 'over') bump(x, y); } R.path = []; return false; }
-  R.bumped = 0; R.from = [w.x, w.y]; w.x = x; w.y = y; R.t = 0; R.stepN++; return true;
+  const w = at(), [a, b] = DIR[d], x = w.x + a, y = w.y + b; w.dir = d; if (!WD.walkable(G.S, w.map, x, y)) { if (!R.bumped) { R.bumped = 1; if (w.map === 'over') bump(x, y); } R.path = []; R.moved = 0; return false; }
+  R.bumped = 0; R.moved = 1; R.from = [w.x, w.y]; w.x = x; w.y = y; R.t = 0; R.stepN++; return true;
 }
 function arrive() { const o = R.goto; R.goto = null; if (o) { const w = at(), [ox, oy] = w.map === 'over' ? WD.origin(o.area) : [0, 0]; if (o.k !== 'house') face(ox + o.x, oy + o.y); else w.dir = 0; act(o); } }
 const face = (gx, gy) => { const w = at(), dx = gx - w.x, dy = gy - w.y; w.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy < 0 ? 0 : 2; };
@@ -71,8 +73,8 @@ export function moveTo(gx, gy) { const w = at(); w.map = 'over'; w.x = gx; w.y =
 function reach() {
   const S = G.S, w = at(), l = WD.locate(w.map, w.x, w.y); if (!l?.a) return null;
   for (const o of l.a.objs) if (o.k === 'house' && w.dir === 0) { const [x, y] = doorOf(o); if (x === l.x && y === l.y) return { ...o, area: l.id }; }
-  const [a, b] = DIR[w.dir ?? 2], f = WD.objectAt(S, w.map, w.x + a, w.y + b); if (f && !['cave', 'land'].includes(f.k)) return f;
-  for (const [i, j] of DIR) { const o = WD.objectAt(S, w.map, w.x + i, w.y + j); if (o && !['cave', 'land', 'house'].includes(o.k)) return o; } return null;
+  const [a, b] = DIR[w.dir ?? 2], f = WD.objectAt(S, w.map, w.x + a, w.y + b); if (f && !['cave', 'land', 'prop'].includes(f.k)) return f;
+  for (const [i, j] of DIR) { const o = WD.objectAt(S, w.map, w.x + i, w.y + j); if (o && !['cave', 'land', 'house', 'prop'].includes(o.k)) return o; } return null;
 }
 const VERB = { npc: o => `Talk to ${PEOPLE[o.id].name}`, folk: o => `Talk to ${FOLK[o.id].name}`, sign: () => 'Read the sign', house: o => (o.act === 'shop' ? 'Go in: ' : o.act === 'inn' ? 'Rest at ' : 'Look in: ') + o.name, chest: () => 'Open the chest', node: o => nodeVerb(o), lore: o => `Look at: ${o.name}`, site: o => `Look at: ${HOLDS[o.h].site.name}`, wild: () => 'Approach it slowly', table: () => 'Sit at the table', door: () => 'Look at the door', gate: () => 'Look at the gate' };
 const nodeVerb = o => { const z = WD.puzzleOf(o.set); return `Touch the ${z.names[o.i]} ${z.kind}`; };
@@ -80,10 +82,10 @@ function hint() { const b = $('#wa'); if (!b || !R) return; const o = reach(); R
 function act(o = reach()) {
   if (!o || !R) return; const S = G.S; snd.play('tap'); if (!['house'].includes(o.k)) { const [ox, oy] = at().map === 'over' ? WD.origin(o.area) : [0, 0]; face(ox + o.x, oy + o.y); }
   const then = () => { goal(); hint(); save(); };
-  if (o.k === 'npc') return E.talk(o.id); if (o.k === 'folk') return folkTalk(o.id).then(then); if (o.k === 'sign') return scene([[null, o.text]]);
+  if (o.k === 'npc') return E.talk(o.id); if (o.k === 'folk') return folkTalk(o.id).then(then); if (o.k === 'sign' || o.k === 'gate') return scene([[null, o.text]]); if (o.k === 'prop') return;
   if (o.k === 'house') return o.act === 'shop' ? E.shop(o.shop) : o.act === 'inn' ? inn(o) : scene([[null, o.text]]);
   if (o.k === 'chest') return openChest(o).then(then); if (o.k === 'node') return useNode(o).then(then); if (o.k === 'lore') return readLore(o).then(then); if (o.k === 'site') return E.site(o.h).then?.(then); if (o.k === 'wild') return meetWild(o);
-  if (o.k === 'table') return G.onTable?.(); if (o.k === 'door') return E.gate().then(ok => { then(); if (ok) toast('The door stands open.'); }); void S;
+  if (o.k === 'table') return championship(); if (o.k === 'door') return E.gate().then(ok => { then(); if (ok) toast('The door stands open.'); }); void S;
 }
 on({ wact: () => holding() && act(), wmenu() { sheet('<h2>The Ninefold</h2><div class="list"><button class="btn" data-do="go:halls">The Halls: quick matches, puzzles, the Cup</button><button class="btn" data-do="go:codex">Codex</button><button class="btn alt" data-do="go:settings">Settings</button><button class="btn alt" data-do="go:title">Title screen</button><button class="btn alt" data-do="close">Keep walking</button></div>', { label: 'Menu' }); } });
 
@@ -97,7 +99,7 @@ function frame(now) {
   if (!R) return; if (!R.cv.isConnected) return closeWorld(); const dt = Math.min(60, now - R.last); R.last = now; const w = at();
   if (R.cv.clientWidth !== R.w || R.cv.clientHeight !== R.h) fit();
   const fast = R.path.length > 7 || G.fastWalk; if (R.t < 1) { R.t += dt / (still() ? 24 : fast ? 95 : 150); if (R.t >= 1) { R.t = 1; landed(); if (!R) return; } }
-  if (R.t >= 1 && holding()) { const d = Object.keys(R.keys)[0]; if (d !== undefined) tryStep(+d); else if (R.path.length) { const [x, y] = R.path.shift(), k = DIR.findIndex(([a, b]) => a === x - w.x && b === y - w.y); if (k < 0 || !tryStep(k)) R.path = []; } else if (R.goto) arrive(); if (R.t >= 1) R.bumped && !Object.keys(R.keys).length && (R.bumped = 0); }
+  if (R.t >= 1 && holding()) { const [ia, ib] = DIR[w.dir ?? 2], slide = R.moved && WD.tileAt(w.map, w.x, w.y) === T.ice && WD.walkable(G.S, w.map, w.x + ia, w.y + ib), d = slide ? w.dir : Object.keys(R.keys)[0]; if (slide && R.path.length) R.path.shift(); if (d !== undefined) tryStep(+d); else if (R.path.length) { const [x, y] = R.path.shift(), k = DIR.findIndex(([a, b]) => a === x - w.x && b === y - w.y); if (k < 0 || !tryStep(k)) R.path = []; } else if (R.goto) arrive(); if (R.t >= 1) R.bumped && !Object.keys(R.keys).length && (R.bumped = 0); }
   draw(now); R.raf = requestAnimationFrame(frame);
 }
 function draw(now) {
@@ -105,13 +107,13 @@ function draw(now) {
   let cx = x + 0.5 - vw / 2, cy = y + 0.2 - vh / 2; const cl = (v, m, s) => (m < s ? (m - s) / 2 : Math.max(0, Math.min(m - s, v))); cx = cl(cx, lim[0], vw); cy = cl(cy, lim[1], vh); R.cam = [cx, cy]; const ox = Math.round(cx * px), oy = Math.round(cy * px);
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = w.map === 'over' ? '#efe4cb' : '#1b121f'; g.fillRect(0, 0, R.cv.width, R.cv.height); g.imageSmoothingEnabled = true;
   const X0 = Math.floor(cx), Y0 = Math.floor(cy), X1 = Math.ceil(cx + vw), Y1 = Math.ceil(cy + vh); let made = 0;
-  for (let j = Math.floor(Y0 / CH); j <= Math.floor(Y1 / CH); j++) for (let i = Math.floor(X0 / CH); i <= Math.floor(X1 / CH); i++) { if (i < 0 || j < 0 || i * CH >= lim[0] || j * CH >= lim[1]) continue; const k = i + ',' + j; let c = R.chunks.get(k); if (!c) { c = paintChunk(w.map, i, j, px, S.turned.length >= 8); R.chunks.set(k, c); made++; } g.drawImage(c, i * CH * px - ox, j * CH * px - oy); }
+  for (let j = Math.floor(Y0 / CH); j <= Math.floor(Y1 / CH); j++) for (let i = Math.floor(X0 / CH); i <= Math.floor(X1 / CH); i++) { if (i < 0 || j < 0 || i * CH >= lim[0] || j * CH >= lim[1]) continue; const k = i + ',' + j; let c = R.chunks.get(k); if (!c) { c = paintChunk(w.map, i, j, px, P.isOpen(S, 'unwritten')); R.chunks.set(k, c); made++; } g.drawImage(c, i * CH * px - ox, j * CH * px - oy); }
   if (made && R.chunks.size > 60) for (const k of R.chunks.keys()) { if (R.chunks.size <= 40) break; const [i, j] = k.split(','); if (Math.abs(i * CH - x) > vw + 8 || Math.abs(j * CH - y) > vh + 8) R.chunks.delete(k); }
   // Everything that stands up, sorted by its feet.
   const items = [], put = (c, fx, fy, ax, ay, z = fy) => items.push([z, c, fx * px - ox - ax * c.width, fy * px - oy - ay * c.height]);
-  for (let j = Y0 - 1; j < Y1 + 3; j++) for (let i = X0 - 1; i < X1 + 1; i++) if (WD.tileAt(w.map, i, j) === T.tree) { const p = palette(w.map, i, j), v = (i * 7 + j * 13 + ((i * j) % 5)) % 3; put(tree(p.kind, v, p, px), i + 0.5 + (((i * 31 + j * 17) % 7) - 3) * 0.05, j + 0.92, 0.5, 200 / 220); }
+  for (let j = Y0 - 1; j < Y1 + 3; j++) for (let i = X0 - 1; i < X1 + 1; i++) if (WD.tileAt(w.map, i, j) === T.tree && (w.map !== 'over' || WD.regionAt(i, j) !== 'unwritten' || P.isOpen(S, 'unwritten'))) { const p = palette(w.map, i, j), v = (i * 7 + j * 13 + ((i * j) % 5)) % 3; put(tree(p.kind, v, p, px), i + 0.5 + (((i * 31 + j * 17) % 7) - 3) * 0.05, j + 0.92, 0.5, 200 / 220); }
   const areas = w.map === 'over' ? [...new Set([[X0, Y0], [X1, Y0], [X0, Y1 + 4], [X1, Y1 + 4]].map(([a, b]) => WD.regionAt(Math.max(0, Math.min(W * 3 - 1, a)), Math.max(0, Math.min(H * 3 - 1, b)))))] : [w.map];
-  const marks = [], glows = []; for (const id of areas) { const a = WD.area(id); if (!a) continue; const [rx, ry] = w.map === 'over' ? WD.origin(id) : [0, 0]; a.objs.forEach((o, n) => { const [lx, ly] = WD.spotOf(S, o), gx = rx + lx, gy = ry + ly, [ow, oh] = size(o); if (gx > X1 + 2 || gy > Y1 + 7 || gx + ow < X0 - 2 || gy + oh < Y0 - 2 || !WD.present(S, o)) return; standing(o, gx, gy, n, id, put, marks, glows, now); }); }
+  const marks = [], glows = []; for (const id of areas) { const a = WD.area(id); if (!a || (id === 'unwritten' && !P.isOpen(S, id))) continue; const [rx, ry] = w.map === 'over' ? WD.origin(id) : [0, 0]; a.objs.forEach((o, n) => { const [lx, ly] = WD.spotOf(S, o), gx = rx + lx, gy = ry + ly, [ow, oh] = size(o); if (gx > X1 + 2 || gy > Y1 + 7 || gx + ow < X0 - 2 || gy + oh < Y0 - 2 || !WD.present(S, o)) return; standing(o, gx, gy, n, id, put, marks, glows, now); }); }
   for (const [a, b] of WD.adjacentPairs) if (w.map === 'over' && P.isOpen(S, a) !== P.isOpen(S, b)) { const [p, q] = WD.border(a, b, P.isOpen(S, a)); put(prop('gate', 0, px), p + 0.5, q + 0.9, 0.5, 162 / 180); }
   const step = R.t < 1 && !still() ? 1 + (R.stepN % 2) : 0; put(person(LOOKS.you, w.dir ?? 2, R.t < 0.75 ? step : 0, px), x + 0.5, y + 0.88, 0.5, 164 / 180);
   items.sort((a, b) => a[0] - b[0]); for (const [, c, a, b] of items) g.drawImage(c, Math.round(a), Math.round(b));
@@ -124,7 +126,7 @@ function standing(o, gx, gy, n, id, put, marks, glows, now) {
   if (o.k === 'land') { const c = landmark(o, p, px); put(c, gx + ow / 2, gy + oh + 0.1, 0.5, 1 - 0.3 / (oh + 5), gy + oh - 0.1); if (o.type === 'lighthouse' || o.type === 'furnace' || o.type === 'eclipsegate') glows.push([gx + ow / 2, gy + oh - 5.2, 4]); return; }
   if (o.k === 'npc' || o.k === 'folk') { const npc = o.k === 'npc', dx = w.x - gx, dy = w.y - gy, near = Math.abs(dx) + Math.abs(dy) < 3, d = near ? (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy < 0 ? 0 : 2) : o.dir ?? 2; put(person(lookOf(o), d, 0, px), gx + 0.5, gy + 0.88 + (still() ? 0 : 0.012 * Math.sin(now / 420 + n)), 0.5, 164 / 180, gy + 0.88); if (npc ? !S.beat[o.id] : J.folkWants(S, o.id)) marks.push([npc ? (PEOPLE[o.id].keeper ? 'keeper' : 'play') : 'want', gx + 0.5, gy - 0.95]); return; }
   if (o.k === 'wild') { marks.push(['wild:' + o.card, gx + 0.5, gy + 0.4]); glows.push([gx + 0.5, gy + 0.4, 1.8]); return; }
-  let k = o.k, st = 0, c; if (k === 'chest') st = S.world.flags['chest:' + o.id] ? 1 : 0; if (k === 'node') { const z = WD.puzzleOf(o.set); k = z.kind; st = S.world.flags['seq:' + o.set] || (w.seq[o.set] || []).includes(o.i) ? 1 : 0; c = z.colors[o.i]; if (st) glows.push([gx + 0.5, gy, 1.6]); } if (k === 'site') st = S.sites[HOLDS[o.h].site.id] ? 1 : 0; if (k === 'door') { st = S.gate ? 1 : 0; } if (k === 'gate' && S.world.flags[o.flag]) return; if (k === 'lore' && !w.clues.includes(o.id)) marks.push(['look', gx + 0.5, gy - 0.5]);
+  let k = o.k, st = 0, c; if (k === 'chest') st = S.world.flags['chest:' + o.id] ? 1 : 0; if (k === 'node') { const z = WD.puzzleOf(o.set); k = z.kind; st = S.world.flags['seq:' + o.set] || (w.seq[o.set] || []).includes(o.i) ? 1 : 0; c = z.colors[o.i]; if (st) glows.push([gx + 0.5, gy, 1.6]); } if (k === 'site') st = S.sites[HOLDS[o.h].site.id] ? 1 : 0; if (k === 'door') { st = S.gate ? 1 : 0; } if (k === 'gate' && S.world.flags[o.flag]) return; if (k === 'prop') { k = o.type; if (k === 'lamp') { st = 1; c = '#ffe28a'; glows.push([gx + 0.5, gy - 0.4, 2.4]); } } if (k === 'lore' && !w.clues.includes(o.id)) marks.push(['look', gx + 0.5, gy - 0.5]);
   put(prop(k, st, px, c), gx + 0.5, gy + 0.9, 0.5, 162 / 180, k === 'cave' ? gy + 0.1 : gy + 0.88); void id;
 }
 const pics = {};
