@@ -7,7 +7,7 @@ One continuous map, three by three regions of 44 by 32 tiles, with no loading be
 - 8 regions, each with a settlement, a village, a road between, and a cave or dungeon; plus the centre court.
 - 56 card opponents (45 different people; three rivals and Hesper appear more than once) and 30 people who do not play.
 - 8 champions. Each has a Crest of Mastery and a board that rewards something different. Adaeze and Isaura are fought in two stages.
-- 8 order puzzles, whose answer is always told somewhere else in the region. Six open a gate or stairway into the hidden part of a dungeon. The frozen stacks are also a sliding-ice puzzle.
+- 8 order puzzles, whose answer is always told somewhere else in the region. Seven open a gate or stairway into the hidden part of a dungeon. The frozen stacks are also a sliding-ice puzzle.
 - 10 errands, 8 trades, 32 chests, 8 wild creatures, and 4 mysteries that need pieces from several places. Three of those cross regions.
 - 3 rivals with their own stories: Wren (racing you, then looking for her mother's city), Magpie Oduya (a former champion who fears she is losing her memory, and is not), Ansel Grey (of the Quiet Hand, who starts keeping his memories).
 

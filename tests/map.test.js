@@ -44,3 +44,10 @@ test('a champion waits until you are known; an old save keeps its progress', () 
   const old = fresh(); delete old.world; delete old.letters; old.v = 1; old.turned = ['lanternquay', 'rootholm']; old.beat = { corvane: 1 }; const m = migrate(JSON.parse(JSON.stringify(old))); assert.deepEqual(m.turned, old.turned); assert.ok(m.world.flags); assert.ok(P.keeperReady(m, 'lanternquay')); assert.ok(J.journal(m).regions.length === 8);
 });
 test('trading gives up the card everywhere and refuses what you cannot afford', () => { const s = fresh(); s.hands[0].cards = ['crab', 'wickmoth', 'tollgull', 'mosshog', 'kitefox']; assert.ok(P.trade(s, { give: 'crab', get: 'beetle' })); assert.ok(!s.owned.includes('crab') && s.owned.includes('beetle') && !s.hands[0].cards.includes('crab')); assert.ok(!P.trade(s, { give: 'crab', get: 'eel' })); });
+test('every card in the game can be obtained somewhere', async () => {
+  const { CARDS, EVOLUTIONS } = await import('../src/data/cards.js'), { START_CARDS, SPOILS_BLOCK } = await import('../src/data/world.js');
+  const got = new Set([...START_CARDS, 'ninth', 'dealer', ...Object.values(EVOLUTIONS).flatMap(e => e.into)]), add = c => c && got.add(c);
+  for (const h of Object.values(HOLDS)) { h.shop?.stock.forEach(add); add(h.feat?.card); add(h.gauntlet?.card); add(h.site?.card); h.site?.choices?.forEach(c => add(c.card)); } for (const p of Object.values(PEOPLE)) for (const c of p.hands.flat()) if (!SPOILS_BLOCK.has(c)) add(c);
+  for (const r of Object.values(WD.REGIONS)) { add(r.puzzle?.give.card); for (const a of [r, ...Object.values(r.caves || {})]) for (const o of a.spec.objs) { add(o.give?.card); if (o.k === 'wild') add(o.card); } } for (const q of [...Object.values(QUESTS), ...Object.values(MYSTERIES)]) add(q.give.card); for (const f of Object.values(FOLK)) add(f.trade?.get);
+  assert.deepEqual(CARDS.map(c => c.id).filter(c => !got.has(c)), []);
+});
