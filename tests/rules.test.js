@@ -170,7 +170,7 @@ test('hand validation', () => {
   assert.ok(validateHand(['orsolya', 'ysmere', 'vael', 'yew', 'ferryman']).length); assert.ok(validateHand(ok, { owned: ['wickmoth'] }).length); assert.ok(validateHand(['zzz', ...ok.slice(1)]).length);
 });
 test('card data is complete and consistent', () => {
-  assert.equal(CARDS.length, 75); assert.equal(new Set(CARDS.map(c => c.name)).size, 75);
+  assert.equal(CARDS.length, 100); assert.equal(new Set(CARDS.map(c => c.name)).size, 100);
   for (const c of CARDS) { assert.ok(c.lore.length > 15 && c.role, c.id); assert.equal(c.values.length, 4); assert.ok(c.values.every(v => v >= 1 && v <= 9)); assert.ok(!c.ability || ABILITIES[c.ability]); }
   for (const [k, e] of Object.entries(EVOLUTIONS)) for (const i of [k, ...e.into]) assert.ok(CARD[i]);
   for (const c of Object.values(CONCORDS)) for (const i of c.pair) assert.ok(CARD[i]);

@@ -1,6 +1,8 @@
 // Progression rules. Pure functions over the save document: no DOM, no timers, fully testable.
 import { CARD, EVOLUTIONS, CONCORDS } from '../data/cards.js';
 import { PEOPLE, HOLDS, SPOILS_BLOCK, ACHIEVEMENTS } from '../data/world.js';
+import { CARRIED } from '../data/keepsakes.js';
+import { RECIPES, GIFTS, LAST_GIFT } from '../data/growth.js';
 import { RARITIES, WEIGHT_LIMIT } from '../engine/constants.js';
 import { createMatch, play, winner, score, handWeight, validateHand } from '../engine/rules.js';
 import { chooseMove } from '../engine/ai.js';
@@ -59,7 +61,7 @@ export function storyMatch(s, npc, { kind = 'story', level, rules, board, hand, 
   const mine = hand || s.hands[s.active].cards, first = s.opener[npc] ? 1 : 0;
   s.opener[npc] = first ? 0 : 1; // whoever opened last time goes second next time
   const n = kind === 'story' && p.stages ? step || 0 : -1, G = p.stages?.[n]; // some champions are fought in stages; only the last one counts
-  return { cfg: { hands: [mine, G ? p.hands[G.hand] : opponentHand(s, npc, s.tally.played + 1)], rules: rules || G?.rules || (p.keeper && H.keeperRules) || H.rules, board: board || G?.board || H.board, first }, moves: [], kind: G && n < p.stages.length - 1 ? 'stage' : kind, npc, hold: hid, step: G ? n : step, ai: { level: skill(s, level || Math.min(5, p.level + ((s.beat[npc] || 0) >= 2 ? 1 : 0))), style: p.style, memory: memoryOf(s, npc) } };
+  return { cfg: { hands: [mine, G ? p.hands[G.hand] : opponentHand(s, npc, s.tally.played + 1)], rules: rules || G?.rules || (p.keeper && H.keeperRules) || H.rules, board: board || G?.board || H.board, first, keep: [hand ? null : s.hands[s.active].keep || null, CARRIED[npc] || null] }, moves: [], kind: G && n < p.stages.length - 1 ? 'stage' : kind, npc, hold: hid, step: G ? n : step, ai: { level: skill(s, level || Math.min(5, p.level + ((s.beat[npc] || 0) >= 2 ? 1 : 0))), style: p.style, memory: memoryOf(s, npc) } };
 }
 
 /** Replay a finished match and gather what happened, for both rewards and the record. */
@@ -124,7 +126,7 @@ export function settle(s, m) {
 /** Achievements that depend on the collection rather than on one match. */
 export function sweepAch(s) {
   const got = [], A = (k, ok) => { if (ok && !s.ach.includes(k)) { s.ach.push(k); got.push(k); } };
-  A('concord', s.concords.length > 0); A('concordAll', s.concords.length >= Object.keys(CONCORDS).length); A('half', s.known.length >= 38); A('evolve', Object.keys(s.paths).length > 0);
+  A('concord', s.concords.length > 0); A('concordAll', s.concords.length >= Object.keys(CONCORDS).length); A('half', s.known.length >= 50); A('evolve', Object.keys(s.paths).length > 0);
   A('puzzle10', s.puzzles.length >= 10); A('cup', s.cups > 0); A('end', !!s.ending); A('champion', !!s.beat.wren5);
   return got;
 }
@@ -132,7 +134,7 @@ export function evolution(s, id) { const e = EVOLUTIONS[id]; if (!e || !s.owned.
 export const canEvolve = (s, id) => !!evolution(s, id)?.ready;
 export function evolve(s, id, into) { const e = evolution(s, id); if (!e?.ready || !e.into.includes(into)) return false; s.paths[id] = into; grant(s, into); return true; }
 export const OTHER_ROAD = 250;
-export function takeOtherRoad(s, id) { const e = evolution(s, id), o = e?.chosen && e.into.find(x => x !== e.chosen); if (!o || s.owned.includes(o) || s.shards < OTHER_ROAD || s.turned.length < 8) return false; s.shards -= OTHER_ROAD; return grant(s, o); }
+export function takeOtherRoad(s, id) { const e = evolution(s, id), o = e?.chosen && e.into.find(x => x !== e.chosen); if (!o || s.owned.includes(o) || s.shards < OTHER_ROAD || !(s.turned.length >= 8 || s.habits.includes('second'))) return false; s.shards -= OTHER_ROAD; return grant(s, o); }
 export function buy(s, id, price) { if (s.owned.includes(id) || s.shards < price) return false; s.shards -= price; return grant(s, id); }
 
 /** Finishes are cosmetic and are earned by playing the card, never bought. */
@@ -154,6 +156,9 @@ export function analyse(id) {
 export function whereFrom(id) {
   if (id === 'ninth' || id === 'dealer') return 'Given at the end of the story.';
   const parent = Object.entries(EVOLUTIONS).find(([, e]) => e.into.includes(id)); if (parent) return `A path taken by ${CARD[parent[0]].name}.`;
+  if (RECIPES[id]) return `Bound at the binder’s bench in ${HOLDS[RECIPES[id].hold].name}, from ${RECIPES[id].from.map(c => CARD[c].name).join(' and ')}.`;
+  if (id === LAST_GIFT.card) return 'Given to someone all eight regions call their own.';
+  const gift = Object.keys(GIFTS).find(h => GIFTS[h].card === id); if (gift) return `Given by ${PEOPLE[HOLDS[gift].keeper].name} to someone ${HOLDS[gift].name} calls its own.`;
   const out = [];
   for (const h of Object.values(HOLDS)) {
     if (h.feat?.card === id) out.push(`Feat in ${h.name}`); if (h.gauntlet?.card === id) out.push(`${h.gauntlet.name}, ${h.name}`);

@@ -1,6 +1,6 @@
 # The Grand Convergence
 
-A strategic collectible card adventure you walk around in. Eight regions, 75 cards, one blank square in the middle of the map.
+A strategic collectible card adventure you walk around in. Eight regions, 100 cards, one blank square in the middle of the map.
 
 It is one HTML file with no server, no accounts, no purchases and no network requests. Progress is kept in the browser.
 
@@ -32,8 +32,9 @@ Controls: arrows or WASD to walk, E or Space to use what is in front of you, J f
 - **A new card:** add it to `src/data/cards.js` and a plate in `tools/art`, then `npm run art`. Tests check that it is legal and can be obtained.
 - **A new player on the road:** add them to `ROAD_PLAYERS` and `ROAD_LOOKS` in `src/data/roads.js`, place `{ k: 'npc', id, x, y }` in a region, run `node tools/render-art.mjs people <id>`. The portrait is drawn from the same look as the walking figure.
 - **A new place:** edit the region's `ops` and `objs`. `tests/map.test.js` walks the whole map and names anything that cannot be reached.
-- **Balance:** `node tools/road-check.mjs` plays every opponent with a sensible hand. `ONLY=isaura HAND=roc,voltsteed,kitefox,swift,drummer` tries another.
+- **A keepsake, habit, binding or regional gift:** `src/data/keepsakes.js` and `src/data/growth.js`. A keepsake also needs its effect in `rules.js`; `tests/growth.test.js` checks each one and that motes, standing and levels can still all be reached.
+- **Balance:** `node tools/keep-check.mjs` measures what each keepsake is worth.  `node tools/road-check.mjs` plays every opponent with a sensible hand. `ONLY=isaura HAND=roc,voltsteed,kitefox,swift,drummer` tries another.
 
 ## More
 
-`docs/WORLD.md` the walkable world. `docs/AI.md` how opponents think. `docs/BALANCE.md` and `docs/MECHANICS.md` what was measured, and what was thrown away. `docs/AUDIT.md` faults found. `docs/ROADMAP.md` what is not done.
+`docs/WORLD.md` the walkable world. `docs/AI.md` how opponents think. `docs/BALANCE.md` and `docs/MECHANICS.md` what was measured, and what was thrown away. `docs/AUDIT.md` faults found. `docs/ROADMAP.md` what is next. `CHANGELOG.md` what changed. `KNOWN_ISSUES.md` what is wrong today.

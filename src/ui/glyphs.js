@@ -19,6 +19,8 @@ export const ABILITY = {
   surge: p('M13.5 2L5 13H11L9.5 22 19 10H12.500Z'),
   martyr: p('M12 21C5 15.5 3 12 3 8.500A4.7 4.7 0 0 1 12 6.5 4.7 4.7 0 0 1 21 8.500C21 12 19 15.5 12 21Z') + p('M12 7L10 11 13.5 13 11.5 17', 'fill="none" stroke="#000a" stroke-width="1.8"'),
   ripen: p('M12 21V11M12 13C12 8 8 6 4 6 4 11 7 13 12 13ZM12 11C12 6 15 3.5 20 3.5 20 8.5 17 11 12 11Z', S),
+  reach: p('M12 21V9M7 13L12 8 17 13M12 5.5V5M12 3V2.500', S) + p('M4 21H20', S),
+  tithe: `<circle cx="8" cy="15" r="5.5" ${S}/><circle cx="16.5" cy="7.5" r="3.800" ${S}/>` + p('M19 14V20M16 17H22', S),
   dread: p('M2 12C5 7 8.5 5 12 5S19 7 22 12C19 17 15.5 19 12 19S5 17 2 12Z', S) + `<circle cx="12" cy="12" r="3"/>`,
 };
 export const glyph = (set, k, cls = '') => `<svg class="gl ${cls}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${set[k] || ''}</svg>`;

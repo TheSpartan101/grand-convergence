@@ -5,20 +5,22 @@ import { CARD, CONCORD_KEY } from '../data/cards.js';
 
 const clamp = v => (v < 1 ? 1 : v > 9 ? 9 : v);
 export const EMPTY_BOARD = { cells: Array(9).fill(null), walls: [] };
+const NO_KEEP = [null, null];
+const has = (s, p, k) => s.keep[p] === k;
 const wallKey = (a, b) => (a < b ? a * 9 + b : b * 9 + a);
 
 /**
  * @param {{hands:[string[],string[]], rules?:object, board?:object, first?:0|1, vows?:[number,number]}} cfg
  * State shape: cells[i] = null | { id, def, owner, from, v:[N,E,S,W], shield, silent, age, late }
  */
-export function createMatch({ hands, rules = {}, board = EMPTY_BOARD, first = 0, vows = null }) {
+export function createMatch({ hands, rules = {}, board = EMPTY_BOARD, first = 0, vows = null, keep = null }) {
   for (const h of hands) for (const id of h) if (!CARD[id]) throw new Error(`Unknown card: ${id}`);
   const ground = board.cells.slice();
   if (vows) for (const c of vows) if (!vowable(ground, c)) throw new Error('A vow must name an open cell.');
   return {
     rules, ground, walls: new Set((board.walls || []).map(([a, b]) => wallKey(a, b))),
     cells: Array(9).fill(null), hands: [hands[0].slice(), hands[1].slice()],
-    turn: first, first, placed: 0, concords: [], vows: rules.vow ? vows : null,
+    turn: first, first, placed: 0, concords: [], vows: rules.vow ? vows : null, keep: keep || NO_KEEP,
     open: ground.filter(g => g !== 'void').length,
   };
 }
@@ -30,9 +32,9 @@ export function clone(s) {
   const cells = new Array(9);
   for (let i = 0; i < 9; i++) {
     const c = s.cells[i];
-    cells[i] = c && { id: c.id, def: c.def, owner: c.owner, from: c.from, v: [c.v[0], c.v[1], c.v[2], c.v[3]], shield: c.shield, silent: c.silent, age: c.age, late: c.late };
+    cells[i] = c && { id: c.id, def: c.def, owner: c.owner, from: c.from, v: [c.v[0], c.v[1], c.v[2], c.v[3]], shield: c.shield, silent: c.silent, age: c.age, late: c.late, lit: c.lit, ward: c.ward };
   }
-  return { rules: s.rules, ground: s.ground, walls: s.walls, cells, hands: [s.hands[0].slice(), s.hands[1].slice()], turn: s.turn, first: s.first, placed: s.placed, concords: s.concords, open: s.open, vows: s.vows };
+  return { rules: s.rules, ground: s.ground, walls: s.walls, cells, hands: [s.hands[0].slice(), s.hands[1].slice()], turn: s.turn, first: s.first, placed: s.placed, concords: s.concords, open: s.open, vows: s.vows, keep: s.keep };
 }
 
 const active = (s, c, name) => s.rules.abilities && !c.silent && c.def.ability === name;
@@ -45,9 +47,10 @@ export function modifier(s, i, why) {
     const g = s.ground[i];
     if (g && ELEMENTS[g]) {
       if (g === c.def.element) { m++; why?.push(['Resonance', 1]); }
-      else if (ELEMENTS[g].opposes === c.def.element) { m--; why?.push(['Opposed ground', -1]); }
+      else if (ELEMENTS[g].opposes === c.def.element) { if (has(s, c.owner, 'glass')) { m++; why?.push(['Tide Glass', 1]); } else { m--; why?.push(['Opposed ground', -1]); } }
     }
   }
+  if (c.lit) { m++; why?.push([c.lit === 1 ? 'Trimmed Wick' : 'Dusk Candle', 1]); }
   if (c.late) { m++; why?.push(['Long Dusk', 1]); }
   if (r.kinship || r.abilities) {
     let kin = false, dread = 0;
@@ -59,7 +62,7 @@ export function modifier(s, i, why) {
       else if (active(s, n, 'dread')) dread++;
     }
     if (r.kinship && kin) { m++; why?.push(['Kinship', 1]); }
-    if (dread) { m -= dread; why?.push(['Dread', -dread]); }
+    if (dread && !has(s, c.owner, 'glove')) { m -= dread; why?.push(['Dread', -dread]); }
   }
   return m;
 }
@@ -68,9 +71,10 @@ export const sideValue = (s, i, d) => clamp(s.cells[i].v[d] + modifier(s, i));
 export function sideValues(s, i) { const m = modifier(s, i), v = s.cells[i].v; return [clamp(v[0] + m), clamp(v[1] + m), clamp(v[2] + m), clamp(v[3] + m)]; }
 
 /** Compare one attack. Returns 'ten' | 'higher' | null. */
-export function compare(rules, attack, defend) {
+export function compare(rules, attack, defend, level = false) {
   if (rules.converge && attack + defend === 10) return 'ten';
   if (rules.eclipse ? attack < defend : attack > defend) return 'higher';
+  if (level && attack === defend) return 'level';
   return null;
 }
 
@@ -113,6 +117,7 @@ function take(s, j, to, info, log) {
     log?.push({ t: 'shield', cell: j, ...info });
     return false;
   }
+  if (c.ward && info.how !== 'ten') { c.ward = false; log?.push({ t: 'ward', cell: j, ...info }); return false; }
   const from = c.owner;
   c.owner = to;
   log?.push({ t: 'capture', cell: j, to, ...info });
@@ -134,7 +139,8 @@ export function play(s0, move, log) {
   const s = clone(s0), me = s.turn, foe = 1 - me, i = move.cell, R = s.rules;
   s.hands[me].splice(s.hands[me].indexOf(move.card), 1);
   const def = CARD[move.card];
-  const me1 = s.cells[i] = { id: def.id, def, owner: me, from: me, v: def.values.slice(), shield: !!R.abilities && def.ability === 'bulwark', silent: false, age: 0, late: !!R.dusk && s.placed >= s.open - 4 };
+  const me1 = s.cells[i] = { id: def.id, def, owner: me, from: me, v: def.values.slice(), shield: !!R.abilities && def.ability === 'bulwark', silent: false, age: 0, late: !!R.dusk && s.placed >= s.open - 4,
+    lit: has(s, me, 'wick') && s.placed < 2 ? 1 : has(s, me, 'candle') && s.placed >= s.open - 2 ? 2 : 0, ward: has(s, me, 'buckle') && s.placed < 2 };
   s.placed++;
   log?.push({ t: 'place', cell: i, card: def.id, owner: me });
   const near = [];
@@ -142,9 +148,9 @@ export function play(s0, move, log) {
 
   if (R.abilities) {
     const a = def.ability;
-    if (a === 'silence') for (const [, j] of near) { const n = s.cells[j]; if (n.owner === foe && n.def.ability && !n.silent) { n.silent = true; log?.push({ t: 'silence', cell: j, by: i }); } }
+    if (a === 'silence') for (const [, j] of near) { const n = s.cells[j]; if (n.owner === foe && n.def.ability && !n.silent && !has(s, foe, 'nails')) { n.silent = true; log?.push({ t: 'silence', cell: j, by: i }); } }
     if (a === 'attune') { s.ground = s.ground.slice(); s.ground[i] = def.element; log?.push({ t: 'attune', cell: i, element: def.element }); }
-    if (a === 'gyre') for (const [, j] of near) if (s.cells[j].owner === foe) { rotate(s.cells[j]); log?.push({ t: 'turn', cell: j, by: i }); }
+    if (a === 'gyre') for (const [, j] of near) if (s.cells[j].owner === foe && !has(s, foe, 'vane')) { rotate(s.cells[j]); log?.push({ t: 'turn', cell: j, by: i }); }
     if (a === 'rally') for (const [, j] of near) if (s.cells[j].owner === me) { bump(s.cells[j], 1); log?.push({ t: 'boost', cell: j, by: i, why: 'Rally' }); }
   }
   if (R.concord) for (const [, j] of near) {
@@ -158,18 +164,21 @@ export function play(s0, move, log) {
 
   // Battle: all four comparisons use the same snapshot, then resolve together.
   const strikers = [];
-  if (s.ground[i] !== 'ice') {
+  if (s.ground[i] !== 'ice' || has(s, me, 'nails')) {
     const surge = active(s, me1, 'surge') ? (R.eclipse ? -1 : 1) : 0;
     const mine = sideValues(s, i), hits = [];
     let answered = null;
-    for (const [d, j] of near) {
+    const level = has(s, me, 'lens') && def.rarity === 'common', far = []; // Reach: past one empty cell, in a straight line
+    if (active(s, me1, 'reach')) for (let d = 0; d < 4; d++) { const a = NEIGHBOUR[i][d], b = a >= 0 && !s.cells[a] && s.ground[a] !== 'void' ? NEIGHBOUR[a][d] : -1; if (b >= 0 && s.cells[b] && !s.walls.has(wallKey(i, a)) && !s.walls.has(wallKey(a, b))) far.push([d, b]); }
+    for (const [d, j] of far.length ? [...near, ...far] : near) {
       const n = s.cells[j];
       if (n.owner !== foe || s.walls.has(wallKey(i, j))) continue;
-      const at = clamp(mine[d] + surge), df = sideValue(s, j, opposite(d)), how = compare(R, at, df);
+      const at = clamp(mine[d] + surge), df = sideValue(s, j, opposite(d)), how = compare(R, at, df, level);
       if (how) hits.push([j, how, at, df, d]);
-      else if (active(s, n, 'riposte') && (R.eclipse ? df < at : df > at)) answered ??= { j, at: df, df: at };
+      else if (active(s, n, 'riposte') && (R.eclipse ? df < at : df > at)) NEIGHBOUR[i][d] === j && (answered ??= { j, at: df, df: at });
     }
-    for (const [j, how, at, df, d] of hits) if (take(s, j, me, { by: i, how, at, df, dir: d, depth: 0 }, log) && how === 'ten') strikers.push([j, 1]);
+    let won = 0; for (const [j, how, at, df, d] of hits) if (take(s, j, me, { by: i, how, at, df, dir: d, depth: 0 }, log)) { won++; if (how === 'ten') strikers.push([j, 1]); }
+    if (won && active(s, me1, 'tithe')) { bump(me1, won); log?.push({ t: 'boost', cell: i, by: i, why: 'Tithe', n: won }); }
     if (answered) take(s, i, foe, { by: answered.j, how: 'riposte', at: answered.at, df: answered.df, depth: 0 }, log);
   }
 
@@ -190,8 +199,8 @@ export function play(s0, move, log) {
   }
 
   // End of turn.
-  for (let k = 0; k < 9; k++) if (s.ground[k] === 'caldera' && s.cells[k]) { bump(s.cells[k], -1); log?.push({ t: 'burn', cell: k }); }
-  if (R.storm && (s.placed === 3 || s.placed === 6)) { for (const c of s.cells) if (c) rotate(c); log?.push({ t: 'storm' }); }
+  for (let k = 0; k < 9; k++) if (s.ground[k] === 'caldera' && s.cells[k] && !has(s, s.cells[k].owner, 'glove')) { bump(s.cells[k], -1); log?.push({ t: 'burn', cell: k }); }
+  if (R.storm && (s.placed === 3 || s.placed === 6)) { for (const c of s.cells) if (c && !has(s, c.owner, 'vane')) rotate(c); log?.push({ t: 'storm' }); }
   if (R.drift && s.placed % 2 === 0) {
     const g = s.ground.slice(), ring = RING.filter(c => loose(g[c]));
     ring.forEach((c, k) => { g[ring[(k + 1) % ring.length]] = s.ground[c]; });

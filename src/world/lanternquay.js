@@ -9,6 +9,7 @@ export default {
       ['plank', 7, 24, 1, 5], ['plank', 9, 24, 1, 5], ['plank', 11, 24, 1, 5], ['plank', 13, 24, 1, 6], ['plank', 15, 24, 1, 5], ['plank', 17, 24, 1, 5], ['plank', 19, 24, 1, 5], ['plank', 21, 24, 1, 6],
       ['trail', 24, 12, 27, 12, 27, 22, 29, 24], ['trail', 20, 8, 12, 8, 12, 5, 6, 5], ['trail', 6, 5, 5, 9, 7, 13], ['trail', 40, 10, 40, 12, 38, 13]],
     objs: [
+      { k: 'bench', h: 'lanternquay', x: 14, y: 20 }, { k: 'bloom', id: 'lanternquay0', el: 'gale', x: 37, y: 18 }, { k: 'bloom', id: 'lanternquay1', el: 'tide', x: 7, y: 5 }, { k: 'bloom', id: 'lanternquay2', el: 'lumen', x: 27, y: 8 }, { k: 'bloom', id: 'lanternquay3', el: 'ember', x: 29, y: 26 }, { k: 'bloom', id: 'lanternquay4', el: 'tide', x: 28, y: 18 },
       { k: 'land', type: 'lighthouse', x: 4, y: 13, w: 3, h: 3 },
       { k: 'house', x: 9, y: 14, w: 5, h: 3, name: 'Harbour Hall', act: 'text', text: 'Eight brass hooks for eight brass lamps. The plaster beside the last hook is a slightly different colour.' },
       { k: 'house', x: 16, y: 14, w: 4, h: 3, name: 'The Salted Ledger', act: 'shop', shop: 'lanternquay' },

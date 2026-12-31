@@ -4,6 +4,8 @@ import { randomHand, run } from './simlib.mjs';
 import { CARDS } from '../src/data/cards.js';
 import { PEOPLE, HOLDS, START_HAND } from '../src/data/world.js';
 import * as P from '../src/game/progress.js';
+import { KEEPSAKES } from '../src/data/keepsakes.js';
+import { WEIGHT_LIMIT } from '../src/engine/constants.js';
 import { fresh } from '../src/game/save.js';
 export const FULL = { converge: true, chain: true, resonance: true, abilities: true, kinship: true, vow: true };
 const EL = ['ember', 'tide', 'stone', 'gale', 'lumen', 'umbra'];
@@ -21,3 +23,9 @@ export function story(npc, hand, level, games, seed) {
   return t;
 }
 void CARDS; void HOLDS; void START_HAND;
+/** What a keepsake is worth: side 0 carries it and gives up its weight; side 1 has the full limit and nothing. */
+export function kept(id, where, games, seed) {
+  const R = rng(seed), t = { n: 0, w: 0 }, H = where && HOLDS[where];
+  for (let g = 0; g < games; g++) { const w = KEEPSAKES[id]?.weight || 0, r = run({ hands: [randomHand(R, undefined, WEIGHT_LIMIT - w), randomHand(R)], rules: H ? H.keeperRules || H.rules : FULL, board: H ? H.board : board(R), first: g % 2, keep: [id === 'none' ? null : id, null] }, [{ level: 3 }, { level: 3 }], R); t.n++; if (r.w === 0) t.w++; }
+  return t;
+}

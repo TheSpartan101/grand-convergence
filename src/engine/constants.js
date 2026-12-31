@@ -47,6 +47,8 @@ export const ABILITIES = {
   surge: { name: 'Surge', text: 'Attacks with +1 on every side on the turn it is placed. The strength then fades.' },
   martyr: { name: 'Martyr', text: 'When captured, each card beside it that still belongs to its old owner gains +1 on every side.' },
   ripen: { name: 'Ripen', text: 'Gains +1 on every side at the start of its owner’s next two turns.' },
+  reach: { name: 'Reach', text: 'When placed, it also strikes a rival card two cells away in a straight line, if the cell between them is empty.' },
+  tithe: { name: 'Tithe', text: 'For each card it captures as it arrives, this card gains +1 on every side.' },
   dread: { name: 'Dread', text: 'Rival cards beside it have -1 on every side for as long as it stands there.' },
 };
 

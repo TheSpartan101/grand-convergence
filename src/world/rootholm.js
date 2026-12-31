@@ -6,6 +6,7 @@ export default {
   spec: { seed: 11, trees: 0.6, rim: { n: 'tree', e: 'tree', s: 'tree', w: 'tree' }, exits: 'nse',
     ops: [['water', 8, 26, 4.5, 2.6], ['water', 27, 24, 2, 3], ['road', 22, 1, 22, 30], ['road', 22, 16, 42, 16], ['plaza', 7, 12, 14, 8], ['road', 19, 16, 22, 16], ['lane', 35, 17, 35, 22], ['plaza', 31, 22, 9, 6], ['trail', 24, 7, 30, 7], ['plaza', 30, 5, 9, 5], ['trail', 11, 12, 11, 6, 5, 6], ['trail', 14, 20, 14, 28, 21, 28]],
     objs: [
+      { k: 'bench', h: 'rootholm', x: 14, y: 20 }, { k: 'bloom', id: 'rootholm0', el: 'stone', x: 28, y: 20 }, { k: 'bloom', id: 'rootholm1', el: 'gale', x: 24, y: 6 }, { k: 'bloom', id: 'rootholm2', el: 'umbra', x: 40, y: 7 }, { k: 'bloom', id: 'rootholm3', el: 'stone', x: 6, y: 3 }, { k: 'bloom', id: 'rootholm4', el: 'tide', x: 40, y: 24 },
       { k: 'land', type: 'greattree', x: 11, y: 11, w: 5, h: 3 }, { k: 'cave', to: 'rootcellar', x: 13, y: 14 },
       { k: 'house', x: 7, y: 15, w: 3, h: 2, name: 'Tamsin’s still-room', act: 'text', text: 'Jars to the ceiling. One label says GRIEF, MILD. One says HICCUPS. One has been left blank on purpose and says so.' },
       { k: 'house', x: 17, y: 11, w: 4, h: 2, name: 'The Leaning Inn', act: 'inn' }, { k: 'house', x: 7, y: 11, w: 3, h: 2, name: 'Moss-warden’s', act: 'text', text: 'A bed of moss, made neatly. A note: “Gone to see where the path has got to.”' },

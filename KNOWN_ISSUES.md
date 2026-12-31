@@ -1,0 +1,13 @@
+# Known issues
+
+| # | Severity | What | Notes |
+|---|---|---|---|
+| 1 | High | Nobody has playtested the game | Every difficulty figure is AI against AI |
+| 2 | High | The walking view is not described to screen readers | Menus, matches and the journal are. The canvas only announces the place and the action in reach |
+| 3 | Medium | Strong play still prefers a corner opening | Less than before; see `docs/BALANCE.md` |
+| 4 | Medium | Not tried on a real phone | Only on an emulated one. On a slow device the world looks softer, because it draws fewer pixels |
+| 5 | Medium | No online play | One device, or match codes |
+| 6 | Low | Opponents do not weigh Reach threats when judging a position | They see them once they search far enough ahead |
+| 7 | Low | The page is about 7 MB | Everything is in one file, by design |
+| 8 | Low | Take back lets you see an opponent's reply before choosing again | Deliberate, once a match, on the road only |
+| 9 | Low | A buckled first card has no mark on it | The keepsake is named at the table and in Rules |

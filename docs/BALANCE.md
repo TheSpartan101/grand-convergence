@@ -16,3 +16,24 @@ Latest full run: 4,800 level-4 AI matches, random legal hands of weight 10-11, a
 ## Why the heart breaks ties
 
 Without a tie-break half of all matches drew. Alternatives measured: last capture (opener 62-71%), first capture (31-45%), lighter hand (64-67% to the lighter hand). The centre cell was the only fair one, and the Vow has since halved how often it is needed.
+
+## Cycle 1: 25 cards, two abilities, eight keepsakes
+
+3,600 matches at level 4 with random fair hands (`node tools/simulate.mjs 900 4`), before a final +1 to the two weakest new cards: opener wins 51.0%, level finishes 28.9%, every card between 43% and 57%. Reach cards win 48.5%, Tithe cards 47.3%.
+
+What a keepsake is worth to someone who gives up its weight in cards (`node tools/keep-check.mjs`, 240 to 480 matches each, margin 4.5 to 6.3 points). 50% means it is worth exactly what it costs.
+
+| Keepsake | Weight | Anywhere | In its own region |
+|---|---|---|---|
+| Trimmed Wick | 1 | 55% | 52% |
+| Thorn Buckle | 2 | 53% | 56% |
+| Dusk Candle | 2 | 54% | 59% |
+| Tide Glass | 1 | 46% | 60% |
+| Smoked Lens | 2 | 47% | 60% |
+| Hobnails | 1 | 43% | 65% |
+| Kiln Glove | 1 | 53% | 49% |
+| Weathervane | 1 | 48% | 50% |
+
+Three were changed after measuring: Buckle and Candle went from weight 1 to 2, and Lens from any card at weight 1 (67%) to commons only at weight 2.
+
+Opponents who now carry one, against the same middling player with **no** keepsake (`road-check`, 20 to 60 matches each): Burr 28%, Osric 28%, Sorrel 34%, Adaeze 50% then 30%. Three more were given one and had it taken away again because it made them too hard: Petrus, Sable, and Isaura, whose Weathervane removed the one weakness of her own board (her second stage fell from 88% to 30% against a Storm hand, and the browser test, a strong player, lost to her 14 times running).

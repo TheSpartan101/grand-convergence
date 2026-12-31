@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { RECIPES, GIFTS, LAST_GIFT } from '../src/data/growth.js';
 import { HOLDS, HOLD_ORDER, PEOPLE, START_CARDS, START_HAND, SPOILS_BLOCK } from '../src/data/world.js';
 import { CARDS, CARD, EVOLUTIONS } from '../src/data/cards.js';
 import { validateHand } from '../src/engine/rules.js';
@@ -21,6 +22,7 @@ test('every card in the game can be obtained', () => {
     h.shop?.stock.forEach(c => got.add(c)); h.site?.choices?.forEach(c => c.card && got.add(c.card));
     for (const x of [h.site, h.feat, h.gauntlet]) if (x?.card) got.add(x.card);
   }
+  for (const c of Object.keys(RECIPES)) got.add(c); for (const g of Object.values(GIFTS)) got.add(g.card); got.add(LAST_GIFT.card);
   for (const c of ['ninth', 'dealer']) got.add(c); // the two endings
   for (const [k, e] of Object.entries(EVOLUTIONS)) { assert.ok(got.has(k), k); e.into.forEach(i => got.add(i)); }
   assert.deepEqual(CARDS.map(c => c.id).filter(id => !got.has(id)), []);

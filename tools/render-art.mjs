@@ -13,7 +13,7 @@ const sets = { cards: [300, 360, 1.4], places: [640, 400, 1.6], people: [300, 30
 const load = async f => existsSync(root + 'tools/art/' + f) ? (await import('./art/' + f)).default : {};
 const load2 = f => import('./art/' + f);
 const jobs = [];
-if (!kind || kind === 'cards') { const P = { ...await load('plates-1.mjs'), ...await load('plates-2.mjs'), ...await load('plates-3.mjs') }; for (const c of CARDS) if (P[c.id]) jobs.push(['cards', c.id, () => P[c.id](PAL[c.faction])]); else console.log('missing plate', c.id); }
+if (!kind || kind === 'cards') { const P = { ...await load('plates-1.mjs'), ...await load('plates-2.mjs'), ...await load('plates-3.mjs'), ...await load('plates-4.mjs') }; for (const c of CARDS) if (P[c.id]) jobs.push(['cards', c.id, () => P[c.id](PAL[c.faction])]); else console.log('missing plate', c.id); }
 if (!kind || kind === 'places') for (const [id, f] of Object.entries(await load('places.mjs'))) jobs.push(['places', id, f]);
 if (!kind || kind === 'people') for (const [id, f] of Object.entries(await load('people.mjs'))) jobs.push(['people', id, f]);
 if (!kind || kind === 'people') { const { fromLook } = await load2('people.mjs'), { ROAD_PLAYERS, ROAD_LOOKS } = await import('../src/data/roads.js'); for (const [id, p] of Object.entries(ROAD_PLAYERS)) if (!p.face) jobs.push(['people', id, () => fromLook(id, ROAD_LOOKS[id], p.hold)]); }

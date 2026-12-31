@@ -47,6 +47,7 @@ test('trading gives up the card everywhere and refuses what you cannot afford', 
 test('every card in the game can be obtained somewhere', async () => {
   const { CARDS, EVOLUTIONS } = await import('../src/data/cards.js'), { START_CARDS, SPOILS_BLOCK } = await import('../src/data/world.js');
   const got = new Set([...START_CARDS, 'ninth', 'dealer', ...Object.values(EVOLUTIONS).flatMap(e => e.into)]), add = c => c && got.add(c);
+  const { RECIPES, GIFTS, LAST_GIFT } = await import('../src/data/growth.js'); Object.keys(RECIPES).forEach(add); Object.values(GIFTS).forEach(g => add(g.card)); add(LAST_GIFT.card);
   for (const h of Object.values(HOLDS)) { h.shop?.stock.forEach(add); add(h.feat?.card); add(h.gauntlet?.card); add(h.site?.card); h.site?.choices?.forEach(c => add(c.card)); } for (const p of Object.values(PEOPLE)) for (const c of p.hands.flat()) if (!SPOILS_BLOCK.has(c)) add(c);
   for (const r of Object.values(WD.REGIONS)) { add(r.puzzle?.give.card); for (const a of [r, ...Object.values(r.caves || {})]) for (const o of a.spec.objs) { add(o.give?.card); if (o.k === 'wild') add(o.card); } } for (const q of [...Object.values(QUESTS), ...Object.values(MYSTERIES)]) add(q.give.card); for (const f of Object.values(FOLK)) add(f.trade?.get);
   assert.deepEqual(CARDS.map(c => c.id).filter(c => !got.has(c)), []);

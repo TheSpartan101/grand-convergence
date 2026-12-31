@@ -8,6 +8,8 @@ import { PEOPLE, HOLDS, HOLD_ORDER, SCENES, ACHIEVEMENTS } from '../data/world.j
 import { ELEMENTS, FACTIONS, RARITIES, ABILITIES, RULES, TERRAIN, WEIGHT_LIMIT } from '../engine/constants.js';
 import { handWeight, validateHand } from '../engine/rules.js';
 import * as P from '../game/progress.js';
+import * as Gr from '../game/growth.js';
+import { KEEPSAKES } from '../data/keepsakes.js';
 import { fresh, exportCode, importCode } from '../game/save.js';
 
 export const app = () => $('#app');
@@ -30,10 +32,10 @@ const SCREENS = {
     $$('[data-f]').forEach(s => (s.onchange = () => { F[s.dataset.f] = s.value; SCREENS.cards(); }));
   },
   hands() {
-    const S = G.S, h = S.hands[S.active], w = handWeight(h.cards), bad = validateHand(h.cards, { owned: S.owned });
+    const S = G.S, h = S.hands[S.active], w = Gr.loadWeight(h), bad = Gr.handIssues(S, h);
     page('hands', `<h1>Hands</h1><p class="dim">Five different cards, weighing no more than ${WEIGHT_LIMIT} together. Commons weigh 1, uncommons 2, rares 3, legendaries 4. Every opponent follows the same limit.</p><div class="chips" style="margin:12px 0">${S.hands.map((x, i) => `<button data-do="useHand:${i}" class="${i === S.active ? 'on' : ''}">${esc(x.name)}</button>`).join('')}${S.hands.length < 8 ? '<button data-do="newHand">New hand</button>' : ''}</div>
       <div class="row"><input type="text" id="hname" maxlength="24" value="${esc(h.name)}" aria-label="Hand name"><span class="tag ${bad.length ? 'hot' : 'done'}">Weight ${w} of ${WEIGHT_LIMIT}</span><button class="btn alt sm" data-do="autoHand">Suggest</button><button class="btn alt sm" data-do="clearHand">Empty</button>${S.hands.length > 1 ? '<button class="btn alt sm" data-do="dropHand">Delete hand</button>' : ''}</div>
-      <div class="five" style="margin:14px 0">${[0, 1, 2, 3, 4].map(i => (h.cards[i] ? cardHTML(h.cards[i], { el: 'button', attrs: `data-do="handOut:${h.cards[i]}"` }) : '<div class="empty">Empty</div>')).join('')}</div><p class="gold" role="status">${bad[0] ? esc(bad[0]) : '&nbsp;'}</p>
+      <div class="five" style="margin:14px 0">${[0, 1, 2, 3, 4].map(i => (h.cards[i] ? cardHTML(h.cards[i], { el: 'button', attrs: `data-do="handOut:${h.cards[i]}"` }) : '<div class="empty">Empty</div>')).join('')}</div><p class="gold" role="status">${bad[0] ? esc(bad[0]) : '&nbsp;'}</p>${S.keeps.length ? `<h2>Keepsake</h2><p class="dim">One may travel with this hand. It counts towards the weight, and stays in your pocket in the Halls.</p><div class="chips" style="margin:8px 0"><button class="${h.keep ? '' : 'on'}" data-do="carry:">None</button>${S.keeps.map(k => `<button class="${h.keep === k ? 'on' : ''}" data-do="carry:${k}">${KEEPSAKES[k].name} (${KEEPSAKES[k].weight})</button>`).join('')}</div>${h.keep ? `<p>${KEEPSAKES[h.keep].text}</p>` : ''}` : ''}
       <h2>Your cards</h2><p class="dim">Choose a card to add it, or press and hold to read it.</p><div class="cards">${CARDS.filter(c => S.owned.includes(c.id)).map(c => { const inn = h.cards.includes(c.id), no = !inn && (h.cards.length >= 5 || w + RARITIES[c.rarity].weight > WEIGHT_LIMIT); return `<div style="${inn ? 'opacity:.35' : no ? 'opacity:.6' : ''}">${cardHTML(c.id, { el: 'button', attrs: `data-do="handIn:${c.id}" data-hold="${c.id}"` })}<div class="nm">${esc(c.name)}</div></div>`; }).join('')}</div>`);
     $('#hname').onchange = e => { h.name = e.target.value.trim() || 'Hand'; save(); SCREENS.hands(); };
     $$('[data-hold]').forEach(b => { let t; b.onpointerdown = () => (t = setTimeout(() => { b.dataset.held = 1; G.held = b.dataset.hold; }, 450)); b.onpointerup = b.onpointerleave = () => clearTimeout(t); b.oncontextmenu = e => { e.preventDefault(); document.querySelector('.ov') || (G.held = null); inspect(b.dataset.hold); }; });
@@ -63,10 +65,11 @@ const setHand = f => { f(G.S.hands[G.S.active], G.S); save(); const y = $('.scre
 on({
   go: s => G.go(s), resume, newGame: () => { E.setBack(() => G.go('world')); G.go('world'); }, 
   codex: k => { G.codex = k; SCREENS.codex(); }, replay: i => { const r = G.S.history[i]; replayMatch(r, () => G.go('codex')); },
+  carry: k => setHand(h => { if (k) h.keep = k; else delete h.keep; }),
   useHand: i => setHand((h, S) => (S.active = +i)), newHand: () => setHand((h, S) => { S.hands.push({ name: `Hand ${S.hands.length + 1}`, cards: [] }); S.active = S.hands.length - 1; }), dropHand: () => setHand((h, S) => { S.hands.splice(S.active, 1); S.active = 0; }), clearHand: () => setHand(h => (h.cards = [])),
   handOut: id => setHand(h => (h.cards = h.cards.filter(c => c !== id))),
-  handIn(id) { if (G.held === id) { G.held = null; return inspect(id); } const h = G.S.hands[G.S.active]; if (h.cards.includes(id)) return setHand(x => (x.cards = x.cards.filter(c => c !== id))); if (h.cards.length >= 5) return toast('This hand is full. Tap a card in it to take it out.'); if (handWeight([...h.cards, id]) > WEIGHT_LIMIT) return toast('Too heavy for this hand.'); setHand(x => x.cards.push(id)); },
-  autoHand: () => setHand((h, S) => { const own = CARDS.filter(c => S.owned.includes(c.id)).map(c => [c.values.reduce((a, b) => a + b, 0) + (c.ability ? 1.5 : 0) + Math.max(c.values[1] + c.values[2], c.values[2] + c.values[3], c.values[0] + c.values[1], c.values[0] + c.values[3]) * 0.3, c.id]).sort((a, b) => b[0] - a[0]); const out = []; for (const [, c] of own) if (out.length < 5 && handWeight([...out, c]) + (4 - out.length) <= WEIGHT_LIMIT) out.push(c); h.cards = out; }),
+  handIn(id) { if (G.held === id) { G.held = null; return inspect(id); } const h = G.S.hands[G.S.active]; if (h.cards.includes(id)) return setHand(x => (x.cards = x.cards.filter(c => c !== id))); if (h.cards.length >= 5) return toast('This hand is full. Tap a card in it to take it out.'); if (handWeight([...h.cards, id]) + Gr.keepWeight(h.keep) > WEIGHT_LIMIT) return toast('Too heavy for this hand.'); setHand(x => x.cards.push(id)); },
+  autoHand: () => setHand((h, S) => { const own = CARDS.filter(c => S.owned.includes(c.id)).map(c => [c.values.reduce((a, b) => a + b, 0) + (c.ability ? 1.5 : 0) + Math.max(c.values[1] + c.values[2], c.values[2] + c.values[3], c.values[0] + c.values[1], c.values[0] + c.values[3]) * 0.3, c.id]).sort((a, b) => b[0] - a[0]); const out = []; for (const [, c] of own) if (out.length < 5 && handWeight([...out, c]) + Gr.keepWeight(h.keep) + (4 - out.length) <= WEIGHT_LIMIT) out.push(c); h.cards = out; }),
   async copySave() { const t = exportCode(G.S); $('#code').value = t; try { await navigator.clipboard.writeText(t); toast('Save code copied'); } catch { $('#code').select(); toast('Select and copy the code above'); } },
   loadSave() { try { G.S = importCode($('#code').value); save(); snd.setVolume(G.S.settings.sfx, G.S.settings.music); toast('Save loaded'); G.go('settings'); } catch (e) { toast(e.message); } },
   askWipe() { sheet('<h2>Start over?</h2><p>This erases your collection and your story in this browser. Copy a save code first if you might want them back.</p><div class="row"><button class="btn hot" data-do="wipe">Erase everything</button><button class="btn alt" data-do="close">Keep my save</button></div>'); },

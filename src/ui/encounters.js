@@ -5,31 +5,39 @@ import { openMatch, endTable } from './match.js';
 import { askTurning } from './think.js';
 import * as snd from './audio.js';
 import { CARD, EVOLUTIONS, CONCORDS } from '../data/cards.js';
-import { PEOPLE, HOLDS, SCENES, PRICES, ACHIEVEMENTS } from '../data/world.js';
+import { PEOPLE, HOLDS, SCENES, ACHIEVEMENTS } from '../data/world.js';
 import { RULES, TERRAIN, WEIGHT_LIMIT } from '../engine/constants.js';
 import { handWeight, validateHand } from '../engine/rules.js';
 import * as P from '../game/progress.js';
 import { CRESTS } from '../data/folk.js';
+import { KEEPSAKES, CARRIED } from '../data/keepsakes.js';
+import { ELEMENT, glyph } from './glyphs.js';
+import { ELEMENTS } from '../engine/constants.js';
+import * as Gr from '../game/growth.js';
 
 let back = () => G.go('world'); export const setBack = f => (back = f); export const goBack = () => { endTable(); closeSheet(); save(); back(); };
 export const levelText = l => ['', 'Novice', 'Steady', 'Sharp', 'Expert', 'Master'][l] || 'Master';
 export const rulesOf = h => rulesHTML(HOLDS[h].rules, HOLDS[h].board, RULES, TERRAIN);
 export const activeHand = () => G.S.hands[G.S.active].cards;
 export const handProblem = () => validateHand(activeHand(), { owned: G.S.owned })[0];
+/** The same, for a match on the road, where a keepsake comes too. */
+export const roadProblem = () => Gr.handIssues(G.S, G.S.hands[G.S.active])[0];
+export const keepTag = (k, who) => (k ? `<p class="small"><b class="gold">${esc(who)} the ${esc(KEEPSAKES[k].name)}.</b> ${esc(KEEPSAKES[k].text)}</p>` : '');
+export const mote = (el, n) => `<span class="tag el ${el}" title="${ELEMENTS[el].name}">${glyph(ELEMENT, el)} ${n}</span>`;
 const miniHand = h => `<div class="five">${h.map(c => cardHTML(c, { el: 'button', attrs: `data-do="inspectAny:${c}"`, plain: true })).join('')}</div>`;
 
 /** Ask before a match: rules, hand, start. */
-export function confirmMatch({ title, npc, rules, board, level, problems = [], start, note = '' }) {
-  const S = G.S, bad = handProblem() ? [handProblem(), ...problems] : problems;
+export function confirmMatch({ title, npc, rules, board, level, problems = [], start, note = '', road = false, foe = null, keep = null }) {
+  const S = G.S, issue = road ? roadProblem() : handProblem(), bad = issue ? [issue, ...problems] : problems, mine = S.hands[S.active].keep;
   G.pending = start;
   sheet(`<div class="row" style="flex-wrap:nowrap;align-items:start">${npc ? `<img src="${asset('people', faceOf(npc))}" alt="" style="width:84px;border-radius:5px">` : ''}<div><h2>${esc(title)}</h2><p class="dim">${npc ? esc(PEOPLE[npc].title) + '. ' : ''}${level ? levelText(level) + ' play.' : ''} ${note}</p></div></div>
-    ${rulesHTML(rules, board, RULES, TERRAIN)}<div class="row" style="margin:14px 0 8px"><h3>Your hand</h3><select id="hsel" aria-label="Choose a hand">${S.hands.map((h, i) => `<option value="${i}" ${i === S.active ? 'selected' : ''}>${esc(h.name)} (${handWeight(h.cards)} of ${WEIGHT_LIMIT})</option>`).join('')}</select><button class="btn alt sm" data-do="toHands">Edit hands</button></div>
-    ${miniHand(activeHand())}${bad.length ? `<p class="gold">${bad.map(esc).join(' ')}</p>` : ''}<div class="row" style="margin-top:16px"><button class="btn hot" data-do="startMatch" ${bad.length ? 'disabled' : ''}>Deal</button><button class="btn alt" data-do="close">Not now</button></div>`, { label: title });
+    ${rulesHTML(rules, board, RULES, TERRAIN)}${keepTag(keep, 'They carry')}${foe ? `<h3 style="margin-top:12px">What they will bring</h3>${miniHand(foe)}` : ''}${road && npc && Gr.habit(S, 'word') ? `<div class="row" style="margin-top:12px"><h3>Who opens</h3><div class="chips"><button class="${S.opener[npc] ? '' : 'on'}" data-do="opens:${npc}:0">You</button><button class="${S.opener[npc] ? 'on' : ''}" data-do="opens:${npc}:1">They do</button></div></div>` : ''}<div class="row" style="margin:14px 0 8px"><h3>Your hand</h3><select id="hsel" aria-label="Choose a hand">${S.hands.map((h, i) => `<option value="${i}" ${i === S.active ? 'selected' : ''}>${esc(h.name)} (${road ? Gr.loadWeight(h) : handWeight(h.cards)} of ${WEIGHT_LIMIT})</option>`).join('')}</select><button class="btn alt sm" data-do="toHands">Edit hands</button></div>
+    ${miniHand(activeHand())}${road ? keepTag(mine, 'You carry') : ''}${bad.length ? `<p class="gold">${bad.map(esc).join(' ')}</p>` : ''}<div class="row" style="margin-top:16px"><button class="btn hot" data-do="startMatch" ${bad.length ? 'disabled' : ''}>Deal</button><button class="btn alt" data-do="close">Not now</button></div>`, { label: title });
   G.reask = () => confirmMatch(G.lastAsk()); $('#hsel').onchange = e => { S.active = +e.target.value; save(); G.reask(); };
 }
 /** `make` rebuilds the question, so changing hands re-checks every condition. */
 export function ask(make) { G.lastAsk = make; confirmMatch(make()); }
-on({ stageLeave() { closeSheet(); goBack(); }, startMatch() { const f = G.pending; closeSheet(); f(); }, toHands() { closeSheet(); G.go('hands'); } });
+on({ opens(a) { const [n, v] = a.split(':'); G.S.opener[n] = +v; save(); G.reask(); }, stageLeave() { closeSheet(); goBack(); }, startMatch() { const f = G.pending; closeSheet(); f(); }, toHands() { closeSheet(); G.go('hands'); } });
 
 /** Play a story-side match and then show its outcome. */
 export function begin(m, after) { save(); openMatch(m, (mm, how) => conclude(mm, how, after)); }
@@ -37,7 +45,7 @@ export async function conclude(m, how, after) {
   const S = G.S;
   if (how === 'away') { S.live ??= { ...m, onEnd: undefined }; save(); return goBack(); }
   if (how === 'forfeit') { S.live = null; S.tally.played++; S.tally.streak = 0; if (m.npc) S.lostTo[m.npc] = (S.lostTo[m.npc] || 0) + 1; save(); after?.({ won: false, forfeit: true }, m); return goBack(); }
-  const r = P.settle(S, m); save(); if (m.npc && PEOPLE[m.npc]) { const L = PEOPLE[m.npc]; if (L.lose && ['story', 'feat'].includes(m.kind)) await scene([[m.npc, r.won ? L.lose : L.win]]); }
+  const r = P.settle(S, m); if (r.won && m.npc && ['story', 'feat', 'gauntlet'].includes(m.kind)) r.mote = Gr.winMote(S, m.npc); r.level = Gr.risen(S); save(); if (m.npc && PEOPLE[m.npc]) { const L = PEOPLE[m.npc]; if (L.lose && ['story', 'feat'].includes(m.kind)) await scene([[m.npc, r.won ? L.lose : L.win]]); }
   if (m.kind === 'stage' && r.won) { await stageOn(m, r); return; }
   if (r.ach.length) toast(`Achievement: ${r.ach.map(a => ACHIEVEMENTS[a].name).join(', ')}`);
   showResult(m, r, after);
@@ -50,14 +58,17 @@ async function stageOn(m, r) {
 /** Offer one stage of a champion's match. Losing it offers the same stage again; only walking away starts from the first. */
 function stageSheet(npc, n, head = '') {
   const st = PEOPLE[npc].stages, h = P.holdOf(npc), H = HOLDS[h]; G.pending = () => begin(Object.assign(P.storyMatch(G.S, npc, { step: n }), { again: () => (G.S.turned.includes(h) ? challenge(npc) : stageSheet(npc, n)) }));
-  sheet(`${head}<h2>${esc(st[n].name)}</h2><p>Stage ${n + 1} of ${st.length}. The rules change; your hand can too.</p>${rulesHTML(st[n].rules || H.keeperRules || H.rules, st[n].board || H.board, RULES, TERRAIN)}<div class="row" style="margin:14px 0 8px"><h3>Your hand</h3><select id="ssel" aria-label="Choose a hand">${G.S.hands.map((x, i) => `<option value="${i}" ${i === G.S.active ? 'selected' : ''} ${validateHand(x.cards, { owned: G.S.owned }).length ? 'disabled' : ''}>${esc(x.name)} (${handWeight(x.cards)} of ${WEIGHT_LIMIT})</option>`).join('')}</select></div><div id="shand">${miniHand(activeHand())}</div><div class="row" style="margin-top:16px"><button class="btn hot" data-do="startMatch">Deal</button><button class="btn alt" data-do="stageLeave">Leave it there</button></div>`, { hold: true, label: 'Next stage' });
+  sheet(`${head}<h2>${esc(st[n].name)}</h2><p>Stage ${n + 1} of ${st.length}. The rules change; your hand can too.</p>${rulesHTML(st[n].rules || H.keeperRules || H.rules, st[n].board || H.board, RULES, TERRAIN)}${keepTag(CARRIED[npc], 'They carry')}<div class="row" style="margin:14px 0 8px"><h3>Your hand</h3><select id="ssel" aria-label="Choose a hand">${G.S.hands.map((x, i) => `<option value="${i}" ${i === G.S.active ? 'selected' : ''} ${Gr.handIssues(G.S, x).length ? 'disabled' : ''}>${esc(x.name)} (${Gr.loadWeight(x)} of ${WEIGHT_LIMIT})</option>`).join('')}</select></div><div id="shand">${miniHand(activeHand())}</div><div class="row" style="margin-top:16px"><button class="btn hot" data-do="startMatch">Deal</button><button class="btn alt" data-do="stageLeave">Leave it there</button></div>`, { hold: true, label: 'Next stage' });
   $('#ssel').onchange = e => { G.S.active = +e.target.value; save(); $('#shand').innerHTML = miniHand(activeHand()); };
 }
 /** After two losses to a Keeper, say plainly what their board rewards. */
 const tip = m => { const t = m.npc && PEOPLE[m.npc]?.keeper && (G.S.lostTo[m.npc] || 0) >= 2 && !G.S.beat[m.npc] && HOLDS[m.hold]?.tip; return t ? `<p><b class="gold">Worth trying.</b> ${esc(t)}</p>` : ''; };
+const levelNote = () => { const t = Gr.traveller(G.S); return `<p><b class="gold">Renown ${t.level}: ${esc(t.rank)}.</b> You have ${t.points} ${t.points === 1 ? 'habit' : 'habits'} to choose. Open the journal and look under You.</p>`; };
+/** Say so when renown rises away from the table. */
+export function announce() { if (Gr.risen(G.S)) { const t = Gr.traveller(G.S); save(); setTimeout(() => toast(`Renown ${t.level}: ${t.rank}. A new habit is waiting in your journal, under You.`), 900); } }
 function showResult(m, r, after) {
   G.result = { m, r, after }; const again = m.again;
-  sheet(`<h1>${r.won ? 'The board is yours' : r.draw ? 'No one holds it' : 'The board turns away'}</h1><p style="font-size:22px"><b>${r.score[0]} to ${r.score[1]}</b>${r.heart ? `, decided by the heart` : ''}. <span class="gold">+${r.shards} shards</span></p>
+  sheet(`<h1>${r.won ? 'The board is yours' : r.draw ? 'No one holds it' : 'The board turns away'}</h1><p style="font-size:22px"><b>${r.score[0]} to ${r.score[1]}</b>${r.heart ? `, decided by the heart` : ''}. <span class="gold">+${r.shards} shards</span>${r.mote ? ` ${mote(r.mote, '+1')}` : ''}</p>${r.level ? levelNote() : ''}
     ${r.turned ? `<p class="tag done" style="font-size:18px;padding:5px 12px">${esc(CRESTS[r.turned] || HOLDS[r.turned].name)}</p><p>${esc(HOLDS[r.turned].turned || '')} <b>The roads beyond ${esc(HOLDS[r.turned].name)} are open.</b></p>` : ''}${r.notes.map(n => `<p>${esc(n)}</p>`).join('')}${r.concords.map(k => `<p class="gold"><b>Concord discovered: ${esc(CONCORDS[k].name)}.</b> ${esc(CONCORDS[k].text)}</p>`).join('')}
     ${r.cards.length ? `<h3>A new Vestige</h3><div class="cards big">${r.cards.map(c => `<div>${cardHTML(c, { el: 'button', attrs: `data-do="inspect:${c}"` })}<div class="nm">${esc(CARD[c].name)}</div></div>`).join('')}</div>` : ''}
     ${r.won ? '' : tip(m)}<div id="spoil">${r.spoils.length ? `<h3>Choose one to keep</h3><p class="dim">${esc(PEOPLE[m.npc].name)} slides their hand across the table.</p><div class="cards">${r.spoils.map(c => `<div>${cardHTML(c, { el: 'button', attrs: `data-do="spoil:${c}"` })}<div class="nm">${esc(CARD[c].name)}</div></div>`).join('')}</div>` : ''}</div>
@@ -95,6 +106,7 @@ export async function talk(npc, opts = {}) {
   if (first) { S.met.push(npc); save(); }
   const mem = first ? '' : recall(npc); await scene([[npc, first ? L.intro : L.again], ...(mem ? [[npc, mem]] : [])]);
   if (opts.direct) return challenge(npc);
+  if (L.keeper) for (let g; (g = Gr.giftFrom(S, P.holdOf(npc)));) { await scene([[npc, g.text]]); Gr.acceptGift(S, g); P.sweepAch(S); save(); snd.play('concord'); toast(g.keep ? `${KEEPSAKES[g.keep].name}: a keepsake. Put it in a hand to carry it.` : `${CARD[g.card].name} joins your collection`); }
   if (L.keeper && !P.keeperReady(S, P.holdOf(npc))) { const need = P.KNOWN - P.beatenIn(S, P.holdOf(npc)); return scene([[npc, `Not yet. I sit down with people this place already knows. Win against ${need} more of ours, and come back.`]]); }
   const won = S.beat[npc] || 0, lost = S.lostTo[npc] || 0, h = P.holdOf(npc), H = HOLDS[h], shop = H?.shop?.keeper === npc, feat = H?.feat?.vs === npc && won, g = H?.gauntlet && npc === 'sable' && won;
   sheet(`<div class="row" style="flex-wrap:nowrap;align-items:start"><img src="${asset('people', faceOf(npc))}" alt="" style="width:110px;border-radius:6px"><div><h2>${esc(L.name)}</h2><p class="dim">${esc(L.title)}. ${levelText(L.level)} player.</p>${won + lost ? `<p>You have won ${won} and lost ${lost}.</p>` : ''}</div></div>
@@ -108,9 +120,9 @@ export function recall(npc) {
   if (c && k === 1) return `You brought ${c} again last time, didn’t you? I’ve been thinking about what to do about ${c}.`;
   return won > lost + 1 ? `That’s ${won} to you now, by my count.` : lost > won + 1 ? `${lost} to me so far. You keep coming back, though. I like that.` : won === lost ? 'Level between us. That won’t do.' : won > lost ? 'You’re ahead of me. Enjoy it.' : 'I’m ahead of you, just.';
 }
-export function challenge(npc) { ask(() => { const L = PEOPLE[npc], h = P.holdOf(npc) || 'unwritten', H = HOLDS[h]; const Q = L.stages?.[0]; return { title: L.name, npc, rules: Q?.rules || (L.keeper && H.keeperRules) || H.rules, board: Q?.board || H.board, level: L.level, note: Q ? `<br><b class="gold">A match in ${L.stages.length} stages. This is the first: ${esc(Q.name)}.</b>` : '', start: () => begin(Object.assign(P.storyMatch(G.S, npc), { again: () => challenge(npc) })) }; }); }
-export function feat(h) { const F = HOLDS[h].feat; ask(() => ({ title: F.name, npc: F.vs, rules: HOLDS[h].keeperRules || HOLDS[h].rules, board: HOLDS[h].board, level: F.level, note: `<br><b class="gold">${esc(F.text)}</b>`, problems: P.condProblems(F.cond, activeHand()), start: () => begin(Object.assign(P.storyMatch(G.S, F.vs, { kind: 'feat', level: F.level }), { again: () => feat(h) })) })); }
-export function gauntlet(h, step = 0) { const g = HOLDS[h].gauntlet, npc = g.foes[step]; ask(() => ({ title: `${g.name}, match ${step + 1} of 3`, npc, rules: HOLDS[h].rules, board: HOLDS[h].board, level: 3 + (step > 1 ? 1 : 0), note: esc(g.text), start: () => { const m = P.storyMatch(G.S, npc, { kind: 'gauntlet', rules: HOLDS[h].rules, board: HOLDS[h].board, level: 3 + (step > 1 ? 1 : 0), step }); m.hold = h; begin(m, r => { if (r.won && step < 2) { gauntlet(h, step + 1); G.onClose = () => { G.onClose = null; if (!$('.match') || !$('.ov')) goBack(); }; return true; } }); } })); }
+export function challenge(npc) { ask(() => { const L = PEOPLE[npc], h = P.holdOf(npc) || 'unwritten', H = HOLDS[h]; const Q = L.stages?.[0]; return { road: true, keep: CARRIED[npc], foe: Gr.habit(G.S, 'scout') ? (Q ? L.hands[Q.hand] : P.opponentHand(G.S, npc, G.S.tally.played + 1)) : null, title: L.name, npc, rules: Q?.rules || (L.keeper && H.keeperRules) || H.rules, board: Q?.board || H.board, level: L.level, note: Q ? `<br><b class="gold">A match in ${L.stages.length} stages. This is the first: ${esc(Q.name)}.</b>` : '', start: () => begin(Object.assign(P.storyMatch(G.S, npc), { again: () => challenge(npc) })) }; }); }
+export function feat(h) { const F = HOLDS[h].feat; ask(() => ({ road: true, keep: CARRIED[F.vs], title: F.name, npc: F.vs, rules: HOLDS[h].keeperRules || HOLDS[h].rules, board: HOLDS[h].board, level: F.level, note: `<br><b class="gold">${esc(F.text)}</b>`, problems: P.condProblems(F.cond, activeHand()), start: () => begin(Object.assign(P.storyMatch(G.S, F.vs, { kind: 'feat', level: F.level }), { again: () => feat(h) })) })); }
+export function gauntlet(h, step = 0) { const g = HOLDS[h].gauntlet, npc = g.foes[step]; ask(() => ({ road: true, keep: CARRIED[npc], title: `${g.name}, match ${step + 1} of 3`, npc, rules: HOLDS[h].rules, board: HOLDS[h].board, level: 3 + (step > 1 ? 1 : 0), note: esc(g.text), start: () => { const m = P.storyMatch(G.S, npc, { kind: 'gauntlet', rules: HOLDS[h].rules, board: HOLDS[h].board, level: 3 + (step > 1 ? 1 : 0), step }); m.hold = h; begin(m, r => { if (r.won && step < 2) { gauntlet(h, step + 1); G.onClose = () => { G.onClose = null; if (!$('.match') || !$('.ov')) goBack(); }; return true; } }); } })); }
 export async function site(h) {
   const S = G.S, s = HOLDS[h].site; if (S.sites[s.id]) return scene([[null, 'Nothing more here. You leave it the way you found it, more or less.']]);
   if (s.after && !S.beat[s.after]) return scene([[null, s.text], [null, 'There is nothing to go on yet. Someone nearby must know what is missing.']]);
@@ -120,7 +132,7 @@ export async function site(h) {
   sheet(`<h2>${esc(s.name)}</h2><p>${esc(s.answer?.ask || 'What do you do?')}</p><div class="row">${o.map(([t, i]) => `<button class="btn" data-do="siteGo:${h}:${i}">${esc(t)}</button>`).join('')}</div>`, { label: s.name });
 }
 async function siteDone(h, text, card) { const S = G.S; await scene([[null, text]]); S.sites[HOLDS[h].site.id] = true; const isNew = P.grant(S, card); if (!isNew) S.shards += 60; P.sweepAch(S); save(); snd.play('concord'); toast(isNew ? `${CARD[card].name} joins your collection` : 'You already know this one. +60 shards'); G.refresh?.(); }
-export function shop(h) { const S = G.S, s = HOLDS[h].shop; sheet(`<h2>${esc(s.name)}</h2><p class="gold"><b>${S.shards} shards</b></p><p class="dim">Every card is on view and sold once. No packs, no chance.</p><div class="cards">${s.stock.map(c => { const p = PRICES[CARD[c].rarity], own = S.owned.includes(c); return `<div>${cardHTML(c, { el: 'button', attrs: `data-do="inspectAny:${c}"`, plain: true })}<div class="nm">${esc(CARD[c].name)}</div><button class="btn sm" style="width:100%;margin-top:6px" data-do="buy:${h}:${c}" ${own || S.shards < p ? 'disabled' : ''}>${own ? 'Owned' : p + ' shards'}</button></div>`; }).join('')}</div>`, { wide: true, label: s.name }); }
+export function shop(h) { const S = G.S, s = HOLDS[h].shop; sheet(`<h2>${esc(s.name)}</h2><p class="gold"><b>${S.shards} shards</b></p><p class="dim">Every card is on view and sold once. No packs, no chance.</p><div class="cards">${s.stock.map(c => { const p = Gr.price(S, c), own = S.owned.includes(c); return `<div>${cardHTML(c, { el: 'button', attrs: `data-do="inspectAny:${c}"`, plain: true })}<div class="nm">${esc(CARD[c].name)}</div><button class="btn sm" style="width:100%;margin-top:6px" data-do="buy:${h}:${c}" ${own || S.shards < p ? 'disabled' : ''}>${own ? 'Owned' : p + ' shards'}</button></div>`; }).join('')}</div>`, { wide: true, label: s.name }); }
 /** The door in the middle of the map. */
 export async function gate() {
   if (G.S.gate) return true;
@@ -128,7 +140,7 @@ export async function gate() {
   sheet(`<h2>The door in the middle of the map</h2><p>Every Keeper gave you a number. The door wants the one nobody gave you.</p><div class="row">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="btn" data-do="gateTry:${n}">${n}</button>`).join('')}</div>`, { label: 'The door' }); return false;
 }
 on({
-  talk: n => talk(n), challenge: n => { closeSheet(); challenge(n); }, feat: h => feat(h), gauntlet: h => gauntlet(h), site: h => site(h), shop: h => shop(h), buy(a) { const [h, c] = a.split(':'); if (P.buy(G.S, c, PRICES[CARD[c].rarity])) { P.sweepAch(G.S); save(); snd.play('coin'); shop(h); } },
+  talk: n => talk(n), challenge: n => { closeSheet(); challenge(n); }, feat: h => feat(h), gauntlet: h => gauntlet(h), site: h => site(h), shop: h => shop(h), buy(a) { const [h, c] = a.split(':'); if (P.buy(G.S, c, Gr.price(G.S, c))) { P.sweepAch(G.S); save(); snd.play('coin'); shop(h); } },
   async gossip(n) { closeSheet(); await scene([[n, PEOPLE[n].gossip]]); }, async testimony(h) { closeSheet(); await scene([[HOLDS[h].keeper, HOLDS[h].testimony]]); },
   siteGo(a) { const [h, i] = a.split(':'), s = HOLDS[h].site; closeSheet(); if (s.answer) return +i === s.answer.right ? siteDone(h, s.then, s.card) : scene([[null, s.wrong]]); const c = s.choices[+i]; return c.card ? siteDone(h, c.then, c.card) : scene([[null, c.then]]); },
   async gateTry(n) { closeSheet(); if (n !== '5') { snd.play('hush'); return scene([[null, `The dial turns to ${n}, considers it, and turns itself back.`]]); } snd.play('concord'); G.S.gate = true; save(); await scene(SCENES.gateRight); G.refresh?.(); G.onGate?.(); },
@@ -140,6 +152,12 @@ setInspectExtra((id, hidden) => {
   const other = e?.chosen && e.into.find(x => x !== e.chosen), f = Object.entries(P.FINISHES);
   return `<div class="cols" style="gap:4px 20px"><div><h3>Strengths</h3><ul>${a.strong.map(x => `<li>${x}</li>`).join('')}</ul></div><div><h3>Weaknesses</h3><ul>${a.weak.map(x => `<li>${x}</li>`).join('')}</ul></div></div><p class="dim">${esc(P.whereFrom(id))}</p>
   ${own ? `<p>${q ? `Played ${q.p}, won ${q.w}, captured ${q.c}.` : 'You have not played this card yet.'}</p><div class="chips">${f.map(([k, v]) => { const ok = P.finishOpen(S, id, k); return `<button class="${(S.finish[id] || 'plain') === k ? 'on' : ''}" ${ok ? '' : 'disabled style="opacity:.5"'} data-do="finish:${id}:${k}">${v.name}${ok ? '' : v.cup ? ' (win the Cup with it)' : ` (${v.wins} wins)`}</button>`; }).join('')}</div>` : ''}
-  ${e && own ? `<h3 style="margin-top:12px">Two paths</h3>${e.chosen ? `<p>You chose ${esc(CARD[e.chosen].name)}.</p>${S.owned.includes(other) ? '' : S.turned.length >= 8 ? `<button class="btn sm" data-do="road:${id}" ${S.shards < P.OTHER_ROAD ? 'disabled' : ''}>Walk the other road, ${P.OTHER_ROAD} shards</button>` : ''}` : `<p>${esc(e.ask)}: ${e.have} of ${e.need}</p><div class="meter"><i style="width:${100 * e.have / e.need}%"></i></div>${e.ready ? `<button class="btn sm" style="margin-top:8px" data-do="evoOpen:${id}">Choose its path</button>` : ''}`}` : ''}`;
+  ${e && own ? `<h3 style="margin-top:12px">Two paths</h3>${e.chosen ? `<p>You chose ${esc(CARD[e.chosen].name)}.</p>${S.owned.includes(other) ? '' : S.turned.length >= 8 || Gr.habit(S, 'second') ? `<button class="btn sm" data-do="road:${id}" ${S.shards < P.OTHER_ROAD ? 'disabled' : ''}>Walk the other road, ${P.OTHER_ROAD} shards</button>` : ''}` : `<p>${esc(e.ask)}: ${e.have} of ${e.need}</p><div class="meter"><i style="width:${100 * e.have / e.need}%"></i></div>${e.ready ? `<button class="btn sm" style="margin-top:8px" data-do="evoOpen:${id}">Choose its path</button>` : ''}`}` : ''}`;
 });
 on({ finish(a) { const [id, f] = a.split(':'); if (!P.finishOpen(G.S, id, f)) return; G.S.finish[id] = f; save(); inspect(id); G.refresh?.(); }, road(id) { if (P.takeOtherRoad(G.S, id)) { save(); snd.play('concord'); inspect(id); G.refresh?.(); } } });
+/** A binder's bench: two bindings each, known only there. */
+export function bench(h) {
+  const S = G.S, own = Object.keys(ELEMENTS).filter(e => S.motes[e]); sheet(`<h2>The binder’s bench</h2><p>Two cards laid edge to edge, a little of what holds the world together, and a third card where they meet. You keep the first two.</p><p class="row">${own.map(e => mote(e, S.motes[e])).join('') || '<span class="dim">You have no motes yet. Look for blooms beside the road, and win matches.</span>'}<span class="gold"><b>${S.shards} shards</b></span></p>
+  <div class="cols">${Gr.recipesAt(h).map(id => { const r = Gr.recipe(S, id); return `<div class="item bind"><div style="width:120px;flex:none">${cardHTML(id, { el: 'button', attrs: `data-do="inspectAny:${id}"`, plain: true })}</div><div class="grow"><h3>${esc(CARD[id].name)}</h3><p>${r.cards.map(c => `<span class="${c.have ? '' : 'dim'}">${esc(CARD[c.id].name)}${c.have ? '' : ' (not yours yet)'}</span>`).join(' and ')}</p><p class="row">${r.motes.map(m => mote(m.el, `${m.have} of ${m.need}`)).join('')} ${r.shards} shards</p>${r.done ? '<span class="tag done">Bound</span>' : `<button class="btn sm ${r.ready ? 'hot' : ''}" data-do="bind:${h}:${id}" ${r.ready ? '' : 'disabled'}>Bind it</button>`}</div></div>`; }).join('')}</div>`, { wide: true, label: 'Binder’s bench' });
+}
+on({ bind(a) { const [h, id] = a.split(':'); if (!Gr.bind(G.S, id)) return; P.sweepAch(G.S); save(); snd.play('concord'); toast(`${CARD[id].name} joins your collection`); bench(h); announce(); } });

@@ -11,6 +11,14 @@ One continuous map, three by three regions of 44 by 32 tiles, with no loading be
 - 10 errands, 8 trades, 32 chests, 8 wild creatures, and 4 mysteries that need pieces from several places. Three of those cross regions.
 - 3 rivals with their own stories: Wren (racing you, then looking for her mother's city), Magpie Oduya (a former champion who fears she is losing her memory, and is not), Ansel Grey (of the Quiet Hand, who starts keeping his memories).
 
+## Growing (cycle 1)
+
+- **Renown**: ten levels, counted from firsts only (new people beaten, places, errands, secrets). It is worked out from the save each time, so repeating anything adds nothing.
+- **Habits**: three paths of four, nine points to spend. None changes a card's numbers.
+- **Standing**: each region counts what you have done there. Trusted (half) earns the region's keepsake from its champion; one of ours (85%) earns a card. All eight earn The Walker of Nine Roads.
+- **Keepsakes**: eight, one per region. One rides with a hand and uses 1 or 2 of its 11 weight. Ten opponents carry one. They are not used in the Halls.
+- **Binding**: a bench in each settlement knows two recipes. Motes come from 40 blooms and from first wins; there are enough for every binding without repeating a match.
+
 ## Progress gates
 
 | Gate | Opens when |
@@ -24,7 +32,7 @@ Losing never costs a card or a crest. After two losses to a champion the result 
 
 ## How hard is everyone?
 
-`node tools/road-check.mjs`, 24 matches each against the real match set-up. The player is the game's own AI at a middling level with a general-purpose hand, so read these as relative difficulty, not as what a person will score.
+`node tools/road-check.mjs`, 24 matches each against the real match set-up. The player is the game's own AI at a middling level with a general-purpose hand, so read these as relative difficulty (measured before keepsakes; see `BALANCE.md` for the ten who changed), not as what a person will score.
 
 ```
 cairn        ansel3               level 4  won 88%

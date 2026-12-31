@@ -4,23 +4,31 @@ import { createMatch, play, isLegal, isOver, winner, score, sideValues, view, vo
 import { CARD, CONCORDS } from '../data/cards.js';
 import { PEOPLE } from '../data/world.js';
 import { RULES, TERRAIN, ELEMENTS } from '../engine/constants.js';
+import { KEEPSAKES } from '../data/keepsakes.js';
 import { glyph, ELEMENT } from './glyphs.js';
-import { askMove, askVow } from './think.js';
+import { askMove, askVow, askSolve } from './think.js';
 import * as snd from './audio.js';
 
 let M = null; // { m, st, shown, sel, busy, done, token }
 const foeName = m => m.vsName || PEOPLE[m.npc]?.name || (m.kind === 'local' ? 'Player two' : 'Rival');
 const myName = m => (m.kind === 'local' ? 'Player one' : 'You');
 
+const keepChip = (m, p) => (m.cfg.keep?.[p] ? `<button class="btn alt sm kc${p}" data-do="keepInfo:${m.cfg.keep[p]}">${KEEPSAKES[m.cfg.keep[p]].name}</button>` : '');
+/** Habits that help at the table: only on the road, once each per match, and only on your turn. */
+const ROAD = ['story', 'stage', 'feat', 'gauntlet', 'wild'], lastMine = m => { let t = m.cfg.first, at = -1; m.moves.forEach((_, i) => { if (t === 0) at = i; t = 1 - t; }); return at; };
+function aids() {
+  const e = $('#aids'); if (!e) return; const { m, st } = M, on = ROAD.includes(m.kind), H = G.S.habits, used = m.used || {}, mine = on && myTurn(), left = st.open - st.placed;
+  e.innerHTML = (on ? keepChip(m, 0) : '') + (on && H.includes('nerves') && !used.back ? `<button class="btn alt sm" data-do="takeBack" ${mine && lastMine(m) >= 0 ? '' : 'disabled'}>Take back</button>` : '') + (on && H.includes('count') && !used.count ? `<button class="btn alt sm" data-do="countOut" ${mine && left <= 4 ? '' : 'disabled'}>Count it out</button>` : '');
+}
 /** Start or resume a match. `m.moves` may already hold moves. onEnd(m) fires once when it finishes. */
 export function openMatch(m, onEnd) {
   const token = {}; let st = createMatch(m.cfg); for (const mv of m.moves) st = play(st, mv);
   M = { m, st, sel: null, busy: false, token, onEnd, peek: null };
   const hot = m.kind === 'local' || m.kind === 'letter';
   $('#app').innerHTML = `<div class="match bgd" style="background-image:url(${asset('places', m.hold || 'title')})">
-    <div class="side z">${m.npc ? `<img src="${asset('people', faceOf(m.npc))}" alt="">` : ''}<div class="grow"><div class="who">${esc(foeName(m))}</div><div class="sub">${esc(m.sub || Object.keys(RULES).filter(k => m.cfg.rules[k]).map(k => RULES[k].name).join(', ') || 'Classic rules')}</div></div><span class="sc a" id="sa2">5</span><span class="vs dim">to</span><span class="sc z" id="sz">5</span><button class="btn alt sm" data-do="rules">Rules</button><button class="btn alt sm" data-do="leave">Leave</button></div>
+    <div class="side z">${m.npc ? `<img src="${asset('people', faceOf(m.npc))}" alt="">` : ''}<div class="grow"><div class="who">${esc(foeName(m))}</div><div class="sub">${esc(m.sub || Object.keys(RULES).filter(k => m.cfg.rules[k]).map(k => RULES[k].name).join(', ') || 'Classic rules')}</div></div><span class="sc a" id="sa2">5</span><span class="vs dim">to</span><span class="sc z" id="sz">5</span>${keepChip(m, 1)}<button class="btn alt sm" data-do="rules">Rules</button><button class="btn alt sm" data-do="leave">Leave</button></div>
     <div class="hand theirs" id="hz"></div><div class="board" id="bd"></div><div class="hand mine" id="hm"></div>
-    <div class="side a"><span class="grow say" id="s2" style="background:none;padding:0;text-align:left" role="status"></span><span class="sc a" id="sa">5</span></div><div class="say" id="sy" role="status"></div></div>`;
+    <div class="aids" id="aids"></div><div class="side a"><span class="grow say" id="s2" style="background:none;padding:0;text-align:left" role="status"></span><span class="sc a" id="sa">5</span></div><div class="say" id="sy" role="status"></div></div>`;
   if (matchMedia('(max-width:899px)').matches) $('#sy').remove(); else $('#s2').id = '';
   M.sy = $('#sy') || $('#s2'); M.hot = hot; snd.music('match'); draw(); vows();
 }
@@ -55,7 +63,7 @@ function draw() {
   const slot = (id, o, mine) => `<div class="slot ${mine && M.sel === id ? 'sel' : ''}">${id ? cardHTML(id, { owner: o, el: 'button', attrs: mine ? `data-do="pick:${id}" data-quiet="1"` : `data-do="inspectAny:${id}"` }) : backHTML()}</div>`;
   $('#hm').innerHTML = my.map(id => slot(id, b, true)).join(''); $('#hm').classList.toggle('wait', !myTurn());
   $('#hz').innerHTML = th.map(id => slot(id, 1 - b, false)).join('');
-  const sc = score(st); for (const q of ['#sa', '#sa2']) if ($(q)) $(q).textContent = sc[b]; $('#sz').textContent = sc[1 - b];
+  aids(); const sc = score(st); for (const q of ['#sa', '#sa2']) if ($(q)) $(q).textContent = sc[b]; $('#sz').textContent = sc[1 - b];
 }
 const myTurn = () => M && !M.busy && !isOver(M.st) && (M.m.kind === 'local' || M.st.turn === 0);
 async function proceed() {
@@ -73,23 +81,24 @@ async function commit(mv) {
   if (!['puzzle', 'letter', 'replay'].includes(M.m.kind)) { G.S.live = { ...M.m, onEnd: undefined }; save(); }
   // Show the card arriving before its battle resolves.
   const tmp = { ...before, cells: before.cells.slice(), hands: after.hands, ground: before.ground }; const mid = structuredClone({ v: CARD[mv.card].values });
-  tmp.cells[mv.cell] = { id: mv.card, def: CARD[mv.card], owner: who, from: who, v: mid.v, shield: CARD[mv.card].ability === 'bulwark' && !!before.rules.abilities, silent: false, age: 0, late: after.cells[mv.cell].late }; tmp.placed++;
+  tmp.cells[mv.cell] = { id: mv.card, def: CARD[mv.card], owner: who, from: who, v: mid.v, shield: CARD[mv.card].ability === 'bulwark' && !!before.rules.abilities, silent: false, age: 0, late: after.cells[mv.cell].late, lit: after.cells[mv.cell].lit }; tmp.placed++;
   M.st = tmp; draw(); snd.play('place'); $(`[data-cell="${mv.cell}"] .card`)?.classList.add('drop'); await wait(330);
   let n = 0; const words = [];
   for (const e of log) {
     if (M?.token !== k) return; const c = M.st.cells[e.cell], el = () => $(`[data-cell="${e.cell}"]`);
     if (e.t === 'capture') {
       M.st.cells = M.st.cells.slice(); M.st.cells[e.cell] = { ...c, owner: e.to }; redo(e.cell, e.dir === 0 || e.dir === 2 ? 'flipv' : 'flip');
-      const why = e.how === 'ten' ? `${e.at} + ${e.df} = 10` : e.how === 'riposte' ? 'Riposte!' : `${e.at} ${before.rules.eclipse ? 'under' : 'beats'} ${e.df}`; badge(el(), (e.depth ? 'Chain: ' : '') + why, e.how === 'ten');
+      const why = e.how === 'ten' ? `${e.at} + ${e.df} = 10` : e.how === 'riposte' ? 'Riposte!' : e.how === 'level' ? `${e.at} meets ${e.df}` : `${e.at} ${before.rules.eclipse ? 'under' : 'beats'} ${e.df}`; badge(el(), (e.depth ? 'Chain: ' : '') + why, e.how === 'ten');
       snd.play(e.how === 'ten' ? 'ten' : 'capture', n++); words.push(`${nm(c.id)} taken, ${why}${e.depth ? ' by chain' : ''}`); counts(); await wait(e.depth ? 620 : 470);
     } else if (e.t === 'shield') { M.st.cells = M.st.cells.slice(); M.st.cells[e.cell] = { ...c, shield: false }; redo(e.cell, 'shake'); badge(el(), 'Bulwark holds'); snd.play('shield'); words.push(`${nm(c.id)} holds`); await wait(520); }
+    else if (e.t === 'ward') { M.st.cells = M.st.cells.slice(); M.st.cells[e.cell] = { ...c, ward: false }; redo(e.cell, 'shake'); badge(el(), 'The buckle holds'); snd.play('shield'); words.push(`${nm(c.id)} holds`); await wait(520); }
     else if (e.t === 'silence') { M.st.cells = M.st.cells.slice(); M.st.cells[e.cell] = { ...c, silent: true }; redo(e.cell, 'pulse'); badge(el(), 'Silenced'); snd.play('hush'); await wait(380); }
     else if (e.t === 'turn') { M.st.cells = M.st.cells.slice(); M.st.cells[e.cell] = { ...c, v: [c.v[3], c.v[0], c.v[1], c.v[2]] }; redo(e.cell, 'turnq'); badge(el(), 'Turned'); snd.play('hush'); await wait(460); }
-    else if (e.t === 'boost' || e.t === 'burn') { const d = e.t === 'burn' ? -1 : 1; M.st.cells = M.st.cells.slice(); M.st.cells[e.cell] = { ...c, v: c.v.map(x => Math.max(1, Math.min(9, x + d))) }; redo(e.cell, 'pulse'); badge(el(), e.t === 'burn' ? 'Burning, -1' : `${e.why} +1`); snd.play(e.t === 'burn' ? 'hush' : 'boost'); await wait(360); }
+    else if (e.t === 'boost' || e.t === 'burn') { const d = e.t === 'burn' ? -1 : e.n || 1; M.st.cells = M.st.cells.slice(); M.st.cells[e.cell] = { ...c, v: c.v.map(x => Math.max(1, Math.min(9, x + d))) }; redo(e.cell, 'pulse'); badge(el(), e.t === 'burn' ? 'Burning, -1' : `${e.why} +${d}`); snd.play(e.t === 'burn' ? 'hush' : 'boost'); await wait(360); }
     else if (e.t === 'attune') { M.st.ground = M.st.ground.slice(); M.st.ground[e.cell] = e.element; redo(e.cell, 'pulse'); badge(el(), 'Attuned'); snd.play('boost'); await wait(360); }
     else if (e.t === 'concord') { M.st.cells = M.st.cells.map((x, i) => (x && (i === e.cell || i === e.by) ? { ...x, v: x.v.map(q => Math.min(9, q + 1)) } : x)); redo(e.cell, 'pulse'); redo(e.by, 'pulse'); badge(el(), 'Concord: ' + CONCORDS[e.key].name, true); snd.play('concord'); words.push(`<b>Concord: ${esc(CONCORDS[e.key].name)}</b>`); await wait(1150); }
     else if (e.t === 'drift') { M.st.ground = after.ground; draw(); say('The ground drifts.'); snd.play('hush'); await wait(320); }
-    else if (e.t === 'storm') { snd.play('storm'); M.st.cells = M.st.cells.map(x => x && { ...x, v: [x.v[3], x.v[0], x.v[1], x.v[2]] }); draw(); $$('#bd .card').forEach(x => x.classList.add('turnq')); say('<b>The Stormwheel turns.</b>'); await wait(640); }
+    else if (e.t === 'storm') { snd.play('storm'); M.st.cells = M.st.cells.map(x => x && M.st.keep[x.owner] !== 'vane' ? { ...x, v: [x.v[3], x.v[0], x.v[1], x.v[2]] } : x); draw(); $$('#bd .card').forEach(x => x.classList.add('turnq')); say('<b>The Stormwheel turns.</b>'); await wait(640); }
   }
   if (M?.token !== k) return; M.st = after; draw(); if (words.length) { say(words.join('. ') + '.'); await wait(260); } if (M?.token === k) proceed();
 }
@@ -120,8 +129,11 @@ on({
     const touch = matchMedia('(hover:none)').matches && G.S.settings.hints && e.detail; if (touch && M.peek !== i) { snd.play('tap'); return peek(i); }
     commit({ card: M.sel, cell: i });
   },
+  keepInfo(k) { sheet(`<h2>${KEEPSAKES[k].name}</h2><p>${KEEPSAKES[k].text}</p><p class="dim"><em>${KEEPSAKES[k].lore}</em></p>`, { label: KEEPSAKES[k].name }); },
+  takeBack() { const m = M.m, at = lastMine(m); if (!myTurn() || at < 0 || m.used?.back) return; m.used = { ...m.used, back: 1 }; m.moves.length = at; let st = createMatch(m.cfg); for (const mv of m.moves) st = play(st, mv); M.st = st; M.sel = M.peek = null; M.token = {}; G.S.live = { ...m, onEnd: undefined }; save(); snd.play('hush'); proceed(); say('You take it back. Nobody says anything.'); },
+  async countOut() { const m = M.m, k = M.token; if (!myTurn() || m.used?.count || M.st.open - M.st.placed > 4) return; m.used = { ...m.used, count: 1 }; G.S.live = { ...m, onEnd: undefined }; save(); aids(); say('Counting.'); const x = await askSolve(M.st); if (M?.token !== k || !myTurn()) return; if (!x) return say('Too tangled to count.'); M.sel = x.card; draw(); const e = $(`[data-cell="${x.cell}"]`); e?.classList.add('win'); say(`${nm(x.card)}, on the lit cell. ${x.v > 0 ? 'That wins it.' : 'It loses all the same, but by the least.'}`); },
   inspectAny(id) { G.seeAll = [id]; inspect(id); },
-  rules() { sheet(`<h2>Rules at this table</h2>${rulesHTML(M.m.cfg.rules, M.m.cfg.board, RULES, TERRAIN)}`, { label: 'Rules' }); },
+  rules() { sheet(`<h2>Rules at this table</h2>${rulesHTML(M.m.cfg.rules, M.m.cfg.board, RULES, TERRAIN)}${[1, 0].map(p => M.m.cfg.keep?.[p]).map((k, i) => (k ? `<p><b class="gold">${i ? 'You carry' : 'They carry'} the ${KEEPSAKES[k].name}.</b> ${KEEPSAKES[k].text}</p>` : '')).join('')}`, { label: 'Rules' }); },
   leave() { const free = ['puzzle', 'letter', 'replay', 'local'].includes(M.m.kind); if (free) { const cb = M.onEnd, m = M.m; M = null; return cb?.(m, 'left'); } sheet(`<h2>Leave this match?</h2><p>You can step away and come back to it from the title screen, or give it up, which counts as a loss.</p><div class="row"><button class="btn" data-do="close">Keep playing</button><button class="btn alt" data-do="stepaway">Step away</button><button class="btn hot" data-do="giveup">Give it up</button></div>`, { label: 'Leave match' }); },
   stepaway() { closeSheet(); const cb = M.onEnd, m = M.m; M = null; cb?.(m, 'away'); },
   giveup() { closeSheet(); const cb = M.onEnd, m = M.m; M = null; cb?.(m, 'forfeit'); },

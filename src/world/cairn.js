@@ -6,6 +6,7 @@ export default {
   spec: { seed: 53, trees: 0.4, rim: { n: 'rock', e: 'tree', s: 'tree', w: 'rock' }, exits: 'wes',
     ops: [['rock', 5, 3, 16, 4], ['rock', 24, 2, 3, 5], ['ice', 30, 5, 9, 6], ['road', 1, 16, 42, 16], ['road', 22, 16, 22, 30], ['plaza', 7, 12, 14, 7], ['lane', 34, 17, 34, 22], ['plaza', 30, 22, 10, 5], ['trail', 33, 15, 33, 11], ['trail', 12, 18, 12, 26, 6, 26], ['trail', 23, 15, 23, 8, 29, 8]],
     objs: [
+      { k: 'bench', h: 'cairn', x: 20, y: 19 }, { k: 'bloom', id: 'cairn0', el: 'umbra', x: 40, y: 24 }, { k: 'bloom', id: 'cairn1', el: 'tide', x: 27, y: 8 }, { k: 'bloom', id: 'cairn2', el: 'tide', x: 3, y: 19 }, { k: 'bloom', id: 'cairn3', el: 'lumen', x: 39, y: 13 }, { k: 'bloom', id: 'cairn4', el: 'gale', x: 11, y: 25 },
       { k: 'land', type: 'monastery', x: 9, y: 9, w: 5, h: 3 },
       { k: 'house', x: 16, y: 11, w: 4, h: 2, name: 'The Guest Fire', act: 'inn' }, { k: 'house', x: 7, y: 15, w: 3, h: 2, name: 'The old office', act: 'text', text: 'A desk facing an empty shelf. Two chairs. Someone expected company.' }, { k: 'house', x: 31, y: 20, w: 3, h: 2, name: 'Berit’s kitchen', act: 'text', text: 'Nine places laid. Eight chairs.' }, { k: 'house', x: 35, y: 20, w: 3, h: 2, name: 'Sledge barn', act: 'text', text: 'Dogs. All of them pleased to see you, in order.' },
       { k: 'npc', id: 'sorrel', x: 13, y: 14 }, { k: 'npc', id: 'tacet', x: 17, y: 14 }, { k: 'npc', id: 'ilse', x: 30, y: 15, dir: 2, sight: 2 }, { k: 'npc', id: 'pip', x: 10, y: 20 }, { k: 'npc', id: 'ansel3', x: 21, y: 22, dir: 1, sight: 2 },

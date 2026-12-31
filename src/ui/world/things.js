@@ -5,6 +5,8 @@ import * as E from '../encounters.js';
 import * as WD from '../../world/index.js';
 import * as P from '../../game/progress.js';
 import * as J from '../../game/journal.js';
+import * as Gr from '../../game/growth.js';
+import { ELEMENTS } from '../../engine/constants.js';
 import { CARD, CARDS } from '../../data/cards.js';
 import { PEOPLE, HOLDS } from '../../data/world.js';
 import { FOLK, QUESTS, LOOKS } from '../../data/folk.js';
@@ -34,12 +36,14 @@ export async function folkTalk(id) {
 }
 const say = (F, t) => scene([[null, `${F.name}: ${t}`]]);
 function tradeSheet(id) { const S = G.S, F = FOLK[id], t = F.trade, has = S.owned.includes(t.give); sheet(`<h2>Trade with ${esc(F.name)}</h2><div class="row" style="align-items:center;gap:18px;margin:10px 0"><div style="width:130px">${cardHTML(t.give, { plain: true })}<div class="nm">${esc(CARD[t.give].name)}</div></div><h3>for</h3><div style="width:130px">${cardHTML(t.get, { plain: true })}<div class="nm">${esc(CARD[t.get].name)}</div></div></div><p class="dim">${has ? 'You give the card up. It leaves your hands and your collection, though it can be won again.' : `You do not have ${esc(CARD[t.give].name)}. ${esc(P.whereFrom(t.give))}`}</p><div class="row"><button class="btn hot" data-do="tradeGo:${id}" ${has && S.owned.length > 5 ? '' : 'disabled'}>Make the trade</button><button class="btn alt" data-do="close">Not today</button></div>`, { label: 'Trade' }); }
-on({ tradeGo(id) { const t = FOLK[id].trade; closeSheet(); if (P.trade(G.S, t)) { save(); snd.play('concord'); toast(`${CARD[t.get].name} joins your collection`); const bad = E.handProblem(); if (bad) setTimeout(() => toast('Your hand is a card short now. Open Hands to fill it.'), 1800); G.refresh?.(); } } });
+on({ tradeGo(id) { const t = FOLK[id].trade; closeSheet(); if (P.trade(G.S, t)) { save(); snd.play('concord'); toast(`${CARD[t.get].name} joins your collection`); const bad = E.roadProblem(); if (bad) setTimeout(() => toast('Your hand is a card short now. Open Hands to fill it.'), 1800); G.refresh?.(); } } });
 export function inn(o) { const S = G.S, live = Object.entries(J.gossipFor(S)).slice(0, 1).map(x => x[1]); return scene([[null, `${o.name}. You take the chair by the window. ${live[0] || 'Nobody has any news, which is news in itself.'}`]]); }
 /** A Vestige met in the open: one match against a hand of its own kind. Win and it comes with you. */
 export function meetWild(o) {
   const S = G.S, c = CARD[o.card], R = rng(c.name.length * 77 + S.tally.played), kin = CARDS.filter(x => x.faction === c.faction && x.id !== o.card && x.rarity !== 'legendary'); let hand; for (let k = 0; k < 400; k++) { hand = [o.card, ...R.shuffle(kin).slice(0, 4).map(x => x.id)]; const w = handWeight(hand); if (w <= WEIGHT_LIMIT && w >= 7) break; }
-  const level = Math.max(1, Math.min(5, 1 + Math.floor(S.turned.length / 2) + (S.settings.skill || 0))); E.ask(() => ({ title: `A wild Vestige: ${c.name}`, rules: { ...HOLDS[o.h].rules, abilities: true }, board: HOLDS[o.h].board, level, note: `<br>${esc(c.lore)}`, start: () => E.begin({ cfg: { hands: [E.activeHand().slice(), hand], rules: { ...HOLDS[o.h].rules, abilities: true }, board: HOLDS[o.h].board, first: S.tally.played % 2 }, moves: [], kind: 'wild', wild: o.card, hold: o.h, resume: 'world', vsName: c.name, vs: 'Wild ' + c.name, ai: { level, style: 'opportunist' } }) }));
+  const level = Math.max(1, Math.min(5, 1 + Math.floor(S.turned.length / 2) + (S.settings.skill || 0))); E.ask(() => ({ road: true, title: `A wild Vestige: ${c.name}`, rules: { ...HOLDS[o.h].rules, abilities: true }, board: HOLDS[o.h].board, level, note: `<br>${esc(c.lore)}`, start: () => E.begin({ cfg: { hands: [E.activeHand().slice(), hand], rules: { ...HOLDS[o.h].rules, abilities: true }, board: HOLDS[o.h].board, first: S.tally.played % 2, keep: [S.hands[S.active].keep || null, null] }, moves: [], kind: 'wild', wild: o.card, hold: o.h, resume: 'world', vsName: c.name, vs: 'Wild ' + c.name, ai: { level, style: 'opportunist' } }) }));
 }
+/** A bloom of motes beside the road, gathered once. */
+export function gatherBloom(o) { const n = Gr.gather(G.S, o); save(); snd.play('boost'); toast(`${n} ${ELEMENTS[o.el].name.toLowerCase()} motes`); }
 /** Passive discoveries as you walk. */
 export function onArrive(S, l) { for (const q of J.autoQuests(S)) { S.world.quests[q.id] = 'done'; gift(q.give); toast(`${q.name}: done. +${q.give.shards} shards`); } void l; void $; }
