@@ -19,7 +19,7 @@ const moth = (cls = '') => `<img class="moth ${cls}" src="${asset('cuts', 'bookm
 const PICS = { weigh: ['cards', 'orsolya'], rank: ['cards', 'mosshog'], grow: ['cards', 'lampling'], nest: ['table', 'egg-lantern'], guardian: ['places', 'guard-rootholm'] };
 const pic = id => { const L = LESSONS[id]; return PICS[id] || L.pic ? `<img src="${asset(...(PICS[id] || L.pic))}" alt="">` : L.keep ? keepPic(L.keep) : TERRAIN[id] ? sealPic(id, 'tile') : id === 'bramble' ? sealPic('bramble') : sealPic(id === 'heart' ? 'heart' : L.of || id); };
 /** Has the player come across this yet? The moth begins with what is already in front of you. */
-const met = id => { const S = G.S, L = LESSONS[id]; return L.in === 'table' || S.learnt.includes(id) || { rank: S.tally.played > 2, grow: S.tally.played > 2, keep: S.keeps.length, nest: unlocked(S, 'nest'), habits: S.level > 1, bind: Object.values(S.motes).some(Boolean), homes: S.turned.length, signs: Object.keys(S.world.flags).some(f => f.startsWith('sign:')), guardian: S.turned.length, bramble: S.learnt.includes('void') }[id]; };
+const met = id => { const S = G.S, L = LESSONS[id]; return L.in === 'table' || S.learnt.includes(id) || { rank: S.tally.played > 2, grow: S.tally.played > 2, keep: S.keeps.length, nest: unlocked(S, 'nest'), book: unlocked(S, 'book'), habits: S.level > 1, bind: Object.values(S.motes).some(Boolean), homes: S.turned.length, signs: Object.keys(S.world.flags).some(f => f.startsWith('sign:')), guardian: S.turned.length, bramble: S.learnt.includes('void') }[id]; };
 const nextUp = (after = -1) => { const rest = [...ids.slice(after + 1), ...ids.slice(0, after + 1)].filter(id => !isTaught(G.S, id)); return rest.find(met) || null; };
 
 /** The codex page. */

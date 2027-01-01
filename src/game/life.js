@@ -3,7 +3,7 @@
 import { hatch } from '../engine/breed.js';
 import { createMatch, play, winner, score } from '../engine/rules.js';
 import { PEOPLE, HOLDS } from '../data/world.js';
-export const NAME_MAX = 16, DEEDS = ['born', 'grew', 'first', 'nine', 'many', 'close', 'pair', 'turn', 'rosette', 'home', 'back'];
+export const NAME_MAX = 16, DEEDS = ['born', 'grew', 'first', 'nine', 'many', 'close', 'pair', 'turn', 'rosette', 'home', 'back', 'called'];
 /** Matches against a friend, a puzzle or a letter leave no mark. */
 const QUIET = ['local', 'puzzle', 'letter'];
 
@@ -67,7 +67,7 @@ const by = vs => { if (!vs) return ''; const t = String(vs).slice(0, 40); return
 /** One deed as a plain sentence. The caller must escape it. */
 export function deedText(s, d) {
   const when = d.n === 1 ? ' in your very first match' : d.n ? ` in your ${th(d.n)} match` : '';
-  return { born: () => (d.n ? `Hatched after your ${th(d.n)} match.` : 'Hatched before your first match.'), grew: () => `Grew out of ${called(s, d.from)}${d.n ? `, after your ${th(d.n)} match` : ''}.`,
+  return { called: () => `Called out of the Book of Kin after your ${th(d.n)} match.`, born: () => (d.n ? `Hatched after your ${th(d.n)} match.` : 'Hatched before your first match.'), grew: () => `Grew out of ${called(s, d.from)}${d.n ? `, after your ${th(d.n)} match` : ''}.`,
     first: () => `Won for the first time${when}${by(d.vs)}.`, nine: () => `Took a 9 with a 1${when}${by(d.vs)}.`, many: () => `Took ${['', '', '', 'three', 'four', 'five', 'six', 'seven', 'eight'][d.c] || d.c} cards at a stroke${when}${by(d.vs)}.`,
     close: () => (d.sc[0] === d.sc[1] ? `Made your last capture${when}${by(d.vs)}. It ended level, and the heart was yours.` : `Made your last capture in a ${d.sc[0]} to ${d.sc[1]} win${when}${by(d.vs)}.`),
     rosette: () => `Won best in show${d.c > 1 ? `, ${d.c === 2 ? 'twice' : d.c + ' times'}. The first was` : ''}${when || ' at the Chimera Show'}.`,

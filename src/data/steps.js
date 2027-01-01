@@ -10,4 +10,7 @@ export const STEPS = {
   show: { holds: 3, name: 'The Chimera Show', text: 'In the Halls: nothing but bred cards on either side, and an egg for the winner.', pic: ['table', 'room-show'], go: 'halls' },
   cup: { holds: 3, name: 'The Nine Lamps Cup', text: 'In the Halls: eight players, three rounds, and one cup.', pic: ['table', 'lamp-cup'], go: 'halls' },
   nest3: { holds: 4, name: 'A third nest', text: 'Three eggs at once, and legendary children can hatch.', pic: ['table', 'egg-none'], go: 'nest' },
+  book: { holds: 5, name: 'The Book of Kin', text: 'A place for every card there could ever be. Whoever is yours when a match ends writes 198 of them.', pic: ['table', 'room-book'], go: 'book', lesson: 'book' },
+  book2: { holds: 6, name: 'The second part of every chapter', text: 'In the Book of Kin: a child of yours writes 39,600 cards at once.', pic: ['table', 'room-book'], go: 'book' },
+  book3: { holds: 8, name: 'The long part', text: 'In the Book of Kin: a child of a child writes 7,880,004 cards at once.', pic: ['table', 'room-book'], go: 'book' },
 };
