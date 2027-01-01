@@ -9,6 +9,7 @@
 
 **Changed**
 - The Furnace Colossus is a new painting: weathered bronze, a beard of curled iron, a furnace behind bars, and a town at his knees. Somebody lives in his leg.
+- The Slag Golem is a new painting: plates of black slag with the fire still in the joins, stapled together, with everyone else's scrap in a basket on its back and a seedling in its hand.
 - The four pieces on the Music page that belong to no Hold have a picture each. They used to share one.
 - Turning music off or on fades it instead of cutting it, so it never clicks.
 
