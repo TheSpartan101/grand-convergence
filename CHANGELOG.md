@@ -1,5 +1,16 @@
 # Changelog
 
+## Cycle 3, part 31: a page for what people say
+
+**Changed**
+- Conversations are on thick paper in a gold frame, with a stone at each corner and the speaker's name on a plaque of its own. What nobody says, like a bell ringing, has a smaller page, set in the middle.
+- On a phone the portrait stands on the page instead of beside the words, so the words have the whole width. The longest lines used to run to a dozen short ones.
+
+**Fixed**
+- The page grew line by line while somebody was talking. It is the right size from the first letter now.
+- A screen reader was sent each line again with every two letters added. It gets each line once, whole, with the speaker's name.
+- On a phone held sideways, a long line beside a painting ran off the screen.
+
 ## Cycle 3, part 30: the buttons belong to the world
 
 **Changed**
