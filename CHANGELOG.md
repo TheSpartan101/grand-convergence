@@ -1,5 +1,12 @@
 # Changelog
 
+## Cycle 3, part 17: the crests
+
+**Changed**
+- **The eight Crests of Mastery are paintings now**, in place of flat badges. Each is made by its own town out of what that town has, and no two share an outline: a ship's wheel, a slice of oak, bone rays round an hourglass, a drowned bell, a theatre's arch, nine stones in ice, iron twice through the fire, and a winged shield with the thunder still in it.
+- A champion's offer shows the crest you would be playing for. Winning it hangs it up in front of you, and says how many you have.
+- In the journal, a crest you have not won is only its outline.
+
 ## Cycle 3, part 16: the hours
 
 **Added**

@@ -11,3 +11,8 @@ export const strangers = s => {
 };
 test('the check itself notices a table that was never imported', () => { assert.deepEqual(strangers("import { A } from './a.js'; export const f = a => `${THINGS[a].name}`;"), ['THINGS']); assert.deepEqual(strangers("import { THINGS } from './a.js'; const OTHER = {}; THINGS[1]; OTHER.x;"), []); });
 test('every table a file uses, it imports or makes', () => { const bad = files.flatMap(f => strangers(readFileSync(`${root}/${f}`, 'utf8')).map(n => `${f}: ${n}`)); assert.deepEqual(bad, []); });
+
+test('every crest has a name, a painting, and a champion who can lose it', async () => {
+  const { existsSync } = await import('node:fs'), { CRESTS } = await import('../src/data/folk.js'), { HOLDS, PEOPLE } = await import('../src/data/world.js'); assert.equal(Object.keys(CRESTS).length, 8);
+  for (const [id, name] of Object.entries(CRESTS)) { assert.match(name, /^Crest of the /); assert.ok(existsSync(new URL(`../assets/table/crest-${id}.webp`, import.meta.url)), `${id} has no painting`); assert.ok(PEOPLE[HOLDS[id].keeper].keeper, id); }
+});
