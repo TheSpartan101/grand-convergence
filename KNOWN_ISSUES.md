@@ -8,6 +8,7 @@
 | 4 | Medium | Not tried on a real phone | Only on an emulated one, without a graphics chip. The 3D world's speed on real devices is unmeasured. It lowers its own quality when slow, and then falls back to the flat view |
 | 10 | Low | Some chimeras are odder than others | Tall, thin or faceless subjects (bells, doors, towers) join less clearly than animals. Every parent and grandparent can now be found in the picture. Among those who show in the body, the smallest share in 180 random bred cards was 18% of a child and 6% of a grandchild |
 | 11 | Low | Rematches have not been measured for difficulty | The children people bring weigh the same as the cards they replace |
+| 17 | Low | How quickly cards gain ranks is a guess | The advantage of a grown hand has been measured, but nobody has yet played long enough to say whether the ranks come too fast or too slowly |
 | 5 | Medium | No online play | One device, or match codes |
 | 6 | Low | Opponents do not weigh Reach threats when judging a position | They see them once they search far enough ahead |
 | 12 | Low | Fused pairs favour whoever makes one | In simulation, the only side to fuse wins about 60% of matches, and 26 to 47% of pairs are taken whole |

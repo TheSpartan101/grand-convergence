@@ -1,5 +1,18 @@
 # Changelog
 
+## Cycle 3, part 46: ranks
+
+**Added**
+- **Every card can now grow, including the ones you breed.** A card learns from its own record: one point for a match, two more for winning it, and one for each capture with its own edges. There are five ranks. The second and fourth let you move a point from one edge to another, the third and fifth add one where you choose. Rarer cards take longer: a common needs 100 points for the fifth rank, a legendary 200. Matches already played count.
+- Each rank is a gold stud on the frame. A card at the fifth has a gold edge and its own glow.
+- A card that is ready says so after the match, on the Cards button, and at the top of the collection. You can choose again from the beginning for 40 shards.
+- Rivals have grown cards too, more of them the stronger the rival. Matches by letter, two players on one screen, the draft and puzzles use the printed numbers.
+- An achievement for a card's fifth rank, and a part about ranks in the codex.
+
+**Measured** (the game playing both sides at the second level, 1,164 matches for each line, give or take 3 points)
+- Five cards at the third rank win 53% against the easiest rivals and 50% against the strongest.
+- Five cards at the fifth rank win 62% against the easiest and 57% against the strongest.
+
 ## Cycle 3, part 45: the tables you kept
 
 **Changed**
