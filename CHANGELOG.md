@@ -4,7 +4,7 @@
 
 **Changed**
 - Conversations are on thick paper in a gold frame, with a stone at each corner and the speaker's name on a plaque of its own. What nobody says, like a bell ringing, has a smaller page, set in the middle.
-- On a phone the portrait stands on the page instead of beside the words, so the words have the whole width. The longest lines used to run to a dozen short ones.
+- On a phone the portrait stands on the page instead of beside the words, so the words have the whole width. The longest speech in the game takes 7 lines there, where it took 10.
 
 **Fixed**
 - The page grew line by line while somebody was talking. It is the right size from the first letter now.
