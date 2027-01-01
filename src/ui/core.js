@@ -28,12 +28,20 @@ export function asset(kind, id) {
   return (urls[k] = URL.createObjectURL(new Blob([a], { type: 'image/webp' })));
 }
 setCuts(id => asset('cuts', id), id => asset('cards', id));
-/** The one card renderer. `vals` are live numbers; without them the printed ones are shown. */
-export function cardHTML(id, { owner = null, vals, base, spent, silent, el = 'div', attrs = '', lock, cls = '', plain, veil } = {}) {
+// A long list unpacks a card's picture only when the card is near the screen: those in view before the page is first drawn, so nothing blinks, and the rest as they come.
+let near, asked; const NEAR = 900, fetchPic = i => { const id = i.dataset.later; delete i.dataset.later; i.src = asset('cards', id); };
+function spread() {
+  asked = false; near?.disconnect(); near = null; const l = $$('.screen img[data-later]'), root = l[0]?.closest('.screen'); if (!root) return;
+  const rest = l.map(i => [i, i.parentElement.getBoundingClientRect()]).filter(([, r]) => r.top > root.clientHeight + NEAR || r.bottom < -NEAR).map(([i]) => i); for (const i of l) if (!rest.includes(i)) fetchPic(i);
+  near = new IntersectionObserver((es, o) => { for (const e of es) if (e.isIntersecting) { const i = e.target.querySelector('img[data-later]'); if (i) fetchPic(i); o.unobserve(e.target); } }, { root, rootMargin: NEAR + 'px 0px' }); for (const i of rest) near.observe(i.parentElement);
+}
+/** The one card renderer. `vals` are live numbers; without them the printed ones are shown. `later` is for long lists: the picture waits until the card is near the screen. */
+export function cardHTML(id, { owner = null, vals, base, spent, silent, el = 'div', attrs = '', lock, cls = '', plain, veil, later } = {}) {
+  if (later && !asked) { asked = true; queueMicrotask(spread); }
   const c = hatch(id), v = vals || c.values, b = base || c.values, w = RARITIES[c.rarity].weight, fin = plain ? 'plain' : G.S.finish[id] || 'plain';
   const own = owner === null && !veil && nick(G.S, id), label = lock ? 'Undiscovered card' : `${own ? own + ', ' : ''}${c.name}. North ${v[0]}, east ${v[1]}, south ${v[2]}, west ${v[3]}. ${ELEMENTS[c.element].name}, ${FACTIONS[c.faction].name}${c.ability ? ', ' + ABILITIES[c.ability].name : ''}`;
   const num = (k, i) => `<b class="${k} ${v[i] > b[i] ? 'up' : v[i] < b[i] ? 'dn' : ''} ${v[i] > 9 ? 'ten' : ''}">${v[i]}</b>`, frame = f => `<img class="fr" src="${asset('frames', f)}" alt="" draggable="false">`;
-  return `<${el} class="card r-${c.rarity} ${c.bred ? 'bred' : ''} ${c.bred && c.ability ? 'woken' : ''} ${owner === null ? '' : 'o' + owner} fin-${owner === null || owner === 0 ? fin : 'plain'} ${lock ? 'lock' : ''} ${cls}" ${el === 'div' ? 'role="img"' : ''} aria-label="${esc(label)}" ${attrs}><img src="${veil ? plateURL('?' + id) : asset('cards', id)}" ${c.bred ? `data-bred="${veil ? '?' : ''}${id}"` : ''} alt="" draggable="false">${c.bred ? c.homes.map((f, i) => `<span class="half h${id[1]}${i}">${frame(f)}</span>`).join('') : frame(c.faction)}${owner === null ? '' : '<i class="own"></i>'}${lock ? '' : num('n', 0) + num('e', 1) + num('s', 2) + num('w', 3) + `<span class="el ${c.element}">${glyph(ELEMENT, c.element)}</span>${c.ability ? `<span class="ab ${silent ? 'off' : ''} ${spent ? 'spent' : ''}">${glyph(ABILITY, c.ability)}</span>` : ''}<span class="pip">${'<i></i>'.repeat(w)}</span>`}</${el}>`;
+  return `<${el} class="card r-${c.rarity} ${c.bred ? 'bred' : ''} ${c.bred && c.ability ? 'woken' : ''} ${owner === null ? '' : 'o' + owner} fin-${owner === null || owner === 0 ? fin : 'plain'} ${lock ? 'lock' : ''} ${cls}" ${el === 'div' ? 'role="img"' : ''} aria-label="${esc(label)}" ${attrs}><img ${later ? `data-later="${id}"` : `src="${veil ? plateURL('?' + id) : asset('cards', id)}"`} ${c.bred ? `data-bred="${veil ? '?' : ''}${id}"` : ''} alt="" draggable="false">${c.bred ? c.homes.map((f, i) => `<span class="half h${id[1]}${i}">${frame(f)}</span>`).join('') : frame(c.faction)}${owner === null ? '' : '<i class="own"></i>'}${lock ? '' : num('n', 0) + num('e', 1) + num('s', 2) + num('w', 3) + `<span class="el ${c.element}">${glyph(ELEMENT, c.element)}</span>${c.ability ? `<span class="ab ${silent ? 'off' : ''} ${spent ? 'spent' : ''}">${glyph(ABILITY, c.ability)}</span>` : ''}<span class="pip">${'<i></i>'.repeat(w)}</span>`}</${el}>`;
 }
 export const backHTML = () => `<div class="card back" role="img" aria-label="Hidden card"><img src="${asset('frames', 'back')}" alt="" draggable="false"></div>`;
 
