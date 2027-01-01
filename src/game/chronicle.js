@@ -1,6 +1,6 @@
 // The chronicle: firsts, decisions and departures, in the order they happened. It never has to be told anything. Whenever the game is saved,
 // `witness` compares what is true now with what is already written down and adds the difference, so nothing can be recorded that did not happen.
-import { HOLDS, PEOPLE } from '../data/world.js';
+import { HOLDS, PEOPLE, TALES } from '../data/world.js';
 import { MYSTERIES, CRESTS } from '../data/folk.js';
 import { CHOICES } from '../data/choices.js';
 import { TRIALS } from '../data/trials.js';
@@ -70,4 +70,6 @@ export function pages(s) {
   for (const p of out) { const b = p.entries.filter(e => e.kind === 'beat'); if (b.length > 1) { const names = b.map(e => e.text.slice(9, -1)); b[0].text = `You beat ${names.slice(0, -1).join(', ')} and ${names.at(-1)}.`; b[0].many = b.map(e => e.pic[1]); p.entries = p.entries.filter(e => e.kind !== 'beat' || e === b[0]); } } return out.reverse();
 }
 /** Keep only what can be read back. */
+/** The parts of the story already told, in order: [scene, its name, its plate]. */
+export const tales = s => TALES.filter(([id]) => (id === 'gateRight' ? s.gate : id === 'ending' ? s.ending : id === 'endWrite' ? s.ending === 'write' : id === 'endHide' ? s.ending === 'hide' : s.scenes.includes(id)));
 export const mendLog = s => { s.log = (Array.isArray(s.log) ? s.log : []).filter(e => Array.isArray(e) && typeof e[0] === 'string' && KINDS.includes(e[0].split(':')[0]) && Number.isFinite(e[1])).slice(-PAGES).map(([k, n, x]) => (typeof x === 'string' ? [k.slice(0, 140), n | 0, x.slice(0, 32)] : [k.slice(0, 140), n | 0])); };

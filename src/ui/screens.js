@@ -78,7 +78,7 @@ const SCREENS = {
 export const motion = () => document.body.classList.toggle('still', !G.S.settings.motion);
 export const register = m => Object.assign(SCREENS, m);
 G.go = (s, a) => { endTable(); closeSheet(); G.onClose = null; G.at = s; if (s === 'world' && !G.S.scenes.includes('opening')) return start(); SCREENS[s](a); G.refresh = () => { if (G.at === s && !$('.match')) { const y = $('.screen')?.scrollTop; SCREENS[s](a); if ($('.screen')) $('.screen').scrollTop = y; } }; };
-async function start() { G.S.scenes.push('opening'); save(); await scene(SCENES.opening); G.go('world'); }
+async function start() { G.S.scenes.push('opening'); save(); await scene(SCENES.opening, 'Set out'); G.go('world'); }
 export function resume() { const m = G.S.live; if (!m) return G.go('world'); E.setBack(() => G.go('world')); if (m.resume === 'halls') return G.resumeHall(m); E.begin(m); }
 
 const setHand = f => { f(G.S.hands[G.S.active], G.S); save(); const y = $('.screen').scrollTop; SCREENS.hands(); $('.screen').scrollTop = y; };

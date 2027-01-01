@@ -24,3 +24,8 @@ test('the book has a last page, keeps what mattered, and shrugs off a damaged sa
   const S = fresh(); S.tally.played = 1; S.log = [['turn:lanternquay', 0], ...Array.from({ length: PAGES + 30 }, (_, i) => ['beat:p' + i, i])]; witness(S); assert.equal(S.log.length, PAGES); assert.equal(S.log[0][0], 'turn:lanternquay'); assert.ok(JSON.stringify(S.log).length < 12000);
   for (const bad of [null, 'x', [[1, 2]], [['visit:lanternquay']], [['visit:lanternquay', 'x']], [['<b>:1', 1]], { a: 1 }]) { const M = migrate({ ...fresh(), log: bad }); assert.deepEqual(M.log, [], JSON.stringify(bad)); }
 });
+test('every plate in the story is painted, every scene has a place in the story so far, and only what has been told is in it', async () => {
+  const { SCENES, TALES } = await import('../src/data/world.js'), { tales } = await import('../src/game/chronicle.js'), { existsSync } = await import('node:fs'), pic = p => existsSync(new URL(`../assets/table/plate-${p}.webp`, import.meta.url));
+  for (const [id, lines] of Object.entries(SCENES)) { assert.ok(TALES.some(t => t[0] === id), id); assert.ok(lines.some(l => l[2]), `${id} has a plate`); for (const l of lines) if (l[2]) assert.ok(pic(l[2]), `plate-${l[2]}`); } for (const [id, , p] of TALES) { assert.ok(SCENES[id], id); assert.ok(pic(p), `plate-${p}`); }
+  const s = fresh(), names = () => tales(s).map(t => t[0]); assert.deepEqual(names(), []); s.scenes.push('opening', 'afterThree'); assert.deepEqual(names(), ['opening', 'afterThree']); s.gate = true; s.ending = 'hide'; assert.deepEqual(names(), ['opening', 'afterThree', 'gateRight', 'ending', 'endHide']); s.ending = 'write'; assert.equal(names().at(-1), 'endWrite');
+});

@@ -137,3 +137,8 @@ Past the last tile of the Ninefold, `beyond` in `src/ui/world/tiles.js` paints t
 ## Signs (cycle 3)
 
 `src/data/signs.js` holds the sixteen signs: where, what it looks like, the words, the hint and one condition. `src/game/signs.js` reads them: `shows(S, card)` is the only test of whether a creature is out. `withSigns` in `src/world/index.js` places each pair when a region is built, on open ground that can be walked to and seen from the camera, three to eight steps apart. The marks are drawn in `src/ui/world/traces.js`. To add one, add an entry, a drawing and, if the condition is a new kind, one line in `TEST`; `tests/signs.test.js` then covers it.
+
+## The story and its plates
+
+`SCENES` in `src/data/world.js` holds every scene as lines of `[speaker or null, words, plate]`. A line with a plate shows that painting over the words, and it stays until a line names another. `TALES` names the scenes for the journal's "The story so far", and `tales(save)` in `src/game/chronicle.js` decides which have been told. The plates are drawn in `tools/atelier/story.js` and `tools/atelier/endings.js`; paint one with `node tools/atelier/make.mjs plate-kettle`. A test fails if a scene has no plate, a plate has no picture, or a scene has no place in the story so far.
+

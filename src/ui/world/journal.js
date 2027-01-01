@@ -1,8 +1,8 @@
 // Journal and map pages. Both only show what journal.js works out from the save.
-import { behind, G, on, esc, asset, cardHTML, sheet, closeSheet, faceOf, toast, keepPic } from '../core.js';
+import { behind, G, on, esc, asset, cardHTML, sheet, closeSheet, faceOf, toast, keepPic, scene } from '../core.js';
 import { register, bar, app } from '../screens.js';
 import { CARD } from '../../data/cards.js';
-import { PEOPLE, HOLDS, HOLD_ORDER } from '../../data/world.js';
+import { PEOPLE, HOLDS, HOLD_ORDER, SCENES } from '../../data/world.js';
 import * as J from '../../game/journal.js';
 import * as P from '../../game/progress.js';
 import * as WD from '../../world/index.js';
@@ -25,7 +25,7 @@ import { mote } from '../encounters.js';
 import { save } from '../core.js';
 import * as snd from '../audio.js';
 import { drawChart, knownAs, RIM } from './chart.js';
-import { pages, witness } from '../../game/chronicle.js';
+import { pages, tales, witness } from '../../game/chronicle.js';
 import { isBred } from '../../engine/breed.js';
 const page = (at, html) => { app().innerHTML = `<div class="screen" ${behind()}>${bar(at)}<div class="wrap">${html}</div></div>`; };
 /** What a rival last had to say: about the two of you if you have played, and the news if not. */
@@ -41,7 +41,8 @@ register({
       <h2 style="margin-top:22px">Keepsakes</h2><p class="dim">Carry one with a hand, from the Hands page. Champions give them to people their region trusts. Guardians leave them behind.</p><div class="cols">${Object.entries(KEEPSAKES).map(([k, v]) => (S.keeps.includes(k) ? `<div class="item">${keepPic(k)}<div><h3>${v.name}, ${v.weight ? 'weight ' + v.weight : 'weighs nothing'}</h3><p>${v.text}</p><p class="dim"><em>${v.lore}</em></p></div></div>` : `<div class="item shut">${keepPic(k, 'dark')}<div><h3>${v.trial ? 'Something under a hill' : P.isOpen(S, v.hold) ? `Something ${esc(PEOPLE[HOLDS[v.hold].keeper].name)} keeps` : 'Not known yet'}</h3></div></div>`)).join('')}</div>
       <h2 style="margin-top:22px">Motes</h2><p class="row">${own.map(e => mote(e, S.motes[e])).join('') || '<span class="dim">None yet. Blooms grow beside the road, and people you beat for the first time give you one.</span>'}</p><p class="dim">A binder’s bench in each settlement turns motes, shards and a pair of cards you own into a new one.</p>`; };
     const plate = (pic, cls = '') => (!pic ? '' : pic[0] === 'crest' ? `<span class="pl of-crest ${cls}">${crestPic(pic[1])}</span>` : `<span class="pl of-${pic[0]} ${cls}"><img src="${asset(pic[0], pic[0] === 'people' ? faceOf(pic[1]) : pic[1])}" ${pic[0] === 'cards' && isBred(pic[1]) ? `data-bred="${pic[1]}"` : ''} alt=""></span>`);
-    const book = () => { witness(G.S); const l = pages(G.S); return l.length ? `<div class="book">${l.map(p => `<section><h3>${p.n < 0 ? 'Before this book was kept' : p.n ? `After ${p.n} match${p.n > 1 ? 'es' : ''}` : 'Before the first match'}</h3>${p.entries.map(e => `<div class="ent ${e.title ? 'big' : ''} k-${e.kind}">${e.many ? `<span class="faces">${e.many.slice(0, 6).map(w => plate(['people', w])).join('')}</span>` : plate(e.pic)}<p>${e.title ? `<b>${esc(e.title)}</b>` : ''}${esc(e.text)}</p></div>`).join('')}</section>`).join('')}</div>` : '<p>Nothing has happened yet. It will.</p>'; };
+    const told = () => { const l = tales(G.S); return l.length ? `<h2 style="margin-top:18px">The story so far</h2><div class="told">${l.map(([id, name, pic]) => `<button data-do="tale:${id}"><img src="${asset('table', 'plate-' + pic)}" alt=""><span>${esc(name)}</span></button>`).join('')}</div>` : ''; };
+    const book = () => { witness(G.S); const l = pages(G.S); return told() + (l.length ? `<div class="book">${l.map(p => `<section><h3>${p.n < 0 ? 'Before this book was kept' : p.n ? `After ${p.n} match${p.n > 1 ? 'es' : ''}` : 'Before the first match'}</h3>${p.entries.map(e => `<div class="ent ${e.title ? 'big' : ''} k-${e.kind}">${e.many ? `<span class="faces">${e.many.slice(0, 6).map(w => plate(['people', w])).join('')}</span>` : plate(e.pic)}<p>${e.title ? `<b>${esc(e.title)}</b>` : ''}${esc(e.text)}</p></div>`).join('')}</section>`).join('')}</div>` : '<p>Nothing has happened yet. It will.</p>'); };
     const aim = () => { const a = J.aim(G.S), K = a.who && PEOPLE[a.who], known = G.S.met.includes(a.who), ready = a.of && a.have >= a.of, [head, rest] = a.text.startsWith(HOLDS[a.hold].name + ': ') ? [HOLDS[a.hold].name, a.text.slice(HOLDS[a.hold].name.length + 2)] : [a.hold === 'unwritten' ? 'The middle of the map' : HOLDS[a.hold].name, a.text];
       return `<section class="aim ${ready ? 'ready' : ''}"><img class="sc" src="${asset('places', a.hold)}" alt="">${a.who && K ? `<figure class="${known ? '' : 'unmet'}"><img src="${asset('people', faceOf(a.who))}" alt="${known ? esc(K.name) : 'Someone you have not met'}"></figure>` : ''}<div><h2>${esc(head)}</h2><p>${esc(rest[0].toUpperCase() + rest.slice(1))}</p>${a.of ? `<p class="lamps" role="img" aria-label="${a.have} of ${a.of} won">${Array.from({ length: a.of }, (_, i) => `<i class="${i < a.have ? 'lit' : ''}"></i>`).join('')}</p>` : ''}</div></section>`; };
     const body = { you, book, now: () => `${aim()}<h2 style="margin-top:22px">Crests of Mastery, ${n} of 8</h2>${crests}<h2 style="margin-top:22px">Errands</h2><div class="list">${j.quests.sort((a, b) => (a.state === 'done') - (b.state === 'done')).map(q => `<div class="item pic ${q.state === 'done' ? 'shut' : ''}"><div class="art" style="background-image:url(${asset('places', q.hold)})"></div><div class="grow"><h3>${esc(q.name)}</h3><p>${esc(q.goal)}</p></div><span class="tag ${q.state === 'done' ? 'done' : ''}">${q.state === 'done' ? 'Done' : esc(HOLDS[q.hold].name)}</span></div>`).join('') || '<p class="dim">Nobody has asked you for anything yet.</p>'}</div>`,
@@ -73,3 +74,4 @@ on({
   coach(id) { closeSheet(); moveTo(...WD.arrival(id)); G.go('world'); },
 });
 let PEOPLE_RULES = () => ''; export const setRules = f => (PEOPLE_RULES = f); void CARD; void cardHTML;
+on({ tale(id) { scene(SCENES[id]).then(() => document.querySelector(`[data-do="tale:${id}"]`)?.focus({ preventScroll: true })); } });

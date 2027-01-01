@@ -122,7 +122,7 @@ export function evolveSheet(id) {
 on({ evolve(x) { const { id, done } = G.evo; P.evolve(G.S, id, x); P.sweepAch(G.S); save(); snd.play('concord'); closeSheet(); toast(`${CARD[x].name} joins your collection`); done(); }, evolveLater() { closeSheet(); G.evo.done(); }, evoOpen(id) { closeSheet(); evolveSheet(id).then(() => G.refresh?.()); } });
 export async function endingSheet() {
   await scene(SCENES.ending);
-  await new Promise(done => { G.endDone = done; sheet(`<h2>What will you write?</h2><p>This choice stands. The other card can be won later by arguing the other side with the Dealer.</p><div class="row"><button class="btn" data-do="end:write">Write the Ninth Hold back</button><button class="btn alt" data-do="end:hide">Put down the pen, take the chair</button></div>`, { hold: true, label: 'Ending' }); });
+  await new Promise(done => { G.endDone = done; sheet(`<div class="penned"><img src="${asset('table', 'plate-pen')}" alt="A pen lying across a square of blank paper. Its shadow falls two ways: a city on one side, an empty chair and a hat on the other."><div><h2>What will you write?</h2><p>This choice stands. The other card can be won later by arguing the other side with the Dealer.</p><div class="row"><button class="btn" data-do="end:write">Write the Ninth Hold back</button><button class="btn alt" data-do="end:hide">Put down the pen, take the chair</button></div></div></div>`, { hold: true, label: 'Ending' }); });
 }
 on({ async end(w) { closeSheet(); const c = P.chooseEnding(G.S, w); save(); await scene(SCENES[w === 'write' ? 'endWrite' : 'endHide']); if (c) toast(`${CARD[c].name} joins your collection`); G.endDone(); } });
 

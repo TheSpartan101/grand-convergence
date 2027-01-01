@@ -1,5 +1,14 @@
 # Changelog
 
+## Cycle 3, part 20: the story, painted
+
+**Added**
+- **Ten more plates, so the whole story is painted**, from the stranger in grey to both endings: a polite man with no face coming apart into torn paper; eight coloured lands round a square that now has edges; the red door; the kettle already on; a city being struck out a line at a time; the Dealer standing behind you; the pen whose shadow falls two ways; the city coming back; the Dealer's chair. Each ending closes on the coin you began with. Look at its middle.
+- **The story so far.** The Chronicle in your journal starts with the plates you have earned. Press one to hear that scene again. Saves from before this release have theirs already.
+
+**Changed**
+- The last choice shows the pen it is about.
+
 ## Cycle 3, part 19: the way in
 
 **Changed**

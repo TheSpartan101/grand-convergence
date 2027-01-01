@@ -167,37 +167,37 @@ export const SCENES = {
     [null, 'You were left two things by someone whose name you can’t quite bring to mind: a hand of old cards, and a map drawn on a grid of nine squares. The middle one is blank.', 'legacy'],
     [null, 'The cards are called Vestiges. Each holds something the world has mostly forgotten. When two players set them down, the world leans toward whoever holds more of the board.', 'lean'],
     [null, 'Turn a Keeper’s board and the Hold turns with it. Earn the crests of all eight, and you will sit at the Grand Championship as one of the great players. That is why you are going. You may also find out what the paper is being so quiet about.', 'square']],
-  afterThree: [[null, 'Three Holds have turned. On the road, a stranger in grey tips their hat and says, very pleasantly, “You might stop there. A lot of people do.” When you look back the road is empty, and you can’t remember the face.'], ['wren1', 'You saw one too? Grey coat? That’s the Quiet Hand. My mother used to cross the street.']],
+  afterThree: [[null, 'Three Holds have turned. On the road, a stranger in grey tips their hat and says, very pleasantly, “You might stop there. A lot of people do.” When you look back the road is empty, and you can’t remember the face.', 'grey'], ['wren1', 'You saw one too? Grey coat? That’s the Quiet Hand. My mother used to cross the street.']],
   allEight: [
-    [null, 'The eighth Hold turns. On your map, eight squares are your colour. The middle one is still blank, but now it has edges.'],
+    [null, 'The eighth Hold turns. On your map, eight squares are your colour. The middle one is still blank, but now it has edges.', 'edges'],
     ['wren4', 'That’s where they hold the Grand Championship. Every year, in the middle of nothing, and nobody’s ever asked why. Eight crests gets you a seat. Me too. And listen, every Keeper gave you a number, didn’t they? Hang on to those. Look at what’s opposite what.']],
   champion: [
     [null, 'The last card goes down and the whole court breathes out. Someone starts to clap and then stops, puzzled, because the applause is coming back a half-second late. As if from the far side of a wall. As if from a much larger crowd.'],
     ['magpie4', 'That’s it. That’s the sound. That’s the final I could never account for. I won it HERE.'],
     ['ansel4', 'I took that from you. I remember now. I’m so sorry. I took it from everybody.'],
     ['wren5', 'Champion of the Ninefold. You did it. So why does it feel like that was only the thing that got everyone looking the right way?'],
-    [null, 'At the north side of the court, where there was nothing, there is a red door. It has a dial on it, from one to nine.']],
+    [null, 'At the north side of the court, where there was nothing, there is a red door. It has a dial on it, from one to nine.', 'door']],
   gateRight: [
-    [null, 'Five. The number that makes ten with itself.'],
+    [null, 'Five. The number that makes ten with itself.', 'door'],
     [null, 'Eight and two. Four and six. Three and seven. One and nine. Every Hold leaned on the one across from it, and all of them leaned on this. The Law of Ten was never a rule of the game. It was a map.'],
-    [null, 'The door opens. Inside, at a small table, someone has already put the kettle on.']],
+    [null, 'The door opens. Inside, at a small table, someone has already put the kettle on.', 'kettle']],
   redactorWin: [
-    ['redactor', 'Three hundred years ago the First Dealer came to settle an argument, and the Ninth Hold was the stake. Our champion lost. By dawn it would have been unmade: every street, every person.'],
+    ['redactor', 'Three hundred years ago the First Dealer came to settle an argument, and the Ninth Hold was the stake. Our champion lost. By dawn it would have been unmade: every street, every person.', 'struck'],
     ['redactor', 'But you cannot collect a debt that nobody remembers. So I took a pen, and I made us forget. All of us. I hid a city inside a hole in the world, and I have dusted around it ever since.'],
-    ['redactor', 'And now you have remembered it. So the debt is live again, dear, and the one we owe is standing behind you.']],
-  ending: [[null, 'The Dealer lays down the pen in front of you. The square in the middle of the map is waiting. Outside, eight Holds are holding their breath.'], [null, 'You could write the Ninth Hold back into the world, with everyone in it, and everything they will want to know. Or you could leave it in the quiet, safe, and yours, and take the Dealer’s chair so no one can ever stake a city again.']],
+    ['redactor', 'And now you have remembered it. So the debt is live again, dear, and the one we owe is standing behind you.', 'behind']],
+  ending: [[null, 'The Dealer lays down the pen in front of you. The square in the middle of the map is waiting. Outside, eight Holds are holding their breath.', 'pen'], [null, 'You could write the Ninth Hold back into the world, with everyone in it, and everything they will want to know. Or you could leave it in the quiet, safe, and yours, and take the Dealer’s chair so no one can ever stake a city again.']],
   endWrite: [
-    [null, 'You write it back. It comes in all at once, like a sound arriving after the light: bridges, a bad theatre, a great many people in the middle of sentences.'],
+    [null, 'You write it back. It comes in all at once, like a sound arriving after the light: bridges, a bad theatre, a great many people in the middle of sentences.', 'city'],
     ['wren4', 'It’s got a street. It’s got a STREET. It smells of, oh. Oh, she wasn’t making it up.'],
     ['hesper', 'They will be furious with me. How wonderful. I had forgotten what their furious faces look like.'],
     [null, 'High over Skarnspire, someone who has been flying for three hundred years looks down, and begins, at last, to land.'],
-    [null, 'The Ninefold has nine Holds. It will be on the coins by spring.']],
+    [null, 'The Ninefold has nine Holds. It will be on the coins by spring.', 'nine']],
   endHide: [
-    [null, 'You put the pen down, and sit in the Dealer’s chair. It fits. The hat is a little large.'],
+    [null, 'You put the pen down, and sit in the Dealer’s chair. It fits. The hat is a little large.', 'chair'],
     ['dealer', 'YOU WILL KEEP THE STAKES SMALL. GOOD. I NEVER COULD.'],
     ['hesper', 'So now there are two of us who know. That is twice as many as there were. You have no idea, dear, what a comfort that is.'],
     ['wren4', 'You’re not telling me something. Fine. I’ll be back every week until you do. …Is that an orange?'],
-    [null, 'The Ninefold has eight Holds. Everyone knows this. You smile when they say it, and deal another hand.']],
+    [null, 'The Ninefold has eight Holds. Everyone knows this. You smile when they say it, and deal another hand.', 'coin']],
 };
 export const SPOILS_BLOCK = new Set(['blank', 'dealer', 'ninth', 'orsolya', 'yew', 'ysmere', 'vael', 'caelith', 'ashkerah']);
 export const PRICES = { common: 40, uncommon: 90, rare: 180 };
@@ -207,3 +207,5 @@ export const ACHIEVEMENTS = {
   heart: { of: 'hollowstag', name: 'By the heart', text: 'Win a level match by holding the centre.' }, sweep: { of: 'chandelier', name: 'Clean table', text: 'Win nine cards to one, or better.' }, humble: { of: 'mosshog', name: 'Common ground', text: 'Beat a level 4 opponent with an all-common hand.' }, evolve: { of: 'mask', name: 'A choice, kept', text: 'Take a card down one of its two paths.' },
   concord: { of: 'wickmoth', name: 'They know each other', text: 'Discover a Concord.' }, concordAll: { of: 'walkinglight', name: 'All the old friends', text: 'Discover every Concord.' }, home: { of: 'snail', name: 'A place to be', text: 'Send a card to live in a region.' }, chose: { of: 'scales', name: 'It will remember', text: 'Decide something for a region.' }, guardian: { of: 'grove', name: 'One foot on the board', text: 'Win a Guardian Trial.' }, sign: { of: 'calmowl', name: 'Good eyes', text: 'Read a sign and win over whoever left it.' }, signs: { of: 'papercrow', name: 'Sixteen strangers', text: 'Win over everyone who leaves a sign.' }, hearths: { of: 'hearthhound', name: 'Every hearth', text: 'Have someone living in all eight regions at once.' }, named: { of: 'named', name: 'What shall I call you?', text: 'Give a card a name of your own.' }, bred: { of: 'fledgling', name: 'Something new', text: 'Hatch a card of your own.' }, woken: { of: 'voltsteed', name: 'Exactly ten', text: 'Hatch a card whose ability woke.' }, line: { of: 'yew', name: 'Grandparent', text: 'Hatch a child of a child.' }, blood: { of: 'sphinx', name: 'Four roads in one', text: 'Hatch a card with four homes in its blood.' }, half: { of: 'bookmoth', name: 'Half remembered', text: 'Own 50 different Vestiges.' }, survive5: { of: 'colossus', name: 'Still here', text: 'Win 5 in a row in Survival.' }, cup: { of: 'lampling', name: 'Nine Lamps', text: 'Win the Nine Lamps Cup.' }, puzzle10: { of: 'key', name: 'Fine print', text: 'Solve 10 puzzles.' }, wren: { of: 'swift', name: 'All right. You’re better.', text: 'Beat Wren at every meeting.' }, champion: { of: 'oakmarshal', name: 'Champion of the Ninefold', text: 'Win the Grand Championship.' }, end: { of: 'dealer', name: 'On the coins by spring', text: 'Finish the story.' }, gilt: { of: 'blank', name: 'Worn at the corners', text: 'Win 12 matches with one card.' },
 };
+/** The story so far, to look back on: [scene, its name, its plate]. */
+export const TALES = [['opening', 'What you were left', 'legacy'], ['afterThree', 'The stranger in grey', 'grey'], ['allEight', 'The ninth square', 'edges'], ['champion', 'The red door', 'door'], ['gateRight', 'Five', 'kettle'], ['redactorWin', 'What was struck out', 'struck'], ['ending', 'The pen', 'pen'], ['endWrite', 'Nine Holds', 'city'], ['endHide', 'The Dealer’s chair', 'chair']];

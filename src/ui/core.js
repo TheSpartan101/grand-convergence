@@ -63,15 +63,15 @@ export function closeSheet() { const o = $('.ov'); if (!o) return; o.remove(); (
 on({ close: closeSheet, inspect: id => inspect(id), plate: id => plate(id) });
 export function toast(t) { $$('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 3600); }
 
-/** Dialogue. lines: [personId|null, text][]. Resolves when the last line is dismissed. */
-export function scene(lines) {
+/** Dialogue. lines: [personId|null, text, plate?][]. Resolves when the last line is dismissed; `last` is what its button says. */
+export function scene(lines, last = 'Close') {
   return new Promise(done => {
     let i = -1, timer = 0; const el = document.createElement('button'); el.className = 'scene'; document.body.append(el);
     const next = () => {
       if (timer) { clearInterval(timer); timer = 0; $('p', el).textContent = lines[i][1]; return; }
       if (++i >= lines.length) { document.removeEventListener('keydown', key, true); el.remove(); return done(); }
       const [who, text, pic] = lines[i], P = PEOPLE[who]; if (pic) { el.classList.add('plated'); const old = $('.folio:not(.gone)', el); old?.classList.add('gone'); const src = asset('table', 'plate-' + pic), n = document.createElement('span'); n.className = 'folio'; n.innerHTML = `<img class="far" src="${src}" alt=""><span><img src="${src}" alt=""></span>`; el.append(n); setTimeout(() => old?.remove(), 900); }
-      $('.box', el)?.remove(); el.insertAdjacentHTML('beforeend', `<span class="box" ${P ? '' : 'style="grid-template-columns:1fr"'}>${P ? `<img src="${asset('people', faceOf(who))}" alt="">` : ''}<span>${P ? `<span class="sp">${esc(P.name)}</span>` : ''}<p aria-live="polite"></p><span class="nx">${i < lines.length - 1 ? 'Continue' : pic ? 'Set out' : 'Close'}</span></span></span>`); el.focus();
+      $('.box', el)?.remove(); el.insertAdjacentHTML('beforeend', `<span class="box" ${P ? '' : 'style="grid-template-columns:1fr"'}>${P ? `<img src="${asset('people', faceOf(who))}" alt="">` : ''}<span>${P ? `<span class="sp">${esc(P.name)}</span>` : ''}<p aria-live="polite"></p><span class="nx">${i < lines.length - 1 ? 'Continue' : last}</span></span></span>`); el.focus();
       const p = $('p', el); if (!G.S.settings.motion) { p.textContent = text; return; }
       let k = 0; timer = setInterval(() => { k += 2; p.textContent = text.slice(0, k); if (P && k % 6 === 0) snd.play('talk'); if (k >= text.length) { clearInterval(timer); timer = 0; } }, 22 / G.S.settings.speed);
     };
