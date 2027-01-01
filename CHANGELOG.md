@@ -13,6 +13,10 @@
 - **Places in the journal are postcards**: a painting of the Hold, its crest, and the face of everyone there, bright if you have beaten them, dimmed if you have only met, and a question mark if you have not.
 - **Keepsakes have pictures.** All nine are painted, and show in the journal, on the Hands page, before a match and at the table. The ones you have not found are shadows.
 - **Your own page** opens on you, and each path of habits has its own heading.
+- **Rivals** show the trail of places you have met them, and how each meeting went.
+- **Signs** are notes taped into the journal. **Mysteries** are boards with the pieces you have pinned up and joined by thread, and gaps for those you have not.
+- **The binder's bench** shows its work: two cards meeting edge to edge, and the third they make.
+- **Settings** are laid out in panels, with a face for each strength of opponent. On a phone the last choice is no longer cut off. The phone's **More** menu is painted.
 
 ## Cycle 3, part 13: the album, the tray and the stranger
 
