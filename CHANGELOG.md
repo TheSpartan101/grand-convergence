@@ -1,6 +1,6 @@
 # Changelog
 
-## Cycle 3, part 14: the codex
+## Cycle 3, part 14: the codex and the Halls
 
 **Changed**
 - **Achievements are medals**, each with a figure from the cards standing in a gold rim. One of the nine studs is empty. A medal you earn in a match is hung on the result.
@@ -8,6 +8,8 @@
 - **The rules have worked examples** using real cards, with the sums checked by a test, and the elements and kinds of ground show their painted tiles.
 - **Concords** show their two cards together, and how many pairs are still to be found.
 - **Matches** show who you played and a proper score.
+- **The rooms of the Halls** each have a painted sign. Puzzles show their position as it stands, both drafters lay their cards in trays, the Nine Lamps Cup has a bracket with everyone's faces and lamps that light round by round, and your own table is a real board you paint with real tiles.
+- **Shops** open under a painting of their Hold, with what you can spend always shown.
 
 ## Cycle 3, part 13: the album, the tray and the stranger
 
