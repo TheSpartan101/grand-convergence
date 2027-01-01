@@ -1,5 +1,20 @@
 # Changelog
 
+## Cycle 3, part 51: one tune, nine notes
+
+**Added**
+- **A composed score in place of the old random notes.** Every Hold has its own music: an accordion jig in Lanternquay, a late-night vibraphone in Gloamgate, hammers in Cindermarch. There are also pieces for the title page, the Halls, the table, and for Keepers, Guardians and the Cup.
+- **One tune of nine notes runs through all of it.** Each Hold keeps the note with its own number on the map. It plays softly until the Hold turns, then it sings out. The fifth and highest is missing until the story ends.
+- **The table fills as the board does.** A match starts almost bare, and more instruments join after the third card and the sixth.
+- **Places have a sound of their own:** waves and a buoy, birds, dripping water, wind, a furnace. Footsteps change with the ground. At night a place plays its tune on something softer.
+- **A Music page in the codex** shows the nine notes and which you have, and plays the music of anywhere you have been.
+- A volume for the world around you, in Settings.
+
+**Changed**
+- Every effect is played on the same instruments, in the key of the music. A chain of captures climbs the scale. Each element comes down with its own sound, and everyone you talk to has an instrument and a pitch of their own.
+- A hidden page, or a phone that has been put away, goes silent.
+- Every piece is levelled by measurement: `node tools/listen.mjs` records any piece or effect through the game's own code and reports how loud it is.
+
 ## Cycle 3, part 50: masters step out of the frame
 
 **Added**

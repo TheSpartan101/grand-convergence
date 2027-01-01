@@ -64,9 +64,11 @@ export function goTo(gx, gy) {
   const p = way([gx, gy]); if (p) { R.path = p; R.goto = null; } else if (WD.tileAt(w.map, gx, gy) === T.ice) { const dx = gx - w.x, dy = gy - w.y; R.goto = null; R.path = []; R.t >= 1 && tryStep(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy < 0 ? 0 : 2); } else toast('No way there from here.');
 }
 function bump(gx, gy) { const l = at().map === 'over' && WD.regionAt(gx, gy); if (l && !P.isOpen(G.S, l)) toast(l === 'unwritten' ? 'The paper goes quiet here. There is nothing to stand on.' : `The road to ${HOLDS[l].name} opens when a Hold beside it turns.`); }
+/** What is underfoot: planks knock, stone taps, snow and sand give. */
+function footing(w, x, y) { const t = WD.tileAt(w.map, x, y), h = moodOf(); return t === T.plank || (t === T.road && h === 'skarnspire') ? 'wood' : t === T.ice || h === 'cairn' ? 'snow' : [T.plaza, T.floor, T.rock].includes(t) || w.map !== 'over' ? 'stone' : h === 'ossuary' ? 'sand' : 'grass'; }
 function tryStep(d) {
   const w = at(), [a, b] = DIR[d], x = w.x + a, y = w.y + b; w.dir = d; if (!WD.walkable(G.S, w.map, x, y)) { if (!R.bumped) { R.bumped = 1; if (w.map === 'over') bump(x, y); } R.path = []; R.moved = 0; return false; }
-  R.bumped = 0; R.moved = 1; R.from = [w.x, w.y]; w.x = x; w.y = y; R.t = 0; R.stepN++; return true;
+  R.bumped = 0; R.moved = 1; R.from = [w.x, w.y]; w.x = x; w.y = y; R.t = 0; R.stepN++; if (R.stepN % 2) snd.play('step', footing(w, x, y)); return true;
 }
 function arrive() { const o = R.goto; R.goto = null; if (o) { const w = at(), [ox, oy] = w.map === 'over' ? WD.origin(o.area) : [0, 0]; if (o.k !== 'house') face(ox + o.x, oy + o.y); else w.dir = 0; act(o); } }
 const face = (gx, gy) => { const w = at(), dx = gx - w.x, dy = gy - w.y; w.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy < 0 ? 0 : 2; };

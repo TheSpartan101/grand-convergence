@@ -56,7 +56,7 @@ document.addEventListener('click', e => {
   if (!t.dataset.quiet) snd.play('tap'); acts[n](a.join(':'), t, e);
 });
 document.addEventListener('keydown', e => { snd.unlock(); if (e.key === 'Escape' && $('.ov') && !$('.ov').dataset.hold) closeSheet(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { snd.unlock(); lookUp(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return snd.sleep(); snd.unlock(); lookUp(); });
 /** Two tabs, one save: when the other one keeps something, this one stops. */
 const lookUp = () => { if (store.behind()) G.halt?.(); }; addEventListener('storage', lookUp); addEventListener('pageshow', lookUp);
 
@@ -87,7 +87,7 @@ export function scene(lines, last = 'Close') {
       const [who, text, pic] = lines[i], P = PEOPLE[who]; if (pic) { el.classList.add('plated'); const old = $('.folio:not(.gone)', el); old?.classList.add('gone'); const wide = Array.isArray(pic), src = wide ? asset(...pic) : asset('table', 'plate-' + pic), n = document.createElement('span'); n.className = wide ? 'folio broad' : 'folio'; n.innerHTML = `<img class="far" src="${src}" alt=""><span><img src="${src}" alt=""></span>`; el.append(n); setTimeout(() => old?.remove(), 900); }
       $('.box', el)?.remove(); el.insertAdjacentHTML('beforeend', `<span class="box ${P ? '' : 'aside'}" style="border-image-source:url(${asset('table', 'hud-page')})">${P ? `<img src="${asset('people', faceOf(who))}" alt="">` : ''}<span>${P ? `<span class="sp" style="border-image-source:url(${asset('table', 'hud-plank')})">${esc(P.name)}</span>` : ''}<p aria-hidden="true"></p><span class="nx">${i < lines.length - 1 ? 'Continue' : last}</span></span></span>`); el.focus(); $('.hear', el).textContent = (P ? P.name + ': ' : '') + text;
       if (!G.S.settings.motion) return write(text.length); write(0);
-      let k = 0; timer = setInterval(() => { k += 2; write(k); if (P && k % 6 === 0) snd.play('talk'); if (k >= text.length) { clearInterval(timer); timer = 0; } }, 22 / G.S.settings.speed);
+      let k = 0; timer = setInterval(() => { k += 2; write(k); if (P && k % 6 === 0) snd.play('talk', who); if (k >= text.length) { clearInterval(timer); timer = 0; } }, 22 / G.S.settings.speed);
     };
     const key = e => { if (!el.isConnected) return document.removeEventListener('keydown', key, true); if (['Enter', ' ', 'Escape', 'z', 'e'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); next(); } };
     document.addEventListener('keydown', key, true); el.addEventListener('click', e => { e.stopPropagation(); snd.unlock(); next(); }); next();

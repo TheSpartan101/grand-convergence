@@ -51,7 +51,7 @@ export function openMatch(m, onEnd) {
     ${across ? sitter(across, 'z') : beast ? `<div class="looms ${m.trial ? 'vast' : ''}" aria-hidden="true"><img src="${asset('cuts', beast)}" alt=""></div>` : ''}${hot ? '' : sitter('you', 'a')}<div class="hand theirs" id="hz"></div><div class="board" id="bd" style="background-image:url(${asset('table', 'board-' + hold)})"></div><div class="hand mine" id="hm"></div>
     <div class="aids" id="aids"></div><div class="side a"><span class="grow say" id="s2" style="background:none;padding:0;text-align:left" role="status"></span><span class="sc a" id="sa">5</span></div><div class="say" id="sy" role="status"></div></div>`;
   if (matchMedia('(max-width:899px)').matches) $('#sy').remove(); else $('#s2').id = '';
-  M.sy = $('#sy') || $('#s2'); M.hot = hot; snd.music('match'); draw(); vows();
+  M.sy = $('#sy') || $('#s2'); M.hot = hot; snd.music(m.trial || PEOPLE[m.npc]?.keeper || m.kind === 'cup' ? 'duel' : 'match'); draw(); vows();
 }
 /** The Vow: second player first, then the opener. Vows live in cfg so replays and saves carry them. */
 async function vows() {
@@ -80,7 +80,7 @@ function cellHTML(i) {
 /** Small flags showing who vowed which cell. */
 function flagged(i) { const v = M.st.vows || M.vow; if (!v) return ''; const b = bottom(); return [0, 1].filter(p => v[p] === i).map(p => `<span class="vow v${p} ${M.st.cells[i]?.owner === p ? 'held' : ''}" title="${p === b ? 'Your vow' : 'Their vow'}"></span>`).join(''); }
 function draw() {
-  const { st, m } = M, b = bottom(), shown = view(st, m.kind === 'local' ? b : 0), my = m.kind === 'local' ? st.hands[b] : st.hands[0], th = m.kind === 'local' ? shown.hands[1 - b] : shown.hands[1];
+  const { st, m } = M; snd.warmth(st.placed < 3 ? 0 : st.placed < 6 ? 1 : 2); const b = bottom(), shown = view(st, m.kind === 'local' ? b : 0), my = m.kind === 'local' ? st.hands[b] : st.hands[0], th = m.kind === 'local' ? shown.hands[1 - b] : shown.hands[1];
   $('#bd').innerHTML = arms() + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(cellHTML).join('') + [...st.walls].map(k => [(k / 9) | 0, k % 9]).map(([a, c]) => { const grown = st.law === 'walk' && !(m.cfg.board?.walls || []).some(w => Math.min(...w) === a && Math.max(...w) === c), v = c - a === 3, r = (a / 3) | 0, k = a % 3; return `<span class="${grown ? 'briar' : 'wall'} ${v ? 'flat' : ''}" style="${v ? `left:calc(var(--pad) + ${k}*(var(--c) + var(--gap)) + 6%);width:calc(var(--c) - 8%);top:calc(var(--pad) + ${r + 1}*(var(--c)*1.2 + var(--gap)) - 9px);height:12px` : `top:calc(var(--pad) + ${r}*(var(--c)*1.2 + var(--gap)) + 5%);height:calc(var(--c)*1.2 - 10%);left:calc(var(--pad) + ${k + 1}*(var(--c) + var(--gap)) - 9px);width:12px`}"></span>`; }).join('') + rays() + flow();
   welds();
   const slot = (id, o, mine) => `<div class="slot ${mine && M.sel === id ? 'sel' : ''}">${id ? cardHTML(id, { owner: o, vals: brought(o, id).base, ...brought(o, id), el: 'button', attrs: mine ? `data-do="pick:${id}" data-quiet="1"` : `data-do="inspectAny:${id}"` }) : backHTML()}</div>`;
@@ -109,7 +109,7 @@ async function commit(mv) {
   const tmp = { ...before, cells: before.cells.slice(), hands: after.hands, ground: before.ground }; const mid = ({ v: valuesIn(before, who, mv.card) });
   const now = after.cells[log.reduce((i, e) => (e.t === 'haul' ? onward(i) : e.t === 'walk' && e.from === i ? e.cell : i), mv.cell)]; // wherever the board has moved it to
   tmp.cells[mv.cell] = { id: mv.card, def: CARD[mv.card], owner: who, from: who, v: mid.v, shield: CARD[mv.card].ability === 'bulwark' && !!before.rules.abilities, silent: false, age: 0, late: now?.late, lit: now?.lit, mate: -1 }; tmp.placed++;
-  M.st = tmp; draw(); snd.play('place'); $(`[data-cell="${mv.cell}"] .card`)?.classList.add('drop'); if (who === 0) hail(mv.cell, yours(mv.card)); await wait(330);
+  M.st = tmp; draw(); snd.play('place', CARD[mv.card].element); $(`[data-cell="${mv.cell}"] .card`)?.classList.add('drop'); if (who === 0) hail(mv.cell, yours(mv.card)); await wait(330);
   let n = 0; const words = [];
   for (const e of log) {
     if (M?.token !== k) return; const c = M.st.cells[e.cell], el = () => $(`[data-cell="${e.cell}"]`);

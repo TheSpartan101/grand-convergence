@@ -23,6 +23,7 @@ Controls: arrows or WASD to walk, E or Space to use what is in front of you, L t
 | `src/engine` | Rules, AI, seeded random numbers | Knows nothing about the page or the story. `rules.js` is the only place a match is decided |
 | `src/data` | Cards, people, Holds, dialogue, errands, puzzles | Data only. `roads.js` holds everyone added with the walkable world |
 | `src/world` | One file per region, plus `build.js` (description to tiles) and `index.js` (questions about the map) | No drawing |
+| `src/sound` | The score and the instruments. All of it is worked out at run time | No page access. `npm test` plays every bar; `node tools/listen.mjs` records any place to a file and measures it |
 | `src/game` | Saves, rewards, story progress, the journal | No page access |
 | `src/ui` | Screens, the match table, audio; `ui/world` draws and walks the map | The only code that touches the page |
 | `tools` | Build, browser tests, balance simulations, art | Never shipped |
