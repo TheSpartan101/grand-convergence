@@ -8,7 +8,7 @@
 
 **Changed**
 - **The Hollow Stag** is a new painting. All of it that should be stag is a way into the same wood, on a golden morning, with the herd it belongs to standing in it. There is an arrow in its side, and the blood is in the hunter's own quiver.
-- **The Kiln Warden** is a new painting: the Ember Whelp, grown, sitting in front of a very large door with something awake behind it. It still wears the crown it was given when it was small.
+- **The Kiln Warden** is a new painting: the Ember Whelp, grown, sitting in front of a very large door with something awake behind it. It has never taken off the last piece of its eggshell.
 - The title page no longer flashes a scroll bar while the cards are being dealt.
 - Rootholm's view and chart, the title, and the rooms of the Draft duel and Classic have the new stag in them.
 
