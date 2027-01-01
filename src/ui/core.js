@@ -100,6 +100,8 @@ export function plate(id) {
   o.classList.add('plate'); if (!G.S.settings.motion) return; const f = $('.canvas', o); o.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; f.style.transform = `perspective(1400px) rotateY(${(e.clientX / innerWidth - 0.5) * 7}deg) rotateX(${(0.5 - e.clientY / innerHeight) * 5}deg)`; });
 }
 document.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], b = d && $(`.plate [data-turn="${d}"]`); if (b) { e.preventDefault(); e.stopPropagation(); b.click(); } }, true);
+/** Medals just won, hung in a row. */
+export const medalsWon = l => (l.length ? `<div class="medals won">${l.map(a => `<article class="got">${medalHTML(ACHIEVEMENTS[a].of)}<h3>${esc(ACHIEVEMENTS[a].name)}</h3><p>${esc(ACHIEVEMENTS[a].text)}</p></article>`).join('')}</div>` : '');
 /** A keepsake, drawn. */
 export const keepPic = (k, cls = '') => `<img class="kp ${cls}" src="${asset('table', 'keep-' + k)}" alt="">`;
 /** An achievement's medal: a figure from the cards, standing in a gold rim. */

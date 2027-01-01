@@ -1,5 +1,5 @@
 // The nest: choosing a pair, turning them until their edges agree, and hatching what comes of it.
-import { asset, backHTML, behind, G, $, on, esc, cardHTML, caption, nameField, sheet, closeSheet, save, toast, inspect, wait } from './core.js';
+import { asset, backHTML, behind, G, $, on, esc, cardHTML, caption, nameField, sheet, closeSheet, save, toast, inspect, wait, medalsWon } from './core.js';
 import { register, bar, app } from './screens.js';
 import { announce } from './encounters.js';
 import * as snd from './audio.js';
@@ -8,7 +8,6 @@ import * as N from '../game/nest.js';
 import * as P from '../game/progress.js';
 import { called } from '../game/life.js';
 import { CARDS } from '../data/cards.js';
-import { ACHIEVEMENTS } from '../data/world.js';
 import { ABILITIES, RARITIES } from '../engine/constants.js';
 import { painted } from './chimera.js';
 
@@ -49,7 +48,7 @@ on({
   layEgg() { const q = Q(), e = N.lay(G.S, q.a, q.b, q.dir); if (!e) return; G.pair = null; save(); snd.play('place'); toast(`An egg. It hatches after ${e.need} matches.`); redo(true); },
   async hatch(id) {
     const S = G.S; if (!N.open(S, id)) return; const got = P.sweepAch(S), c = hatch(id); save(); await painted(id);
-    sheet(`<div class="hatching"><div class="stagebox"><div class="burst"></div><div class="eggy">${nested(eggSVG(id, 1, 1), 'twigs')}</div><div class="babe">${cardHTML(id)}</div></div><div class="after"><h1>${esc(c.name)}</h1><p><em>${esc(c.lore)}</em></p>${c.ability ? `<p class="gold"><b>${ABILITIES[c.ability].name} is awake.</b></p>` : ''}${got.length ? `<p class="gold">Achievement: ${got.map(a => esc(ACHIEVEMENTS[a].name)).join(', ')}</p>` : ''}<div class="row" style="justify-content:center">${nameField(id)}</div><div class="row" style="justify-content:center"><button class="btn hot" data-do="close">Welcome it</button><button class="btn alt" data-do="inspect:${id}">Look closer</button></div></div></div>`, { label: `${c.name} has hatched` });
+    sheet(`<div class="hatching"><div class="stagebox"><div class="burst"></div><div class="eggy">${nested(eggSVG(id, 1, 1), 'twigs')}</div><div class="babe">${cardHTML(id)}</div></div><div class="after"><h1>${esc(c.name)}</h1><p><em>${esc(c.lore)}</em></p>${c.ability ? `<p class="gold"><b>${ABILITIES[c.ability].name} is awake.</b></p>` : ''}${medalsWon(got)}<div class="row" style="justify-content:center">${nameField(id)}</div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn hot" data-do="close">Welcome it</button><button class="btn alt" data-do="inspect:${id}">Look closer</button></div></div></div>`, { label: `${c.name} has hatched` });
     G.onClose = () => { G.onClose = null; if (G.at === 'nest') redo(true); announce(); }; for (const t of [0, 420, 800]) wait(t).then(() => snd.play('tap')); await wait(1250); snd.play('concord');
   },
   askFree(id) { sheet(`<h2>Let ${esc(called(G.S, id))} go?</h2><p>It leaves your cards and any hand it is in. Nothing is paid back. The same two parents can always make another, but not this one: its name and history go with it.</p><div class="row"><button class="btn hot" data-do="setFree:${id}">Let it go</button><button class="btn alt" data-do="inspect:${id}">Keep it</button></div>`); },

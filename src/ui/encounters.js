@@ -1,6 +1,6 @@
 // Everything that can happen between the player and the world: talking, shops, sites, feats, results, choices.
 // Screens and the overworld both call these; none of them know where they were opened from.
-import { G, $, on, esc, asset, cardHTML, caption, nameField, sheet, closeSheet, save, toast, scene, setInspectExtra, inspect, faceOf, rulesHTML, medalHTML, keepPic } from './core.js';
+import { G, $, on, esc, asset, cardHTML, caption, nameField, sheet, closeSheet, save, toast, scene, setInspectExtra, inspect, faceOf, rulesHTML, medalsWon, keepPic } from './core.js';
 import { isBred, hatch } from '../engine/breed.js';
 import { addEgg, NESTS } from '../game/nest.js';
 import { family } from './family.js';
@@ -42,7 +42,7 @@ const miniHand = h => `<div class="five">${h.map(c => cardHTML(c, { el: 'button'
 /** A champion's match has more than one board: the stages in order, and which of them is next. */
 const steps = (npc, n) => `<ol class="steps">${PEOPLE[npc].stages.map((s, i) => `<li class="${i < n ? 'won' : i === n ? 'now' : ''}" ${i === n ? 'aria-current="step"' : ''}>${laid(P.holdOf(npc), s.board || HOLDS[P.holdOf(npc)].board) || '<figure class="laid"></figure>'}<b>${esc(s.name)}</b><small>${i < n ? 'Won' : i === n ? 'Next' : 'After that'}</small></li>`).join('')}</ol>`;
 /** What a match left behind besides its score. */
-const gains = r => `${r.concords.map(k => `<p class="gold"><b>Concord discovered: ${esc(CONCORDS[k].name)}.</b> ${esc(CONCORDS[k].text)}</p>`).join('')}${r.ach.length ? `<div class="medals won">${r.ach.map(a => `<article class="got">${medalHTML(ACHIEVEMENTS[a].of)}<h3>${esc(ACHIEVEMENTS[a].name)}</h3><p>${esc(ACHIEVEMENTS[a].text)}</p></article>`).join('')}</div>` : ''}`;
+const gains = r => `${r.concords.map(k => `<p class="gold"><b>Concord discovered: ${esc(CONCORDS[k].name)}.</b> ${esc(CONCORDS[k].text)}</p>`).join('')}${medalsWon(r.ach)}`;
 const tally = r => `<span class="tally"><b class="${r.won ? 'up' : ''}">${r.score[0]}</b><b class="foe ${r.won || r.draw ? '' : 'up'}">${r.score[1]}</b></span>`;
 
 /** Ask before a match: rules, hand, start. */
