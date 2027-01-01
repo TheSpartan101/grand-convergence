@@ -554,7 +554,7 @@ export const worldSuites = b => ({
   },
   /** The fourth Guardian: knocked on asleep and awake, its law explained, a preview that keeps its word, a weld shown as it happens, and played to a win. */
   async furnace(o) {
-    const p = await open(b, { ...o, save: seed({ turned: ['lanternquay', 'rootholm', 'hollowmere'], at: ['cindermarch', 25, 28], beat: { pim: 1 }, owned: ['heron', 'walkinglight', 'papercrow', 'hollowstag', 'duelist', 'caelith', 'roc', 'yew'] }) }), text = q => p.locator(q).first().innerText();
+    const p = await open(b, { ...o, save: seed({ turned: ['lanternquay', 'gloamgate', 'rootholm', 'hollowmere'], at: ['cindermarch', 25, 28], beat: { pim: 1 }, owned: ['heron', 'walkinglight', 'papercrow', 'hollowstag', 'duelist', 'caelith', 'roc', 'yew'] }) }), text = q => p.locator(q).first().innerText();
     await S(p, () => { const S = __GC.S; S.settings.motion = false; S.hands[0].cards = ['heron', 'walkinglight', 'papercrow', 'kitefox', 'hollowstag']; __GC.go('world'); }); await wait(p, 300);
     const at = await S(p, () => { const [x, y] = __GC.world.origin('cindermarch'); return [x + 28, y + 28]; }), go = async () => { for (let i = 0; i < 10; i++) { await walk(p, ...at, { use: true }); await wait(p, 60); const t = await p.locator('.scene').innerText().catch(() => ''); if (/furnace|door/i.test(t)) return; if (t) await talkThrough(p); else await settle(p, { play: false }); } throw new Error('never reached the furnace'); };
     await go(); need(/no foundry round it/.test(await text('.scene')), 'a furnace, asleep'); await talkThrough(p); need(!(await p.locator('.ov').count()), 'nothing to play yet');

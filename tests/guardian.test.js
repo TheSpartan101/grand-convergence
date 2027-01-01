@@ -105,9 +105,9 @@ test('an opponent knows about the law without being told: it takes a win only th
 });
 test('a turn under any law, second battle and all, takes about twice as long at most', () => {
   // Short turns about, and the best of each: whatever else the machine is doing then falls on all three alike, and not on the best of them.
-  const on = law => ({ s: play(createMatch({ hands: [E, F], rules: T.rules, law }), { card: 'mosshog', cell: law === 'beam' || law === 'haul' ? 3 : 4 }), best: 1e9 }), all = { plain: on(null), walk: on('walk'), beam: on('beam'), haul: on('haul') }, mv = { card: 'eel', cell: 7 };
+  const on = law => ({ s: play(createMatch({ hands: [E, F], rules: T.rules, law }), { card: 'mosshog', cell: ['beam', 'haul', 'weld'].includes(law) ? 3 : 4 }), best: 1e9 }), all = { plain: on(null), walk: on('walk'), beam: on('beam'), haul: on('haul'), weld: on('weld') }, mv = { card: 'eel', cell: 7 };
   for (const q of Object.values(all)) for (let i = 0; i < 20000; i++) play(q.s, mv); for (let r = 0; r < 80; r++) for (const q of Object.values(all)) { const t = performance.now(); for (let i = 0; i < 800; i++) play(q.s, mv); q.best = Math.min(q.best, performance.now() - t); }
-  for (const k of ['walk', 'beam', 'haul']) { const x = all[k].best / all.plain.best; assert.ok(x < (k === 'haul' ? 2.7 : 2.2), `${k}: ${x.toFixed(2)} times`); console.log(`# a turn under ${k} takes ${x.toFixed(2)} times a plain one`); }
+  for (const k of ['walk', 'beam', 'haul', 'weld']) { const x = all[k].best / all.plain.best; assert.ok(x < (k === 'haul' ? 2.7 : 2.2), `${k}: ${x.toFixed(2)} times`); console.log(`# a turn under ${k} takes ${x.toFixed(2)} times a plain one`); }
 });
 test('the hill can be reached and looked at, and hides nobody in its own region', () => {
   const s = fresh(); s.turned = ['lanternquay']; s.visited = ['lanternquay', 'rootholm']; const a = WD.area('rootholm'), h = a.objs.find(o => o.k === 'hill'), [ox, oy] = WD.origin('rootholm'); assert.ok(WD.path(s, 'over', WD.arrival('rootholm'), [ox + h.x + (h.w >> 1), oy + h.y + h.h - 1], { near: true }));

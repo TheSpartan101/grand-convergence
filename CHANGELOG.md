@@ -1,5 +1,20 @@
 # Changelog
 
+## Cycle 3, part 47: the Hungry Forge
+
+**Added**
+- **A fourth Guardian, in Cindermarch.** A furnace as big as a house sits with its back to the lava, south of the town. It wakes when the shift bells have been rung and Adaeze's crest is yours.
+- **Its law: the Forge welds.** After every card it joins that card to the next one clockwise round the edge. Both grow by 1, and from then on they fall together. If one was yours and one was theirs, whoever holds the Forge has both.
+- At its table a channel of hot metal runs round the board under the cards, with arrows for the way it runs. Before you place a card you are told which one it will be welded to, and who will have the pair. If the two are a pair that could be bred, you see what they would be together.
+- Its keepsake, the Hot Rivet: your third card is joined to one of your own beside it.
+- Paintings for its journal page, its table and its keepsake. It stands on the map and the chart too.
+
+**Changed**
+- Land has been cleared round it, lava has come up behind it, and a few firs on Gloamgate's side have been thinned so that it can be seen from the road.
+
+**Measured** (160 or more matches a row)
+- A beginner wins 8%, a middling player 43 to 56% depending on the hand, and a strong one 94%.
+
 ## Cycle 3, part 46: ranks
 
 **Added**

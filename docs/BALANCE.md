@@ -103,6 +103,35 @@ At level 5 a middling player won 15% and a strong one 32%. What the Guardian hel
 
 The **Eighth Ring** (`keep-check`, 800 matches, margin 3.5 points, against 51.5% with no keepsake): **55.4% anywhere, 52% in Hollowmere**, at weight 0. At weight 1 it was 46.2% and 47%.
 
+
+## Cycle 3: the fourth Guardian
+
+`node tools/trial-check.mjs 160 cindermarch`, 175 matches a row, with the Guardian thinking at level 5.
+
+| Player | Hand | Wins |
+|---|---|---|
+| Beginner | sensible | 8% (margin 4) |
+| Middling | sensible | 42.9% (margin 7.3) |
+| Middling | any full hand | 56% (margin 7.4) |
+| Strong | sensible | 93.7% (margin 3.6) |
+
+The Forge makes about three joins a match, and about one in four of them is between rivals. At level 4 a middling player won 77%.
+
+The **Hot Rivet** (`keep-check`, 400 matches, margin 4.9 points, against 51.7% with no keepsake): **57.4% anywhere, 43.8% in Cindermarch**, at weight 0. Cindermarch's own rules are the likely reason for the gap; it has not been looked into.
+
+## Cycle 3: ranks
+
+Both sides played at level 2 with random full hands, 1,164 matches a row, margin about 2.9 points. Choices were made the way a strong player might: points moved from the lowest edge to the highest.
+
+| Your hand | Rival's level | Wins |
+|---|---|---|
+| All at rank 3 | 1 | 53.1% |
+| All at rank 3 | 5 | 49.6% |
+| All at rank 5 | 1 | 61.6% |
+| All at rank 5 | 3 | 59.6% |
+| All at rank 5 | 5 | 57.2% |
+| Nobody has grown | | 49.9% |
+
 ## Cycle 3: the decision in Rootholm
 
 It changes the brambles on ordinary tables there. 400 matches a row between random fair hands (margin 4.9 points):
