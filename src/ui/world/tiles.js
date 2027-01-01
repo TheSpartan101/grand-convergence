@@ -1,6 +1,6 @@
 // Ground, walls, roofs, trees and small growing things, as pixels. Everything is worked out from where it stands, so a place always looks the same.
 import { PT, Px, hex, mix, ramp, pick, h2, vn, dith, cells } from './px.js';
-import { tileAt, regionAt, REGIONS, CAVES } from '../../world/index.js';
+import { tileAt, regionAt, REGIONS, CAVES, W as REGION_W, H as REGION_H } from '../../world/index.js';
 import { T } from '../../world/build.js';
 import { palette } from './ground.js';
 export const CH = 8, CP = CH * PT;
@@ -17,11 +17,25 @@ export function groundTile(map, cx, cy, open) {
   for (let y = 0; y < CP; y++) for (let x = 0; x < CP; x++) {
     const gx = x + X0 * PT, gy = y + Y0 * PT; let tx = Math.floor(gx / PT), ty = Math.floor(gy / PT); const t = k(x, y); // colours of neighbouring regions run into each other
     const c0 = (ty - Y0) * CH + tx - X0; let p = pals[c0] ??= palette(map, tx, ty), rg = regs[c0] ??= map === 'over' ? regionAt(tx, ty) : 'cave'; if (edge) { const q = 2.6, nx = Math.floor(gx / PT + (vn(gx / 21, gy / 21 + 3) - 0.5) * 2 * q), ny = Math.floor(gy / PT + (vn(gx / 21 + 9, gy / 21) - 0.5) * 2 * q), o = regionAt(nx, ny); if (o && o !== rg) { rg = o; p = palette(map, nx, ny); } }
-    if (t === T.paper) { P.set(x, y, paper(gx, gy, map)); continue; } P.set(x, y, surface(t, gx, gy, p, KIND[rg] || rg, k, x, y), t === T.water ? 128 : 255);
+    if (map === 'over' && off(tx, ty)) { P.set(x, y, beyond(gx, gy)); continue; } if (t === T.paper) { P.set(x, y, paper(gx, gy, map)); continue; } P.set(x, y, surface(t, gx, gy, p, KIND[rg] || rg, k, x, y), t === T.water ? 128 : 255);
   }
   return P;
 }
 const paper = (x, y, map) => { const g = (x % PT === 0 || y % PT === 0) && h2(x >> 2, y >> 2) > 0.35, n = vn(x / 30, y / 30), c = mix('#efe4cb', '#d8c7a2', n * 0.55 + (h2(x, y) - 0.5) * 0.08); return map === 'over' && g ? mix(c, '#a8946c', 0.5) : c; };
+/** Is this tile past the edge of the world? */
+export const off = (x, y) => x < 0 || y < 0 || x >= REGION_W * 3 || y >= REGION_H * 3;
+const WOOD = ['#140a10', '#22121a', '#331c20', '#472a26', '#5f3c2c'].map(c => hex(c)), RULE = '#2a1810';
+/** Past the edge of the world is the edge of the chart: its ruled border, a margin of old paper, and then the table it is spread out on. */
+function beyond(x, y) {
+  const out = (v, n) => (v < 0 ? -v - 1 : v >= n ? v - n : -1), dx = out(x, REGION_W * 3 * PT), dy = out(y, REGION_H * 3 * PT), d = Math.max(dx, dy) / PT, along = dx > dy ? y : x, corner = Math.min(dx, dy) >= 0;
+  const torn = 3.15 + (vn(along / 17, d > 0 ? 3 : 1) - 0.5) * 0.7 + (vn(along / 4, 9) - 0.5) * 0.28;
+  if (d > torn) { const shade = Math.max(0, 1 - (d - torn) / 0.9), row = Math.floor(y / (PT * 2.5)), seam = y % Math.round(PT * 2.5) === 0 || (x + row * 173) % (PT * 11) === 0, g = vn(x / 46 + row * 7, y / 2.6 + row * 31), big = vn(x / 90 + row * 3, y / 60); return seam ? WOOD[0] : pick(WOOD, 0.3 + g * 0.42 + (big - 0.5) * 0.3 - shade * 0.42, x, y); }
+  const n = vn(x / 34, y / 34), old = Math.max(0, 1 - (torn - d) / 0.55), sheet = mix(mix('#dccba4', '#c2aa7c', n * 0.6 + (h2(x, y) - 0.5) * 0.09), '#9a7444', old * 0.62);
+  const line = (a, b) => d >= a && d < b && h2(x >> 1, y >> 1) > 0.014;
+  if (line(0, 0.16) || line(0.86, 0.96) || line(1.66, 1.76) || line(2.06, 2.12)) return mix(RULE, sheet, 0.08 + h2(x, y) * 0.16);
+  if (d >= 0.96 && d < 1.66) { if (corner && Math.min(dx, dy) / PT >= 0.96) return mix(RULE, sheet, Math.abs(dx / PT - 1.31) + Math.abs(dy / PT - 1.31) < 0.3 ? 0.9 : 0.1); if (Math.floor(along / (PT * 2)) % 2 === 0) return mix(RULE, sheet, 0.08 + h2(x, y) * 0.14); }
+  return sheet;
+}
 function surface(t, x, y, p, kind, k, lx, ly) {
   const near = (c, d = 1) => k(lx, ly - d) === c || k(lx, ly + d) === c || k(lx - d, ly) === c || k(lx + d, ly) === c, wet = t !== T.water && t !== T.plank && near(T.water, 1);
   if (t === T.ground) {

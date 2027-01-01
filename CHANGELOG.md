@@ -1,5 +1,22 @@
 # Changelog
 
+## Cycle 3, part 15: the Light That Turns, and the edge of the chart
+
+**Added**
+- **A second Guardian, off Lanternquay.** A lighthouse that is on no chart stands in the sea at the end of the first pier, asleep. Light the harbour lamps in the old order, win the harbour's crest, and it stands up.
+- **Its law.** The Light stands in the middle of the board, and its beam shines both ways. After every card it lights two opposite cells and turns one cell clockwise. A lit card that belongs to whoever holds the Light gains 1 on every side and strikes again. You can always see where it will fall next, and a preview tells you what it will do.
+- **The Pilot Flame**, a tenth keepsake: as your third card goes down, your first strikes again, if it is still yours.
+- **The world has an edge, and it is the edge of the chart.** Past the last tile is the chart's own ruled border, torn paper, and the dark table it is spread out on. It used to be bare stone.
+- Near a Guardian the view steps back and turns a little, so that you can see all of it.
+
+**Changed**
+- Something that hatches hangs its medal, as a match does.
+- Clicking a Guardian walks you to whichever side of it you can reach.
+
+**For developers**
+- A test now notices a table of data that a file uses and never imports. One such slip was made and caught while this part was being built.
+- `spec.flood` adds water to a region after its wood is grown, as `spec.later` does for objects.
+
 ## Cycle 3, part 14: the codex, the Halls and the journal
 
 **Changed**

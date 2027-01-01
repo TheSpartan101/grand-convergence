@@ -118,11 +118,17 @@ Skarnspire is meant to look like that. A mixed hand struggles because the region
 
 One so far, in Rootholm. `src/data/choices.js` holds the scene, the two ways and what each changes; `src/game/choices.js` makes it, once, and stores it as `chose: { rootholm: 'grow' | 'cut' }`. Anything in the world can depend on it: conditions take `chose: [region, way]` and `unless: [region, way]`, and an object's `says` list gives it other words. `tableFor` swaps the brambles on ordinary tables. The pictures are in `src/ui/world/roots.js`.
 
-Things added to a region after it was first released go in its `spec.later`, with trees removed by `spec.clear`. Both are applied after the wood is grown, so nothing that was already there moves.
+Things added to a region after it was first released go in its `spec.later`, with trees removed by `spec.clear` and new water added by `spec.flood`. All are applied after the wood is grown, so nothing that was already there moves.
 
 ## Guardians (cycle 3)
 
-One so far, in Rootholm. `src/data/trials.js` holds who it is, its hand, rules and words; `src/game/trials.js` says what mood it is in (`asleep`, `up`, `rests`) and deals the match; `src/engine/laws.js` holds the law itself, which is ordinary deterministic engine code, so previews, replays, match codes and opponents all follow it without special cases. The hill is an object of kind `hill` in `src/world/rootholm.js`, drawn by `colossus` in `src/ui/world/view3d.js`. `tests/guardian.test.js` checks the law and the trial; the browser suite `guardian` wakes it and plays it to a win.
+Two so far: the Grove That Walks in Rootholm, and the Light That Turns off Lanternquay. `src/data/trials.js` holds who it is, its hand, rules and words; `src/game/trials.js` says what mood it is in (`asleep`, `up`, `rests`) and deals the match; `src/engine/laws.js` holds the law itself, which is ordinary deterministic engine code, so previews, replays, match codes and opponents all follow it without special cases. Each stands in its region as an object of kind `hill`, drawn by `colossus` in `src/ui/world/view3d.js`; `src/ui/world/giants.js` puts out its eye or its lamp while it sleeps. `goal` and `awe` in the same view move the camera back as you come near. `tests/guardian.test.js` checks the law and the trial; the browser suites `guardian` and `lighthouse` wake each one and play it to a win.
+
+To add a third: an entry in `TRIALS`, a law in `LAWS` with `setup`, `next` and `after`, a keepsake with `trial: true` and its painting, and an object of kind `hill` in the region's `spec.later`.
+
+## The edge of the world
+
+Past the last tile of the Ninefold, `beyond` in `src/ui/world/tiles.js` paints the chart's border, its torn margin and the table. Nothing stands there and nobody can walk there.
 
 ## Signs (cycle 3)
 

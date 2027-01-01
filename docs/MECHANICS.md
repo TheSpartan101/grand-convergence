@@ -30,6 +30,13 @@ Scored 1-5 by judgement for originality, depth, accessibility, feasibility, repl
 
 The Vow was built and measured: level finishes fell from 60% to 27%, the opener stayed at 52%, skill and comebacks were unchanged. The order matters: if the opener vows first they win 60%. **Integrated** into the engine. The other four are designs only.
 
+## Guardian laws
+
+A Guardian's law is something the board itself does at the end of every turn, the same for both sides, and always visible in advance.
+
+* **The Grove walks.** It stands on the edge and moves one cell clockwise after every card, closing briars behind it and striking whatever it arrives beside. The question it asks is where not to stand.
+* **The Light turns.** It stands in the middle and lights two opposite cells after every card, then turns. A lit card on the Light's side grows and strikes again. The question it asks is when to take the middle, since whoever holds it gets every lit turn until they lose it.
+
 ## Principles taken from other games
 
 * Triple Triad: guides agree its Random and Plus rules spread and become a nuisance. Here rules never spread; each table shows its own.

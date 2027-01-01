@@ -13,6 +13,7 @@ export const doorOf = o => [o.x + (o.w >> 1), o.y + o.h]; // the tile you stand 
 /**
  * spec: { w, h, base, rim: {n,e,s,w: tile}, exits: 'nesw' subset, ops: [[name, ...numbers]], trees: 0..1, objs, seed }
  * ops: road x1,y1,x2,y2.. | trail (same, bare ground) | water cx,cy,rx,ry | rock x,y,w,h | sea x,y,w,h | plank x,y,w,h | plaza x,y,w,h | room x,y,w,h | hall x1,y1,x2,y2.. | tree x,y,w,h
+ * Added after release, so that the wood already grown does not move: clear [x,y,w,h].. | flood [x,y,w,h].. | later [objects]
  */
 export function buildMap(spec) {
   const w = spec.w || W, h = spec.h || H, t = new Uint8Array(w * h).fill(T[spec.base || 'ground']), keep = new Uint8Array(w * h), R = rng(spec.seed || 1);
@@ -38,6 +39,6 @@ export function buildMap(spec) {
   }
   // Things added since the region was first drawn come last, so that the wood round everything else stays exactly as people remember it.
   const clear = (x, y, a, b) => { for (let j = y; j < y + b; j++) for (let i = x; i < x + a; i++) if (inn(i, j) && t[j * w + i] === T.tree) t[j * w + i] = T.ground; };
-  for (const c of spec.clear || []) clear(...c); for (const o of spec.later || []) { for (const [x, y] of o.spots || [[o.x, o.y]]) clear(x, y, ...size(o)); objs.push({ ...o }); }
+  for (const c of spec.clear || []) clear(...c); for (const c of spec.flood || []) rect(...c, T.water); for (const o of spec.later || []) { for (const [x, y] of o.spots || [[o.x, o.y]]) clear(x, y, ...size(o)); objs.push({ ...o }); }
   return { w, h, t, objs, blocked };
 }

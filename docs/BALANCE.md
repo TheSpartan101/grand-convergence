@@ -69,6 +69,23 @@ The Guardian always places first. When it walked every other card and the opener
 
 The **Grove Seed** was measured six ways (`keep-check`, 800 matches each after the first, margin 3.5 points, against 51.5% with no keepsake). Growing by 1 for two turns at weight 2: 42%. The same at weight 1: 47%. Growing for three turns: 47%. Walking one cell at weight 1: 45%. Walking one cell and arriving with +1, at weight 1: 45%. The same at weight 0: **51% anywhere, 54% in Rootholm**. The last is the one in the game.
 
+## Cycle 3: the second Guardian
+
+`node tools/trial-check.mjs 300 lanternquay`, 300 matches a row, with the Guardian thinking at level 5.
+
+| Player | Hand | Wins |
+|---|---|---|
+| Beginner | sensible | 6.7% (margin 2.8) |
+| Middling | sensible | 47.3% (margin 5.6) |
+| Middling | any full hand | 31.3% (margin 5.2) |
+| Strong | sensible | 100% of 300 |
+
+The Light lights a card for its own side about 5 times a match, which takes about one card by itself, and it changes hands about twice.
+
+The first version lit one cell a turn and added nothing. It took only 0.5 cards a match, and a middling player won 82%. Adding 1, 2 or 3 to the lit card hardly changed that, because the stronger player simply took the Light. Lighting two opposite cells doubled how often it mattered, and a better hand for the Guardian did the rest. Letting the player open was tried and dropped: a middling player then won 1%, since whoever plays last has the last word on who holds the middle.
+
+The **Pilot Flame** (`keep-check`, 800 matches, margin 3.5 points, against 51.5% with no keepsake): **50.6% anywhere, 52.1% in Lanternquay**, at weight 1.
+
 ## Cycle 3: the decision in Rootholm
 
 It changes the brambles on ordinary tables there. 400 matches a row between random fair hands (margin 4.9 points):

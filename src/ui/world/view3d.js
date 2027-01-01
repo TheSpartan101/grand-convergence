@@ -10,7 +10,7 @@ import * as J from '../../game/journal.js';
 import { habit } from '../../game/growth.js';
 import { stage, rgb, ATLAS, LAYERS } from './gl.js';
 import { Px, person, h2, vn, ramp, mix } from './px.js';
-import { groundTile, tree, tuft, cliff, CH } from './tiles.js';
+import { groundTile, off, tree, tuft, cliff, CH } from './tiles.js';
 import { Mesh, house, landmark, wheel } from './build3d.js';
 import { prop } from './sprites.js';
 import { palette } from './ground.js';
@@ -57,7 +57,7 @@ export function open3d(cv) {
 
   const isOpen = id => id !== 'unwritten' || P.isOpen(G.S, id);
   function makeChunk(i, j) {
-    const layer = free.pop(), m = new Mesh(3000), X = i * CH, Z = j * CH, rock = (x, y) => tileX(map, x, y) === T.rock, clos = (x, y) => map === 'over' && !isOpen(regX(x, y)), at = (x, y) => (clos(x, y) ? T.paper : tileX(map, x, y)); V.ground(layer, groundTile(...(map === 'over' ? [map, i, j, isOpen('unwritten')] : [map, i, j, true])).d);
+    const layer = free.pop(), m = new Mesh(3000), X = i * CH, Z = j * CH, rock = (x, y) => tileX(map, x, y) === T.rock, clos = (x, y) => map === 'over' && !isOpen(regX(x, y)), at = (x, y) => (clos(x, y) || (map === 'over' && off(x, y)) ? T.paper : tileX(map, x, y)); V.ground(layer, groundTile(...(map === 'over' ? [map, i, j, isOpen('unwritten')] : [map, i, j, true])).d);
     const top = (x, y) => (map !== 'over' ? 1.5 + 0.3 * Math.floor(h2(x >> 1, y >> 1) * 2) : 0.7 + 0.28 * Math.floor(vn(x / 2.4, y / 2.4) * 4) + (rock(x + 1, y) && rock(x - 1, y) && rock(x, y + 1) && rock(x, y - 1) ? 0.55 : 0)), up = (x, y) => (at(x, y) === T.rock ? top(x, y) : 0);
     m.quad([X, 0, Z], [X + CH, 0, Z], [X + CH, 0, Z + CH], [X, 0, Z + CH], [0, 0, 1, 1], { l: layer, n: [0, 1, 0] });
     for (let b = 0; b < CH; b++) for (let a = 0; a < CH; a++) {
@@ -110,11 +110,11 @@ export function open3d(cv) {
     const cx = gx + 0.5, [ow, oh] = size(o), bob = still ? 0 : Math.sin(now / 300 + n) * 0.05, mark = (k, h) => { if (bare) return; const look = k === 'look'; D.stand(cx, h + bob, gy + 0.76, look ? 0.5 : 0.62, look ? 0.5 : 0.78, markArt(k), { flat: true }); }, touch = (ww, h, z = gy + 0.72) => hot.push({ x: cx, z, w: ww, h, gx, gy });
     if (o.k === 'house') return hot.push({ x: gx + ow / 2, z: gy + oh, w: ow, h: 2, gx: gx + (ow >> 1), gy: gy + oh - 1 }); if (o.k === 'land') return;
     if (o.k === 'npc' || o.k === 'folk') { const npc = o.k === 'npc', dx = w.x - gx, dy = w.y - gy, d = Math.abs(dx) + Math.abs(dy) < 3 ? (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy < 0 ? 0 : 2) : o.dir ?? 2, k = lookOf(o), br = still ? 0 : 0.02 * Math.sin(now / 520 + n * 1.7); D.stand(cx, 0, gy + 0.72, 1.24, 1.92 + br, art(`p-${k.join()}-${d}`, () => person(k, d)), { ghost: true }); touch(0.95, 1.8); if (npc ? !S.beat[o.id] : J.folkWants(S, o.id)) mark(npc ? (PEOPLE[o.id].keeper ? 'keeper' : 'play') : 'want', 2.05); return; }
-    if (o.k === 'hill') { const m = guardianMood(S, o.hold), up = m === 'up', q = colossus(TRIALS[o.hold].card, up, m !== 'asleep'), X = gx + ow / 2, br = still ? 0 : 0.07 * Math.sin(now / 1300), tall = up ? 8.9 : 7.1; const wades = LIGHT[TRIALS[o.hold].card]; if (q) D.stand(X, wades && up ? -0.3 : -0.06, gy + oh - 0.1, 7.7, tall + br, q); const lamp = wades, Z = gy + oh - 0.1; if (q && lamp) { // standing in the sea: broken water round its legs, and when it is awake, a beam that goes round
-        const a = still ? 2.7 : now / 3800, [lx, ly] = up ? lamp.at : lamp.low, px = X + lx * 7.7, py = ly * tall; lamp.legs[up ? 'up' : 'low'].forEach(([x, s], i) => { const k = still ? 0 : Math.floor(now / 420 + i) % 3, z = Z + 0.12, r = 1.5 * s; D.quad([X + x * 7.7 - r, 0.05, z - r * 0.5], [X + x * 7.7 + r, 0.05, z - r * 0.5], [X + x * 7.7 + r, 0.05, z + r * 0.5], [X + x * 7.7 - r, 0.05, z + r * 0.5], art('ripple' + k, () => ripple(k)), { n: [0, 1, 0], k: -2 }); });
+    if (o.k === 'hill') { const m = guardianMood(S, o.hold), up = m === 'up', q = colossus(TRIALS[o.hold].card, up, m !== 'asleep'), X = gx + ow / 2, br = still ? 0 : 0.07 * Math.sin(now / 1300), tall = up ? 8.9 : 7.1; const wades = LIGHT[TRIALS[o.hold].card]; if (q) D.stand(X, wades && up ? -0.3 : -0.06, gy + oh - 0.1, 7.7, tall + br, q); const lamp = wades, Z = gy + oh - 0.1, px = X + (lamp?.at[0] || 0) * 7.7; if (q && lamp) { // standing in the sea: broken water round its legs, and when it is awake, a beam that goes round
+        const a = still ? 2.7 : now / 3800, py = (up ? lamp.at : lamp.low)[1] * tall; lamp.legs[up ? 'up' : 'low'].forEach(([x, s], i) => { const k = still ? 0 : Math.floor(now / 420 + i) % 3, z = Z + 0.12, r = 1.5 * s; D.quad([X + x * 7.7 - r, 0.05, z - r * 0.5], [X + x * 7.7 + r, 0.05, z - r * 0.5], [X + x * 7.7 + r, 0.05, z + r * 0.5], [X + x * 7.7 - r, 0.05, z + r * 0.5], art('ripple' + k, () => ripple(k)), { n: [0, 1, 0], k: -2 }); });
         if (m !== 'asleep') { L(px, py - 1, Z + 1.6, 4.5, '#ffe9a0', 1); for (const t of up ? [a, a + Math.PI] : [a]) { const c = Math.cos(t), s = Math.sin(t), e = 8.5, w = 1.15, at = (l, v) => [px + c * l - s * v, py - l * 0.16, Z + 0.15 + (s * l + c * v) * 0.8]; D.quad(at(0.3, -w), at(e, -w), at(e, w), at(0.3, w), art('beam', beam), { n: [0, 1, 0], k: -2 }); L(px + c * 7, 1, Z + s * 6, 4, '#ffe49a', 1.2); } }
       }
-      if (up) { if (!lamp) L(X + 2.4, 3, gy + oh + 1, 5, '#ffe9a0', 1.3); if (!bare) D.stand(X, tall + 0.4 + bob, gy + oh, 0.9, 1.1, markArt('keeper'), { flat: true }); } return hot.push({ x: X, z: gy + oh, w: ow - 0.6, h: tall - 2, gx: gx + (ow >> 1), gy: gy + oh - 1 }); }
+      if (up) { if (!lamp) L(X + 2.4, 3, gy + oh + 1, 5, '#ffe9a0', 1.3); if (!bare) D.stand(lamp ? px : X, tall + (lamp ? -0.55 : 0.4) + bob, gy + oh, 0.9, 1.1, markArt('keeper'), { flat: true }); } return hot.push({ x: X, z: gy + oh, w: ow - 0.6, h: tall - 2, gx: gx + (ow >> 1), gy: gy + oh - 1 }); }
     if (o.k === 'root' || o.decide) {
       const now3 = S.chose[o.hold || o.decide] || '', wait = o.decide && canChoose(S, o.decide), st = wait ? 'shoot' : now3; if (o.decide || o.text) { if (st === 'grow' || wait) L(cx + 0.5, 1.6, gy + 1.2, 3, '#ffe9a0', 1.2); const [key, make] = endArt(!!o.text && !o.decide, st); D.stand(cx + 0.12, -0.08, gy + 0.74, 2.6, 2.8, art('stump-' + key, make), { ghost: true }); touch(1.9, 1.9); if (wait) mark('want', 2.6); else if (o.decide && !w.clues.includes(o.id)) mark('look', 1.9); return; }
       const g = 0.03, z = gy + 0.5; D.quad([gx, g, z - 0.85], [gx + 1, g, z - 0.85], [gx + 1, g, z + 0.85], [gx, g, z + 0.85], art(`strip-${o.i}-${now3}`, () => strip(o.i, now3)), { n: [0, 1, 0] });

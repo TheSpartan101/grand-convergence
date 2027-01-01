@@ -52,3 +52,7 @@ test('every card in the game can be obtained somewhere', async () => {
   for (const r of Object.values(WD.REGIONS)) { add(r.puzzle?.give.card); for (const a of [r, ...Object.values(r.caves || {})]) for (const o of a.spec.objs) { add(o.give?.card); if (o.k === 'wild') add(o.card); } } for (const q of [...Object.values(QUESTS), ...Object.values(MYSTERIES)]) add(q.give.card); for (const f of Object.values(FOLK)) add(f.trade?.get);
   assert.deepEqual(CARDS.map(c => c.id).filter(c => !got.has(c)), []);
 });
+test('past the edge of the world is the edge of the chart, and the sea does not run over it', async () => {
+  const { groundTile, off, CP } = await import('../src/ui/world/tiles.js'); assert.ok(off(-1, 5) && off(5, -1) && off(WD.W * 3, 5) && off(5, WD.H * 3)); assert.ok(!off(0, 0) && !off(WD.W * 3 - 1, WD.H * 3 - 1));
+  const [, oy] = WD.origin('lanternquay'), j = Math.floor((oy + 24) / 8), wet = p => { let n = 0; for (let i = 3; i < p.d.length; i += 4) n += p.d[i] === 128; return n / (p.w * p.h); }; assert.equal(wet(groundTile('over', -1, j, true)), 0, 'dry past the edge'); assert.ok(wet(groundTile('over', 0, j, true)) > 0.3, 'and the harbour inside it is wet'); assert.ok(CP > 0);
+});
