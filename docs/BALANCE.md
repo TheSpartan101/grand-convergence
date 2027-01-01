@@ -97,3 +97,16 @@ It changes the brambles on ordinary tables there. 400 matches a row between rand
 | Cut, none | 55.5% | 32.8% | 90% |
 
 No difference is larger than the margin, so neither way is the better one to play on. The two creatures are the same rarity but were not measured against each other.
+
+## Survival's trades (part 26)
+
+Computer against computer, the climber playing at level 4, always taking the trade that adds the most to its numbers.
+
+| Hand | Trades | Climbs | Average landings | Best |
+|---|---|---|---|---|
+| The starting five | no | 332 | 3.91 | 11 |
+| The starting five | yes | 275 | 4.42 | 12 |
+| Five strong cards | no | 271 | 4.64 | 10 |
+| Five strong cards | yes | 284 | 4.48 | 10 |
+
+Trading helps a thin collection a little and a good one not at all, because the weight limit still holds.

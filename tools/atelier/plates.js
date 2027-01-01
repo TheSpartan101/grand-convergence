@@ -16,10 +16,11 @@ import seals from './seals.js';
 import desk from './desk.js';
 import cup from './cup.js';
 import rooms from './rooms.js';
+import stairwell from './stairwell.js';
 import keeps from './keeps.js';
 import story from './story.js';
 import endings from './endings.js';
-export const PLATES = { ...legends, ...lantern, ...kiln, ...choir, ...root, ...storm, ...lost, ...faces, ...table, ...nursery, ...honours, ...crests, ...seals, ...desk, ...cup, ...rooms, ...keeps, ...story, ...endings };
+export const PLATES = { ...legends, ...lantern, ...kiln, ...choir, ...root, ...storm, ...lost, ...faces, ...table, ...nursery, ...honours, ...crests, ...seals, ...desk, ...cup, ...rooms, ...stairwell, ...keeps, ...story, ...endings };
 /** The subject alone and whole, with nothing cut off at the edge of the card: for its entrance at the table. */
 export function stand(id) { margin(80); try { return paint(id, 'body'); } finally { margin(0); } }
 export function paint(id, only) { let n = 7; for (const c of id) n = (n * 31 + c.charCodeAt(0)) % 9973; const C = new Canvas2(n + 1), o = PLATES[id](C) || {}; if (only) { C.layers = C.layers.filter(l => l.name === only); C.to(only); varnish(C, { ...o, vig: 0, bloom: 0 }); return C; } C.flat(); varnish(C, o); return C; }

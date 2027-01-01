@@ -1,5 +1,19 @@
 # Changelog
 
+## Cycle 3, part 26: the stair
+
+**Added**
+- **Survival has a place.** It is a stair inside a tower, eight landings to a storey, and somebody from the deck lives on each: an Ember Whelp at the bottom, the Walker of Nine Roads on the sixteenth. You see yourself climb. Those you have not reached yet are only shapes in the dark. Each has something to say, and something else if you come all the way round again. They always bring their own card.
+- **Your climb is kept.** Closing the window between rounds used to end it without a word. Now it waits for you, and the door in the Halls says which landing you are on.
+- **A trade on every landing.** After each win you may take one of the five cards you beat and leave one of yours, for the rest of that climb. Your own cards are never touched. In 1,162 simulated climbs, trading took a beginner's hand from 3.9 landings to 4.4 on average and made no clear difference to a strong one (4.6 and 4.5).
+- Each landing names the laws that are new there.
+
+**Fixed**
+- **Leaving a Survival or Cup match half-way and starting a new one got you out of losing.** Now you go back to the match you left. Giving it up still counts as a loss.
+
+**Changed**
+- Opponents, laws and difficulty rise as they did. Your five are now carried from the bottom, and you can still change to another hand on any landing.
+
 ## Cycle 3, part 25: best in show
 
 **Added**
