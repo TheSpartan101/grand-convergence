@@ -1,5 +1,5 @@
 // The nest: choosing a pair, turning them until their edges agree, and hatching what comes of it.
-import { G, $, on, esc, cardHTML, caption, nameField, sheet, closeSheet, save, toast, inspect, wait } from './core.js';
+import { behind, G, $, on, esc, cardHTML, caption, nameField, sheet, closeSheet, save, toast, inspect, wait } from './core.js';
 import { register, bar, app } from './screens.js';
 import { announce } from './encounters.js';
 import * as snd from './audio.js';
@@ -36,7 +36,7 @@ register({
   nest() {
     const S = G.S, q = Q(); for (const k of ['a', 'b']) if (q[k] && !S.owned.includes(q[k])) q[k] = null; snd.music('cup');
     const other = q[q.at === 'a' ? 'b' : 'a'], mark = c => other && other !== c.id && N.tens(other, c.id).length, l = S.owned.map(hatch).filter(c => generation(c.id) < GENERATIONS && c.id !== other).sort((a, b) => !!mark(b) - !!mark(a) || !!b.bred - !!a.bred || CARDS.indexOf(a) - CARDS.indexOf(b));
-    app().innerHTML = `<div class="screen nestp">${bar('nest')}<div class="wrap"><h1>The nest</h1><p class="dim">Lay two cards edge to edge. Their child keeps the far half of each, in its numbers and in its picture. If the edges that touch make exactly ten, an ability wakes.</p>${S.eggs.length ? nests(S) : ''}<section class="pairing" aria-live="polite">${pairing(S)}</section>
+    app().innerHTML = `<div class="screen nestp" ${behind()}>${bar('nest')}<div class="wrap"><h1>The nest</h1><p class="dim">Lay two cards edge to edge. Their child keeps the far half of each, in its numbers and in its picture. If the edges that touch make exactly ten, an ability wakes.</p>${S.eggs.length ? nests(S) : ''}<section class="pairing" aria-live="polite">${pairing(S)}</section>
       <h2 style="margin-top:20px">${q.at === 'a' ? 'First card' : 'Second card'}</h2><p class="dim">${other ? '<span class="tenmark">10</span> marks a card that can touch the other at ten. ' : ''}Children can breed too, once.</p><div class="cards">${l.map(c => `<div class="${q[q.at] === c.id ? 'picked' : ''}">${cardHTML(c.id, { el: 'button', attrs: `data-do="mate:${c.id}"`, plain: true })}<div class="nm">${mark(c) ? '<span class="tenmark">10</span> ' : ''}${caption(c.id)}</div></div>`).join('')}</div>${S.eggs.length ? '' : `<h2 style="margin-top:22px">Your nests</h2>${nests(S)}<p class="dim">An egg hatches after two matches, or four if one of its parents was bred. It does not matter who wins.</p>`}</div></div>`;
   },
 });

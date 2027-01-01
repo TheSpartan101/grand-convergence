@@ -1,5 +1,5 @@
 // Journal and map pages. Both only show what journal.js works out from the save.
-import { G, on, esc, asset, cardHTML, sheet, closeSheet, faceOf, toast } from '../core.js';
+import { behind, G, on, esc, asset, cardHTML, sheet, closeSheet, faceOf, toast } from '../core.js';
 import { register, bar, app } from '../screens.js';
 import { CARD } from '../../data/cards.js';
 import { PEOPLE, HOLDS, HOLD_ORDER } from '../../data/world.js';
@@ -15,7 +15,7 @@ import { ELEMENTS } from '../../engine/constants.js';
 import { mote } from '../encounters.js';
 import { save } from '../core.js';
 import * as snd from '../audio.js';
-const page = (at, html) => { app().innerHTML = `<div class="screen">${bar(at)}<div class="wrap">${html}</div></div>`; };
+const page = (at, html) => { app().innerHTML = `<div class="screen" ${behind()}>${bar(at)}<div class="wrap">${html}</div></div>`; };
 register({
   world() { closeWorld(); openWorld(); },
   journal() {

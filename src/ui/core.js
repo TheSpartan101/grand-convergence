@@ -1,7 +1,8 @@
 // UI foundation: assets, card rendering, overlays, dialogue and the shared save handle.
 import { hatch } from '../engine/breed.js';
 import { nick, called, NAME_MAX } from '../game/life.js';
-import { PEOPLE } from '../data/world.js';
+import { PEOPLE, HOLDS } from '../data/world.js';
+import { regionAt, CAVES } from '../world/index.js';
 import { ELEMENTS, FACTIONS, RARITIES, ABILITIES } from '../engine/constants.js';
 import { glyph, ELEMENT, ABILITY } from './glyphs.js';
 import * as snd from './audio.js';
@@ -72,6 +73,8 @@ export function scene(lines) {
     document.addEventListener('keydown', key, true); el.addEventListener('click', e => { e.stopPropagation(); snd.unlock(); next(); }); next();
   });
 }
+/** The place you last stood, painted softly behind a page of text. */
+export const behind = () => { const w = G.S.world, id = w.map === 'over' ? regionAt(w.x, w.y) : CAVES[w.map]?.region; return `style="--sky:url(${asset('places', HOLDS[id] ? id : 'title')})"`; };
 export const faceOf = id => PEOPLE[id]?.face || id.replace(/\d$/, '');
 /** The caption under a card: the name you gave it, with its kind below. */
 export const caption = id => { const n = nick(G.S, id), k = esc(hatch(id).name); return n ? `<span class="nick">${esc(n)}</span><small>${k}</small>` : k; };

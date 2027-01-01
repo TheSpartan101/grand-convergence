@@ -1,6 +1,6 @@
 import { hatch } from '../engine/breed.js';
 import { bredOwned, printed } from '../game/nest.js';
-import { G, $, $$, on, esc, asset, cardHTML, caption, sheet, closeSheet, save, toast, scene, store, faceOf, inspect } from './core.js';
+import { behind, G, $, $$, on, esc, asset, cardHTML, caption, sheet, closeSheet, save, toast, scene, store, faceOf, inspect } from './core.js';
 import { endTable, replayMatch } from './match.js';
 import * as E from './encounters.js';
 import * as snd from './audio.js';
@@ -19,7 +19,7 @@ export const app = () => $('#app');
 const TABS = [['world', 'World'], ['journal', 'Journal'], ['map', 'Map', 1], ['cards', 'Cards'], ['hands', 'Hands'], ['nest', 'Breed'], ['halls', 'Halls', 1], ['codex', 'Codex', 1], ['settings', 'Settings', 1]];
 export const bar = at => `<nav class="bar" aria-label="Main">${TABS.map(([k, n, x]) => `<button data-do="go:${k}" class="${k === at ? 'on' : ''} ${x ? 'x' : ''}" ${k === at ? 'aria-current="page"' : ''}>${n}</button>`).join('')}<button class="more ${TABS.some(t => t[2] && t[0] === at) ? 'on' : ''}" data-do="tabs" aria-haspopup="dialog">More</button><span class="purse">${G.S.shards}<i style="font-style:normal"> shards</i></span></nav>`;
 on({ tabs() { sheet(`<h2>Go to</h2><div class="list">${TABS.filter(t => t[2]).map(([k, n]) => `<button class="btn alt" data-do="tabGo:${k}">${n}</button>`).join('')}</div>`, { label: 'More places' }); }, tabGo(k) { closeSheet(); G.go(k); } });
-const page = (at, html, hero = '') => { app().innerHTML = `<div class="screen">${bar(at)}${hero}<div class="wrap">${html}</div></div>`; };
+const page = (at, html, hero = '') => { app().innerHTML = `<div class="screen" ${behind()}>${bar(at)}${hero}<div class="wrap">${html}</div></div>`; };
 const F = { faction: '', element: '', rarity: '', show: 'all', sort: 'set' };
 
 const SCREENS = {
@@ -46,7 +46,7 @@ const SCREENS = {
   },
   codex() {
     const S = G.S, tab = G.codex || 'story', T = [['story', 'Testimonies'], ['rules', 'Rules'], ['concords', 'Concords'], ['feats', 'Achievements'], ['history', 'Matches']];
-    const body = { story: () => `<div class="list">${HOLD_ORDER.filter(h => h !== 'unwritten').map(h => { const H = HOLDS[h], ok = S.turned.includes(h); return `<div class="item ${ok ? '' : 'shut'}"><img src="${asset('people', faceOf(H.keeper))}" alt="" style="${ok ? '' : 'filter:brightness(0)'}"><div><h3>${ok ? esc(H.name) : 'Untold'}</h3><p>${ok ? esc(H.testimony) : 'A Keeper has something to say about this, once their Hold has turned.'}</p></div></div>`; }).join('')}</div>`,
+    const body = { story: () => `<div class="list">${HOLD_ORDER.filter(h => h !== 'unwritten').map(h => { const H = HOLDS[h], ok = S.turned.includes(h); return `<div class="item ${ok ? '' : 'shut'}"><img src="${asset('people', faceOf(H.keeper))}" alt="" style="${ok ? '' : 'filter:grayscale(1) brightness(.22) blur(1px)'}"><div><h3>${ok ? esc(H.name) : 'Untold'}</h3><p>${ok ? esc(H.testimony) : 'A Keeper has something to say about this, once their Hold has turned.'}</p></div></div>`; }).join('')}</div>`,
       rules: () => `<h2>How to play</h2><ul class="rules"><li><b>Take turns.</b> Place one card in an empty cell. When the board is full, count: cards you own on the board plus any left in your hand.</li><li><b>Higher wins.</b> A placed card compares each side with the rival card touching it. If its number is higher, it captures that card.</li><li><b>Only the placed card attacks.</b> The cards already down defend.</li><li><b>A level score goes to the heart.</b> The owner of the centre cell wins a level match.</li></ul><h2 style="margin-top:20px">House rules</h2><ul class="rules">${Object.values(RULES).map(r => `<li><b>${r.name}.</b> ${r.text}</li>`).join('')}</ul><h2 style="margin-top:20px">Abilities</h2><ul class="rules">${Object.entries(ABILITIES).map(([k, a]) => `<li>${glyph(ABILITY, k)} <b>${a.name}.</b> ${a.text}</li>`).join('')}</ul><h2 style="margin-top:20px">Elements</h2><p class="row">${Object.entries(ELEMENTS).map(([k, e]) => `<span class="tag el ${k}">${glyph(ELEMENT, k)} ${e.name}, opposed by ${ELEMENTS[e.opposes].name}</span>`).join('')}</p><h2 style="margin-top:20px">Ground</h2><ul class="rules">${Object.values(TERRAIN).map(r => `<li><b>${r.name}.</b> ${r.text}</li>`).join('')}</ul>`,
       concords: () => `<p class="dim">Some pairs share a history. The clues are in what the cards say about themselves, and in what people say about them.</p><div class="list">${Object.entries(CONCORDS).map(([k, c]) => (S.concords.includes(k) ? `<div class="item"><div style="display:flex;gap:6px;width:130px;flex:none">${c.pair.map(x => cardHTML(x, { plain: true })).join('')}</div><div><h3>${esc(c.name)}</h3><p>${esc(c.text)}</p></div></div>` : '<div class="item shut"><h3>Undiscovered</h3></div>')).join('')}</div>`,
       feats: () => `<div class="cols">${Object.entries(ACHIEVEMENTS).map(([k, a]) => `<div class="item ${S.ach.includes(k) ? '' : 'shut'}"><div><h3>${esc(a.name)}</h3><p>${esc(a.text)}</p></div>${S.ach.includes(k) ? '<span class="tag done" style="margin-left:auto">Done</span>' : ''}</div>`).join('')}</div>`,

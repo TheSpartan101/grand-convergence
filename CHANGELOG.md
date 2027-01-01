@@ -1,5 +1,18 @@
 # Changelog
 
+## Cycle 3, part 4: the table, the people and the places
+
+**Changed**
+- Matches are played on a carved and painted board. Each region has its own, and the region itself is behind it.
+- Squares with an element or a terrain are painted: a flame, a sea, a cut stone, ice, a dark moon. The name is still written on each one. Walls between squares are riveted iron.
+- All 46 people have new painted portraits, and you have one too. On a wide screen you and your opponent sit facing each other over your cards. In conversation the portrait is larger and you can see more of the world behind it.
+- The pictures of each region, on the map, in the journal and on the title screen, are now taken from the walkable world itself.
+- Menus have the place you last stood behind them. The Halls show a card for each kind of match.
+- On a phone, the marker on the map no longer covers the name of the place you are in.
+
+**Removed**
+- The old tools that drew flat portraits and places. Nothing uses them any more.
+
 ## Cycle 3, part 3: a hundred paintings
 
 **Changed**
