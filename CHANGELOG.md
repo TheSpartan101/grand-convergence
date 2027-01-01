@@ -1,5 +1,11 @@
 # Changelog
 
+## Cycle 3, part 55: hearsay
+
+**Added**
+- **A pencil sketch and a rumour on every square of the map you know nothing about.** They are what the mapmaker was told: a town up a tree, a whale in a desert, a mountain made of books. Press one to see it large. Once you have been there, the square's page remembers what the map used to say.
+- The middle square is still bare paper.
+
 ## Cycle 3, part 54: the Book of Kin
 
 **Added**

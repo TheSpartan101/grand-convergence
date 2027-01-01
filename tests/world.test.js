@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RECIPES, GIFTS, LAST_GIFT } from '../src/data/growth.js';
+import { existsSync } from 'node:fs';
+import { HEARSAY } from '../src/data/hearsay.js';
 import { HOLDS, HOLD_ORDER, PEOPLE, START_CARDS, START_HAND, SPOILS_BLOCK } from '../src/data/world.js';
 import { CARDS, CARD, EVOLUTIONS } from '../src/data/cards.js';
 import { validateHand } from '../src/engine/rules.js';
@@ -32,4 +34,8 @@ test('all eight Holds can be reached from the start, and all references exist', 
   while (grew) { grew = false; for (const [id, h] of Object.entries(HOLDS)) if (!seen.has(id) && h.near?.some(n => seen.has(n))) { seen.add(id); grew = true; } }
   assert.equal(seen.size, 8);
   for (const h of Object.values(HOLDS)) { h.people.forEach(p => assert.ok(PEOPLE[p])); h.shop?.stock.forEach(c => assert.ok(CARD[c])); if (h.feat) assert.ok(PEOPLE[h.feat.vs] && (h.feat.card ? CARD[h.feat.card] : h.feat.shards)); }
+});
+test('every place that can be unknown has a rumour and a drawing, and the rumour does not name it', () => {
+  assert.deepEqual(Object.keys(HEARSAY).sort(), HOLD_ORDER.filter(h => !['lanternquay', 'unwritten'].includes(h)).sort());
+  for (const [h, t] of Object.entries(HEARSAY)) { assert.ok(existsSync(new URL(`../assets/table/rumour-${h}.webp`, import.meta.url)), h); assert.ok(!t.toLowerCase().includes(HOLDS[h].name.replace(/^The /, '').split(' ')[0].toLowerCase()), h); assert.ok(t.length <= 100, `${h}: ${t.length}`); }
 });
