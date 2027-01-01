@@ -100,6 +100,8 @@ export function plate(id) {
   o.classList.add('plate'); if (!G.S.settings.motion) return; const f = $('.canvas', o); o.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; f.style.transform = `perspective(1400px) rotateY(${(e.clientX / innerWidth - 0.5) * 7}deg) rotateX(${(0.5 - e.clientY / innerHeight) * 5}deg)`; });
 }
 document.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], b = d && $(`.plate [data-turn="${d}"]`); if (b) { e.preventDefault(); e.stopPropagation(); b.click(); } }, true);
+/** An achievement's medal: a figure from the cards, standing in a gold rim. */
+export const medalHTML = of => `<span class="medal" aria-hidden="true"><span><img src="${asset('cuts', of)}" alt=""></span><img src="${asset('table', 'medal')}" alt=""></span>`;
 /** The rules of a match. Given the ones already `learnt`, those fold down to their names and only the new ones are spelt out. */
 export const rulesHTML = (rules, board, RULES, TERRAIN, learnt = null) => {
   const L = [rules.eclipse ? ['eclipse', 'Eclipse', 'Lower numbers win here.'] : ['base', 'Higher wins', 'A placed card captures each rival card it touches where its number is higher.'], ['base', 'A level score goes to the heart', 'If you finish equal, whoever owns the centre cell wins.', 'The heart decides']];

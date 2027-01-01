@@ -1,5 +1,14 @@
 # Changelog
 
+## Cycle 3, part 14: the codex
+
+**Changed**
+- **Achievements are medals**, each with a figure from the cards standing in a gold rim. One of the nine studs is empty. A medal you earn in a match is hung on the result.
+- **Testimonies** are told over a painting of their Hold, beside their Keeper. Keepers who have not spoken yet wait together, like faces on old coins.
+- **The rules have worked examples** using real cards, with the sums checked by a test, and the elements and kinds of ground show their painted tiles.
+- **Concords** show their two cards together, and how many pairs are still to be found.
+- **Matches** show who you played and a proper score.
+
 ## Cycle 3, part 13: the album, the tray and the stranger
 
 **Changed**
