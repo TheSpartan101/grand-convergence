@@ -166,6 +166,8 @@ export const finishOpen = (s, id, f) => f === 'plain' || (f === 'noct' ? !!s.sta
 export function chooseEnding(s, which) { s.ending ??= which; const c = which === 'write' ? 'ninth' : 'dealer'; if (which === 'write' && !s.turned.includes('unwritten')) s.turned.push('unwritten'); const g = grant(s, c); sweepAch(s); return g ? c : null; }
 
 /** Facts for the card inspector, always computed from live data so they can never go stale. */
+/** Pairs that share a history, both of whose cards are yours, and who have never been put side by side. */
+export const unmet = s => Object.keys(CONCORDS).filter(k => !s.concords.includes(k) && CONCORDS[k].pair.every(c => s.owned.includes(c)));
 export function analyse(id) {
   const c = CARD[id], v = c.values, D = ['north', 'east', 'south', 'west'], hi = Math.max(...v), lo = Math.min(...v), sum = v.reduce((a, b) => a + b, 0);
   const list = f => v.map((x, i) => (f(x) ? D[i] : null)).filter(Boolean).join(' and ');

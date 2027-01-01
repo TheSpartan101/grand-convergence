@@ -1,5 +1,19 @@
 # Changelog
 
+## Cycle 3, part 43: who knows whom
+
+**Added**
+- **Eleven new wide paintings, one for each Concord.** Every one shows both creatures in the scene their shared history comes from: the ferryman listening to the drowned bell, the whelp in the baker's oven with the firebird at the window, the cat and the gull dividing the fish.
+- **The first time two of them meet at a table**, each brings half of the picture and the halves are joined with a line of gold. It happens once for each pair, takes about three seconds, follows the animation speed, and is left out with animation off.
+- The painting hangs on the page the match ends on, in the chronicle, and on the page of each of the two cards, which now says who it knows.
+- **The codex's Concords page is a gallery.** Press a painting to see it large, with both cards. If you own both cards of a pair you have never put together, its painting hangs there dark and blurred over one line of riddle, and nobody will say which they are.
+
+**Changed**
+- A device that asks for reduced motion now begins a new game with animation off. It can be switched on in Settings, and stays on.
+
+**Fixed**
+- On a phone, a long word over a card at the edge of the board, such as the name of a Concord, ran off the screen.
+
 ## Cycle 3, part 42: a shorter wait at the door
 
 **Changed**

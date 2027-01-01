@@ -6,7 +6,7 @@ import * as snd from './audio.js';
 
 const HALF = new Set(['orsolya', 'ysmere', 'ashkerah', 'dealer', 'ninth']); // painted to the waist, or to the waterline: these rise from behind the band's lower edge
 const LAST = 1500, HOLD = 1000; // how long it is on screen, and how long play waits before the card lands
-export const leave = () => $('.enter')?.remove();
+export const leave = () => $('.enter,.meet')?.remove();
 /** Show it. `given` is the name its owner gave it, if any. Resolves to the time to wait, 0 when there is nothing to show. */
 export async function entrance(id, who, given = '') {
   const c = CARD[id], art = c?.rarity === 'legendary' && G.S.settings.motion && here('stand', id) && asset('stand', id); if (!art) return 0;

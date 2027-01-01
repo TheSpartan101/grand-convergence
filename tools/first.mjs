@@ -2,6 +2,7 @@
 // Worked out from the game's own data, so a new dock hand or a new line of the prologue brings its picture with it. The browser suite `firstMinutes` checks that nothing else is asked for.
 import { START_CARDS, PEOPLE, HOLDS, SCENES, ACHIEVEMENTS } from '../src/data/world.js';
 import { REGIONS } from '../src/world/index.js';
+import { CONCORDS } from '../src/data/cards.js';
 import { PLAYERS } from '../src/data/folk.js';
 import { TRIALS } from '../src/data/trials.js';
 const HOME = 'lanternquay', H = HOLDS[HOME], spec = REGIONS[HOME].spec, face = id => PEOPLE[id]?.face || id.replace(/\d$/, '');
@@ -11,6 +12,6 @@ const cuts = new Set([TRIALS[HOME].card, ...wild, ...['first', 'ten', 'heart', '
 /** Is this picture, named kind/id, one of them? */
 export const first = name => {
   const [kind, id] = name.split('/');
-  if (kind === 'frames') return id !== 'back'; if (kind === 'people') return people.some(p => face(p) === id); if (kind === 'places') return id === HOME; if (kind === 'cards') return cards.has(id); if (kind === 'cuts') return cuts.has(id);
+  if (kind === 'frames') return id !== 'back'; if (kind === 'people') return people.some(p => face(p) === id); if (kind === 'places') return id === HOME || (id.startsWith('pair-') && CONCORDS[id.slice(5)].pair.every(c => cards.has(c))); if (kind === 'cards') return cards.has(id); if (kind === 'cuts') return cuts.has(id);
   return kind === 'table' && (/^(hud|seal|crest)-/.test(id) || ['wide-title', 'board-tray', 'board-title', 'board-' + HOME, 'medal'].includes(id) || (id.startsWith('plate-') && plates.has(id.slice(6))));
 };

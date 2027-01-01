@@ -15,6 +15,7 @@ import { fusedChild, hatch, isBred } from '../engine/breed.js';
 import { nick } from '../game/life.js';
 import { lesson } from '../game/lesson.js';
 import { entrance, leave } from './entrance.js';
+import { meeting } from './bonds.js';
 
 /** The words for a guardian's law. */
 const lawOf = id => Object.values(TRIALS).find(t => t.law === id);
@@ -141,7 +142,7 @@ async function commit(mv) {
     }
     else if (e.t === 'flare') { redo(e.cell, 'pulse'); badge(el(), 'Pilot Flame'); snd.play('beam'); words.push(`${nm(c)} flares up`); await wait(460); }
     else if (e.t === 'attune') { M.st.ground = M.st.ground.slice(); M.st.ground[e.cell] = e.element; redo(e.cell, 'pulse'); badge(el(), 'Attuned'); snd.play('boost'); await wait(360); }
-    else if (e.t === 'concord') { M.st.cells = M.st.cells.map((x, i) => (x && (i === e.cell || i === e.by) ? { ...x, v: x.v.map(q => Math.min(9, q + 1)) } : x)); redo(e.cell, 'pulse'); redo(e.by, 'pulse'); badge(el(), 'Concord: ' + CONCORDS[e.key].name, true); snd.play('concord'); words.push(`<b>Concord: ${esc(CONCORDS[e.key].name)}</b>`); await wait(1150); }
+    else if (e.t === 'concord') { M.st.cells = M.st.cells.map((x, i) => (x && (i === e.cell || i === e.by) ? { ...x, v: x.v.map(q => Math.min(9, q + 1)) } : x)); redo(e.cell, 'pulse'); redo(e.by, 'pulse'); badge(el(), 'Concord: ' + CONCORDS[e.key].name, true); snd.play('concord'); words.push(`<b>Concord: ${esc(CONCORDS[e.key].name)}</b>`); const t = ['puzzle', 'replay'].includes(M.m.kind) ? 0 : await meeting(e.key); if (M?.token !== k) return leave(); await wait(t || 1150); if (M?.token !== k) return leave(); }
     else if (e.t === 'drift') { M.st.ground = after.ground; draw(); say('The ground drifts.'); snd.play('hush'); await wait(320); }
     else if (e.t === 'storm') { snd.play('storm'); M.st.cells = M.st.cells.map(x => x && M.st.keep[x.owner] !== 'vane' ? { ...x, v: [x.v[3], x.v[0], x.v[1], x.v[2]] } : x); draw(); $$('#bd .card').forEach(x => x.classList.add('turnq')); say('<b>The Stormwheel turns.</b>'); await wait(640); }
   }
@@ -153,7 +154,7 @@ function redo(i, cls) { const e = $(`[data-cell="${i}"]`); if (!e) return; const
 function hail(i, name) { const e = name && $(`[data-cell="${i}"]`); if (!e) return; const s = Object.assign(document.createElement('span'), { className: 'hail', textContent: name }), r = e.getBoundingClientRect(), on = $('#bd').parentNode, b = on.getBoundingClientRect(); s.style.left = r.left - b.left + r.width / 2 + 'px'; s.style.top = r.bottom - b.top - r.height * 0.14 + 'px'; s.setAttribute('aria-hidden', 'true'); on.append(s); setTimeout(() => s.remove(), 1500); } // beside the board, not in it: the board is redrawn as play goes on
 function welds() { $('#bd').insertAdjacentHTML('beforeend', M.st.cells.map((c, i) => (c && c.mate > i ? `<span class="weld o${c.owner} ${c.mate - i === 1 ? 'side' : 'over'}" style="--r:${(i / 3) | 0};--k:${i % 3}"></span>` : '')).join('')); }
 function counts() { const s = score(M.st), b = bottom(); for (const q of ['#sa', '#sa2']) if ($(q)) $(q).textContent = s[b]; $('#sz').textContent = s[1 - b]; }
-function badge(el, t, ten) { if (!el) return; const s = document.createElement('span'); s.className = 'why' + (ten ? ' ten' : ''); s.textContent = t; const r = el.getBoundingClientRect(), b = $('#bd').getBoundingClientRect(); s.style.left = r.left - b.left + r.width / 2 + 'px'; s.style.top = r.top - b.top + r.height / 2 + 'px'; $('#bd').append(s); setTimeout(() => s.remove(), 1100); }
+function badge(el, t, ten) { if (!el) return; const s = document.createElement('span'); s.className = 'why' + (ten ? ' ten' : ''); s.textContent = t; const r = el.getBoundingClientRect(), b = $('#bd').getBoundingClientRect(); s.style.left = r.left - b.left + r.width / 2 + 'px'; s.style.top = r.top - b.top + r.height / 2 + 'px'; $('#bd').append(s); const w = s.offsetWidth / 2 + 6, x = r.left + r.width / 2; /* never over the edge of the screen */ s.style.left = Math.max(w, Math.min(innerWidth - w, x)) - b.left + 'px'; setTimeout(() => s.remove(), 1100); }
 function finish() { const m = M.m, st = M.st; M.busy = true; draw(); const w = winner(st); const kept = [0, 1].filter(p => vowKept(st, p)); if (kept.length) say(kept.map(p => `${p === bottom() ? 'Your' : 'Their'} vow is kept, +1.`).join(' ')); if (score(st)[0] === score(st)[1]) { $('[data-cell="4"] .card')?.classList.add('pulse'); $('[data-cell="4"]')?.classList.add(w === 0 ? 'win' : 'lose'); say('<b>Level.</b> The heart decides.'); } snd.play(m.kind === 'local' || w === 0 ? 'win' : 'lose'); const k = M.token, cb = M.onEnd; setTimeout(() => { if (M?.token === k) cb?.(m, 'over'); }, G.S.settings.motion ? 1100 : 300); }
 
 /** Preview: what would this placement do, straight from the engine. */

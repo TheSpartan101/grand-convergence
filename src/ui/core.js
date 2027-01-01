@@ -14,7 +14,9 @@ import { witness } from '../game/chronicle.js';
 
 let local; try { local = window.localStorage; } catch { local = null; }
 export const store = makeStore(local || { getItem() { throw 0; }, setItem() { throw 0; }, removeItem() {} });
-export const G = { S: store.load() || fresh(), go: () => {}, started: false };
+/** A new game, which begins with animation off if that is what the device asks for. It can be switched on in Settings. */
+export const anew = () => { const s = fresh(); if (matchMedia('(prefers-reduced-motion:reduce)').matches) s.settings.motion = false; return s; };
+export const G = { S: store.load() || anew(), go: () => {}, started: false };
 export const save = () => { witness(G.S); const ok = store.write(G.S); if (store.elsewhere) return G.halt?.(); if (!ok && !G.warned) { G.warned = true; toast('This browser is not keeping saves. Use Settings to copy a save code.'); } };
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];

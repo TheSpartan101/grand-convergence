@@ -38,6 +38,11 @@ test('every mystery has its picture, and the journal knows where each piece of i
   for (const m of J.puzzles(s)) { assert.ok(existsSync(new URL(`../assets/places/myst-${m.id}.webp`, import.meta.url)), m.id); assert.equal(m.parts.length, MYSTERIES[m.id].clues.length); for (const x of m.parts) assert.ok(HOLDS[x.hold], `${m.id}: every piece is somewhere`); }
   s.world.clues.push(...MYSTERIES.hand.clues); const [m] = J.answered(s); assert.equal(m.id, 'hand'); const now = J.puzzles(s).find(x => x.id === 'hand'); assert.ok(now.solved && now.parts.every(x => x.got && x.name)); assert.equal(J.answered(s).length, 0, 'understood once');
 });
+test('every Concord has its painting, and a pair you own is offered without saying who they are', async () => {
+  const { CONCORDS, CARD } = await import('../src/data/cards.js'), { fresh } = await import('../src/game/save.js'), { unmet } = await import('../src/game/progress.js'), s = fresh();
+  for (const [k, c] of Object.entries(CONCORDS)) { assert.ok(existsSync(new URL(`../assets/places/pair-${k}.webp`, import.meta.url)), k); for (const id of c.pair) assert.ok(!c.text.includes(CARD[id].name), `${k}: its line would give ${id} away`); }
+  assert.deepEqual(unmet(s), [], 'a newcomer owns no pair'); s.owned.push('lampling', 'ledgercat'); assert.deepEqual(unmet(s), ['flame', 'truce']); s.concords.push('flame'); assert.deepEqual(unmet(s), ['truce']);
+});
 test('every Hold has a painting to stand behind its pages', async () => {
   const { HOLDS } = await import('../src/data/world.js'); assert.equal(Object.keys(HOLDS).length, 9); for (const h of Object.keys(HOLDS)) assert.ok(existsSync(new URL(`../assets/places/${h}.webp`, import.meta.url)), h);
 });
