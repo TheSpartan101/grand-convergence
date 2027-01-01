@@ -1,5 +1,19 @@
 # Changelog
 
+## Cycle 3, part 44: children of a Concord
+
+**Added**
+- **A child of two cards who share a Concord is born knowing them both.** Put it beside either parent under one owner and both gain +1, once a match.
+- **It looks like nobody else's child.** It stands in its parents' own scene, with the two of them gone from it, inside two linked gold rings. Eleven new backdrops, and a line of lore for each.
+- Hatching one tells you its parents are a Concord, if you had not found that out. Until then nothing in the nest gives it away.
+- A Concord's page in the codex shows what came of it. If nothing has yet and you own both cards, it offers to take them to the nest. The child's own page says whose it is.
+
+**Kept as it was**
+- Matches already under way, letters in the post and matches kept to watch again all follow the rule they were begun under.
+
+**Fixed**
+- On a phone, the burst of light as an egg opened could make the page scroll sideways for a moment.
+
 ## Cycle 3, part 43: who knows whom
 
 **Added**

@@ -12,8 +12,9 @@ const box = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], MO
  * Somebody from the deck, whole, where a card would have cut them off. The point `at` of their own 300 by 360 picture goes to (x, y), and s is their size.
  * tint: the colour of the air, laid on the side away from the light (`from`, an angle in degrees the light comes from), as strongly as k. rim: the light itself, on the near side.
  */
+let empty = false; // the same place with nobody in it, for their children to stand in
 const cast = (C, id, x, y, s, { at = [150, 300], f = 1, rot = 0, tint, k = 0.5, rim, r = 0.3, from = 180, shadow = 0.8 } = {}) => {
-  let im; margin(MORE); try { im = paint(id, 'body').cv; } finally { margin(WIDE); } const w = im.width, h = im.height, q = im.getContext('2d'), a = (f < 0 ? 180 - from : from) * Math.PI / 180, u = Math.cos(a), v = -Math.sin(a);
+  if (empty) return; let im; margin(MORE); try { im = paint(id, 'body').cv; } finally { margin(WIDE); } const w = im.width, h = im.height, q = im.getContext('2d'), a = (f < 0 ? 180 - from : from) * Math.PI / 180, u = Math.cos(a), v = -Math.sin(a);
   q.save(); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-atop'; const G = (c, a0, a1, flip) => { const g = q.createLinearGradient(w / 2 + u * w * 0.3 * flip, h / 2 + v * h * 0.3 * flip, w / 2 - u * w * 0.3 * flip, h / 2 - v * h * 0.3 * flip); g.addColorStop(0, css(c, a0)); g.addColorStop(1, css(c, a1)); q.fillStyle = g; q.fillRect(0, 0, w, h); };
   if (tint) G(tint, 0, k, 1); if (rim) { q.globalCompositeOperation = 'source-atop'; G(rim, r, 0, 1); } q.restore();
   const g = C.g; g.save(); g.translate(x, y); g.rotate(rot * Math.PI / 180); g.scale(f * s, s); g.imageSmoothingQuality = 'high'; if (shadow) { g.shadowColor = `rgba(5,2,10,${shadow})`; g.shadowBlur = 16; g.shadowOffsetY = 6; } g.drawImage(im, -at[0] - MORE, -at[1] - MORE, 300 + 2 * MORE, 360 + 2 * MORE); g.restore();
@@ -32,7 +33,7 @@ const book = (C, x, y, s, rot, r) => { solid(C, [shape(T('-13,-4! 13,-4! 13,4! -
 /** A wall of shelves, seen flat: x from a to b, one board every `step`. */
 const shelves = (C, a, b, y0, step, n, seed, lit = 1) => { const R = rnd(seed), B = [RED, BLUE, GOLDEN, PLUM, LEAF, ['#3c2418', '#7c4c30', '#b88454', '#e8c090', '#fff0d0']]; for (let j = 0; j < n; j++) { const y = y0 + j * step; C.fill(box(a, y, b - a, step), '#0c0610', 0.55); let x = a + 2; while (x < b - 7) { const w = 5 + R() * 8, h = step * (0.56 + R() * 0.28), lean = R() > 0.86 ? 4 : 0; if (R() > 0.1) solid(C, [[[x + lean, y + step - h], [x + lean + w, y + step - h], [x + w, y + step], [x, y + step]]], B[Math.floor(R() * B.length)].map(c => K.mix(c, '#1a0c20', 1 - lit)).map(c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('')), { R: 3, lw: 0.9, hatch: 0.4 }); x += w + 0.8; } rock(C, [box(a, y + step, b - a, 5)], WOOD, { R: 2.5, lw: 1.1 }); } };
 
-export default {
+const scenes = {
   // The bell he rings is the smaller of a pair. Night above, the drowned town below; each bell's ringing goes out to meet the other's.
   'wide-pair-passage'(C) {
     sky(C, [60, 70], '#fff0c0', '#04081a', ['#050a20', '#0e1e44', '#1e4470', '#4a88a0', '#b0dcc8', '#fff4d0'], { reach: 120, swirl: 1, band: 0.34, rays: 0.1 }, [60, 60]); night(C, 190, 140, 8); moon(C, -96, 46, 21); for (const [x, y, s] of [[290, 44, 2], [410, 70, 1.6], [-30, 88, 1.2]]) puff(C, x, y, s, ['#0a1838', '#1c3c60', '#3c6c88', '#78a8b0', '#d8ecdc']);
@@ -147,7 +148,7 @@ export default {
     // what both of them say
     for (const [x, y] of [[32, 126], [262, 148]]) { const d = Math.hypot(O[0] - x, O[1] - y), u = [(O[0] - x) / d, (O[1] - y) / d]; glow(C, [[x, y], [O[0] - u[0] * 40, O[1] - u[1] * 40]], 2.2, '#ffe080', 1); const e = [O[0] - u[0] * 36, O[1] - u[1] * 36]; C.fill([[e[0] + u[0] * 9, e[1] + u[1] * 9], [e[0] - u[1] * 6, e[1] + u[0] * 6], [e[0] + u[1] * 6, e[1] - u[0] * 6]], '#fff4c0'); }
     cast(C, 'weathercock', -30, 250, 0.98, { at: [150, 311], f: -1, tint: '#141c50', k: 0.34, from: 10, rim: '#fff8e0', r: 0.18 });
-    { const W = { W: [[-4, -3], [-2, 4], [0, -1], [2, 4], [4, -3]], E: [[3, -4], [-3, -4], [-3, 0], [2, 0], [-3, 0], [-3, 4], [3, 4]], S: [[3, -3], [-2, -4], [-3, -1], [3, 1], [2, 4], [-3, 3]], N: [[-3, 4], [-3, -4], [3, 4], [3, -4]] }; // it is seen from the other side here, so its letters are painted again the right way round
+    if (!empty) { const W = { W: [[-4, -3], [-2, 4], [0, -1], [2, 4], [4, -3]], E: [[3, -4], [-3, -4], [-3, 0], [2, 0], [-3, 0], [-3, 4], [3, 4]], S: [[3, -3], [-2, -4], [-3, -1], [3, 1], [2, 4], [-3, 3]], N: [[-3, 4], [-3, -4], [3, 4], [3, -4]] }; // it is seen from the other side here, so its letters are painted again the right way round
       for (const [q, x, y] of [['W', -98.6, 176.5], ['E', 38.6, 176.5], ['S', 11.2, 196.1], ['N', -73.1, 166.7]]) { ball(C, x, y, 9.4, ['#3c4070', '#8088b0', '#c8ccd8', '#f4ecd8', '#ffffff'], { hatch: 0 }); W[q].slice(1).forEach((b, i) => { const a = W[q][i]; C.line([[x + a[0], y + a[1]], [x + (a[0] + b[0]) / 2, y + (a[1] + b[1]) / 2], [x + b[0], y + b[1]]], 1.7); }); } }
     cast(C, 'stormwheel', 325, 322, 0.94, { at: [150, 344], tint: '#141c50', k: 0.3, from: 170, rim: '#fff8e0', r: 0.16 });
     K.motes(C, 120, ['#d8e8ff', '#a8c4f0'], { kind: 'rain', x: [-170, 470], y: [0, 350], dir: 1.9, a: 0.5 }); return END;
@@ -199,3 +200,4 @@ export default {
     K.motes(C, 90, ['#fff4d0', '#ffffff', '#ffd880'], { x: [-170, 470], y: [20, 340] }); return END;
   },
 };
+export default { ...scenes, ...Object.fromEntries(Object.entries(scenes).map(([k, f]) => [k.replace('pair', 'kin'), C => { empty = true; try { return f(C); } finally { empty = false; } }])) };

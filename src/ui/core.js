@@ -24,7 +24,7 @@ export const wait = ms => new Promise(r => setTimeout(r, G.S.settings.motion ? m
 
 /** The address of a picture, or of its stand-in if it is still on its way. */
 export const asset = (kind, id) => (kind === 'cards' && isBred(id) ? plateURL(id) : picture(kind, id));
-setCuts(id => have('cuts', id), id => have('cards', id));
+setCuts(id => have('cuts', id), id => have('cards', id), { of: id => { const k = hatch(id)?.born; return k && G.S.concords.includes(k) ? k : null; }, at: k => have('places', 'kin-' + k) });
 // A long list unpacks a card's picture only when the card is near the screen: those in view before the page is first drawn, so nothing blinks, and the rest as they come.
 let near, asked; const NEAR = 900, fetchPic = i => { const id = i.dataset.later; delete i.dataset.later; i.src = asset('cards', id); };
 function spread() {

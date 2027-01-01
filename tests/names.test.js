@@ -40,7 +40,7 @@ test('every mystery has its picture, and the journal knows where each piece of i
 });
 test('every Concord has its painting, and a pair you own is offered without saying who they are', async () => {
   const { CONCORDS, CARD } = await import('../src/data/cards.js'), { fresh } = await import('../src/game/save.js'), { unmet } = await import('../src/game/progress.js'), s = fresh();
-  for (const [k, c] of Object.entries(CONCORDS)) { assert.ok(existsSync(new URL(`../assets/places/pair-${k}.webp`, import.meta.url)), k); for (const id of c.pair) assert.ok(!c.text.includes(CARD[id].name), `${k}: its line would give ${id} away`); }
+  for (const [k, c] of Object.entries(CONCORDS)) { assert.ok(existsSync(new URL(`../assets/places/pair-${k}.webp`, import.meta.url)), k); assert.ok(existsSync(new URL(`../assets/places/kin-${k}.webp`, import.meta.url)), k + ': somewhere for their children to stand'); for (const id of c.pair) assert.ok(!c.text.includes(CARD[id].name), `${k}: its line would give ${id} away`); }
   assert.deepEqual(unmet(s), [], 'a newcomer owns no pair'); s.owned.push('lampling', 'ledgercat'); assert.deepEqual(unmet(s), ['flame', 'truce']); s.concords.push('flame'); assert.deepEqual(unmet(s), ['truce']);
 });
 test('every Hold has a painting to stand behind its pages', async () => {
