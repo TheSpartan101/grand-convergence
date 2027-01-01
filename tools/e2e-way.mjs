@@ -8,6 +8,12 @@ const ways = p => S(p, async () => {
   const s = document.querySelector('.ov .sheet'), see = q => { const b = s.querySelector(q); if (!b) return false; const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!e && b.contains(e) && r.height >= 40 && r.width >= 40 && r.top >= 0 && r.bottom <= innerHeight; }, out = [];
   for (const y of [0, s.scrollHeight / 2, s.scrollHeight]) { s.scrollTop = y; await new Promise(r => requestAnimationFrame(r)); out.push([see('.x'), see('.wayout [data-do="close"]'), see('.wayout [data-do="go:world"]')]); } return out.map(l => l.map(Number).join('')).join(' ');
 });
+/** Move through a page by keyboard: whatever is reached must lie clear of the bar at its foot. */
+const reach = p => S(p, async () => {
+  const s = document.querySelector('.ov .sheet'), out = [], foot = s.querySelector('.wayout'); s.scrollTop = 0;
+  for (const b of s.querySelectorAll('button:not([disabled])')) { if (!b.offsetWidth || foot.contains(b)) continue; b.focus(); await new Promise(r => requestAnimationFrame(r)); const r = b.getBoundingClientRect(); if (r.height < innerHeight / 2 && r.bottom > foot.getBoundingClientRect().top + 1) out.push(b.innerText || b.getAttribute('aria-label')); }
+  s.scrollTop = 0; return out;
+});
 const top = p => S(p, () => document.querySelector('.ov .sheet')?.getAttribute('aria-label') || ''), at = p => S(p, () => __GC.G?.at ?? __GC.at), pages = p => p.locator('.ov').count();
 /** The phone's own button. */
 const back = async p => { await S(p, () => history.back()); await wait(p, 120); };
@@ -17,7 +23,7 @@ export const waySuites = b => ({
     // Every page that shows cards: open one, read to the foot of it, go back, and go to the world.
     for (const [page, sel, where] of [['cards', '[data-do^="inspect:"]', 'Back to your cards'], ['cards', '[data-do="inspect:x1.wickmoth.lampling"]', 'Back to your cards'], ['halls', null, 'Back']]) {
       await S(p, k => __GC.go(k), page); const down = () => S(p, () => document.querySelector('.screen').scrollTop); if (sel) await act(p, sel); else await call(p, 'inspect:heron'); const y = await down();
-      need(await ways(p) === '111 111 111', `${page}: a way out can always be seen (${await ways(p)})`); need(!(await covered(p)).length && await overflow(p) <= 0, page + ' fits'); need((await p.locator('.wayout').innerText()).startsWith('‹') && (await p.locator('.wayout').innerText()).includes(where), 'it says where it leads');
+      need(await ways(p) === '111 111 111', `${page}: a way out can always be seen (${await ways(p)})`); need(!(await covered(p)).length && await overflow(p) <= 0, page + ' fits'); need(!(await reach(p)).length, `${page}: hidden behind the bar when reached by keyboard: ${await reach(p)}`); need((await p.locator('.wayout').innerText()).startsWith('‹') && (await p.locator('.wayout').innerText()).includes(where), 'it says where it leads');
       await act(p, '.wayout [data-do="close"]'); need(await pages(p) === 0 && await p.locator('.screen').count() === 1, page + ' is there again'); need(Math.abs(await down() - y) < 2, 'and where you left it');
       if (sel) await act(p, sel); else await call(p, 'inspect:heron'); await act(p, '.wayout [data-do="go:world"]'); await p.waitForSelector('#wc'); need(await pages(p) === 0, page + ': one press leads to the world');
     }
