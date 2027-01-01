@@ -1,5 +1,10 @@
 # Changelog
 
+## Cycle 3, part 52: a fairer storm
+
+**Changed**
+- **Isaura, Keeper of Skarnspire, plays the second half of her match a little less perfectly.** Against 271 different sensible hands a middling player won it 17% of the time, where the other late Keepers' last matches are won 38 to 42%. Now it is 33%, the same as her first half. She is still the hardest of the eight.
+
 ## Cycle 3, part 51: one tune, nine notes
 
 **Added**

@@ -156,3 +156,7 @@ Computer against computer, the climber playing at level 4, always taking the tra
 | Five strong cards | yes | 284 | 4.48 | 10 |
 
 Trading helps a thin collection a little. For a good one these runs show no clear difference, because the weight limit still holds.
+
+## Isaura, over many hands
+
+The last match of each late Keeper, played by a middling player with 271 random hands of weight 9 or 10 and no legendaries (margin 4.5 to 6 points): Osric 41%, Sorrel 38%, Adaeze 51% then 42%, Isaura 33% then **17%**. At level 4 her second stage is **33%**, which is what she now plays. Testing her with a few chosen hands had been misleading: the same change looked better or worse by 40 points depending on the five cards.
