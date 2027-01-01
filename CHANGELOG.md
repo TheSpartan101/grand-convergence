@@ -1,5 +1,15 @@
 # Changelog
 
+## Cycle 3, part 28: eight places you can recognise
+
+**Changed**
+- **Every Hold has a wide painting.** Lanternquay has its lighthouse and eight lamps, Rootholm its three lit trees, Hollowmere its drowned abbey, Cairn Vigil the steps up the mountain, Skarnspire its bridges over the clouds, Cindermarch the foundry and the lava, the Ossuary Sands whatever lay down there, and Gloamgate its clock at five to twelve. Creatures from the deck live in each one. The ninth place is only drawn in ink, except for the door.
+- **They stand behind everything that used to show a blurred photograph of the pixel town:** the pages, the match table, the face-off, the shops, the journal, the chapters of the album and the testimonies.
+- The pages and the match table are a little darker behind the writing and the cards. The faintest text measured on any Hold is 5.27 to 1 against what is behind it.
+
+**For those who read the code**
+- `tools/atelier/lands.js` paints them, and `npm run art -- wide-<region>` paints one again. `tools/scenes.mjs` still photographs the walkable regions, but only into `.cache/scenes`.
+
 ## Cycle 3, part 27: the first thing you see, and the nest
 
 **Changed**
