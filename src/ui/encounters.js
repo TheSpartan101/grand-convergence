@@ -22,6 +22,7 @@ import * as Gr from '../game/growth.js';
 import { homeOf, residents, mention, sendProblem } from '../game/home.js';
 import { TALK, TABLES, CHILD } from '../data/hearths.js';
 import { rename, nick, called, deedsOf, deedText } from '../game/life.js';
+import { recall } from '../game/recall.js';
 
 let back = () => G.go('world'); export const setBack = f => (back = f); export const goBack = () => { endTable(); closeSheet(); save(); back(); };
 export const levelText = l => ['', 'Novice', 'Steady', 'Sharp', 'Expert', 'Master'][l] || 'Master';
@@ -125,7 +126,7 @@ on({ async end(w) { closeSheet(); const c = P.chooseEnding(G.S, w); save(); awai
 export async function talk(npc, opts = {}) {
   const S = G.S, L = PEOPLE[npc], first = !S.met.includes(npc);
   if (first) { S.met.push(npc); save(); }
-  const mem = first ? '' : recall(npc); const near = first ? '' : neighbours(npc), word = first ? '' : Ch.remark(S, P.holdOf(npc), npc); await scene([[npc, first ? L.intro : L.again], ...(mem ? [[npc, mem]] : []), ...(near ? [[npc, near]] : []), ...(word ? [[npc, word]] : [])]); if (near || word) save();
+  const mem = first ? '' : recall(S, npc); const near = first ? '' : neighbours(npc), word = first ? '' : Ch.remark(S, P.holdOf(npc), npc); await scene([[npc, first ? L.intro : L.again], ...(mem ? [[npc, mem]] : []), ...(near ? [[npc, near]] : []), ...(word ? [[npc, word]] : [])]); if (near || word) save();
   if (opts.direct) return challenge(npc);
   if (L.keeper) for (let g; (g = Gr.giftFrom(S, P.holdOf(npc)));) { await scene([[npc, g.text]]); Gr.acceptGift(S, g); P.sweepAch(S); save(); snd.play('concord'); toast(g.keep ? `${KEEPSAKES[g.keep].name}: a keepsake. Put it in a hand to carry it.` : `${CARD[g.card].name} joins your collection`); }
   if (L.keeper && !P.keeperReady(S, P.holdOf(npc))) { const need = P.KNOWN - P.beatenIn(S, P.holdOf(npc)); return scene([[npc, `Not yet. I sit down with people this place already knows. Win against ${need} more of ours, and come back.`]]); }
@@ -137,14 +138,6 @@ export async function talk(npc, opts = {}) {
 function neighbours(npc) {
   const S = G.S, h = P.holdOf(npc); if (!h || npc === 'tacet' || npc === 'dealer' || !residents(S, h).length) return ''; const m = mention(S, h, npc); if (!m) return '';
   const k = [...npc + m.id].reduce((a, c) => a + c.charCodeAt(0), 0), theirs = !PEOPLE[npc].keeper && P.bringing(S, npc).some(c => c.includes(m.id) && c !== m.id), L = k % 3 === 0 && !PEOPLE[npc].keeper ? TABLES : TALK; return (theirs ? CHILD : L[k % L.length]).replaceAll('{n}', m.name);
-}
-/** People remember: what you play, who is ahead, how the last game went. Built from the record, never invented. */
-export function recall(npc) {
-  const S = G.S, won = S.beat[npc] || 0, lost = S.lostTo[npc] || 0, L = PEOPLE[npc]; if (!(won + lost) || L.style === undefined || npc === 'tacet' || npc === 'dealer') return '';
-  const fav = P.favourite(S, npc), last = S.history.find(h => h.vs === npc), c = fav && called(S, fav), k = (won + lost + npc.length) % 3;
-  if (last && Math.abs(last.score[0] - last.score[1]) <= 1 && k === 0) return last.won === 0 ? 'I went over that last one in my head. One card. It was one card in it.' : 'You nearly had me last time. One card in it.';
-  if (c && k === 1) return `You brought ${c} again last time, didn’t you? I’ve been thinking about what to do about ${c}.`;
-  return won > lost + 1 ? `That’s ${won} to you now, by my count.` : lost > won + 1 ? `${lost} to me so far. You keep coming back, though. I like that.` : won === lost ? 'Level between us. That won’t do.' : won > lost ? 'You’re ahead of me. Enjoy it.' : 'I’m ahead of you, just.';
 }
 export function challenge(npc) { ask(() => { const L = PEOPLE[npc], h = P.holdOf(npc) || 'unwritten', H = HOLDS[h]; const Q = L.stages?.[0]; return { road: true, keep: CARRIED[npc], foe: Gr.habit(G.S, 'scout') ? (Q ? L.hands[Q.hand] : P.opponentHand(G.S, npc, G.S.tally.played + 1)) : null, title: L.name, npc, rules: Q?.rules || (L.keeper && H.keeperRules) || H.rules, board: Q?.board || H.board, level: L.level, note: Q ? `<br><b class="gold">A match in ${L.stages.length} stages. This is the first: ${esc(Q.name)}.</b>` : '', start: () => begin(Object.assign(P.storyMatch(G.S, npc), { again: () => challenge(npc) })) }; }); }
 export function feat(h) { const F = HOLDS[h].feat; ask(() => ({ road: true, keep: CARRIED[F.vs], title: F.name, npc: F.vs, rules: HOLDS[h].keeperRules || HOLDS[h].rules, board: HOLDS[h].board, level: F.level, note: `<br><b class="gold">${esc(F.text)}</b>`, problems: P.condProblems(F.cond, activeHand()), start: () => begin(Object.assign(P.storyMatch(G.S, F.vs, { kind: 'feat', level: F.level }), { again: () => feat(h) })) })); }

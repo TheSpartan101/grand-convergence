@@ -207,4 +207,3 @@ export const keeperReady = (s, h) => s.turned.includes(h) || beatenIn(s, h) >= K
 export function reward(s, g = {}) { const out = { shards: g.shards || 0, card: null }; if (g.card) { if (grant(s, g.card)) out.card = g.card; else out.shards += 40; } s.shards += out.shards; sweepAch(s); return out; }
 export function trade(s, t) { if (!s.owned.includes(t.give) || has(s, t.get) || s.owned.length <= 5) return false; s.owned = s.owned.filter(c => c !== t.give); for (const h of s.hands) h.cards = h.cards.filter(c => c !== t.give); grant(s, t.get); return true; }
 /** The last card this opponent has seen most often, for dialogue that remembers you. */
-export const favourite = (s, npc) => Object.entries(s.seen[npc] || {}).sort((a, b) => b[1] - a[1])[0]?.[0];

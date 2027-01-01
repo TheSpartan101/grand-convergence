@@ -61,7 +61,7 @@ test('names and histories travel in save codes, and nonsense is dropped', () => 
   const s = fresh(); L.rename(s, s.owned[0], 'Ünï “B” <i>'); L.add(s, s.owned[0], { k: 'first', vs: 'pim', n: 3 }); const t = importCode(exportCode(s)); assert.deepEqual(t.names, s.names); assert.deepEqual(t.deeds, s.deeds);
   const bad = json(fresh()); bad.names = { nobody: 'x', crab: 7, toad: 'y'.repeat(99) }; bad.deeds = { nobody: [{ k: 'first' }], crab: 'hello', toad: [null, { k: 'stole' }, { k: 'turn' }, { k: 'pair', with: 'gone' }, { k: 'first' }, { k: 'first' }] }; const m = migrate(bad); assert.deepEqual(m.names, { toad: 'y'.repeat(16) }); assert.deepEqual(m.deeds, { toad: [{ k: 'first' }] });
 });
-test('someone can remember a bred card you let go long ago', () => { const s = fresh(); s.seen.pim = { 'x2.roc.toad': 9 }; assert.ok(L.called(s, P.favourite(s, 'pim')).length > 2); });
+test('someone can remember a bred card you let go long ago', () => { const s = fresh(); s.seen.pim = { 'x2.roc.toad': 9 }; assert.ok(L.called(s, 'x2.roc.toad').length > 2); });
 test('histories stay small even if every card had done everything', () => {
   const s = fresh(), one = { born: {}, grew: { from: 'kettleknight' }, first: { vs: 'foreman' }, nine: { vs: 'foreman' }, many: { c: 5, vs: 'foreman' }, close: { sc: [5, 5], vs: 'foreman' }, pair: { with: 'kettleknight', vs: 'foreman' }, turn: { holds: ['lanternquay'] }, home: { hold: 'lanternquay' }, back: { hold: 'lanternquay' } };
   for (const c of CARDS) { s.names[c.id] = 'x'.repeat(16); s.deeds[c.id] = L.DEEDS.map(k => ({ k, ...one[k], n: 999 })); for (const t of L.deedsOf(s, c.id)) assert.ok(!/undefined/.test(t)); } const n = JSON.stringify({ a: s.names, b: s.deeds }).length; assert.ok(n < 50000, `${n} bytes`);
