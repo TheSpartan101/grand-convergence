@@ -21,6 +21,9 @@
 **Painted again**
 - **The Second Echo**: a canyon with a face, one hand behind its ear and somebody very small shouting from the palm of the other. A short word goes up. A long answer comes back.
 - **The Clock Without Hands**: a worried grandfather clock, shrugging with empty lace cuffs. The weather behind its glass is tomorrow's. All the other clocks in the room are guessing.
+- **The Bottomless Inkwell**: somebody made of ink, in a cork hat, handing back what was crossed out. There is a whole town in the bottle.
+- **The Bell Jelly**: in full song, with bell ropes for tentacles and a diver on the end of one.
+- **The Drowned Bell**: eight boats are fishing for it. The hermit who lives inside would like some quiet, and he has the scissors.
 
 ## Cycle 3, part 63: people who talk like people
 
