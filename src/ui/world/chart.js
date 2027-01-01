@@ -1,5 +1,5 @@
 // The Ninefold as a folded paper chart, drawn from the same tiles you walk on: blank where you know nothing, pencil where a road has opened,
-// ink where you have been, and colour where the Hold has turned. Everything is measured in tiles; `css` is how many screen pixels one tile gets.
+// ink where you have been, and a painting where the Hold has turned (tools/atelier/atlas.js, made over the same tiles). Everything is measured in tiles; `css` is how many screen pixels one tile gets.
 import * as WD from '../../world/index.js';
 import { T } from '../../world/build.js';
 import { rng } from '../../engine/rng.js';
@@ -41,8 +41,8 @@ function contour(f, level, [ox, oy]) {
   } return p;
 }
 
-/** Draw the chart, or only the square for one region. `css`: screen pixels a tile gets; `dpr`: the screen's density. Returns a canvas. */
-export function drawChart(S, open, css, dpr, only = null) {
+/** Draw the chart, or only the square for one region. `css`: screen pixels a tile gets; `dpr`: the screen's density; `pics`: the painted squares, by region. Returns a canvas. */
+export function drawChart(S, open, css, dpr, only = null, pics = {}) {
   const [vx, vy, vw, vh] = only ? [...WD.origin(only), W, H] : [-RIM, -RIM, GW + RIM * 2, GH + RIM * 2];
   const G = survey(), K = clamp(css * dpr, 5, only ? 30 : 15), cw = Math.round(vw * K), ch = Math.round(vh * K), cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const g = cv.getContext('2d', { willReadFrequently: true });
   const ids = Object.keys(WD.REGIONS), how = Object.fromEntries(ids.map(id => [id, knownAs(S, id, open)])), px = 1 / css, z = clamp(6.4 / css, 1, 2.3), cell = (x, y) => WD.regionAt(clamp(x | 0, 0, GW - 1), clamp(y | 0, 0, GH - 1)), pal = id => WD.REGIONS[id].pal;
@@ -69,6 +69,12 @@ export function drawChart(S, open, css, dpr, only = null) {
   }
   g.putImageData(out, 0, 0); g.setTransform(K, 0, 0, K, -vx * K, -vy * K); g.lineJoin = g.lineCap = 'round';
 
+  // --- the painted squares: each goes as far as its folds, and stops unevenly where the next square has not been painted yet
+  for (const id of ids) if (how[id] === 'colour' && pics[id] && (!only || only === id)) {
+    const [ox, oy] = WD.origin(id), M = 5, mk = document.createElement('canvas'), mw = (mk.width = W * M), mh = (mk.height = H * M), q = mk.getContext('2d'), d = q.createImageData(mw, mh), same = (dx, dy) => { const X = ox + dx, Y = oy + dy; return !!only || X < 0 || Y < 0 || X >= GW || Y >= GH || (how[cell(X, Y)] === 'colour' && !!pics[cell(X, Y)]); }, w = same(-W, 0), e = same(W, 0), n = same(0, -H), s = same(0, H);
+    for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) { const lx = x / M, ly = y / M, v = Math.min(w ? 9 : lx, e ? 9 : W - lx, n ? 9 : ly, s ? 9 : H - ly); d.data[(y * mw + x) * 4 + 3] = 255 * smooth(0.25, 1, v + (nz(lx * 14 + ox, ly * 14 + oy) - 0.5) * 2.4 + (nz(lx * 3, ly * 3 + 40) - 0.5) * 1.6); } q.putImageData(d, 0, 0);
+    const to = document.createElement('canvas'); to.width = Math.ceil(W * K); to.height = Math.ceil(H * K); const t = to.getContext('2d'); t.imageSmoothingQuality = 'high'; t.drawImage(pics[id], 0, 0, to.width, to.height); t.globalCompositeOperation = 'destination-in'; t.drawImage(mk, 0, 0, to.width, to.height); g.drawImage(to, ox, oy, W, H);
+  }
   // --- lines
   const R = rng(9), jig = a => (R() - 0.5) * a; let ink = INK, full = true, P = null;
   const lw = n => n * px * (css < 4 ? 0.72 : 1), line = (pts, { close, fill, w = 1, a = 1, j = 0.1 } = {}) => { g.beginPath(); pts.forEach(([x, y], i) => { const X = x + jig(j), Y = y + jig(j); i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); if (close) g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (w) { g.globalAlpha = a; g.strokeStyle = ink; g.lineWidth = lw(w); g.stroke(); g.globalAlpha = 1; } };
@@ -106,6 +112,8 @@ export function drawChart(S, open, css, dpr, only = null) {
   for (const id of ids) {
     const k = how[id], [ox, oy] = WD.origin(id), a = WD.area(id), o = [ox, oy]; if (k === 'blank' || (only && only !== id)) continue; P = pal(id); full = k === 'colour'; ink = k === 'pencil' ? PENCIL : id === 'unwritten' ? '#7d6c58' : INK; const fade = k === 'pencil' ? 0.5 : 1;
     g.save(); g.beginPath(); g.rect(ox - (ox ? 0 : 0.2), oy - (oy ? 0 : 0.2), W + 0.2, H + 0.2); g.clip();
+    const way = S.chose.rootholm, grown = () => { if (way && id === 'rootholm') root(way, ox + 8, ox + (way === 'grow' ? W + 1 : 33), oy + 5.5); else if (way === 'grow' && id === 'unwritten') root(way, ox - 1, ox + 13, oy + 5.5); };
+    if (full && pics[id]) { grown(); if (id === 'lanternquay') compass(ox + 2.3, oy + 20.3, 1.4); g.restore(); continue; }
     const stroke = (p, w, al, c = ink, dash) => { g.globalAlpha = al * fade; g.strokeStyle = c; g.lineWidth = lw(w); g.setLineDash(dash || []); g.stroke(p); g.setLineDash([]); g.globalAlpha = 1; };
     const shore = contour(G.water, 0.5, o), cloudy = id === 'skarnspire'; if (full && !cloudy) stroke(shore, 6, 0.28, shade(P.water2, 0.85));
     if (k !== 'pencil') for (const [d, al] of cloudy ? [[0.9, 0.4]] : [[0.75, 0.65], [1.6, 0.42], [2.6, 0.26]]) stroke(contour(G.far, d * Math.pow(z, 0.6), o), 0.7, al); stroke(shore, 1.9, 1);
@@ -116,7 +124,7 @@ export function drawChart(S, open, css, dpr, only = null) {
     for (let y = st / 2; y < H; y += st) for (let x = st / 2; x < W; x += st) { let n = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const X = clamp((x + i) | 0, 0, W - 1), Y = clamp((y + j) | 0, 0, H - 1); n += t(X, Y) === T.tree; } const X = x + jig(st * 0.7), Y = y + jig(st * 0.6); if (n >= 3 + (R() * 3 | 0) && !shut(X, Y, 0.8)) L.push([Y, () => tree(ox + X, oy + Y + st * 0.4, st * (0.98 + R() * 0.3), id)]); }
     for (let y = rk / 2, r = 0; y < H + 1; y += rk * 0.62, r++) for (let x = rk * (r % 2 ? 0.95 : 0.45); x < W; x += rk * 0.95) { let n = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) n += t(clamp((x + i) | 0, 0, W - 1), clamp((y + j) | 0, 0, H - 1)) === T.rock; if (n >= 4 && !shut(x, y, 0.6)) L.push([y + 0.3, () => peak(ox + x + jig(0.5), oy + y + 0.8, rk * (0.95 + R() * 0.35))]); }
     a.objs.filter(q => q.k === 'house').forEach((q, n) => L.push([q.y + q.h, () => house(q, ox, oy, n)])); for (const q of a.objs) if (q.k === 'land') L.push([q.y + q.h + 0.2, () => MARK[q.type]?.(ox + q.x + q.w / 2, oy + q.y + q.h, 1.08 * Math.pow(z, 0.5))]); else if (q.k === 'hill' && q.hold === 'lanternquay') L.push([q.y + q.h, () => { const x = ox + q.x + q.w / 2, y = oy + q.y + q.h, s = 0.95 * z ** 0.5; for (const d of [-1, 1]) line([[x + d * s * 1.2, y - s * 1.3], [x + d * s * 2.5, y - s * 0.9], [x + d * s * 2.3, y + s * 0.5]], { w: 3.4 }); round(x, y - s * 1.2, s * 1.9, s * 0.95, { fill: tint('#4a6a9a'), w: 1.2 }); MARK.lighthouse(x, y - s * 1.5, s * 0.82); }]); else if (q.k === 'hill') L.push([q.y + q.h, () => { round(ox + q.x + q.w / 2, oy + q.y + q.h, q.w * 0.62, q.h * 0.95, { fill: tint('#5f9a4a'), w: 1.2 }, Math.PI, 0); tree(ox + q.x + q.w / 2, oy + q.y + q.h * 0.25, 1.9 * z ** 0.4, id); }]); else if (q.k === 'cave') L.push([q.y + 1, () => round(ox + q.x + 0.5, oy + q.y + 1, 0.8 * z ** 0.5, 1 * z ** 0.5, { fill: full ? '#2a1a14' : ink, w: 1 }, Math.PI, 0)]);
-    const way = S.chose.rootholm; if (way && id === 'rootholm') L.push([6, () => root(way, ox + 8, ox + (way === 'grow' ? W + 1 : 33), oy + 5.5)]); else if (way === 'grow' && id === 'unwritten') L.push([6, () => root(way, ox - 1, ox + 13, oy + 5.5)]);
+    L.push([6, grown]);
     L.sort((p, q) => p[0] - q[0]).forEach(q => q[1]());
     let best = [0, 0, 0]; for (let y = 3 * Q; y < (H - 7) * Q; y++) for (let x = 4 * Q; x < (W - 4) * Q; x++) { const d = G.far[(oy * Q + y) * FW + ox * Q + x] - Math.abs(y / Q - H * 0.4) * 0.05; if (d > best[0]) best = [d, x / Q, y / Q]; }
     if (best[0] > 1.6) { const f = { lanternquay: ship, hollowmere: serpent, skarnspire: clouds }[id]; f?.(ox + best[1], oy + best[2] + 0.8, Math.min(1.1 * Math.pow(z, 0.4), best[0] * 0.55)); }

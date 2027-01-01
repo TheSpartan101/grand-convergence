@@ -35,6 +35,7 @@ function hometree(C, x, y, s, { leaf = LEAF, dim = DIM, seed = 1, lit = 1 } = {}
 }
 const cairn = (C, x, y, s, seed) => { const R = K.rnd(seed), SNOW = ['#2c3048', '#585c7c', '#9094ac', '#d0d0dc', '#ffffff']; let v = y; for (let i = 0; i < 6; i++) { const w = (15 - i * 2.1) * s * (0.85 + R() * 0.3), h = (4.6 - i * 0.35) * s; rock(C, [oval(x + (R() - 0.5) * 3 * s, v - h * 0.8, w, h, (R() - 0.5) * 0.16)], SNOW, { R: h, lw: 1.3, hatch: 0.8 }); v -= h * 1.62; } };
 
+export { lighthouse, hometree, pane, lamp, cap, LEAF, DIM };
 export default {
   'wide-lanternquay'(C) {
     sky(C, [-92, 78], '#ffe8b0', '#0a0a1c', ['#040820', '#0a1844', '#18387c', '#3864a0', '#6c98bc', '#e8d4a8'], { reach: 120, swirl: 1.2, band: 0.3, rays: 0.07 }, [30, 20]); night(C, 260, 190); moon(C, 246, 58, 21);

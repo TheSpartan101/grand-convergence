@@ -1,6 +1,6 @@
 // Paints the cards and writes them into assets: cards, cut-out subjects for bred cards and the world's beasts, frames and the card back.
 // A legendary's subject is also painted whole, as stand-<card>, for its entrance at the table.
-// Portraits are the plates called who-<person>, boards board-<region>, squares tile-<element>, eggs egg-<faction>, the nest nest-back and nest-front, crests crest-<region>, the laws' seals seal-<rule>, the rooms of the Halls room-<name>, the prologue plate-<name>, and what lies over the world hud-<name>.
+// Portraits are the plates called who-<person>, boards board-<region>, squares tile-<element>, eggs egg-<faction>, the nest nest-back and nest-front, crests crest-<region>, the laws' seals seal-<rule>, the rooms of the Halls room-<name>, the prologue plate-<name>, the chart's squares wide-atlas-<region>, and what lies over the world hud-<name>.
 // usage: node tools/atelier/make.mjs [ids] [--frames] [--again]   (no ids: every plate there is; --again only saves what was last painted, at a new size)
 import { execFileSync } from 'node:child_process'; import { mkdirSync } from 'node:fs'; import { FACES } from './faces.js'; import { CARDS } from '../../src/data/cards.js';
 const root = new URL('../..', import.meta.url).pathname, out = root + '.cache/atelier', frames = process.argv.includes('--frames'), want = process.argv.slice(2).find(a => !a.startsWith('--')); mkdirSync(out, { recursive: true });
@@ -31,6 +31,7 @@ def go(j):
     elif j.startswith('who-'): kind,i,size,o='people',j[4:],(360,360),dict(quality=76); im=im.crop((0,0,im.width,im.width)); im=ImageOps.mirror(im) if j in left else im
     elif j.startswith('board-'): kind,i,size,o='table',j,(900,1080),dict(quality=66)
     elif j.startswith('plate-'): kind,i,size,o='table',j,(900,1080),dict(quality=72)
+    elif j.startswith('wide-atlas-'): kind,i,size,o='table',j[5:],(800,582),dict(quality=70); im=im.crop((0,472,2560,2334))
     elif j.startswith('wide-'): kind,i,size,o=('table',j,(1920,1080),dict(quality=74)) if j in ('wide-title','wide-hollow') else ('places',j[5:],(1440,810),dict(quality=72)); im=im.crop((0,680,2560,2120))
     elif j.startswith('room-'): kind,i,size,o='table',j,(1100,440),dict(quality=72); im=im.crop((0,480,1200,960))
     elif j.startswith('tile-'): kind,i,size,o='table',j,(300,360),dict(quality=66)

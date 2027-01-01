@@ -1,5 +1,11 @@
 # Changelog
 
+## Cycle 3, part 34: the map is painted
+
+**Changed**
+- **Every square of the Ninefold is now a painting, once its Hold has turned.** Each is made over the very tiles you walk on, so shores, roads, houses, woods and mountains are where they are in the world. It is lit from its landmark, and two creatures from the cards live on it, as on any old sea chart. A square is still blank until you hear of it, pencil when its road opens and ink once you have been there.
+- Opening a square shows the painting large. What you chose in Rootholm is drawn on it, as before.
+
 ## Cycle 3, part 33: nobody's story is lost in silence
 
 **Fixed**
