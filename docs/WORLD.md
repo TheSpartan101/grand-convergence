@@ -39,6 +39,7 @@ A grandchild can only show four creatures if its parents were joined the other w
 |---|---|
 | A region | A region beside it has turned. After the first, there is always more than one way to go |
 | A champion | You have beaten three other players in that region |
+| The Book of Kin | Your fifth crest. The second part of each chapter opens with the sixth, the third with the eighth |
 | The centre court | Eight crests |
 | The nest, and most of the Halls | Crest by crest, from the first to the fourth. `src/data/steps.js` lists what opens when; `src/game/steps.js` has the rules. Once open it stays open, and saves from before part 53 have all of it |
 | The door | You win the three finals. The dial wants the number no Keeper gave you |
@@ -151,3 +152,16 @@ Past the last tile of the Ninefold, `beyond` in `src/ui/world/tiles.js` paints t
 
 `SCENES` in `src/data/world.js` holds every scene as lines of `[speaker or null, words, plate]`. A line with a plate shows that painting over the words, and it stays until a line names another. `TALES` names the scenes for the journal's "The story so far", and `tales(save)` in `src/game/chronicle.js` decides which have been told. The plates are drawn in `tools/atelier/story.js` and `tools/atelier/endings.js`; paint one with `node tools/atelier/make.mjs plate-kettle`. A test fails if a scene has no plate, a plate has no picture, or a scene has no place in the story so far.
 
+## The Book of Kin (part 54)
+
+Breeding makes 791,980,300 different cards: 100 printed, 19,800 children, and 791,960,400 children of whom at least one parent was bred. Even at an egg a match nobody could ever hatch them all, so the Book collects them by the part, not by the card.
+
+| Part of a chapter | Who is in it | How many | Who can write it |
+|---|---|---|---|
+| First | The printed card's children with the other 99 | 198 | The printed card |
+| Second | The printed card with anybody's child | 39,600 | One of its children |
+| Third | One of its children with anyone at all | 7,880,004 | A child of one of its children |
+
+A card belongs to the chapter of its first printed ancestor: follow the left or upper parent down until there is no parent left. Every possible card is in exactly one part of one chapter (`tests/kin.test.js` adds them up).
+
+The save keeps one small number for each chapter, from nothing to three, and the number of seals. Cards bred by hand are counted singly until the part they belong to is written. Nothing is ever listed: to look somebody up, `src/game/kin.js` thinks of cards that would be in the Book and keeps those that fit.

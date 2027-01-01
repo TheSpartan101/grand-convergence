@@ -169,6 +169,20 @@ Trading helps a thin collection a little. For a good one these runs show no clea
 
 First children are no stronger than the cards a beginner has. Children of children are: with a few shards and a few matches, nobody in the first region could stop them. So a line of two generations waits for the third crest, and rare and legendary children for the second and fourth (`src/data/steps.js`).
 
+## How long the Book of Kin takes (part 54)
+
+`node tools/book-check.mjs [players] [level]` plays evenings with the Book until nothing is left to write. Eight players at each level, every printed card already met and every part open:
+
+| Player | Matches won | A million cards | A hundred million | All 791,980,300 |
+|---|---|---|---|---|
+| Novice | 7% | 27 to 33 matches | 43 to 50 | 89 to 94 matches |
+| Sharp | 40% | 22 to 25 | 31 to 35 | 62 to 67 |
+| Master | 66% | 20 to 22 | 27 to 31 | 56 to 60 |
+
+Winning helps, since more of the ten are yours at the end, but losing every time still fills it. There are 300 parts to write and five or six are written in a match. Ordinary matches write in it too, so somebody who has played to the eighth crest starts part of the way through. The seals pay 1,350 shards in all, more than half of what is earned on the way.
+
+The player in these simulations is the game's own. Nobody has yet filled the Book by hand.
+
 ## Isaura, over many hands
 
 The last match of each late Keeper, played by a middling player with 271 random hands of weight 9 or 10 and no legendaries (margin 4.5 to 6 points): Osric 41%, Sorrel 38%, Adaeze 51% then 42%, Isaura 33% then **17%**. At level 4 her second stage is **33%**, which is what she now plays. Testing her with a few chosen hands had been misleading: the same change looked better or worse by 40 points depending on the five cards.
