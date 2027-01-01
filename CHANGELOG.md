@@ -1,5 +1,19 @@
 # Changelog
 
+## Cycle 3, part 24: the hall of the Nine Lamps
+
+**Added**
+- **The Nine Lamps Cup has its hall.** A painted room with a full gallery, a banner for every Hold and the champions' table. You and your next opponent sit either side of it. Nine lamps hang overhead, and three are lit for every match you win.
+- **The draw.** All eight players, from the first round up to the Cup, with whoever has lost dimmed and crossed out. A cup you had already begun still opens; the rounds before this update are left blank.
+- **A ceremony for winning it.** It used to be one line in the corner of the screen. Now all nine lamps burn, the Cup stands on the table, any medal you earned is shown, and one button dresses your five winning cards in the Nocturne finish.
+- **Every room in the Halls has its own painting:** a library for Fine print, a card table for Draft duel, a workshop for Your own table, and paper birds over the sea for By letter. They all used to borrow the same town square.
+
+**Fixed**
+- The title picture drifts slowly sideways again. Since part 20 it had been zooming instead, because two animations had been given the same name. A test now refuses a second animation of the same name.
+
+**Changed**
+- The lamps now count matches won, so a new cup begins with none lit. They used to count rounds begun.
+
 ## Cycle 3, part 23: mended with gold
 
 **Changed**
