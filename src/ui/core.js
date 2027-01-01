@@ -59,7 +59,7 @@ export function sheet(html, { wide, hold, label = 'Dialog' } = {}) {
   const since = performance.now(); o.addEventListener('pointerdown', e => { if (e.target === o && !hold && performance.now() - since > 400) closeSheet(); }); // a tap already on its way when the window opened was meant for something else
   document.body.append(o); $('.sheet', o).focus({ preventScroll: true }); return o;
 }
-export function closeSheet() { const o = $('.ov'); if (!o) return; o.remove(); prior?.isConnected && prior.focus({ preventScroll: true }); G.onClose?.(); }
+export function closeSheet() { const o = $('.ov'); if (!o) return; o.remove(); (prior?.isConnected ? prior : $('#wc'))?.focus({ preventScroll: true }); G.onClose?.(); }
 on({ close: closeSheet, inspect: id => inspect(id), plate: id => plate(id) });
 export function toast(t) { $$('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 3600); }
 

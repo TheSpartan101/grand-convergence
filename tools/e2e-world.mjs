@@ -141,6 +141,16 @@ export const worldSuites = b => ({
     await p.evaluate(() => { const S = __GC.S; S.world.map = 'tidecave'; S.world.x = 11; S.world.y = 13; __GC.go('world'); }); await p.waitForFunction(() => __GC.walk?.lit?.ready); if ((await look())[0] < 12) throw new Error('the cave is blank');
     await p.evaluate(() => __GC.walk.cv.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()); await p.waitForFunction(() => __GC.walk && !__GC.walk.lit && __GC.walk.cam); if (errs.length) throw new Error(errs[0]); return p;
   },
+  /** The 3D view can be taken away at any moment, by the device or by the game on a slow one. What lies over it must not notice. */
+  async steady(o) {
+    let p; for (const how of ['lost', 'crawl']) {
+      p = await open(b, { ...o, save: seed({ at: ['lanternquay', 24, 17], beat: { pim: 1 } }) }); await S(p, () => __GC.go('world')); await p.waitForFunction(() => __GC.walk?.lit?.ready);
+      const drop = () => S(p, h => { const W = __GC.walk; if (h === 'lost') return W.cv.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext(); __GC.keepLit = 0; __GC.lean = 2; W.slowFor = 9000; W.slowN = 99; }, how);
+      await act(p, '#wl'); await p.waitForSelector('.ov .sheet'); const was = await p.locator('.ov .sheet').innerText(); await drop(); await p.waitForFunction(() => __GC.walk && !__GC.walk.lit && __GC.walk.cam); await wait(p, 200);
+      need(await p.locator('.ov .sheet').count() === 1 && await p.locator('.ov .sheet').innerText() === was, `the open window stays when the view is ${how}`); need(await S(p, () => !!document.activeElement.closest('.ov')), `and keeps the keyboard (${how})`);
+      await act(p, '.ov [data-do="close"]'); const [k, from] = await S(p, () => { const w = __GC.S.world, W = __GC.world, k = [[0, -1, 'Up'], [1, 0, 'Right'], [0, 1, 'Down'], [-1, 0, 'Left']].find(([i, j]) => W.walkable(__GC.S, w.map, w.x + i, w.y + j)); return ['Arrow' + k[2], `${w.x},${w.y}`]; }); await p.keyboard.press(k); await p.waitForFunction(q => `${__GC.S.world.x},${__GC.S.world.y}` !== q, from); need(!p.errors.length, p.errors[0]); if (how === 'lost') await p.close();
+    } return p;
+  },
   async homecoming(o) {
     const p = await open(b, { ...o, save: seed({ turned: ['lanternquay', 'rootholm'], at: ['lanternquay', 24, 17], beat: { pim: 1, hesper: 1 }, owned: ['crab', 'ferryman', 'heron'] }) }), text = q => p.locator(q).first().innerText();
     await S(p, () => { const S = __GC.S; S.tally.played = 8; for (const c of S.owned) S.stats[c] = { p: 2, w: 1, c: 2 }; __GC.go('cards'); }); await act(p, '[data-do="inspect:heron"]'); await act(p, '[data-do="homeFor:heron"]'); need(await overflow(p) <= 0, 'the choice of homes scrolls sideways'); need(await p.locator('.homes button').count() === 2, 'only places you know'); await act(p, '[data-do="settle:heron:lanternquay"]'); await p.waitForSelector('.scene'); need(/harbour wall/.test(await text('.scene')) || !(await S(p, () => __GC.S.settings.motion)), 'its first evening'); await talkThrough(p);
