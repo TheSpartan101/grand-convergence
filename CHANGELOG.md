@@ -1,5 +1,16 @@
 # Changelog
 
+## Cycle 3, part 25: best in show
+
+**Added**
+- **You can enter the Chimera Show with your own five.** Put five cards you bred in your hand and choose "Five you bred". If you win, whichever of them took the most at a stroke is best in show. You can still play the five you are lent, as before.
+- **Rosettes.** Best in show wears a painted rosette on its card for good. Its history says when it won the first and how many it has. There is a medal for your first.
+- **The Show has its stage:** curtains, bunting, and three winners on a stand, each two creatures joined with gold. Every entrant is shown with its name and its parents.
+- **The Halls are a wall of painted doors.** Nine modes, each with its own picture, in place of rows of text. A cup in progress says which round you are in and who is next.
+
+**Changed**
+- The card count now reads "captured 2 with its own edges". It sat beside histories that say "took three cards at a stroke", which also count the chain, and the two looked as if they disagreed.
+
 ## Cycle 3, part 24: the hall of the Nine Lamps
 
 **Added**

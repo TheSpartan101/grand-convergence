@@ -21,3 +21,7 @@ test('every law that can be in force has a painted seal, and every kind of groun
   const have = f => assert.ok(existsSync(new URL(`../assets/table/${f}.webp`, import.meta.url)), f);
   for (const k of [...Object.keys(RULES), 'base', 'heart', 'bramble']) have('seal-' + k); for (const k of Object.keys(TERRAIN)) have('tile-' + k);
 });
+test('every room in the Halls has its picture', () => {
+  const src = readFileSync(new URL('../src/ui/halls.js', import.meta.url), 'utf8'), rooms = new Set([...src.matchAll(/gate\('[\w:]+', '(\w+)'/g), ...src.matchAll(/, '(fine|bench|draft|post)'\)\}/g)].map(m => m[1])); assert.ok(rooms.size >= 8, [...rooms].join());
+  for (const r of [...[...rooms].map(r => 'room-' + r), 'room-show', 'plate-cup', 'lamp-out', 'lamp-lit', 'lamp-cup', 'rosette']) assert.ok(existsSync(new URL(`../assets/table/${r}.webp`, import.meta.url)), r);
+});

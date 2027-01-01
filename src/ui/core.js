@@ -1,6 +1,6 @@
 // UI foundation: assets, card rendering, overlays, dialogue and the shared save handle.
 import { hatch } from '../engine/breed.js';
-import { nick, called, NAME_MAX } from '../game/life.js';
+import { nick, called, NAME_MAX, rosettes } from '../game/life.js';
 import { PEOPLE, HOLDS, ACHIEVEMENTS } from '../data/world.js';
 import { regionAt, CAVES } from '../world/index.js';
 import { ELEMENTS, FACTIONS, RARITIES, ABILITIES } from '../engine/constants.js';
@@ -39,9 +39,9 @@ function spread() {
 export function cardHTML(id, { owner = null, vals, base, spent, silent, el = 'div', attrs = '', lock, cls = '', plain, veil, later } = {}) {
   if (later && !asked) { asked = true; queueMicrotask(spread); }
   const c = hatch(id), v = vals || c.values, b = base || c.values, w = RARITIES[c.rarity].weight, fin = plain ? 'plain' : G.S.finish[id] || 'plain';
-  const own = owner === null && !veil && nick(G.S, id), label = lock ? 'Undiscovered card' : `${own ? own + ', ' : ''}${c.name}. North ${v[0]}, east ${v[1]}, south ${v[2]}, west ${v[3]}. ${ELEMENTS[c.element].name}, ${FACTIONS[c.faction].name}${c.ability ? ', ' + ABILITIES[c.ability].name : ''}`;
+  const ros = c.bred && owner === null && !veil && !lock && rosettes(G.S, id), own = owner === null && !veil && nick(G.S, id), label = lock ? 'Undiscovered card' : `${own ? own + ', ' : ''}${c.name}. North ${v[0]}, east ${v[1]}, south ${v[2]}, west ${v[3]}. ${ELEMENTS[c.element].name}, ${FACTIONS[c.faction].name}${c.ability ? ', ' + ABILITIES[c.ability].name : ''}${ros ? ', best in show' : ''}`;
   const num = (k, i) => `<b class="${k} ${v[i] > b[i] ? 'up' : v[i] < b[i] ? 'dn' : ''} ${v[i] > 9 ? 'ten' : ''}">${v[i]}</b>`, frame = f => `<img class="fr" src="${asset('frames', f)}" alt="" draggable="false">`;
-  return `<${el} class="card r-${c.rarity} ${c.bred ? 'bred' : ''} ${c.bred && c.ability ? 'woken' : ''} ${owner === null ? '' : 'o' + owner} fin-${owner === null || owner === 0 ? fin : 'plain'} ${lock ? 'lock' : ''} ${cls}" ${el === 'div' ? 'role="img"' : ''} aria-label="${esc(label)}" ${attrs}><img ${later ? `data-later="${id}"` : `src="${veil ? plateURL('?' + id) : asset('cards', id)}"`} ${c.bred ? `data-bred="${veil ? '?' : ''}${id}"` : ''} alt="" draggable="false">${c.bred ? c.homes.map((f, i) => `<span class="half h${id[1]}${i}">${frame(f)}</span>`).join('') : frame(c.faction)}${owner === null ? '' : '<i class="own"></i>'}${lock ? '' : num('n', 0) + num('e', 1) + num('s', 2) + num('w', 3) + `<span class="el ${c.element}">${glyph(ELEMENT, c.element)}</span>${c.ability ? `<span class="ab ${silent ? 'off' : ''} ${spent ? 'spent' : ''}">${glyph(ABILITY, c.ability)}</span>` : ''}<span class="pip">${'<i></i>'.repeat(w)}</span>`}</${el}>`;
+  return `<${el} class="card r-${c.rarity} ${c.bred ? 'bred' : ''} ${c.bred && c.ability ? 'woken' : ''} ${owner === null ? '' : 'o' + owner} fin-${owner === null || owner === 0 ? fin : 'plain'} ${lock ? 'lock' : ''} ${cls}" ${el === 'div' ? 'role="img"' : ''} aria-label="${esc(label)}" ${attrs}><img ${later ? `data-later="${id}"` : `src="${veil ? plateURL('?' + id) : asset('cards', id)}"`} ${c.bred ? `data-bred="${veil ? '?' : ''}${id}"` : ''} alt="" draggable="false">${c.bred ? c.homes.map((f, i) => `<span class="half h${id[1]}${i}">${frame(f)}</span>`).join('') : frame(c.faction)}${owner === null ? '' : '<i class="own"></i>'}${lock ? '' : num('n', 0) + num('e', 1) + num('s', 2) + num('w', 3) + `<span class="el ${c.element}">${glyph(ELEMENT, c.element)}</span>${c.ability ? `<span class="ab ${silent ? 'off' : ''} ${spent ? 'spent' : ''}">${glyph(ABILITY, c.ability)}</span>` : ''}${ros ? `<span class="ros" style="background-image:url(${asset('table', 'rosette')})"></span>` : ''}<span class="pip">${'<i></i>'.repeat(w)}</span>`}</${el}>`;
 }
 export const backHTML = () => `<div class="card back" role="img" aria-label="Hidden card"><img src="${asset('frames', 'back')}" alt="" draggable="false"></div>`;
 

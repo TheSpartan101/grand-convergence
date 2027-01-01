@@ -7,7 +7,7 @@ const root = new URL('../..', import.meta.url).pathname, out = root + '.cache/at
 // Everyone looks right once saved, towards their own words; the far seat at a table is turned round by the page.
 const left = Object.keys(FACES).filter(i => /\bf: -1/.test(FACES[i])).map(i => 'who-' + i);
 const grand = new Set(CARDS.filter(c => c.rarity === 'legendary').map(c => c.id));
-const list = want ? want.split(',') : execFileSync('node', [root + 'tools/atelier/pull.mjs', out, '--list'], { encoding: 'utf8' }).trim().split(','), jobs = [...(frames ? ['frame-lantern', 'frame-choir', 'frame-root', 'frame-kiln', 'frame-storm', 'frame-lost', 'frame-none', 'frame-back'] : []), ...(want === 'none' ? [] : list.flatMap(i => (/^(who|board|tile|plate|room)-/.test(i) ? [i] : /^(egg-|nest-|keep-|crest-|seal-|lamp-|medal$)/.test(i) ? ['cut-' + i] : [i, 'cut-' + i, ...(grand.has(i) ? ['stand-' + i] : [])])))];
+const list = want ? want.split(',') : execFileSync('node', [root + 'tools/atelier/pull.mjs', out, '--list'], { encoding: 'utf8' }).trim().split(','), jobs = [...(frames ? ['frame-lantern', 'frame-choir', 'frame-root', 'frame-kiln', 'frame-storm', 'frame-lost', 'frame-none', 'frame-back'] : []), ...(want === 'none' ? [] : list.flatMap(i => (/^(who|board|tile|plate|room)-/.test(i) ? [i] : /^(egg-|nest-|keep-|crest-|seal-|lamp-|medal$|rosette$)/.test(i) ? ['cut-' + i] : [i, 'cut-' + i, ...(grand.has(i) ? ['stand-' + i] : [])])))];
 if (!process.argv.includes('--again')) console.log(execFileSync('node', [root + 'tools/atelier/pull.mjs', out, jobs.join(',')], { encoding: 'utf8', maxBuffer: 1e8 }).split('\n').filter(l => /FAIL|rror/.test(l)).join('\n') || `${jobs.length} painted`);
 execFileSync('python3', ['-c', `
 import sys,os
@@ -21,6 +21,7 @@ def go(j):
     elif j.startswith('cut-keep-'): kind,i,size,o='table',j[4:],(240,288),dict(quality=78,alpha_quality=86)
     elif j.startswith(('cut-crest-','cut-seal-')): kind,i,size,o='table',j[4:],(300,300) if 'crest' in j else (176,176),dict(quality=78,alpha_quality=86); b=im.getchannel('A').point(lambda a:255*(a>10)).getbbox(); q=max(b[2]-b[0],b[3]-b[1])//2+6; x,y=(b[0]+b[2])//2,(b[1]+b[3])//2; im=im.crop((x-q,y-q,x+q,y+q))
     elif j.startswith('cut-lamp-'): kind,i,size,o='table',j[4:],((380,432) if j.endswith('cup') else (176,384)),dict(quality=80,alpha_quality=88); im=im.crop((40,120,1160,1393) if j.endswith('cup') else (336,60,864,1212))
+    elif j=='cut-rosette': kind,i,size,o='table','rosette',(200,260),dict(quality=78,alpha_quality=86); im=im.crop((212,136,988,1145))
     elif j=='cut-medal': kind,i,size,o='table','medal',(360,432),dict(quality=76,alpha_quality=86)
     elif j.startswith('cut-nest-'): kind,i,size,o='table',j[4:],(720,456),dict(quality=70,alpha_quality=80); im=im.crop((0,520,1200,1280))
     elif j.startswith('cut-'): kind,i,size,o='cuts',j[4:],(300,360),dict(quality=74,alpha_quality=84)

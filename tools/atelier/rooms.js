@@ -47,6 +47,50 @@ export default {
     sea(C, 204, ['#06122c', '#123c64', '#3c8cac', '#e0fff8'], { rows: 4, amp: 3.6, seed: 8, y1: 262 }); for (let i = 0; i < 8; i++) { const w = 5 + i * 1.8 + (i % 3) * 3; C.line([[186 - w, 207 + i * 4.4], [186 + w, 207 + i * 4.4]], 2, '#fff8dc', 0.85 - i * 0.05); }
     C.to('body'); for (const [x, y, w, r] of [[212, 172, 82, -0.12], [140, 170, 50, 0.1], [248, 142, 34, -0.2], [108, 142, 27, 0.05], [166, 196, 24, 0.14]]) part(C, 'papercrow', x, y, w, r); return END;
   },
+  /** Classic: a board cut into an old table, and the first two cards anyone ever laid on it. */
+  'room-classic'(C) {
+    set(C, [190, 150], '#fff0c8', '#1a0c08'); rock(C, [[[-10, 90], [310, 90], [310, 270], [-10, 270]]], WOOD, { R: 60, lw: 0, hatch: 0.7, tex: (x, y) => (K.fbm(x / 70, y / 3) - 0.5) * 0.9 }); for (const y of [134, 176, 220]) C.line([[-10, y], [150, y + 1.5], [310, y]], 2, '#1a0c08', 0.6);
+    C.g.save(); C.g.globalCompositeOperation = 'lighter'; for (const [a, b] of [[70, 40], [126, 40], [182, 40], [238, 40]]) { C.g.fillStyle = 'rgba(255,214,130,.13)'; C.poly([[a + 40, 90], [a + 40 + b, 90], [a + b - 30, 270], [a - 30, 270]]); C.g.fill(); } C.g.restore();
+    C.to('body'); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { const x = 136 + c * 41, y = 139 + r * 41; rock(C, [[[x - 18, y - 18], [x + 18, y - 18], [x + 18, y + 18], [x - 18, y + 18]]], ['#1a0c08', '#3a1c14', '#5c3020', '#8c5434', '#c88c54'], { R: 8, lw: 1.4, tex: (u, v) => (K.fbm(u / 40, v / 2.4) - 0.5) * 0.8 }); C.line([[x - 15, y + 16], [x + 16, y + 16], [x + 16, y - 15]], 1.4, '#e8b070', 0.5); }
+    for (const [x, y, a, c, id] of [[177, 180, -4, '#1f8c84', 'crab'], [218, 181, 5, '#1f8c84', 'toad'], [136, 140, 3, '#c83c2c', 'swift'], [64, 168, -16, '#1f8c84', 'heron'], [44, 196, -30, '#1f8c84', 'hollowstag']]) { C.g.save(); C.g.shadowColor = '#0a0404dd'; C.g.shadowBlur = 9; C.g.shadowOffsetY = 4; card(C, x, y, 33, a, c, id); C.g.restore(); } return END;
+  },
+  /** Advanced: the same table on another night, with every law awake. */
+  'room-advanced'(C) {
+    set(C, [176, 180], '#d8c0ff', '#0c0614'); rock(C, [[[-10, 90], [310, 90], [310, 270], [-10, 270]]], ['#0a0614', '#1c1034', '#38205c', '#68488c', '#b898d8'], { R: 60, lw: 0, hatch: 0.7, tex: (x, y) => (K.fbm(x / 70, y / 3) - 0.5) * 0.9 }); C.light(176, 180, 130, '#8c60ff', 0.55);
+    const SQ = { 0: ['#d8502c', '#ffb060'], 2: ['#1f7c9c', '#a0ecf4'], 4: ['#6c48b8', '#e0c8ff'], 6: ['#3c8c3c', '#c8f090'], 8: ['#c8942c', '#fff0a0'] }; C.to('body');
+    for (let n = 0; n < 9; n++) { const x = 136 + (n % 3) * 41, y = 139 + ((n / 3) | 0) * 41, q = SQ[n]; if (q) C.light(x, y, 30, q[1], 0.5); rock(C, [[[x - 18, y - 18], [x + 18, y - 18], [x + 18, y + 18], [x - 18, y + 18]]], q ? [C.ink, C.ink, q[0], q[0], q[1]] : ['#0a0614', '#180e2a', '#281840', '#443060', '#7c5ca0'], { R: 9, lw: 1.4, hatch: 0.4, gloss: 0 }); if (q) C.fill(star(x, y, 1.5), q[1], 0.9); else C.line([[x - 15, y + 16], [x + 16, y + 16], [x + 16, y - 15]], 1.3, '#b090e0', 0.5); }
+    for (const [x, y, a, c, id] of [[177, 180, -3, '#6c48b8', 'thunderhead'], [136, 181, 4, '#1f8c84', 'eel'], [218, 140, -5, '#1f8c84', 'pyredrake'], [177, 139, 3, '#1f8c84', 'calmowl']]) { C.g.save(); C.g.shadowColor = '#05020add'; C.g.shadowBlur = 9; C.g.shadowOffsetY = 4; card(C, x, y, 33, a, c, id); C.g.restore(); }
+    C.to('front'); for (const [a, b, c, d, n] of [[177, 180, 138, 180, 1], [177, 178, 178, 142, 2], [180, 178, 216, 142, 3], [196, 190, 262, 214, 4]]) K.bolt(C, a, b, c, d, 2, { c: '#fffbe0', halo: '#ffc850', fork: 1, seed: n }); C.light(177, 180, 24, '#fff4c0', 0.5); return END;
+  },
+  /** Survival: one stair, and somebody on every landing. */
+  'room-survival'(C) {
+    set(C, [262, 132], '#ffd890', '#12060a'); rock(C, [[[-10, 90], [310, 90], [310, 270], [-10, 270]]], ['#0c0408', '#2a0e14', '#54201c', '#983c20', '#f08838'], { R: 60, lw: 0 }); C.light(266, 128, 150, '#ff8a30', 0.7); C.light(266, 146, 50, '#ffe090', 0.45);
+    C.to('body'); part(C, 'pyredrake', 266, 152, 66, 0); const L = [[252, 176], [196, 190], [140, 204], [84, 218], [28, 232]]; for (let i = 0; i < 5; i++) { const [x, y] = L[i]; for (let k = 0; k < 3; k++) rock(C, [[[x - 10 - k * 19, y + k * 4.7], [x + 62 - k * 19, y + k * 4.7], [x + 62 - k * 19, y + 90], [x - 10 - k * 19, y + 90]]], ['#12060a', '#341820', '#643438', '#b06c50', '#ffc88c'], { R: 7, lw: 1.3, hatch: 0.6 }); }
+    for (const [i, kind] of [[1, 'hat'], [2, 'stand'], [3, 'hat'], [4, 'stand']]) { const [x, y] = L[i]; K.small(C, x + 40, y + 1, 31 - i * 0.5, kind, -1, { c: i === 4 ? '#0c2c30' : '#1a080e', rim: i === 4 ? '#90fff0' : '#ff9c50', halo: 0.3 }); }
+    for (const [x, y] of [[206, 189], [150, 203], [94, 217], [38, 231]]) { gold(C, [limb(`${x},${y + 2},1.8 ${x},${y - 16},1.8`), shape(`${x - 6},${y - 22}! ${x + 6},${y - 22}! ${x + 3},${y - 15}! ${x - 3},${y - 15}!`)], { R: 3, lw: 1 }); C.light(x, y - 29, 20, '#ffb040', 0.6); solid(C, [shape(K.T('0,-20! 5,-10 5,-3 0,1 -5,-3 -5,-10', x, y - 22, 0.85))], ['#d84808', '#ff8c18', '#ffc040', '#fff0a0', '#ffffff'], { R: 5, lw: 0.6, hatch: 0, gloss: 0.6 }); }
+    for (let i = 0; i < 40; i++) { const x = (i * 61.8) % 300, y = 118 + (i * 37.3) % 110; C.fill(oval(x, y, 0.9, 0.9), '#ffc060', 0.8); } return END;
+  },
+  /** The Chimera Show: three who have won already, on the stand, each two creatures and one seam of gold. */
+  'room-show'(C) {
+    set(C, [176, 130], '#ffe8b0', '#16060e'); rock(C, [[[-10, 90], [310, 90], [310, 270], [-10, 270]]], ['#16060e', '#3c1428', '#6c2440', '#a84860', '#f0a890'], { R: 50, lw: 0 }); C.light(176, 176, 130, '#ff9c60', 0.3); C.g.save(); C.g.globalCompositeOperation = 'lighter'; for (const [a, b] of [[130, 120], [176, 176], [222, 232]]) { C.g.fillStyle = 'rgba(255,220,140,.1)'; C.poly([[a - 7, 90], [a + 7, 90], [b + 36, 228], [b - 36, 228]]); C.g.fill(); } C.g.restore();
+    rock(C, [[[-10, 222], [310, 222], [310, 270], [-10, 270]]], WOOD, { R: 10, lw: 1.5, tex: (x, v) => (K.fbm(x / 60, v / 2.4) - 0.5) * 0.9 });
+    C.to('body'); for (const [x, y, w] of [[120, 211, 54], [232, 216, 54], [176, 200, 58]]) { rock(C, [[[x - w / 2, y], [x + w / 2, y], [x + w / 2, 236], [x - w / 2, 236]]], BOOKS[0], { R: 8, lw: 1.5 }); gold(C, [[[x - w / 2 - 3, y - 4], [x + w / 2 + 3, y - 4], [x + w / 2 + 3, y + 2], [x - w / 2 - 3, y + 2]]], { R: 3, lw: 1.2 }); C.fill(star(x, (y + 236) / 2 + 2, 1.3), '#ffd870'); }
+    joined(C, 'wickmoth', 'pyredrake', 176, 166, 70); joined(C, 'heron', 'toad', 120, 181, 62); joined(C, 'clock', 'calmowl', 232, 186, 62);
+    C.to('front'); for (const f of [-1, 1]) { const x = a => (f < 0 ? a : 300 - a); cloth(C, [`${x(-12)},100! ${x(66)},100! ${x(62)},132 ${x(44)},164 ${x(30)},184! ${x(36)},210 ${x(42)},244! ${x(-12)},250!`], BOOKS[0], [], { R: 20, lw: 1.7 }); for (const [a, b, c] of [[12, 20, 10], [30, 26, 20], [48, 30, 28]]) C.line([[x(a), 102], [x(b), 150], [x(c), 184]], 2.2, '#3a0614', 0.5); for (const [a, c] of [[10, 8], [20, 24]]) C.line([[x(a), 192], [x(c), 246]], 2.2, '#3a0614', 0.5); gold(C, [limb(`${x(-10)},186,3.6 ${x(14)},190,3.6 ${x(33)},184,3.6`)], { R: 3, lw: 1.1 }); }
+    for (let i = 0; i < 9; i++) { const x = 70 + i * 20, y = 122 + Math.sin(i / 8 * Math.PI) * 11; solid(C, [shape(`${x - 8},${y}! ${x + 8},${y}! ${x},${y + 15}!`)], BOOKS[i % 6], { R: 5, lw: 1 }); } C.line(Array.from({ length: 9 }, (_, i) => [62 + i * 22, 121 + Math.sin(i / 8 * Math.PI) * 11]), 1.4, '#ffe0a0', 0.9); return END;
+  },
+  /** What the best of them goes home with. */
+  rosette(C) {
+    set(C, [126, 96], '#fff0c0', '#2a0810'); C.to('body'); for (const f of [-1, 1]) { const x = a => 150 + f * a; cloth(C, [`${x(4)},176! ${x(44)},168! ${x(76)},318! ${x(50)},300! ${x(34)},330!`], f < 0 ? BOOKS[0] : BOOKS[1], [], { R: 16, lw: 2.2 }); C.line([[x(26), 180], [x(54), 300]], 3, '#ffd870', 0.8); }
+    for (const [n, r, w, c] of [[22, 92, 17, BOOKS[0]], [20, 72, 15, BOOKS[2]]]) for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, p = (d, o) => `${150 + Math.cos(a + o) * d},${130 + Math.sin(a + o) * d}`; solid(C, [shape(`${p(r * 0.5, -0.1)}! ${p(r * 0.96, -0.17)} ${p(r, 0)} ${p(r * 0.96, 0.17)} ${p(r * 0.5, 0.1)}!`)], c, { R: w * 0.7, lw: 1.7 }); }
+    gold(C, [oval(150, 130, 50)], { R: 14, lw: 2.2 }); solid(C, [oval(150, 130, 39)], ['#1c0a26', '#3c1c54', '#6c3c90', '#b080d0', '#ffffff'], { R: 26, lw: 1.8 }); gold(C, [shape(K.T('0,-30! 7,-9 29,-9! 12,5 18,26! 0,13 -18,26! -12,5 -29,-9! -7,-9', 150, 131, 0.98))], { R: 11, lw: 1.8, gloss: 1.5 }); return { bloom: 0.3, vig: 0, con: 0.34, sat: 1.16 };
+  },
 };
 /** A small card with someone from the deck on it. */
 function card(C, x, y, w, rot, face, id) { tile(C, x, y, w, rot, face, { draw: (p, w) => { C.light(...p(0, 0), w * 0.5, '#ffffff', 0.35); part(C, id, x, y + w * 0.02, w * 0.98, rot * Math.PI / 180); } }); }
+/** Two creatures from the deck made one, as breeding makes them: half of each, and gold run into the crack between. */
+function joined(C, a, b, x, y, w) {
+  const h = w * 1.2, seam = Array.from({ length: 15 }, (_, i) => [x + (((i * 47) % 9) - 4) * 0.55 + (i % 4 < 2 ? 1.4 : -1.4), y - h * 0.66 + i * h * 0.094]), L = C.layers.length; C.to('joined'); inside(C, [[x - w, y - h], ...seam, [x - w, y + h]], () => part(C, a, x, y, w, 0)); inside(C, [[x + w, y - h], ...seam, [x + w, y + h]], () => part(C, b, x, y, w, 0));
+  const g = C.g; g.globalCompositeOperation = 'source-atop'; for (const [lw, c] of [[3.6, 'rgba(50,16,12,.6)'], [2, '#a8641a'], [1.5, '#f6bf44'], [0.5, '#fff6cc']]) { g.strokeStyle = c; g.lineWidth = lw; g.lineJoin = 'round'; g.beginPath(); seam.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](...q)); for (let i = 4; i < 12; i += 3) { const f = i % 2 ? 1 : -1, [u, v] = seam[i]; g.moveTo(u, v); g.lineTo(u + f * 4, v - 1.6); g.lineTo(u + f * 7.5, v + 1); } g.stroke(); }
+  const im = C.cv; C.layers.length = L; C.to('body'); const t = C.g; t.save(); t.setTransform(1, 0, 0, 1, 0, 0); t.shadowColor = '#0a0206bb'; t.shadowBlur = 22; t.shadowOffsetY = 12; t.drawImage(im, 0, 0); t.restore();
+}
