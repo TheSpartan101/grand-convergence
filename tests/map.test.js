@@ -56,3 +56,10 @@ test('past the edge of the world is the edge of the chart, and the sea does not 
   const { groundTile, off, CP } = await import('../src/ui/world/tiles.js'); assert.ok(off(-1, 5) && off(5, -1) && off(WD.W * 3, 5) && off(5, WD.H * 3)); assert.ok(!off(0, 0) && !off(WD.W * 3 - 1, WD.H * 3 - 1));
   const [, oy] = WD.origin('lanternquay'), j = Math.floor((oy + 24) / 8), wet = p => { let n = 0; for (let i = 3; i < p.d.length; i += 4) n += p.d[i] === 128; return n / (p.w * p.h); }; assert.equal(wet(groundTile('over', -1, j, true)), 0, 'dry past the edge'); assert.ok(wet(groundTile('over', 0, j, true)) > 0.3, 'and the harbour inside it is wet'); assert.ok(CP > 0);
 });
+test('a save that stood where the sea or a guardian lies now is put ashore, with a way on from there', () => {
+  let wet = 0; for (const [id, r] of Object.entries(WD.REGIONS)) { const sp = r.spec || {}, hills = (sp.later || []).filter(o => o.k === 'hill').map(o => [o.x, o.y, o.w, o.h]); for (const [X, Y, w, h] of [...(sp.flood || []), ...hills]) for (let x = X; x < X + w; x++) for (let y = Y; y < Y + h; y++) {
+    const s = fresh(), [ox, oy] = WD.origin(id); s.turned = Object.keys(WD.REGIONS).filter(k => k !== 'unwritten'); s.visited = Object.keys(WD.REGIONS); Object.assign(s.world, { map: 'over', x: ox + x, y: oy + y }); if (WD.walkable(s, 'over', ox + x, oy + y)) { assert.equal(WD.ashore(s), false); assert.deepEqual([s.world.x, s.world.y], [ox + x, oy + y]); continue; }
+    wet++; assert.ok(WD.ashore(s)); assert.ok(WD.walkable(s, 'over', s.world.x, s.world.y)); assert.ok(WD.path(s, 'over', [s.world.x, s.world.y], WD.arrival(id)), `${id} ${x},${y}`); assert.ok(Math.hypot(s.world.x - ox - x, s.world.y - oy - y) <= 9, 'not far');
+  } }
+  assert.ok(wet > 100, String(wet)); const s = fresh(), was = { ...s.world }; WD.ashore(s); assert.deepEqual(s.world, was);
+});

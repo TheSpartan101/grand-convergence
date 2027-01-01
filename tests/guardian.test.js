@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createMatch, play, isOver, legalMoves, score, winner, replay, handWeight, sideValues } from '../src/engine/rules.js';
-import { LAWS, RING } from '../src/engine/laws.js';
+import { LAWS, RING, onward } from '../src/engine/laws.js';
 import { TRIALS } from '../src/data/trials.js';
 import { trialMatch, mood, trialWins } from '../src/game/trials.js';
 import { settle, digest } from '../src/game/progress.js';
@@ -45,7 +45,7 @@ test('600 random trials finish, replay exactly, keep every card and never lose t
     const R = rng(k + 1), ground = ['ember', 'tide', 'stone', 'gale', 'ice', 'caldera', 'void', null, null, null], cells = Array.from({ length: 9 }, (_, i) => (i === 0 ? null : R.pick(ground))), b = k % 3 ? T.board : { cells, walls: [[3, 4]] };
     const cfg = { hands: [cards(R), cards(R)], law: 'walk', first: k % 2, board: b, rules: k % 2 ? T.rules : { converge: true, chain: true, abilities: true, resonance: true, kinship: true, concord: true, fuse: true, storm: true, drift: true, dusk: true }, keep: [R.pick([null, ...Object.keys(KEEPSAKES)]), R.pick([null, ...Object.keys(KEEPSAKES)])] };
     const [s, moves] = wild(k + 99, cfg, (was, now, log, m) => {
-      assert.equal(now.cells.filter(c => c?.giant).length, 1); const w = log.filter(e => e.t === 'walk' && !e.seed); assert.ok(w.length <= 1); const due = w[0]; if (due) { const d = (RING.indexOf(due.cell) - RING.indexOf(due.from) + 8) % 8; assert.ok(d === 1 || d === 7); assert.ok((!was.cells[due.cell] || log.some(e => e.seed && e.from === due.cell)) && due.cell !== m.cell); }
+      assert.equal(now.cells.filter(c => c?.giant).length, 1); const w = log.filter(e => e.t === 'walk' && !e.seed); assert.ok(w.length <= 1); const due = w[0]; if (due) { const d = (RING.indexOf(due.cell) - RING.indexOf(due.from) + 8) % 8; assert.ok(d === 1 || d === 7); assert.ok(log.some(e => e.t === 'haul') || ((!was.cells[due.cell] || log.some(e => e.seed && e.from === due.cell)) && due.cell !== m.cell)); } // the Eighth Ring turns the edge before the Grove walks
       assert.equal(now.cells.filter(Boolean).length, now.placed + 1); now.cells.forEach((c, i) => { if (c && c.mate >= 0) assert.equal(now.cells[c.mate].mate, i, 'a fused pair points at each other'); });
     });
     assert.ok([0, 1, -1].includes(winner(s))); assert.equal(score(s)[0] + score(s)[1], s.cells.filter(Boolean).length + s.hands[0].length + s.hands[1].length); const again = replay(cfg, moves); assert.deepEqual(again.cells.map(c => c && [c.id, c.owner, c.v]), s.cells.map(c => c && [c.id, c.owner, c.v]));
@@ -103,13 +103,48 @@ test('what the Grove takes is never counted as one of your cards’ deeds', () =
 test('an opponent knows about the law without being told: it takes a win only the Grove can give', () => {
   let found = 0; for (let k = 0; k < 300 && found < 12; k++) { const cfg = { hands: [cards(rng(k)), cards(rng(k + 900))], law: 'walk', rules: T.rules, first: 1 }, R = rng(k); let s = createMatch(cfg); while (s.open - s.placed > 2) s = play(s, R.pick(legalMoves(s))); const me = s.turn, ends = legalMoves(s).map(m => { const n = play(s, m); return [m, Math.min(...legalMoves(n).map(x => { const e = play(n, x); return winner(e) === me ? 1 : -1; }))]; }), good = ends.filter(e => e[1] === 1); if (!good.length || good.length === ends.length) continue; found++; const mv = chooseMove(s, { level: 5, seed: 1 }); assert.ok(good.some(([m]) => m.card === mv.card && m.cell === mv.cell)); } assert.ok(found >= 12);
 });
-test('a turn under either law, second battle and all, takes at most about twice as long', () => {
+test('a turn under any law, second battle and all, takes about twice as long at most', () => {
   // Short turns about, and the best of each: whatever else the machine is doing then falls on all three alike, and not on the best of them.
-  const on = law => ({ s: play(createMatch({ hands: [E, F], rules: T.rules, law }), { card: 'mosshog', cell: law === 'beam' ? 3 : 4 }), best: 1e9 }), all = { plain: on(null), walk: on('walk'), beam: on('beam') }, mv = { card: 'eel', cell: 7 };
+  const on = law => ({ s: play(createMatch({ hands: [E, F], rules: T.rules, law }), { card: 'mosshog', cell: law === 'beam' || law === 'haul' ? 3 : 4 }), best: 1e9 }), all = { plain: on(null), walk: on('walk'), beam: on('beam'), haul: on('haul') }, mv = { card: 'eel', cell: 7 };
   for (const q of Object.values(all)) for (let i = 0; i < 20000; i++) play(q.s, mv); for (let r = 0; r < 80; r++) for (const q of Object.values(all)) { const t = performance.now(); for (let i = 0; i < 800; i++) play(q.s, mv); q.best = Math.min(q.best, performance.now() - t); }
-  for (const k of ['walk', 'beam']) { const x = all[k].best / all.plain.best; assert.ok(x < 2.2, `${k}: ${x.toFixed(2)} times`); console.log(`# a turn under ${k} takes ${x.toFixed(2)} times a plain one`); }
+  for (const k of ['walk', 'beam', 'haul']) { const x = all[k].best / all.plain.best; assert.ok(x < (k === 'haul' ? 2.7 : 2.2), `${k}: ${x.toFixed(2)} times`); console.log(`# a turn under ${k} takes ${x.toFixed(2)} times a plain one`); }
 });
 test('the hill can be reached and looked at, and hides nobody in its own region', () => {
   const s = fresh(); s.turned = ['lanternquay']; s.visited = ['lanternquay', 'rootholm']; const a = WD.area('rootholm'), h = a.objs.find(o => o.k === 'hill'), [ox, oy] = WD.origin('rootholm'); assert.ok(WD.path(s, 'over', WD.arrival('rootholm'), [ox + h.x + (h.w >> 1), oy + h.y + h.h - 1], { near: true }));
   for (const o of a.objs) if (!['hill', 'land', 'house'].includes(o.k)) assert.ok(!(o.x >= h.x - 1 && o.x <= h.x + h.w && o.y < h.y + h.h), `${o.k} ${o.id || ''} stands behind the hill`);
+});
+const H3 = TRIALS.hollowmere, onEdge = s => RING.map(i => s.cells[i]?.id ?? null);
+test('the Slow Hand draws the whole edge round one cell after every card, then strikes what has come to rest beside it', () => {
+  for (let k = 0; k < 300; k++) {
+    const R = rng(k + 5), cfg = { hands: [cards(R), cards(R)], law: 'haul', first: k % 2, rules: H3.rules };
+    const [s, moves] = wild(k + 31, cfg, (was, now, log, m) => {
+      const before = RING.map(i => (i === m.cell ? m.card : was.cells[i]?.id ?? null)), at = log.findIndex(e => e.t === 'haul'); assert.ok(at > 0 && log.filter(e => e.t === 'haul').length === 1 && log[at].cell === 4);
+      assert.deepEqual(onEdge(now), RING.map((_, n) => before[(n + 7) % 8]), 'cards and gaps alike, one on'); assert.equal(now.cells[4].id, 'slowhand'); assert.equal(now.cells.filter(Boolean).length, now.placed + 1);
+      const first = log.slice(at).find(e => e.t === 'capture'); if (first) assert.ok(first.by === 4 || first.by >= 0); for (const i of [1, 5, 7, 3]) assert.ok(onward(i, -1) % 2 === 0, 'what comes beside it was in a corner');
+    });
+    assert.ok([0, 1, -1].includes(winner(s))); assert.deepEqual(replay(cfg, moves).cells.map(c => c && [c.id, c.owner, c.v]), s.cells.map(c => c && [c.id, c.owner, c.v]));
+  }
+  for (let i = 0; i < 9; i++) { assert.equal(onward(onward(i), -1), i); assert.equal(onward(i, 8), i); assert.equal(onward(i, -3), onward(onward(onward(i, -1), -1), -1)); }
+});
+test('the Hand strikes for whoever holds it', () => {
+  let for0 = 0, for1 = 0; for (let k = 0; k < 400; k++) { const cfg = { hands: [cards(rng(k)), cards(rng(k + 70))], law: 'haul', first: k % 2, rules: H3.rules }; wild(k, cfg, (was, now, log) => { const at = log.findIndex(e => e.t === 'haul'), got = log.slice(at).find(e => e.t === 'capture' && e.by === 4 && !e.depth); if (!got) return; assert.equal(got.to, log[at].owner); assert.ok([1, 3, 5, 7].includes(got.cell)); got.to ? for1++ : for0++; }); }
+  assert.ok(for0 > 40 && for1 > 40, `${for0} and ${for1}`);
+});
+test('the Eighth Ring turns the edge once, as your second card goes down; a gap in the table or a fused pair holds it still', () => {
+  const run = (keep, o = {}) => { const log = []; let s = createMatch({ hands: [E, F], keep: [keep, null], ...o }); s = play(s, { card: 'mosshog', cell: 0 }); s = play(s, { card: 'eel', cell: 4 }); return [play(s, { card: 'toad', cell: 8 }, log), log]; };
+  const [a, log] = run('ring'); assert.deepEqual([a.cells[1]?.id, a.cells[7]?.id, a.cells[0], a.cells[8], a.cells[4].id], ['mosshog', 'toad', null, null, 'eel']); assert.equal(log.filter(e => e.t === 'haul').length, 1); assert.ok(!log.slice(log.findIndex(e => e.t === 'haul')).some(e => e.t === 'capture'), 'nothing is struck by being moved');
+  assert.equal(run(null)[0].cells[0].id, 'mosshog'); assert.equal(run('ring', { board: { cells: [null, null, 'void', null, null, null, null, null, null], walls: [] } })[0].cells[0].id, 'mosshog', 'a gap');
+  let t = play(a, { card: 'crab', cell: 3 }); t = play(t, { card: 'wickmoth', cell: 6 }); assert.equal(t.cells[1].id, 'mosshog', 'once only');
+  const s = createMatch({ hands: [E, F], keep: ['ring', null] }); const u = play(play(s, { card: 'mosshog', cell: 0 }), { card: 'eel', cell: 4 }); u.cells[0].mate = 4; u.cells[4].mate = 0; assert.equal(play(u, { card: 'toad', cell: 8 }).cells[0].id, 'mosshog', 'a fused pair');
+});
+test('every capture is credited to the card that made it, wherever the board has moved it since, and a guardian’s to the guardian', () => {
+  for (const law of ['walk', 'beam', 'haul']) for (let k = 0; k < 120; k++) {
+    const keep = [k % 4 ? null : 'ring', null], cfg = { hands: [cards(rng(k)), cards(rng(k + 50))], law, rules: H3.rules, first: k % 2, keep }, want = {}; let sure = true;
+    const [, moves] = wild(k, cfg, (was, now, log, m) => { const turns = log.filter(e => e.t === 'haul' || e.t === 'walk').length, last = log.findLastIndex(e => e.t === 'haul' || e.t === 'walk'); log.forEach((e, n) => { if (e.t !== 'capture' || e.to !== 0) return; if (turns > 1 && n > log.findIndex(x => x.t === 'haul' || x.t === 'walk') && n < last) { sure = false; return; } const c = n > last && last >= 0 ? now.cells[e.by] : e.by === m.cell ? { id: m.card } : was.cells[e.by], id = c.giant ? 'guardian' : c.id; want[id] = (want[id] || 0) + 1; }); });
+    if (sure) assert.deepEqual(digest({ cfg, moves }).caps, want, `${law} ${k}`);
+  }
+});
+test('every guardian can be walked up to and looked at, and hides nobody in its own region', () => {
+  for (const id of Object.keys(TRIALS)) { const s = fresh(); s.turned = Object.keys(WD.REGIONS).filter(r => r !== 'unwritten'); s.visited = s.turned.slice(); const a = WD.area(id), h = a.objs.find(o => o.k === 'hill'), [ox, oy] = WD.origin(id); assert.ok(WD.path(s, 'over', WD.arrival(id), [ox + h.x, oy + h.y], { near: true, size: [h.w, h.h] }), id);
+    for (const o of a.objs) if (!['hill', 'land', 'house'].includes(o.k)) for (const [x, y] of o.spots || [[o.x, o.y]]) assert.ok(!(x >= h.x && x < h.x + h.w && y < h.y + h.h && y > h.y - 8), `${id}: ${o.k} ${o.id || o.card || ''} stands behind it`); }
 });

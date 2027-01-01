@@ -128,6 +128,13 @@ export default {
     // The eighth arm, and the ninth ring, and somebody very small being asked.
     arm(C, '162,182,18 178,222,14 190,252,10 176,276,7 158,276,4.4 150,264,2.2', A, 1); ring(187, 244, 9, 0.1); gold(C, [oval(150, 286, 15, 12)], { R: 3, hole: oval(150, 286, 11, 8.4), amb: 0.5 }); C.light(150, 286, 46, '#fff0a0', 0.9); C.to('front'); small(C, 94, 338, 30, 'wave', 1); small(C, 206, 338, 26, 'hat', -1); bubbles(C, 34, 33); return END;
   },
+  /** What lies under the cards at the Slow Hand's table: an arm into each of the eight cells round it, every tip already curling the way it will pull. */
+  'hand-arms'(C) {
+    C.L = [150, 180]; C.ink = '#12061c'; C.glow = '#ffd8b0'; C.to('body'); const A = ['#1c0a2e', '#4a1a5a', '#98406a', '#f0806a', '#ffe0b0'], AT = [[50, 60], [150, 60], [250, 60], [250, 180], [250, 300], [150, 300], [50, 300], [50, 180]], f = (...p) => p.map(v => v.toFixed(1)).join(',');
+    for (const k of [0, 2, 4, 6, 1, 3, 5, 7]) { const [x, y] = AT[k], [nx, ny] = AT[(k + 1) % 8], L = Math.hypot(x - 150, y - 180), u = [(x - 150) / L, (y - 180) / L], M = Math.hypot(nx - x, ny - y), t = [(nx - x) / M, (ny - y) / M], at = (a, b) => [150 + u[0] * a + t[0] * b, 180 + u[1] * a + t[1] * b], go = [[...at(14, 0), 19], [...at(L * 0.45, -9), 16], [...at(L * 0.82, -15), 12.5], [...at(L + 13, -4), 9.5], [...at(L + 9, 21), 7], [...at(L - 9, 26), 4.6], [...at(L - 14, 13), 2.4]];
+      arm(C, go.map(p => f(...p)).join(' '), A, k % 2 ? 1 : 1); const [rx, ry] = at(L * 0.9, -11), a = Math.atan2(u[1], u[0]); gold(C, [oval(rx, ry, 9.5, 17, a)], { R: 3.4, lw: 1.1, hole: oval(rx, ry, 6, 12.6, a) }); }
+    return { bloom: 0.2, vig: 0, con: 0.3, sat: 1.12 };
+  },
   /** "Plays to the drowned streets. On still nights somebody claps." */
   reedpiper(C) {
     set(C, [70, 76]); sky(C, ['#060a20', '#101f46', '#1f4a72', '#4a8a94', '#e8cc98', '#fff4d0'], { reach: 100, band: 0.3 }); stars(C, 90, 190); C.fill(oval(70, 76, 23), '#fff6dc'); C.light(70, 76, 56, '#ffe8c0', 0.4); town(C, 196, 12, '#123a5a', '#ffe08a', { k: 0.5, dark: 0.8 }); C.fill([[0, 196], [300, 196], [300, 360], [0, 360]], '#0c3a50'); // The streets go on under the water, lamps and all.

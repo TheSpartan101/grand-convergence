@@ -3,7 +3,7 @@ export default {
   settlement: 'Hollowmere', village: 'Stilt End', road: 'The Boardwalks', start: [18, 14],
   places: [['Hollowmere', 5, 8, 20, 12], ['Stilt End', 27, 20, 13, 9], ['The drowned quarter', 3, 21, 17, 9]],
   pal: { ground: '#6f9488', ground2: '#5f857b', road: '#b7b6a0', road2: '#7c8478', water: '#2c6f86', water2: '#1f5570', rock: '#5f7280', plaza: '#a9b7b8', tree: '#4a8a7a', tree2: '#356a63', roof: ['#2c6f76', '#4a5a8a', '#7a5a7a'], wall: '#dfe4dc', kind: 'spire' },
-  spec: { seed: 31, trees: 0.26, rim: { n: 'water', e: 'tree', s: 'water', w: 'water' }, exits: 'se',
+  spec: { seed: 31, trees: 0.26, rim: { n: 'water', e: 'tree', s: 'water', w: 'water' }, exits: 'se', clear: [[21, 9, 10, 2]], flood: [[22, 0, 9, 4], [22, 4, 9, 5], [21, 2, 1, 5]], later: [{ k: 'hill', hold: 'hollowmere', x: 23, y: 6, w: 7, h: 3 }],
     ops: [['sea', 2, 21, 17, 9], ['water', 36, 8, 5, 4], ['water', 30, 24, 8, 4], ['water', 5, 5, 5, 3], ['plaza', 6, 11, 18, 8], ['road', 22, 14, 22, 30], ['road', 22, 16, 42, 16], ['plank', 27, 22, 13, 5], ['plank', 32, 17, 2, 5], ['plank', 33, 5, 2, 11], ['plank', 33, 5, 6, 2], ['plank', 9, 19, 2, 6], ['plank', 5, 23, 10, 2], ['trail', 12, 11, 12, 6, 18, 6]],
     objs: [
       { k: 'bench', h: 'hollowmere', x: 21, y: 16 }, { k: 'bloom', id: 'hollowmere0', el: 'umbra', x: 34, y: 3 }, { k: 'bloom', id: 'hollowmere1', el: 'tide', x: 4, y: 17 }, { k: 'bloom', id: 'hollowmere2', el: 'gale', x: 40, y: 18 }, { k: 'bloom', id: 'hollowmere3', el: 'lumen', x: 20, y: 3 }, { k: 'bloom', id: 'hollowmere4', el: 'umbra', x: 27, y: 9 },

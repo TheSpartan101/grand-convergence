@@ -99,6 +99,12 @@ export const keeper = id => HOLDS[id].keeper;
 export const adjacentPairs = Object.entries(HOLDS).flatMap(([a, h]) => (h.near || []).map(b => [b, a]));
 /** World tile where the player appears in a region: beside its Hold hall by default. */
 export function arrival(id) { const [ox, oy] = origin(id), s = REGIONS[id].start || [12, 22]; return [ox + s[0], oy + s[1]]; }
+/** A save can be older than the sea: if water or a guardian now lies where the player stood, put them on the nearest ground with a way on from it. True if they were moved. */
+export function ashore(S) {
+  const w = S.world, l = w.map === 'over' && locate('over', w.x, w.y); if (!l?.a || !(solidTile(l.a.t[l.y * l.a.w + l.x]) || objectAt(S, 'over', w.x, w.y)?.k === 'hill')) return false;
+  const near = []; for (let y = -12; y <= 12; y++) for (let x = -12; x <= 12; x++) near.push([x * x + y * y, w.x + x, w.y + y]); const on = near.sort((a, b) => a[0] - b[0]).find(([, x, y]) => walkable(S, 'over', x, y) && path(S, 'over', [x, y], arrival(l.id)));
+  [w.x, w.y] = on ? on.slice(1) : arrival(l.id); return true;
+}
 export const puzzleOf = set => Object.values(REGIONS).map(r => r.puzzle).find(p => p?.id === set);
 /** Name of the spot you are standing in: settlement, village, or the road between. */
 export function placeName(id, x, y) { const r = REGIONS[id]; if (!r) return HOLDS[id].name; const p = (r.places || []).find(([, a, b, w, h]) => x >= a && y >= b && x < a + w && y < b + h); return p ? p[0] : r.road; }

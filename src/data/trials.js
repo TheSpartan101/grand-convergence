@@ -24,4 +24,16 @@ export const TRIALS = {
     won: ['The beam goes once round the whole horizon, as if to tell somebody. Then the lighthouse wades back out to its place and sits, and the sea comes back up to its knees.', 'There is a flame on the sand where it stood, no bigger than your thumb. It is not burning anything. It hops into your lantern as though it had been asked.'], wonAgain: ['It dips the beam to you and wades home. Out past the eighth pier, a ferry rings its bell to say thank you for the light.'],
     lost: ['The beam swings out to sea again. It was very polite about it. You have the feeling it is used to people not quite arriving.'],
   },
+  hollowmere: {
+    look: 'A round island', near: 'the round island', entry: 'You played the island, and the island let go of the town. It gave you a ring to hold.',
+    name: 'The Slow Hand', card: 'slowhand', law: 'haul', level: 4, first: 1, hand: ['ysmere', 'nautilus', 'belljelly', 'eel', 'maren'],
+    rules: { converge: true, chain: true, abilities: true, kinship: true }, board: ground({}), wake: 'seq:hm', keep: 'ring', hill: 'The round island with eight rings',
+    lawName: 'The Hand gathers', lawText: 'The Hand lies in the middle of the board with an arm on every cell round it, and its own side always opens. After every card, yours or theirs, it draws the whole edge round by one cell, clockwise, cards and gaps alike. Then it strikes whatever has come to rest beside it, for whoever holds it. Take the Hand, and it gathers for you.',
+    asleep: ['There is a round island in the bay. Nobody has built on it, which in Hollowmere is unusual. The boats moored to it all lie pointing the same way, and every so often, all together, they move along by one.'],
+    needStones: 'It is asleep. Out over the bank, the four bells that used to tell it the hour have not been rung in order for a long time.', needCrest: 'The bells have been rung, and under the water eight things have stopped moving, to listen. But it does not come up for strangers. Somebody would have to speak for you, and in this town that means Abbess Loris.',
+    stirs: ['You call out to the island. The boats stop, and then, very gently, they are put to one side.', 'The island opens its eyes.', 'It has eight arms, and a ring on each of them. For three hundred years it has been going round the edge of the town in the dark, feeling along the walls and under the steps, for somewhere to put the ninth.', 'An arm comes up over the boardwalk and lays itself down in front of you, palm upward, if it had a palm. It is asking you to deal.'],
+    again: ['The boats have already been put to one side. It has been practising.'],
+    won: ['The Hand turns the last card over, and back again. Then it lets go of the town, one arm at a time, and the whole boardwalk comes up by about an inch.', 'Something has been left on the planks: a ring, cold and very heavy. It is not the ninth. It is one of the eight. It would like you to hold on to it while it looks.'], wonAgain: ['It lets go of the town, one arm at a time. On the way down it straightens somebody’s boat.'],
+    lost: ['It gathers up the cards, all of them, yours as well, squares the edges, and hands you back exactly your five. Then it goes back to looking.'],
+  },
 };

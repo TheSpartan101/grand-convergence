@@ -1,5 +1,17 @@
 # Changelog
 
+## Cycle 3, part 38: the Slow Hand
+
+**Added**
+- **A third Guardian lies in the bay at Hollowmere.** Until the Hold has turned it is only a round island that the boats are tied to. Afterwards it opens its eyes, and you can sit down with it.
+- **Its law: the Hand gathers.** It lies in the middle of the table with an arm painted under every cell. After each card it draws the whole edge round by one cell, cards and gaps alike, then strikes whatever has come to rest beside it, for whoever holds it. Take the Hand and it gathers for you. Before you let go of a card you are shown what it takes, where it will come to rest, and what the Hand will do next.
+- **The Eighth Ring,** a keepsake for whoever beats it. As your second card goes down, the edge of the board turns one cell.
+- The creature is on the painted map, whose square for Hollowmere is repainted over the new bay, and on the folded chart.
+
+**Fixed**
+- A capture is now always credited to the card that made it, even after the board has moved that card. Card stories and titles are counted from this.
+- If you saved where the sea or a Guardian lies now, in Hollowmere or in Lanternquay, you wake on the nearest shore. Before, you would have been stranded in the water.
+
 ## Cycle 3, part 37: a painted bar
 
 **Changed**

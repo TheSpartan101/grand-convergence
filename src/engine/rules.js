@@ -3,7 +3,7 @@
 import { NEIGHBOUR, ELEMENTS, HAND_SIZE, WEIGHT_LIMIT, RARITIES, opposite } from './constants.js';
 import { CARD, CONCORD_KEY } from '../data/cards.js';
 import { hatch } from './breed.js';
-import { LAWS, RING } from './laws.js';
+import { LAWS, RING, turnEdge } from './laws.js';
 
 const clamp = v => (v < 1 ? 1 : v > 9 ? 9 : v);
 export const EMPTY_BOARD = { cells: Array(9).fill(null), walls: [] };
@@ -232,6 +232,7 @@ export function play(s0, move, log) {
   if (has(s, me, 'pilot') && (s.placed + (me === s.first ? 1 : 0)) >> 1 === 3) { // Pilot Flame: as your third card goes down, your first strikes again, if it is still yours
     const a = s.cells.findIndex(c => c && c.seed && c.owner === me && c.from === me); if (a >= 0) { log?.push({ t: 'flare', cell: a, owner: me }); strike(s, a, log); }
   }
+  if (has(s, me, 'ring') && (s.placed + (me === s.first ? 1 : 0)) >> 1 === 2 && turnEdge(s)) log?.push({ t: 'haul', cell: -1, owner: me }); // The Eighth Ring: as your second card goes down, the edge turns once
   if (s.law) LAWS[s.law].after(s, log, k => strike(s, k, log), bump);
   s.turn = foe;
   if (R.abilities) for (let k = 0; k < 9; k++) {

@@ -7,6 +7,7 @@ import { CARRIED } from '../data/keepsakes.js';
 import { RECIPES, GIFTS, LAST_GIFT } from '../data/growth.js';
 import { RARITIES, WEIGHT_LIMIT, rulesIn } from '../engine/constants.js';
 import { createMatch, play, winner, score, handWeight, validateHand } from '../engine/rules.js';
+import { onward } from '../engine/laws.js';
 import { chooseMove } from '../engine/ai.js';
 import { rng } from '../engine/rng.js';
 import { record, add, called } from './life.js';
@@ -81,8 +82,8 @@ export function digest(m) {
   let st = createMatch(m.cfg); const all = [], perTurn = [];
   for (const mv of m.moves) { const log = [], who = st.turn; st = play(st, mv, log); all.push({ who, mv, log }); if (who === 0) perTurn.push(log.filter(e => e.t === 'capture' && e.to === 0)); }
   const sc = score(st), caps = {}; let tens = 0, chains = 0, deep = 0, one9 = false, biggest = 0, chainInBiggest = false;
-  const idAt = {};
-  for (const { who, mv, log } of all) { idAt[mv.cell] = mv.card; for (const e of log) if (e.t === 'walk') idAt[e.cell] = e.seed ? idAt[e.from] : 'guardian'; else if (e.t === 'capture' && e.to === 0) { caps[idAt[e.by]] = (caps[idAt[e.by]] || 0) + 1; if (e.how === 'ten') { tens++; if (e.at === 1 && e.df === 9) one9 = true; } if (e.depth) { chains++; deep = Math.max(deep, e.depth); } } }
+  let idAt = {}; const giant = createMatch(m.cfg).cells.findIndex(c => c?.giant); if (giant >= 0) idAt[giant] = 'guardian'; // who lies where, as cards come down and the board moves them about
+  for (const { who, mv, log } of all) { idAt[mv.cell] = mv.card; for (const e of log) if (e.t === 'haul') idAt = Object.fromEntries(Object.entries(idAt).map(([i, id]) => [onward(+i), id])); else if (e.t === 'walk') idAt[e.cell] = e.seed ? idAt[e.from] : 'guardian'; else if (e.t === 'capture' && e.to === 0) { caps[idAt[e.by]] = (caps[idAt[e.by]] || 0) + 1; if (e.how === 'ten') { tens++; if (e.at === 1 && e.df === 9) one9 = true; } if (e.depth) { chains++; deep = Math.max(deep, e.depth); } } }
   for (const t of perTurn) if (t.length > biggest) { biggest = t.length; chainInBiggest = t.some(e => e.depth); }
   return { winner: winner(st), score: sc, state: st, caps, tens, chains, deep, one9, biggest, chainInBiggest, concords: st.concords, heart: sc[0] === sc[1], held: st.cells.filter(c => c && c.owner === 0 && !c.giant).map(c => c.id) };
 }

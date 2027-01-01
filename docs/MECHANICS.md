@@ -36,6 +36,9 @@ A Guardian's law is something the board itself does at the end of every turn, th
 
 * **The Grove walks.** It stands on the edge and moves one cell clockwise after every card, closing briars behind it and striking whatever it arrives beside. The question it asks is where not to stand.
 * **The Light turns.** It stands in the middle and lights two opposite cells after every card, then turns. A lit card on the Light's side grows and strikes again. The question it asks is when to take the middle, since whoever holds it gets every lit turn until they lose it.
+* **The Hand gathers.** It lies in the middle and, after every card, draws the whole edge of the board one cell clockwise, cards and gaps alike. Then it strikes whatever has come to rest beside it, for whoever holds it. The question it asks is where a card will be a turn from now, because nothing stays where you put it.
+
+The **Eighth Ring**, its keepsake, does the same thing once: as your second card goes down, the edge turns one cell. Nothing is struck by being moved.
 
 ## Principles taken from other games
 

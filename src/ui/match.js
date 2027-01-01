@@ -6,7 +6,7 @@ import { PEOPLE, HOLDS } from '../data/world.js';
 import { RULES, TERRAIN, ELEMENTS } from '../engine/constants.js';
 import { KEEPSAKES } from '../data/keepsakes.js';
 import { TRIALS } from '../data/trials.js';
-import { LAWS } from '../engine/laws.js';
+import { LAWS, RING, turnEdge, onward } from '../engine/laws.js';
 import { glyph, ELEMENT } from './glyphs.js';
 import { askMove, askVow, askSolve } from './think.js';
 import * as snd from './audio.js';
@@ -22,6 +22,9 @@ const lawOf = id => Object.values(TRIALS).find(t => t.law === id);
 const treads = (sure = '') => `<span class="treads ${sure}" aria-hidden="true"></span>`, nextStep = () => (M.st.law === 'walk' && !isOver(M.st) ? LAWS.walk.next(M.st)[1] : -1);
 /** The turning light: how far round its beam has come (M.aim holds it back while a turn is being shown), the cells it will fall on next, and how it is drawn. */
 const aim = () => M.aim ?? M.st.placed, due = () => (M.st.law === 'beam' && aim() < 8 ? LAWS.beam.next({ placed: aim() }).slice(1) : []), swing = n => [-130, -90, -50, 0, 50, 90, 130, 180][n % 8] + 360 * Math.floor(n / 8);
+/** The Slow Hand's arms, which lie under the cards, and on the edge a ring between each cell and the next, pointing the way it will turn; they keep clear of the numbers. */
+const arms = () => (M.st.law === 'haul' ? `<img class="arms" src="${asset('table', 'hand-arms')}" alt="">` : ''), way = ['right', 'right', 'down', 'down', 'left', 'left', 'up', 'up'], PLACE = ['the top left', 'the top', 'the top right', 'the left', 'the middle', 'the right', 'the bottom left', 'the bottom', 'the bottom right'];
+const flow = () => (M.st.law === 'haul' ? RING.map((a, k) => { const b = RING[(k + 1) % 8], x = (a % 3 + b % 3) / 2, y = (((a / 3) | 0) + ((b / 3) | 0)) / 2, out = v => (v === 0 ? 0.24 : v === 2 ? 0.76 : 0.5); return `<i class="flow ${way[k]}" aria-hidden="true" style="left:calc(var(--pad) + ${x + out(x)}*var(--c) + ${x}*var(--gap));top:calc(var(--pad) + ${y + out(y)}*var(--c)*1.2 + ${y}*var(--gap))"></i>`; }).join('') : '');
 const rays = () => (M.st.law === 'beam' && aim() < 8 ? `<span class="rays o${M.st.cells[4].owner}" aria-hidden="true"><i style="transform:rotate(${swing(aim())}deg)"><b></b><b></b></i></span>` : '');
 let M = null; // { m, st, shown, sel, busy, done, token }
 const foeName = m => m.vsName || PEOPLE[m.npc]?.name || (m.kind === 'local' ? 'Player two' : 'Rival');
@@ -76,7 +79,7 @@ function cellHTML(i) {
 function flagged(i) { const v = M.st.vows || M.vow; if (!v) return ''; const b = bottom(); return [0, 1].filter(p => v[p] === i).map(p => `<span class="vow v${p} ${M.st.cells[i]?.owner === p ? 'kept' : ''}" title="${p === b ? 'Your vow' : 'Their vow'}"></span>`).join(''); }
 function draw() {
   const { st, m } = M, b = bottom(), shown = view(st, m.kind === 'local' ? b : 0), my = m.kind === 'local' ? st.hands[b] : st.hands[0], th = m.kind === 'local' ? shown.hands[1 - b] : shown.hands[1];
-  $('#bd').innerHTML = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(cellHTML).join('') + [...st.walls].map(k => [(k / 9) | 0, k % 9]).map(([a, c]) => { const grown = st.law === 'walk' && !(m.cfg.board?.walls || []).some(w => Math.min(...w) === a && Math.max(...w) === c), v = c - a === 3, r = (a / 3) | 0, k = a % 3; return `<span class="${grown ? 'briar' : 'wall'} ${v ? 'flat' : ''}" style="${v ? `left:calc(var(--pad) + ${k}*(var(--c) + var(--gap)) + 6%);width:calc(var(--c) - 8%);top:calc(var(--pad) + ${r + 1}*(var(--c)*1.2 + var(--gap)) - 9px);height:12px` : `top:calc(var(--pad) + ${r}*(var(--c)*1.2 + var(--gap)) + 5%);height:calc(var(--c)*1.2 - 10%);left:calc(var(--pad) + ${k + 1}*(var(--c) + var(--gap)) - 9px);width:12px`}"></span>`; }).join('') + rays();
+  $('#bd').innerHTML = arms() + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(cellHTML).join('') + [...st.walls].map(k => [(k / 9) | 0, k % 9]).map(([a, c]) => { const grown = st.law === 'walk' && !(m.cfg.board?.walls || []).some(w => Math.min(...w) === a && Math.max(...w) === c), v = c - a === 3, r = (a / 3) | 0, k = a % 3; return `<span class="${grown ? 'briar' : 'wall'} ${v ? 'flat' : ''}" style="${v ? `left:calc(var(--pad) + ${k}*(var(--c) + var(--gap)) + 6%);width:calc(var(--c) - 8%);top:calc(var(--pad) + ${r + 1}*(var(--c)*1.2 + var(--gap)) - 9px);height:12px` : `top:calc(var(--pad) + ${r}*(var(--c)*1.2 + var(--gap)) + 5%);height:calc(var(--c)*1.2 - 10%);left:calc(var(--pad) + ${k + 1}*(var(--c) + var(--gap)) - 9px);width:12px`}"></span>`; }).join('') + rays() + flow();
   welds();
   const slot = (id, o, mine) => `<div class="slot ${mine && M.sel === id ? 'sel' : ''}">${id ? cardHTML(id, { owner: o, el: 'button', attrs: mine ? `data-do="pick:${id}" data-quiet="1"` : `data-do="inspectAny:${id}"` }) : backHTML()}</div>`;
   $('#hm').innerHTML = my.map(id => slot(id, b, true)).join(''); $('#hm').classList.toggle('wait', !myTurn());
@@ -100,7 +103,8 @@ async function commit(mv) {
   if (CARD[mv.card]?.rarity === 'legendary' && !['puzzle', 'replay'].includes(M.m.kind) && !(M.came ??= new Set()).has(mv.card)) { M.came.add(mv.card); const t = await entrance(mv.card, who, yours(mv.card) && who === 0 ? yours(mv.card) : ''); if (M?.token !== k) return leave(); if (t) { await wait(t); if (M?.token !== k) return leave(); } }
   // Show the card arriving before its battle resolves.
   const tmp = { ...before, cells: before.cells.slice(), hands: after.hands, ground: before.ground }; const mid = structuredClone({ v: CARD[mv.card].values });
-  tmp.cells[mv.cell] = { id: mv.card, def: CARD[mv.card], owner: who, from: who, v: mid.v, shield: CARD[mv.card].ability === 'bulwark' && !!before.rules.abilities, silent: false, age: 0, late: after.cells[mv.cell].late, lit: after.cells[mv.cell].lit, mate: -1 }; tmp.placed++;
+  const now = after.cells[log.reduce((i, e) => (e.t === 'haul' ? onward(i) : e.t === 'walk' && e.from === i ? e.cell : i), mv.cell)]; // wherever the board has moved it to
+  tmp.cells[mv.cell] = { id: mv.card, def: CARD[mv.card], owner: who, from: who, v: mid.v, shield: CARD[mv.card].ability === 'bulwark' && !!before.rules.abilities, silent: false, age: 0, late: now?.late, lit: now?.lit, mate: -1 }; tmp.placed++;
   M.st = tmp; draw(); snd.play('place'); $(`[data-cell="${mv.cell}"] .card`)?.classList.add('drop'); if (who === 0) hail(mv.cell, yours(mv.card)); await wait(330);
   let n = 0; const words = [];
   for (const e of log) {
@@ -131,6 +135,10 @@ async function commit(mv) {
     else if (e.t === 'beam') { // the two cells it is pointing at are lit
       $('#bd .rays')?.classList.add('on'); for (const i of e.on) $(`[data-cell="${i}"]`)?.classList.add('lit'); snd.play('beam'); say(e.on.length ? `The light falls on ${e.on.map(i => nm(M.st.cells[i])).join(' and ')}.` : 'The light passes over.'); await wait(e.on.length ? 520 : 340);
     }
+    else if (e.t === 'haul') { // the whole edge goes round by one cell, cards and gaps alike
+      const was = RING.map(i => $(`[data-cell="${i}"] .card`)?.getBoundingClientRect()), st = { ...M.st, cells: M.st.cells.slice() }; turnEdge(st); M.st = st; draw(); snd.play('haul'); say(e.cell === 4 ? '<b>The Hand gathers.</b>' : '<b>The Eighth Ring turns the edge.</b>');
+      if (G.S.settings.motion) { const o = { duration: 540 / G.S.settings.speed, easing: 'cubic-bezier(.5,0,.25,1)' }; was.forEach((a, k) => { const on = a && $(`[data-cell="${onward(RING[k])}"] .card`), b = on?.getBoundingClientRect(); if (on) on.animate([{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px)` }, { transform: 'none' }], o); }); $('#bd .arms')?.animate([{ transform: 'none' }, { transform: 'rotate(7deg) scale(1.03)' }, { transform: 'none' }], o); await wait(560); } else await wait(200);
+    }
     else if (e.t === 'flare') { redo(e.cell, 'pulse'); badge(el(), 'Pilot Flame'); snd.play('beam'); words.push(`${nm(c)} flares up`); await wait(460); }
     else if (e.t === 'attune') { M.st.ground = M.st.ground.slice(); M.st.ground[e.cell] = e.element; redo(e.cell, 'pulse'); badge(el(), 'Attuned'); snd.play('boost'); await wait(360); }
     else if (e.t === 'concord') { M.st.cells = M.st.cells.map((x, i) => (x && (i === e.cell || i === e.by) ? { ...x, v: x.v.map(q => Math.min(9, q + 1)) } : x)); redo(e.cell, 'pulse'); redo(e.by, 'pulse'); badge(el(), 'Concord: ' + CONCORDS[e.key].name, true); snd.play('concord'); words.push(`<b>Concord: ${esc(CONCORDS[e.key].name)}</b>`); await wait(1150); }
@@ -153,14 +161,15 @@ function peek(i) {
   clearPeek(); if (!myTurn() || M.sel === null || !isLegal(M.st, { card: M.sel, cell: i })) return; M.peek = i; const e = $(`[data-cell="${i}"]`), log = []; play(M.st, { card: M.sel, cell: i }, log); const me = M.st.turn;
   if (!G.S.settings.hints) return;
   e.insertAdjacentHTML('beforeend', cardHTML(M.sel, { owner: me, vals: undefined, cls: 'ghost' })); let g = 0, lost = false;
-  const shone = log.findIndex(x => x.t === 'beam'), glow = shone < 0 ? [] : log.slice(shone).filter(x => x.t === 'capture');
-  for (const ev of log) if (ev.t === 'capture') { if (ev.to === me) { if (!glow.includes(ev)) g++; $(`[data-cell="${ev.cell}"]`)?.classList.add('win'); } else { if (ev.cell === i) lost = true; else $(`[data-cell="${ev.cell}"]`)?.classList.add('lose'); } }
+  const shone = log.findIndex(x => x.t === 'beam'), pulled = log.findIndex(x => x.t === 'haul' && x.cell === 4), law = Math.max(shone, pulled), glow = law < 0 ? [] : log.slice(law).filter(x => x.t === 'capture'); let round = 0; // what the Hand takes is shown on the card as it lies now, before the edge has turned
+  for (const q of log) if (q.t === 'haul') round++; else if (q.t === 'capture') { const ev = { ...q, cell: onward(q.cell, -round) }; if (glow.includes(q)) glow[glow.indexOf(q)] = ev; if (ev.to === me) { if (!glow.includes(ev)) g++; $(`[data-cell="${ev.cell}"]`)?.classList.add('win'); } else { if (ev.cell === i) lost = true; else $(`[data-cell="${ev.cell}"]`)?.classList.add('lose'); } }
   const steps = log.filter(x => x.t === 'walk'), by = log.filter(x => x.t === 'capture' && steps.some(w => w.cell === x.by)); if (steps.length) { $$('#bd .treads').forEach(x => x.classList.add('no')); for (const w of steps) $(`[data-cell="${w.cell}"]`)?.insertAdjacentHTML('beforeend', treads('sure')); } const who = steps.some(w => !w.seed) ? 'the Grove' : 'your first card';
   if (shone >= 0) { $('#bd .rays')?.classList.add('sure'); for (const i of log[shone].on) $(`[data-cell="${i}"]`)?.classList.add('lit'); } const mine = glow.filter(x => x.to === me).length, theirs = glow.length - mine;
+  const rest = onward(i, round); if (round && rest !== i) $(`[data-cell="${rest}"]`)?.insertAdjacentHTML('beforeend', '<span class="rest" aria-hidden="true"></span>');
   e.classList.add(lost ? 'lose' : 'win'); const tens = log.filter(x => x.t === 'capture' && x.how === 'ten').length, fu = log.find(x => x.t === 'fuse'); if (fu) $(`[data-cell="${fu.by}"]`)?.classList.add('fusing');
-  say(`${nm(M.sel)}: ${fu ? `fuses with ${nm(M.st.cells[fu.by])}, ` : ''}${g ? `takes ${g}${tens ? ', by ten' : ''}` : 'takes nothing now'}${lost ? (glow.some(x => x.cell === i) ? ', but the light falls and takes it' : by.some(x => x.cell === i) ? `, but ${who} walks and takes it` : ', but is answered and lost') : ''}. ${steps.length && !lost && by.length ? `Then ${who} walks and takes ${by.length}. ` : ''}${mine || (theirs && !lost) ? `Then the light takes ${[mine && `${mine} for you`, theirs && `${theirs} for them`].filter(Boolean).join(' and ')}. ` : ''}${matchMedia('(hover:none)').matches ? 'Tap again to place.' : ''}`);
+  say(`${nm(M.sel)}: ${fu ? `fuses with ${nm(M.st.cells[fu.by])}, ` : ''}${g ? `takes ${g}${tens ? ', by ten' : ''}` : 'takes nothing now'}${lost ? (glow.some(x => x.cell === i) ? (pulled < 0 ? ', but the light falls and takes it' : ', but the Hand gathers it') : by.some(x => x.cell === i) ? `, but ${who} walks and takes it` : ', but is answered and lost') : ''}. ${steps.length && !lost && by.length ? `Then ${who} walks and takes ${by.length}. ` : ''}${round && rest !== i ? `It comes to rest at ${PLACE[rest]}. ` : ''}${mine || (theirs && !lost) ? `Then ${pulled < 0 ? 'the light' : 'the Hand'} takes ${[mine && `${mine} for you`, theirs && `${theirs} for them`].filter(Boolean).join(' and ')}. ` : ''}${matchMedia('(hover:none)').matches ? 'Tap again to place.' : ''}`);
 }
-function clearPeek() { if (M) M.peek = null; $$('#bd .treads').forEach(x => (x.classList.contains('sure') ? x.replaceWith() : x.classList.toggle('no', false))); $$('.ghost').forEach(x => x.remove()); $('#bd .rays')?.classList.remove('sure'); $$('.cell.win,.cell.lose,.cell.fusing,.cell.lit').forEach(x => x.classList.remove('win', 'lose', 'fusing', 'lit')); }
+function clearPeek() { if (M) M.peek = null; $$('#bd .treads').forEach(x => (x.classList.contains('sure') ? x.replaceWith() : x.classList.toggle('no', false))); $$('.ghost,.rest').forEach(x => x.remove()); $('#bd .rays')?.classList.remove('sure'); $$('.cell.win,.cell.lose,.cell.fusing,.cell.lit').forEach(x => x.classList.remove('win', 'lose', 'fusing', 'lit')); }
 // Browsers repeat pointerover for a mouse that has not moved whenever the page changes under it; only a real move may preview.
 let spot = ''; document.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') spot = 'touch'; }, true);
 document.addEventListener('pointermove', e => { if (!M || e.pointerType !== 'mouse') return; const at = e.clientX + ',' + e.clientY; if (at === spot) return; spot = at; const c = e.target.closest?.('.cell'); if (c && M.sel !== null && M.peek !== +c.dataset.cell) peek(+c.dataset.cell); });

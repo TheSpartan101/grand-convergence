@@ -2,6 +2,14 @@
 // players, run inside play(), so opponents, previews and replays all know about it without being told.
 export const RING = [0, 1, 2, 5, 8, 7, 6, 3]; // once round the edge, clockwise
 
+/** Turn the whole edge of the board one cell clockwise, cards and gaps alike. A gap in the table, or a fused pair on the edge, holds it still. True if it turned. */
+export function turnEdge(s) {
+  const c = s.cells; for (let k = 0; k < 8; k++) { const i = RING[k]; if (s.ground[i] === 'void' || (c[i] !== null && c[i].mate >= 0)) return false; }
+  const last = c[RING[7]]; for (let k = 7; k > 0; k--) c[RING[k]] = c[RING[k - 1]]; c[RING[0]] = last; return true; // in place: opponents think through this tens of thousands of times a turn
+}
+/** Where a card on this cell will be once the edge has turned `n` times; backwards, if `n` is less than nothing. */
+export const onward = (i, n = 1) => (i === 4 ? 4 : RING[(RING.indexOf(i) + n + 8) % 8]);
+
 export const LAWS = {
   /** The Grove That Walks. It stands on the board from the start. After every card, yours or theirs, it walks one cell clockwise round the
    *  edge (or back through its own briars, if the way is taken), briars close behind it, and it strikes whatever it now stands beside, for whoever holds it. */
@@ -26,5 +34,11 @@ export const LAWS = {
       const k = s.placed - 1, ends = [RING[k % 8], RING[(k + 4) % 8]], owner = s.cells[4].owner, lit = i => s.cells[i]?.owner === owner; log?.push({ t: 'beam', cell: ends[0], far: ends[1], owner, on: ends.filter(lit) });
       for (const i of ends) if (lit(i)) { bump(s.cells[i], 1); log?.push({ t: 'boost', cell: i, by: i, why: 'The light' }); strike(i); }
     },
+  },
+  /** The Slow Hand. It lies in the middle from the start, with an arm on each of the eight cells round it. After every card it draws the whole
+   *  edge one cell clockwise, cards and gaps alike, and then strikes whatever has come to rest beside it, for whoever holds it. */
+  haul: {
+    setup(s, stand) { stand('slowhand', 4, 1); },
+    after(s, log, strike) { if (!turnEdge(s)) return; log?.push({ t: 'haul', cell: 4, owner: s.cells[4].owner }); strike(4); },
   },
 };

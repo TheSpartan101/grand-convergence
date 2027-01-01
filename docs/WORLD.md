@@ -126,9 +126,9 @@ Things added to a region after it was first released go in its `spec.later`, wit
 
 ## Guardians (cycle 3)
 
-Two so far: the Grove That Walks in Rootholm, and the Light That Turns off Lanternquay. `src/data/trials.js` holds who it is, its hand, rules and words; `src/game/trials.js` says what mood it is in (`asleep`, `up`, `rests`) and deals the match; `src/engine/laws.js` holds the law itself, which is ordinary deterministic engine code, so previews, replays, match codes and opponents all follow it without special cases. Each stands in its region as an object of kind `hill`, drawn by `colossus` in `src/ui/world/view3d.js`; `src/ui/world/giants.js` puts out its eye or its lamp while it sleeps. `goal` and `awe` in the same view move the camera back as you come near. `tests/guardian.test.js` checks the law and the trial; the browser suites `guardian` and `lighthouse` wake each one and play it to a win.
+Three so far: the Grove That Walks in Rootholm, the Light That Turns off Lanternquay, and the Slow Hand in the bay at Hollowmere. `src/data/trials.js` holds who it is, its hand, rules and words; `src/game/trials.js` says what mood it is in (`asleep`, `up`, `rests`) and deals the match; `src/engine/laws.js` holds the law itself, which is ordinary deterministic engine code, so previews, replays, match codes and opponents all follow it without special cases. Each stands in its region as an object of kind `hill`, drawn by `colossus` in `src/ui/world/view3d.js`; `src/ui/world/giants.js` shuts its eyes or puts out its lamp while it sleeps, and says how deep it lies in the water. `goal` and `awe` in the same view move the camera back as you come near. `tests/guardian.test.js` checks the law and the trial; the browser suites `guardian`, `lighthouse` and `slowHand` wake each one and play it to a win.
 
-To add a third: an entry in `TRIALS`, a law in `LAWS` with `setup`, `next` and `after`, a keepsake with `trial: true` and its painting, and an object of kind `hill` in the region's `spec.later`.
+To add another: an entry in `TRIALS`, a law in `LAWS` with `setup`, `next` and `after`, a keepsake with `trial: true` and its painting, and an object of kind `hill` in the region's `spec.later`.
 
 ## The hours
 

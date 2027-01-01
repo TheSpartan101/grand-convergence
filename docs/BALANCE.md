@@ -86,6 +86,23 @@ The first version lit one cell a turn and added nothing. It took only 0.5 cards 
 
 The **Pilot Flame** (`keep-check`, 800 matches, margin 3.5 points, against 51.5% with no keepsake): **50.6% anywhere, 52.1% in Lanternquay**, at weight 1.
 
+## Cycle 3: the third Guardian
+
+`node tools/trial-check.mjs 300 hollowmere`, 300 matches a row, with the Guardian thinking at level 4.
+
+| Player | Hand | Wins |
+|---|---|---|
+| Beginner | sensible | 6% (margin 2.7) |
+| Middling | sensible | 48.3% (margin 5.7) |
+| Middling | any full hand | 47% (margin 5.6) |
+| Strong | sensible | 78.7% (margin 4.6) |
+
+The Hand takes about 4 cards a match for whoever holds it, and changes sides about 1.7 times. Whoever holds it at the end nearly always wins, so the match is a fight for the middle in which nothing beside it stays put.
+
+At level 5 a middling player won 15% and a strong one 32%. What the Guardian held mattered much less than how far ahead it thought: five other versions at level 5, with weaker hands or fewer rules, gave a middling player between 0% and 31%. Going down one level was enough by itself, so its hand and rules are the first ones written.
+
+The **Eighth Ring** (`keep-check`, 800 matches, margin 3.5 points, against 51.5% with no keepsake): **55.4% anywhere, 52% in Hollowmere**, at weight 0. At weight 1 it was 46.2% and 47%.
+
 ## Cycle 3: the decision in Rootholm
 
 It changes the brambles on ordinary tables there. 400 matches a row between random fair hands (margin 4.9 points):

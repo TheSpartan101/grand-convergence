@@ -19,7 +19,7 @@ export function forget(s, id) { delete s.names[id]; delete s.deeds[id]; }
 export function deedsIn({ cfg, moves, vs = null }) {
   let st = createMatch(cfg), last = null; const mine = cfg.hands[0], took = {}, out = [], nine = new Set();
   for (const mv of moves) {
-    const all = [], who = st.turn; st = play(st, mv, all); const again = all.findIndex(e => e.t === 'beam' || e.t === 'flare'), log = again < 0 ? all : all.slice(0, again), went = log.filter(e => e.t === 'walk').map(e => e.cell), got = log.filter(e => e.t === 'capture' && e.to === 0 && who === 0 && !went.includes(e.by)); if (!got.length) continue;
+    const all = [], who = st.turn; st = play(st, mv, all); const again = all.findIndex(e => e.t === 'beam' || e.t === 'flare' || e.t === 'haul'), log = again < 0 ? all : all.slice(0, again), went = log.filter(e => e.t === 'walk').map(e => e.cell), got = log.filter(e => e.t === 'capture' && e.to === 0 && who === 0 && !went.includes(e.by)); if (!got.length) continue;
     last = mv.card; took[mv.card] = got.length; for (const e of got) if (e.how === 'ten' && e.at === 1 && e.df === 9 && st.cells[e.by]?.from === 0) nine.add(st.cells[e.by].id);
   }
   for (const id of nine) out.push([id, { k: 'nine', vs }]); for (const [id, c] of Object.entries(took)) if (c >= 3) out.push([id, { k: 'many', c, vs }]);
