@@ -26,7 +26,7 @@ def graphite(im,size): # a painting as somebody would have sketched it: the line
     for x in range(-h,w,7): k=q.randint(-2,2); d.line([(x+k,h),(x+h*.62+k,0)],fill=q.randint(130,220),width=2)
     dark=g.filter(ImageFilter.GaussianBlur(2)).point(lambda v:max(0,min(255,int((196-v)*1.5)))); tone=ImageChops.multiply(hatch,dark).point(lambda v:int(v*.62)); wash=dark.point(lambda v:int(v*.26))
     a=ImageChops.lighter(line.point(lambda v:min(255,int(v*1.25))),ImageChops.lighter(tone,wash)); tooth=Image.effect_noise(g.size,70).filter(ImageFilter.GaussianBlur(.8)).point(lambda v:max(0,min(255,int(226+(v-128)*1.1)))); a=ImageChops.multiply(a,tooth)
-    edge=Image.new('L',(w//8,h//8),0); ImageDraw.Draw(edge).rounded_rectangle((7,6,w//8-8,h//8-7),14,fill=255); a=ImageChops.multiply(a,edge.filter(ImageFilter.GaussianBlur(4)).resize(g.size,Image.BICUBIC))
+    edge=Image.new('L',(w//8,h//8),0); ImageDraw.Draw(edge).rounded_rectangle((3,1,w//8-4,h//8-3),9,fill=255); a=ImageChops.multiply(a,edge.filter(ImageFilter.GaussianBlur(2.4)).resize(g.size,Image.BICUBIC))
     out=Image.new('RGBA',g.size,(74,64,58,0)); out.putalpha(a); return out
 def go(j):
     im=Image.open(r+'.cache/atelier/%s.png'%j)
@@ -50,7 +50,7 @@ def go(j):
     elif j.startswith('wide-') and not j.startswith('wide-in-'): kind,i,size,o=('table',j,(1920,1080),dict(quality=74)) if j in ('wide-title','wide-hollow') else ('places',j[5:],(420,504) if j.startswith('wide-kin-') else (1200,675) if j.startswith('wide-pair-') else (1440,810),dict(quality=72)); im=im.crop((680,680,1880,2120)) if j.startswith('wide-kin-') else im.crop((0,680,2560,2120))
     elif j.startswith('wide-in-'): kind,i,size,o='places',j[5:],(1440,810),dict(quality=72,alpha_quality=80); im=glaze(im.crop((0,680,2560,2120)),panes[j[8:]])
     elif j.startswith('room-'): kind,i,size,o='table',j,(1100,440),dict(quality=72); im=im.crop((0,480,1200,960))
-    elif j.startswith('rumour-'): kind,i,size,o='table',j,(528,384),dict(quality=60,alpha_quality=72); im=graphite(im.crop((0,284,1200,1157)),size)
+    elif j.startswith('rumour-'): kind,i,size,o='table',j,(400,278),dict(quality=50,alpha_quality=46); im=graphite(im.crop((0,232,1200,1066)),size)
     elif j.startswith('tile-'): kind,i,size,o='table',j,(300,360),dict(quality=66)
     else: kind,i,size,o='cards',j,(600,720),dict(quality=70)
     im=im.convert('RGBA' if (kind not in ('cards','people','table') or j.startswith(('cut-','rumour-'))) and j!='frame-back' else 'RGB').resize(size,Image.LANCZOS); os.makedirs(r+'assets/'+kind,exist_ok=True); p=r+'assets/%s/%s.webp'%(kind,i); im.save(p,'WEBP',method=6,**o); return kind,os.path.getsize(p)
