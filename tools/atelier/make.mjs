@@ -7,7 +7,7 @@ const root = new URL('../..', import.meta.url).pathname, out = root + '.cache/at
 // Everyone looks right once saved, towards their own words; the far seat at a table is turned round by the page.
 const left = Object.keys(FACES).filter(i => /\bf: -1/.test(FACES[i])).map(i => 'who-' + i);
 const grand = new Set(CARDS.filter(c => c.rarity === 'legendary').map(c => c.id));
-const list = want ? want.split(',') : execFileSync('node', [root + 'tools/atelier/pull.mjs', out, '--list'], { encoding: 'utf8' }).trim().split(','), jobs = [...(frames ? ['frame-lantern', 'frame-choir', 'frame-root', 'frame-kiln', 'frame-storm', 'frame-lost', 'frame-none', 'frame-back'] : []), ...(want === 'none' ? [] : list.flatMap(i => (/^(who|board|tile)-/.test(i) ? [i] : /^(egg-|nest-|medal$)/.test(i) ? ['cut-' + i] : [i, 'cut-' + i, ...(grand.has(i) ? ['stand-' + i] : [])])))];
+const list = want ? want.split(',') : execFileSync('node', [root + 'tools/atelier/pull.mjs', out, '--list'], { encoding: 'utf8' }).trim().split(','), jobs = [...(frames ? ['frame-lantern', 'frame-choir', 'frame-root', 'frame-kiln', 'frame-storm', 'frame-lost', 'frame-none', 'frame-back'] : []), ...(want === 'none' ? [] : list.flatMap(i => (/^(who|board|tile)-/.test(i) ? [i] : /^(egg-|nest-|keep-|medal$)/.test(i) ? ['cut-' + i] : [i, 'cut-' + i, ...(grand.has(i) ? ['stand-' + i] : [])])))];
 if (!process.argv.includes('--again')) console.log(execFileSync('node', [root + 'tools/atelier/pull.mjs', out, jobs.join(',')], { encoding: 'utf8', maxBuffer: 1e8 }).split('\n').filter(l => /FAIL|rror/.test(l)).join('\n') || `${jobs.length} painted`);
 execFileSync('python3', ['-c', `
 import sys,os
@@ -18,6 +18,7 @@ def go(j):
     im=Image.open(r+'.cache/atelier/%s.png'%j)
     if j.startswith('frame-'): kind,i,size,o='frames',j[6:],(720,864),dict(quality=70,alpha_quality=80)
     elif j.startswith('cut-egg-'): kind,i,size,o='table',j[4:],(360,432),dict(quality=74,alpha_quality=86)
+    elif j.startswith('cut-keep-'): kind,i,size,o='table',j[4:],(240,288),dict(quality=78,alpha_quality=86)
     elif j=='cut-medal': kind,i,size,o='table','medal',(360,432),dict(quality=76,alpha_quality=86)
     elif j.startswith('cut-nest-'): kind,i,size,o='table',j[4:],(720,456),dict(quality=70,alpha_quality=80); im=im.crop((0,520,1200,1280))
     elif j.startswith('cut-'): kind,i,size,o='cuts',j[4:],(300,360),dict(quality=74,alpha_quality=84)

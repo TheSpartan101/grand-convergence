@@ -1,5 +1,5 @@
 // The table. Holds no rules of its own: every change on screen comes from the engine's event log.
-import { G, $, $$, on, esc, asset, cardHTML, backHTML, wait, sheet, closeSheet, save, inspect, rulesHTML, faceOf } from './core.js';
+import { G, $, $$, on, esc, asset, cardHTML, backHTML, wait, sheet, closeSheet, save, inspect, rulesHTML, faceOf, keepPic } from './core.js';
 import { createMatch, play, isLegal, isOver, winner, score, sideValues, view, vowable, vowKept } from '../engine/table.js';
 import { CARD, CONCORDS } from '../data/cards.js';
 import { PEOPLE, HOLDS } from '../data/world.js';
@@ -23,7 +23,7 @@ let M = null; // { m, st, shown, sel, busy, done, token }
 const foeName = m => m.vsName || PEOPLE[m.npc]?.name || (m.kind === 'local' ? 'Player two' : 'Rival');
 const myName = m => (m.kind === 'local' ? 'Player one' : 'You');
 
-const keepChip = (m, p) => (m.cfg.keep?.[p] ? `<button class="btn alt sm kc${p}" data-do="keepInfo:${m.cfg.keep[p]}">${KEEPSAKES[m.cfg.keep[p]].name}</button>` : '');
+const keepChip = (m, p) => (m.cfg.keep?.[p] ? `<button class="btn alt sm kc${p}" data-do="keepInfo:${m.cfg.keep[p]}">${keepPic(m.cfg.keep[p])}${KEEPSAKES[m.cfg.keep[p]].name}</button>` : '');
 /** Habits that help at the table: only on the road, once each per match, and only on your turn. */
 const ROAD = ['story', 'stage', 'feat', 'gauntlet', 'wild', 'home', 'trial'], lastMine = m => { let t = m.cfg.first, at = -1; m.moves.forEach((_, i) => { if (t === 0) at = i; t = 1 - t; }); return at; };
 function aids() {
@@ -162,11 +162,11 @@ on({
     const touch = matchMedia('(hover:none)').matches && G.S.settings.hints && e.detail; if (touch && M.peek !== i) { snd.play('tap'); return peek(i); }
     commit({ card: M.sel, cell: i });
   },
-  keepInfo(k) { sheet(`<h2>${KEEPSAKES[k].name}</h2><p>${KEEPSAKES[k].text}</p><p class="dim"><em>${KEEPSAKES[k].lore}</em></p>`, { label: KEEPSAKES[k].name }); },
+  keepInfo(k) { sheet(`<div class="kept">${keepPic(k)}<div><h2>${KEEPSAKES[k].name}</h2><p>${KEEPSAKES[k].text}</p><p class="dim"><em>${KEEPSAKES[k].lore}</em></p></div></div>`, { label: KEEPSAKES[k].name }); },
   takeBack() { const m = M.m, at = lastMine(m); if (!myTurn() || at < 0 || m.used?.back) return; m.used = { ...m.used, back: 1 }; m.moves.length = at; let st = createMatch(m.cfg); for (const mv of m.moves) st = play(st, mv); M.st = st; M.sel = M.peek = null; M.token = {}; G.S.live = { ...m, onEnd: undefined }; save(); snd.play('hush'); proceed(); say('You take it back. Nobody says anything.'); },
   async countOut() { const m = M.m, k = M.token; if (!myTurn() || m.used?.count || M.st.open - M.st.placed > 4) return; m.used = { ...m.used, count: 1 }; G.S.live = { ...m, onEnd: undefined }; save(); aids(); say('Counting.'); const x = await askSolve(M.st); if (M?.token !== k || !myTurn()) return; if (!x) return say('Too tangled to count.'); M.sel = x.card; draw(); const e = $(`[data-cell="${x.cell}"]`); e?.classList.add('win'); say(`${nm(x.card)}, on the lit cell. ${x.v > 0 ? 'That wins it.' : 'It loses all the same, but by the least.'}`); },
   inspectAny(id) { G.seeAll = [id]; inspect(id); },
-  rules() { const T = lawOf(M.m.cfg.law); sheet(`<h2>Rules at this table</h2>${T ? `<p><b class="gold">${esc(T.lawName)}.</b> ${esc(T.lawText)}</p>` : ''}${rulesHTML(M.m.cfg.rules, M.m.cfg.board, RULES, TERRAIN)}${[1, 0].map(p => M.m.cfg.keep?.[p]).map((k, i) => (k ? `<p><b class="gold">${i ? 'You carry' : 'They carry'} the ${KEEPSAKES[k].name}.</b> ${KEEPSAKES[k].text}</p>` : '')).join('')}`, { label: 'Rules' }); },
+  rules() { const T = lawOf(M.m.cfg.law); sheet(`<h2>Rules at this table</h2>${T ? `<p><b class="gold">${esc(T.lawName)}.</b> ${esc(T.lawText)}</p>` : ''}${rulesHTML(M.m.cfg.rules, M.m.cfg.board, RULES, TERRAIN)}${[1, 0].map(p => M.m.cfg.keep?.[p]).map((k, i) => (k ? `<div class="kept small">${keepPic(k)}<p><b class="gold">${i ? 'You carry' : 'They carry'} the ${KEEPSAKES[k].name}.</b> ${KEEPSAKES[k].text}</p></div>` : '')).join('')}`, { label: 'Rules' }); },
   leave() { const free = ['puzzle', 'letter', 'replay', 'local'].includes(M.m.kind); if (free) { const cb = M.onEnd, m = M.m; M = null; return cb?.(m, 'left'); } sheet(`<h2>Leave this match?</h2><p>You can step away and come back to it from the title screen, or give it up, which counts as a loss.</p><div class="row"><button class="btn" data-do="close">Keep playing</button><button class="btn alt" data-do="stepaway">Step away</button><button class="btn hot" data-do="giveup">Give it up</button></div>`, { label: 'Leave match' }); },
   stepaway() { closeSheet(); const cb = M.onEnd, m = M.m; M = null; cb?.(m, 'away'); },
   giveup() { closeSheet(); const cb = M.onEnd, m = M.m; M = null; cb?.(m, 'forfeit'); },

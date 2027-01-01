@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { CARD } from '../src/data/cards.js';
 import { ACHIEVEMENTS } from '../src/data/world.js';
 import { ELEMENTS, TERRAIN } from '../src/engine/constants.js';
+import { KEEPSAKES } from '../src/data/keepsakes.js';
 
 const src = readFileSync(new URL('../src/ui/screens.js', import.meta.url), 'utf8'), at = p => existsSync(new URL('../assets/' + p, import.meta.url));
 test('the worked examples in the codex are true of the cards they use', () => {
@@ -15,3 +16,4 @@ test('every achievement has a figure for its medal, all different, and every ele
   const of = Object.entries(ACHIEVEMENTS).map(([k, a]) => { assert.ok(CARD[a.of], k); assert.ok(at(`cuts/${a.of}.webp`), k); return a.of; }); assert.equal(new Set(of).size, of.length);
   assert.ok(at('table/medal.webp')); for (const k of [...Object.keys(ELEMENTS), ...Object.keys(TERRAIN)]) assert.ok(at(`table/tile-${k}.webp`), k);
 });
+test('every keepsake has been painted', () => { for (const k of Object.keys(KEEPSAKES)) assert.ok(at(`table/keep-${k}.webp`), k); });
