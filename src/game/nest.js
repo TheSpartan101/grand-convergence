@@ -3,6 +3,7 @@ import { hatch, isBred, parents, generation, cross, canPair, childId, GENERATION
 import { CARD, CARDS } from '../data/cards.js';
 import { rng } from '../engine/rng.js';
 import { add, forget } from './life.js';
+import { has, homeOf } from './home.js';
 export const NESTS = 3, WARMTH = [0, 2, 4], COST = { common: 20, uncommon: 35, rare: 55, legendary: 90 };
 export const bredOwned = s => s.owned.filter(isBred), printed = l => l.filter(id => !isBred(id));
 export const cost = id => COST[hatch(id).rarity] * generation(id);
@@ -10,11 +11,11 @@ export const cost = id => COST[hatch(id).rarity] * generation(id);
 export function layProblem(s, a, b, dir) {
   if (!a || !b) return 'Choose two cards.'; if (a === b) return 'A card cannot be paired with itself.'; if (!s.owned.includes(a) || !s.owned.includes(b)) return 'You need both cards.';
   if (!canPair(a, b)) return `A line ends after ${GENERATIONS} generations.`; const id = childId(a, b, dir);
-  if (s.owned.includes(id)) return 'You already have this child.'; if (s.eggs.some(e => e.id === id)) return 'This egg is already in a nest.'; if (s.eggs.length >= NESTS) return 'All three nests are full.';
+  if (s.owned.includes(id)) return 'You already have this child.'; if (homeOf(s, id)) return 'This child is yours already, and has a home of its own.'; if (s.eggs.some(e => e.id === id)) return 'This egg is already in a nest.'; if (s.eggs.length >= NESTS) return 'All three nests are full.';
   return s.shards < cost(id) ? `This costs ${cost(id)} shards. You have ${s.shards}.` : '';
 }
 export function lay(s, a, b, dir) { if (layProblem(s, a, b, dir)) return null; const id = childId(a, b, dir); s.shards -= cost(id); return addEgg(s, id); }
-export function addEgg(s, id, need = WARMTH[generation(id)]) { if (s.eggs.length >= NESTS || s.owned.includes(id) || s.eggs.some(e => e.id === id) || !cross(id)) return null; const e = { id, need, had: 0 }; s.eggs.push(e); return e; }
+export function addEgg(s, id, need = WARMTH[generation(id)]) { if (s.eggs.length >= NESTS || has(s, id) || s.eggs.some(e => e.id === id) || !cross(id)) return null; const e = { id, need, had: 0 }; s.eggs.push(e); return e; }
 /** Every finished match warms every egg, won or lost. Returns the eggs that have just become ready. */
 export function warm(s) { const out = []; for (const e of s.eggs) if (e.had < e.need && ++e.had === e.need) out.push(e.id); return out; }
 export const readyEggs = s => s.eggs.filter(e => e.had >= e.need);
@@ -25,11 +26,11 @@ export function release(s, id) { if (!isBred(id) || !s.owned.includes(id)) retur
 export const tens = (a, b) => (canPair(a, b) ? ['right', 'below', 'left', 'above'].filter(d => cross(childId(a, b, d)).ten) : []);
 /** Printed ancestors, for the family tree and the deep-blood achievement. */
 export const ancestors = id => (isBred(id) ? parents(id).flatMap(ancestors) : [id]);
-/** People you have beaten breed their own cards before a rematch: one child, and two once you have beaten them three times. Same weight as what it replaces. */
-export function theirChildren(hand, pool, wins, key) {
-  if (!wins) return hand; const R = rng([...key].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, wins * 7919)), out = hand.slice(), from = [...new Set(pool)].filter(c => !isBred(c));
+/** People you have beaten breed their own cards before a rematch: one child, and two once you have beaten them three times. Same weight as what it replaces. A creature of yours living `near` is the parent they like best. */
+export function theirChildren(hand, pool, wins, key, near = []) {
+  if (!wins) return hand; const R = rng([...key].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, wins * 7919)), out = hand.slice(), from = [...new Set([...pool.filter(c => !isBred(c)), ...near])];
   for (let n = 0; n < (wins >= 3 ? 2 : 1); n++) { const at = R.shuffle([0, 1, 2, 3, 4].filter(i => !isBred(out[i]) && CARD[out[i]].rarity !== 'legendary')); if (!at.length) break; let best = null;
-    for (const i of at) { for (const a of from) for (const b of from) if (a !== b) for (const x of ['x1', 'x2']) { const c = hatch(`${x}.${a}.${b}`); if (!c || c.rarity !== CARD[out[i]].rarity || out.includes(c.id)) continue; const v = c.values, w = v.reduce((p, q) => p + q, 0) + (c.ability ? 3 : 0) + R() * 2; if (!best || w > best.w) best = { w, i, id: c.id }; } if (best) break; }
+    for (const i of at) { for (const a of from) for (const b of from) if (a !== b) for (const x of ['x1', 'x2']) { const c = hatch(`${x}.${a}.${b}`); if (!c || c.rarity !== CARD[out[i]].rarity || out.includes(c.id)) continue; const v = c.values, w = v.reduce((p, q) => p + q, 0) + (c.ability ? 3 : 0) + R() * 2 + (near.includes(a) || near.includes(b) ? 40 : 0); if (!best || w > best.w) best = { w, i, id: c.id }; } if (best) break; }
     if (best) out[best.i] = best.id; }
   return out;
 }

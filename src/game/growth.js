@@ -10,6 +10,7 @@ import { isBred } from '../engine/breed.js';
 import { handWeight, validateHand } from '../engine/rules.js';
 import { WEIGHT_LIMIT } from '../engine/constants.js';
 import * as P from './progress.js';
+import { has } from './home.js';
 
 const count = o => Object.keys(o).length, REAL = HOLD_ORDER.filter(h => h !== 'unwritten');
 /** Every source of renown as [name, how many, worth]. */
@@ -60,7 +61,7 @@ export function gather(s, o) { const k = 'bloom:' + o.id; if (s.world.flags[k]) 
 export function winMote(s, npc) { const h = P.holdOf(npc); if (!h || !(s.beat[npc] === 1 || habit(s, 'thanks'))) return null; addMotes(s, MOTE_OF[h], 1); return MOTE_OF[h]; }
 export function recipe(s, id) {
   const r = RECIPES[id], cut = habit(s, 'sparing') ? 1 : 0, motes = Object.entries(r.motes).map(([el, n]) => ({ el, need: n - cut, have: s.motes[el] || 0 })), cards = r.from.map(c => ({ id: c, have: s.owned.includes(c) }));
-  return { id, ...r, motes, cards, done: s.owned.includes(id), ready: !s.owned.includes(id) && cards.every(c => c.have) && motes.every(m => m.have >= m.need) && s.shards >= r.shards };
+  return { id, ...r, motes, cards, done: has(s, id), ready: !has(s, id) && cards.every(c => c.have) && motes.every(m => m.have >= m.need) && s.shards >= r.shards };
 }
 export function bind(s, id) { const r = recipe(s, id); if (!r.ready) return false; for (const m of r.motes) s.motes[m.el] -= m.need; s.shards -= r.shards; return P.grant(s, id); }
 export const recipesAt = h => Object.keys(RECIPES).filter(c => RECIPES[c].hold === h);

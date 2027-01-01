@@ -3,7 +3,7 @@
 import { hatch } from '../engine/breed.js';
 import { createMatch, play, winner, score } from '../engine/rules.js';
 import { PEOPLE, HOLDS } from '../data/world.js';
-export const NAME_MAX = 16, DEEDS = ['born', 'grew', 'first', 'nine', 'many', 'close', 'pair', 'turn'];
+export const NAME_MAX = 16, DEEDS = ['born', 'grew', 'first', 'nine', 'many', 'close', 'pair', 'turn', 'home', 'back'];
 /** Matches against a friend, a puzzle or a letter leave no mark. */
 const QUIET = ['local', 'puzzle', 'letter'];
 
@@ -29,10 +29,10 @@ export function deedsIn({ cfg, moves, vs = null }) {
   }
   return out.filter(([id]) => mine.includes(id));
 }
-/** Keep one deed of each kind: the first of it, or the greatest. Returns true if this is news. */
+/** Keep one deed of each kind: the first of it, or the greatest; for comings and goings, the latest. Returns true if this is news. */
 export function add(s, id, d) {
   const l = (s.deeds[id] ??= []), at = l.findIndex(x => x.k === d.k); if (at < 0) { l.push(d); return true; }
-  if (d.k === 'many' && d.c > l[at].c) { l.splice(at, 1); l.push(d); return true; }
+  if (d.k === 'home' || d.k === 'back' || (d.k === 'many' && d.c > l[at].c)) { l.splice(at, 1); l.push(d); return true; }
   if (d.k === 'turn' && !l[at].holds.includes(d.holds[0])) { l[at].holds.push(d.holds[0]); return true; } return false;
 }
 /** After a match: write down what is new. `turned` is the Hold this match turned, if any. */
@@ -52,7 +52,7 @@ export function remember(s) {
 export function mend(s) {
   const names = {}, deeds = {}, known = id => { try { return !!hatch(id); } catch { return false; } };
   for (const [id, t] of Object.entries(s.names || {})) if (known(id) && typeof t === 'string' && tidy(t)) names[id] = tidy(t);
-  for (const [id, l] of Object.entries(s.deeds || {})) if (known(id) && Array.isArray(l)) { const ok = l.filter((d, i) => DEEDS.includes(d?.k) && l.findIndex(x => x?.k === d.k) === i && (d.k !== 'pair' || known(d.with)) && (d.k !== 'grew' || known(d.from)) && (d.k !== 'close' || Array.isArray(d.sc)) && (d.k !== 'turn' || Array.isArray(d.holds) && d.holds.every(h => HOLDS[h]))); if (ok.length) deeds[id] = ok; }
+  for (const [id, l] of Object.entries(s.deeds || {})) if (known(id) && Array.isArray(l)) { const ok = l.filter((d, i) => DEEDS.includes(d?.k) && l.findIndex(x => x?.k === d.k) === i && (d.k !== 'pair' || known(d.with)) && (d.k !== 'grew' || known(d.from)) && (!['home', 'back'].includes(d.k) || HOLDS[d.hold]) && (d.k !== 'close' || Array.isArray(d.sc)) && (d.k !== 'turn' || Array.isArray(d.holds) && d.holds.every(h => HOLDS[h]))); if (ok.length) deeds[id] = ok; }
   s.names = names; s.deeds = deeds;
 }
 
@@ -65,6 +65,7 @@ export function deedText(s, d) {
   return { born: () => (d.n ? `Hatched after your ${th(d.n)} match.` : 'Hatched before your first match.'), grew: () => `Grew out of ${called(s, d.from)}${d.n ? `, after your ${th(d.n)} match` : ''}.`,
     first: () => `Won for the first time${when}${by(d.vs)}.`, nine: () => `Took a 9 with a 1${when}${by(d.vs)}.`, many: () => `Took ${['', '', '', 'three', 'four', 'five', 'six', 'seven', 'eight'][d.c] || d.c} cards at a stroke${when}${by(d.vs)}.`,
     close: () => (d.sc[0] === d.sc[1] ? `Made your last capture${when}${by(d.vs)}. It ended level, and the heart was yours.` : `Made your last capture in a ${d.sc[0]} to ${d.sc[1]} win${when}${by(d.vs)}.`),
+    home: () => `Went to live in ${HOLDS[d.hold].name}${d.n ? `, after your ${th(d.n)} match` : ''}.`, back: () => `Came back to you from ${HOLDS[d.hold].name}${d.n ? `, in your ${th(d.n)} match` : ''}.`,
     pair: () => `Fused with ${called(s, d.with)} and held to the end${when}${by(d.vs)}.`, turn: () => `Was in your hand when ${and(d.holds.map(h => HOLDS[h].name))} turned.` }[d.k]();
 }
 export const deedsOf = (s, id) => (s.deeds[id] || []).slice().sort((a, b) => (a.n ?? -1) - (b.n ?? -1)).map(d => deedText(s, d));

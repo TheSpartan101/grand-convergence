@@ -9,7 +9,8 @@ import { RARITIES, WEIGHT_LIMIT } from '../engine/constants.js';
 import { createMatch, play, winner, score, handWeight, validateHand } from '../engine/rules.js';
 import { chooseMove } from '../engine/ai.js';
 import { rng } from '../engine/rng.js';
-import { record, add } from './life.js';
+import { record, add, called } from './life.js';
+import { has, residents, tableFor, winBack, HEARTHS } from './home.js';
 
 const EVOLVED = new Set(Object.values(EVOLUTIONS).flatMap(e => e.into));
 export const holdOf = npc => Object.keys(HOLDS).find(h => HOLDS[h].people.includes(npc));
@@ -47,7 +48,9 @@ export function opponentHand(s, npc, seed = 1) {
   return best;
 }
 /** What they actually put down: their hand, with a child or two of their own once you have beaten them. */
-export function bringing(s, npc) { const p = PEOPLE[npc], h = opponentHand(s, npc, s.tally.played + 1); return p.mirror ? h : theirChildren(h, p.hands.flat(), s.beat[npc] || 0, npc); }
+export function bringing(s, npc) { const p = PEOPLE[npc], h = opponentHand(s, npc, s.tally.played + 1); return p.mirror ? h : theirChildren(h, p.hands.flat(), s.beat[npc] || 0, npc, residents(s, holdOf(npc)).map(r => r.id)); }
+/** The table an ordinary player in a region sits at. Champions keep theirs as it is; everyone else plays round whoever lives there. */
+export function tableOf(s, npc) { const hid = holdOf(npc) || 'unwritten', H = HOLDS[hid]; return PEOPLE[npc].keeper ? { rules: H.keeperRules || H.rules, board: H.board, lights: [] } : tableFor(s, hid, H.rules, H.board); }
 export function memoryOf(s, npc) { const m = s.seen[npc] || {}, n = Math.max(1, (s.beat[npc] || 0) + (s.lostTo[npc] || 0)); return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, Math.min(1, v / n)])); }
 
 export function condProblems(cond, cards) {
@@ -65,8 +68,8 @@ export function storyMatch(s, npc, { kind = 'story', level, rules, board, hand, 
   const p = PEOPLE[npc], hid = holdOf(npc) || 'unwritten', H = HOLDS[hid];
   const mine = hand || s.hands[s.active].cards, first = s.opener[npc] ? 1 : 0;
   s.opener[npc] = first ? 0 : 1; // whoever opened last time goes second next time
-  const n = kind === 'story' && p.stages ? step || 0 : -1, G = p.stages?.[n]; // some champions are fought in stages; only the last one counts
-  return { cfg: { hands: [mine, G ? p.hands[G.hand] : bringing(s, npc)], rules: rules || G?.rules || (p.keeper && H.keeperRules) || H.rules, board: board || G?.board || H.board, first, keep: [hand ? null : s.hands[s.active].keep || null, CARRIED[npc] || null] }, moves: [], kind: G && n < p.stages.length - 1 ? 'stage' : kind, npc, hold: hid, step: G ? n : step, ai: { level: skill(s, level || Math.min(5, p.level + ((s.beat[npc] || 0) >= 2 ? 1 : 0))), style: p.style, memory: memoryOf(s, npc) } };
+  const n = kind === 'story' && p.stages ? step || 0 : -1, G = p.stages?.[n], T = kind === 'story' && !rules && !board && !G ? tableOf(s, npc) : null; // some champions are fought in stages; only the last one counts
+  return { cfg: { hands: [mine, G ? p.hands[G.hand] : bringing(s, npc)], rules: rules || T?.rules || G?.rules || (p.keeper && H.keeperRules) || H.rules, board: board || T?.board || G?.board || H.board, first, keep: [hand ? null : s.hands[s.active].keep || null, CARRIED[npc] || null] }, moves: [], kind: G && n < p.stages.length - 1 ? 'stage' : kind, npc, hold: hid, step: G ? n : step, ai: { level: skill(s, level || Math.min(5, p.level + ((s.beat[npc] || 0) >= 2 ? 1 : 0))), style: p.style, memory: memoryOf(s, npc) } };
 }
 
 /** Replay a finished match and gather what happened, for both rewards and the record. */
@@ -80,7 +83,7 @@ export function digest(m) {
   return { winner: winner(st), score: sc, state: st, caps, tens, chains, deep, one9, biggest, chainInBiggest, concords: st.concords, heart: sc[0] === sc[1], held: st.cells.filter(c => c && c.owner === 0).map(c => c.id) };
 }
 const condMet = (c, d) => !(c?.margin && d.score[0] < c.margin) && !(c?.chain && d.chains < c.chain);
-export function grant(s, id) { if (s.owned.includes(id)) return false; s.owned.push(id); if (!s.known.includes(id)) s.known.push(id); return true; }
+export function grant(s, id) { if (has(s, id)) return false; s.owned.push(id); if (!s.known.includes(id)) s.known.push(id); return true; }
 
 /** Children of the fused pairs you brought and still hold whole. */
 const keptPairs = st => st.cells.flatMap((c, i) => { if (!c || !(c.mate > i)) return []; const o = st.cells[c.mate]; return c.owner === 0 && o.owner === 0 && c.from === 0 && o.from === 0 ? [fusedChild(c.id, o.id, c.mate - i === 1 ? 1 : 2)].filter(Boolean) : []; });
@@ -89,7 +92,7 @@ export function settle(s, m) {
   const d = digest(m), won = d.winner === 0, out = { won, draw: d.winner === -1, score: d.score, heart: d.heart, digest: d, shards: 0, cards: [], notes: [], spoils: [], evolve: [], concords: [], ach: [], turned: null, scenes: [] };
   const mine = m.cfg.hands[0], p = m.npc && PEOPLE[m.npc];
   const friendly = m.kind === 'local' || m.kind === 'puzzle' || m.kind === 'letter';
-  s.live = null; out.eggs = friendly ? [] : warm(s); out.kept = friendly || !won || m.kind === 'show' ? [] : keptPairs(d.state).filter(id => !s.owned.includes(id) && !s.eggs.some(e => e.id === id));
+  s.live = null; out.eggs = friendly ? [] : warm(s); out.kept = friendly || !won || m.kind === 'show' ? [] : keptPairs(d.state).filter(id => !has(s, id) && !s.eggs.some(e => e.id === id));
   const rec = { at: Date.now(), kind: m.kind, vs: m.npc || m.vs || null, won: d.winner, score: d.score, cfg: m.cfg, moves: m.moves };
   if (m.kind !== 'puzzle') s.history = [rec, ...s.history].slice(0, 40);
   if (friendly) return out;
@@ -107,7 +110,7 @@ export function settle(s, m) {
   if (won && m.kind === 'stage') out.stage = m.step;
   if (won && m.kind === 'story' && p) {
     if (s.beat[m.npc] === 1) out.shards += 20;
-    out.spoils = [...new Set([...m.cfg.hands[1]])].filter(c => !s.owned.includes(c) && !SPOILS_BLOCK.has(c) && !EVOLVED.has(c));
+    out.spoils = [...new Set([...m.cfg.hands[1]])].filter(c => !has(s, c) && !SPOILS_BLOCK.has(c) && !EVOLVED.has(c));
     if (p.keeper && !s.turned.includes(m.hold)) { s.turned.push(m.hold); out.turned = m.hold; out.shards += 60; if (s.turned.length === 3) out.scenes.push('afterThree'); if (s.turned.length === 8) out.scenes.push('allEight'); }
     if (m.npc === 'wren5' && s.beat.wren5 === 1) out.scenes.push('champion');
     if (m.npc === 'redactor' && s.beat.redactor === 1) out.scenes.push('redactorWin');
@@ -120,6 +123,7 @@ export function settle(s, m) {
   }
   if (m.kind === 'gauntlet' && won && m.step === 2) { const G = HOLDS[m.hold].gauntlet; if (!s.gauntlets.includes(G.id)) { s.gauntlets.push(G.id); if (grant(s, G.card)) out.cards.push(G.card); out.shards += 80; } out.notes.push(`${G.name} cleared`); }
   if (m.kind === 'wild' && won && m.wild) { if (grant(s, m.wild)) out.cards.push(m.wild); }
+  if (m.kind === 'home' && m.home) { const who = called(s, m.home); out.notes.push(won && winBack(s, m.home) ? `${who} is coming with you.` : `${who} stays where it is. It does not seem to hold it against you.`); }
   if (m.kind === 'survival') { if (won) s.survival = Math.max(s.survival, m.step + 1); }
   s.shards += out.shards;
   out.deeds = record(s, m, out);
@@ -135,15 +139,15 @@ export function settle(s, m) {
 export function sweepAch(s) {
   const got = [], A = (k, ok) => { if (ok && !s.ach.includes(k)) { s.ach.push(k); got.push(k); } };
   A('concord', s.concords.length > 0); A('concordAll', s.concords.length >= Object.keys(CONCORDS).length); A('half', printed(s.known).length >= 50); const kids = s.known.filter(isBred); A('bred', kids.length > 0); A('woken', kids.some(c => hatch(c).ability)); A('line', kids.some(c => generation(c) === 2)); A('blood', kids.some(c => new Set(ancestors(c).map(a => CARD[a].faction)).size >= 4)); A('evolve', Object.keys(s.paths).length > 0);
-  A('puzzle10', s.puzzles.length >= 10); A('cup', s.cups > 0); A('end', !!s.ending); A('named', Object.keys(s.names).length > 0); A('champion', !!s.beat.wren5);
+  A('puzzle10', s.puzzles.length >= 10); A('cup', s.cups > 0); A('end', !!s.ending); A('named', Object.keys(s.names).length > 0); A('home', s.homes.length > 0); A('hearths', HEARTHS.every(h => residents(s, h).length)); A('champion', !!s.beat.wren5);
   return got;
 }
 export function evolution(s, id) { const e = EVOLUTIONS[id]; if (!e || !s.owned.includes(id)) return null; const q = s.stats[id] || { p: 0, w: 0, c: 0, h: 0 }, have = { plays: q.p, wins: q.w, captures: q.c, held: q.h }[e.goal]; return { ...e, have: Math.min(have, e.need), ready: have >= e.need && !s.paths[id], chosen: s.paths[id] || null }; }
 export const canEvolve = (s, id) => !!evolution(s, id)?.ready;
 export function evolve(s, id, into) { const e = evolution(s, id); if (!e?.ready || !e.into.includes(into)) return false; s.paths[id] = into; grant(s, into); add(s, into, { k: 'grew', from: id, n: s.tally.played }); return true; }
 export const OTHER_ROAD = 250;
-export function takeOtherRoad(s, id) { const e = evolution(s, id), o = e?.chosen && e.into.find(x => x !== e.chosen); if (!o || s.owned.includes(o) || s.shards < OTHER_ROAD || !(s.turned.length >= 8 || s.habits.includes('second'))) return false; s.shards -= OTHER_ROAD; add(s, o, { k: 'grew', from: id, n: s.tally.played }); return grant(s, o); }
-export function buy(s, id, price) { if (s.owned.includes(id) || s.shards < price) return false; s.shards -= price; return grant(s, id); }
+export function takeOtherRoad(s, id) { const e = evolution(s, id), o = e?.chosen && e.into.find(x => x !== e.chosen); if (!o || has(s, o) || s.shards < OTHER_ROAD || !(s.turned.length >= 8 || s.habits.includes('second'))) return false; s.shards -= OTHER_ROAD; add(s, o, { k: 'grew', from: id, n: s.tally.played }); return grant(s, o); }
+export function buy(s, id, price) { if (has(s, id) || s.shards < price) return false; s.shards -= price; return grant(s, id); }
 
 /** Finishes are cosmetic and are earned by playing the card, never bought. */
 export const FINISHES = { plain: { name: 'Plate', wins: 0 }, sepia: { name: 'First Print', wins: 4 }, gilt: { name: 'Gilt', wins: 12 }, noct: { name: 'Nocturne', cup: true } };
@@ -186,12 +190,12 @@ export const champ = s => (!s.beat.ansel4 ? 0 : !s.beat.magpie4 ? 1 : !s.beat.wr
 export const beatenIn = (s, h) => HOLDS[h].people.filter(p => s.beat[p] && !PEOPLE[p].keeper).length;
 export function met(s, n) {
   if (!n) return true; const w = s.world;
-  return !(n.card && !s.owned.includes(n.card)) && !(n.flag && !w.flags[n.flag]) && !(n.not && w.flags[n.not]) && !(n.beat && !s.beat[n.beat]) && !(n.holds && s.turned.length < n.holds) && !(n.turned && !s.turned.includes(n.turned)) && !(n.beatIn && beatenIn(s, n.beatIn[0]) < n.beatIn[1]) && !(n.ending && s.ending !== n.ending) && !(n.gate && !s.gate) && !(n.champ && champ(s) < n.champ && !s.gate) && !(n.quests && Object.values(w.quests).filter(q => q === 'done').length < n.quests) && !(n.clues && !n.clues.every(c => w.clues.includes(c)));
+  return !(n.card && !has(s, n.card)) && !(n.flag && !w.flags[n.flag]) && !(n.not && w.flags[n.not]) && !(n.beat && !s.beat[n.beat]) && !(n.holds && s.turned.length < n.holds) && !(n.turned && !s.turned.includes(n.turned)) && !(n.beatIn && beatenIn(s, n.beatIn[0]) < n.beatIn[1]) && !(n.ending && s.ending !== n.ending) && !(n.gate && !s.gate) && !(n.champ && champ(s) < n.champ && !s.gate) && !(n.quests && Object.values(w.quests).filter(q => q === 'done').length < n.quests) && !(n.clues && !n.clues.every(c => w.clues.includes(c)));
 }
 /** A Keeper sits down only with someone the region already knows. Older saves that turned the Hold are never locked out. */
 export const KNOWN = 3;
 export const keeperReady = (s, h) => s.turned.includes(h) || beatenIn(s, h) >= KNOWN;
 export function reward(s, g = {}) { const out = { shards: g.shards || 0, card: null }; if (g.card) { if (grant(s, g.card)) out.card = g.card; else out.shards += 40; } s.shards += out.shards; sweepAch(s); return out; }
-export function trade(s, t) { if (!s.owned.includes(t.give) || s.owned.includes(t.get) || s.owned.length <= 5) return false; s.owned = s.owned.filter(c => c !== t.give); for (const h of s.hands) h.cards = h.cards.filter(c => c !== t.give); grant(s, t.get); return true; }
+export function trade(s, t) { if (!s.owned.includes(t.give) || has(s, t.get) || s.owned.length <= 5) return false; s.owned = s.owned.filter(c => c !== t.give); for (const h of s.hands) h.cards = h.cards.filter(c => c !== t.give); grant(s, t.get); return true; }
 /** The last card this opponent has seen most often, for dialogue that remembers you. */
 export const favourite = (s, npc) => Object.entries(s.seen[npc] || {}).sort((a, b) => b[1] - a[1])[0]?.[0];

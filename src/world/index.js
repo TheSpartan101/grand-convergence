@@ -2,6 +2,7 @@
 import { buildMap, W, H, T, solidTile, size, doorOf } from './build.js';
 import { HOLDS } from '../data/world.js';
 import * as P from '../game/progress.js';
+import { has, residents } from '../game/home.js';
 import lanternquay from './lanternquay.js';
 import rootholm from './rootholm.js';
 import ossuary from './ossuary.js';
@@ -29,14 +30,28 @@ export const spotOf = (S, o) => (o.spots ? o.spots[S.tally.played % o.spots.leng
 /** Is this object part of the world for this player right now? */
 export function present(S, o) {
   if (o.k === 'npc') return P.available(S, o.id) && P.met(S, o.when);
-  if (o.k === 'wild') return S.turned.length >= (o.holds || 0) && !S.owned.includes(o.card) && !!S.beat.pim;
+  if (o.k === 'wild') return S.turned.length >= (o.holds || 0) && !has(S, o.card) && !!S.beat.pim;
   if (o.when && !P.met(S, o.when)) return false;
   return true;
+}
+const beds = {}; /** Open ground where a creature can live: nothing within a step of it, so it can never close a path. Nearest the settlement first. */
+export function bedsOf(id) {
+  if (beds[id]) return beds[id]; const a = area(id), taken = new Uint8Array(W * H), [sx, sy] = REGIONS[id].start || [12, 22], out = [], all = []; const mark = (x, y) => { if (x >= 0 && y >= 0 && x < W && y < H) taken[y * W + x] = 1; };
+  for (const o of a.objs) { const [w, h] = size(o); for (const [ox, oy] of o.spots || [[o.x, o.y]]) for (let j = 0; j <= h; j++) for (let i = 0; i < w; i++) mark(ox + i, oy + j); if (o.sight) for (let k = 1; k <= o.sight; k++) mark(o.x + [0, 1, 0, -1][o.dir ?? 2] * k, o.y + [-1, 0, 1, 0][o.dir ?? 2] * k); } mark(sx, sy);
+  const free = (x, y) => { const t = a.t[y * W + x]; return !solidTile(t) && t !== T.ice && t !== T.plank && !taken[y * W + x]; };
+  for (let y = 3; y < H - 3; y++) for (let x = 3; x < W - 3; x++) { let ok = true; for (let j = -1; j <= 1 && ok; j++) for (let i = -1; i <= 1 && ok; i++) ok = free(x + i, y + j); if (ok) all.push([x, y]); }
+  all.sort((p, q) => Math.hypot(p[0] - sx, p[1] - sy) - Math.hypot(q[0] - sx, q[1] - sy) || p[1] - q[1] || p[0] - q[0]); for (const p of all) if (out.length < 9 && out.every(q => Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1])) >= 3)) out.push(p);
+  return (beds[id] = out);
+}
+const lists = {}; /** Everything in an area for this player: what was always there, and whoever has come to live. They move as matches are played. */
+export function things(S, id) {
+  const a = area(id); if (!REGIONS[id] || id === 'unwritten' || !S.homes.length) return a.objs; const c = lists[id], n = S.tally.played; if (c && c.h === S.homes && c.n === n) return c.l;
+  const b = bedsOf(id), l = residents(S, id).map((r, i) => { const [x, y] = b[i + 3 * (((n + i) >> 1) % Math.floor(b.length / 3))]; return { k: 'home', id: r.id, h: id, x, y }; }); return (lists[id] = { h: S.homes, n, l: l.length ? [...a.objs, ...l] : a.objs }).l;
 }
 /** Object under a tile, if any. Footprints of houses and landmarks count. */
 export function objectAt(S, map, gx, gy) {
   const l = locate(map, gx, gy); if (!l?.a) return null;
-  for (const o of l.a.objs) { const [x, y] = spotOf(S, o), [w, h] = size(o); if (l.x >= x && l.y >= y && l.x < x + w && l.y < y + h && present(S, o)) return { ...o, x, y, area: l.id }; }
+  for (const o of things(S, l.id)) { const [x, y] = spotOf(S, o), [w, h] = size(o); if (l.x >= x && l.y >= y && l.x < x + w && l.y < y + h && present(S, o)) return { ...o, x, y, area: l.id }; }
   return null;
 }
 /** Can the player stand here? Closed regions, solid ground and people are walls. */
