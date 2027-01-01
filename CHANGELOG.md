@@ -1,5 +1,16 @@
 # Changelog
 
+## Cycle 3, part 32: enamel and gold
+
+**Changed**
+- Every button, tab and score in the game has the gold edge and enamel of the painted frames, in place of a flat colour.
+- Crests you have not earned are outlined in gold. They were black shapes on a dark page, and very hard to see.
+
+**Fixed**
+- **The words on the main buttons were too faint.** White on the old orange measured 3.4 to 1. Every button, tab and score now measures at least 4.5 to 1 against every shade behind it, and a test keeps it so.
+- The title's second line crossed bright light on a phone. It has a dark band behind it now.
+- The instruction under the nest was off-centre on a wide screen.
+
 ## Cycle 3, part 31: a page for what people say
 
 **Changed**
