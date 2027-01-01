@@ -20,6 +20,22 @@ const plank = C => { start(C, [150, 60]); const box = (x, y, w, h, r) => shape(`
   for (const x of [22, 278]) for (const y of [128, 232]) { gold(C, [oval(x, y, 12)], { R: 7, lw: 1.8, gloss: 1.3 }); ball(C, x, y, 4.6, RED, { hatch: 0, gloss: 1.6, lw: 1 }); } return out({ bloom: 0.12 }); };
 const scroll = C => { start(C, [150, 60]); cloth(C, ['26,124! 274,124! 274,236! 26,236!'], ['#a87844', '#dcb478', '#f6dcaa', '#fff0cc', '#fffaf0'], [], { R: 30, hatch: 0, lw: 2 }); for (const y of [133, 227]) C.line([[30, y], [270, y]], 1.6, '#a8702c', 0.8);
   for (const x of [25, 275]) { solid(C, [shape(`${x - 13},118! ${x + 13},118! ${x + 13},242! ${x - 13},242!`)], ['#8a5c30', '#c89858', '#f0d09c', '#fff0d0', '#ffffff'], { R: 14, lw: 2.2, hatch: 0 }); for (const y of [118, 242]) gold(C, [shape(`${x - 16},${y - 5}! ${x + 16},${y - 5}! ${x + 16},${y + 5}! ${x - 16},${y + 5}!`)], { R: 5, lw: 1.8 }); } return out({ bloom: 0.1 }); };
+/** The ribbon a match ends under. Won, it is silk with a gold hem and lies on laurel; lost, it is dull, frayed at the ends, and lies on bare twigs. */
+const ribbon = won => C => {
+  start(C, [150, 40]); const SILK = won ? ['#02191c', '#07393c', '#0e5a58', '#1f8a7c', '#8fe8cc'] : ['#120a18', '#281a34', '#3e2c4c', '#5c4868', '#a08cac'], DEEP = won ? ['#010e10', '#04262a', '#083e40', '#12605a', '#4ca894'] : ['#0a0510', '#180e22', '#281a34', '#3c2c48', '#6c5878'], hem = won ? '#f0c860' : '#8a7890';
+  both(f => {
+    const x = v => 150 + f * v;
+    if (won) for (let i = 0; i < 9; i++) for (const d of [-1, 1]) { const t = i / 8, a = (f > 0 ? 0 : 180) + f * d * (34 + 16 * t); K.leaf(C, x(74 + 62 * t), 178 + d * (29 - 23 * t), a, 27 - 8 * t, 7.6 - 2.4 * t, [['#3a2408', '#b07c1c', '#ffe9a0'], ['#4a2c0a', '#d89e34', '#fff6cc']][i % 2], 0.25 * d * f, { lw: 0.9 }); }
+    else for (const [y, r, n] of [[-20, -26, 1], [20, 24, 2], [0, -4, 0]]) C.ribbon(curve(`${x(84)},${176 + y},2.6 ${x(112)},${176 + y * 1.5 + r * 0.16},1.8 ${x(140)},${176 + y * 1.3 + r * 0.5 + n},0.5`, false, 12), 2.4, TWIG, { strands: 2, lw: 0.8 });
+    const end = won ? `${x(76)},166! ${x(140)},160! ${x(124)},182! ${x(142)},207! ${x(76)},212!` : `${x(76)},166! ${x(136)},162! ${x(130)},170! ${x(139)},176! ${x(127)},183! ${x(137)},190! ${x(129)},196! ${x(136)},207! ${x(76)},212!`;
+    solid(C, [shape(end)], DEEP, { R: 18, hatch: 0.3, lw: 2 }); C.line([[x(80), 171], [x(won ? 131 : 126), 166]], 1.5, hem, 0.85); C.line([[x(80), 206], [x(won ? 133 : 128), 202]], 1.5, hem, 0.85);
+    C.fill(shape(`${x(106)},204! ${x(76)},212! ${x(84)},196!`), '#060208', 0.9);
+  });
+  solid(C, [shape('40,154! 95,148 150,146 205,148 260,154! 260,204! 205,198 150,196 95,198 40,204!')], SILK, { R: 24, hatch: 0.22, lw: 2.2, tex: (x, y) => (K.fbm(x / 110, y / 12) - 0.5) * 0.2 });
+  for (const [y, w] of [[153, 1.9], [157, 0.7], [191, 0.7], [195, 1.9]]) C.line(curve(`43,${y + 6},1 95,${y + 1.4},1 150,${y - 0.4},1 205,${y + 1.4},1 257,${y + 6},1`, false, 16), w, hem, won ? 0.95 : 0.7);
+  if (won) both(f => { gold(C, [oval(150 + f * 98, 177, 7.5)], { R: 5, lw: 1.5 }); ball(C, 150 + f * 98, 177, 3.8, RED, { hatch: 0, gloss: 1.6, lw: 0.9 }); });
+  return out({ bloom: won ? 0.16 : 0.06, sat: won ? 1.2 : 1 });
+};
 /** The page people's words are written on: thick paper in a narrow gold frame, a line of ink inside it, and a stone at each corner. */
 const page = C => { start(C, [150, 60]); const box = (x, y, w, h) => shape(`${x},${y}! ${x + w},${y}! ${x + w},${y + h}! ${x},${y + h}!`); gold(C, [box(5, 105, 290, 150)], { R: 6, lw: 2.2 }); C.fill(box(12.4, 112.4, 275.2, 135.2), C.ink); solid(C, [box(14, 114, 272, 132)], ['#b08a58', '#e4c894', '#f8e8c4', '#fdf3da', '#fffaec'], { R: 20, hatch: 0, lw: 0, drop: 0, tex: (x, y) => (K.fbm(x / 120, y / 26) - 0.5) * 0.12 }); C.line(box(21, 121, 258, 118).concat([[21, 121]]), 1.5, '#b07c38', 0.85); for (const d of [0, 1]) for (const e of [0, 1]) { const fx = x => (d ? 300 - x : x), fy = y => (e ? 360 - y : y); gold(C, [oval(fx(13), fy(113), 12)], { R: 7, lw: 2, gloss: 1.3 }); ball(C, fx(13), fy(113), 5.2, ['#04282c', '#149084', '#a0ffe4', '#ffffff'], { hatch: 0, gloss: 1.6, lw: 1 }); } return out({ bloom: 0.08 }); };
 export default {
@@ -72,6 +88,6 @@ export default {
     start(C); const AMBER = ['#6a2408', '#c8741c', '#ffc440', '#fff0a0', '#ffffff'], gem = (x, y, s, r) => { const q = t => shape(T(t, x, y, s, r)); solid(C, [q('0,-112! 50,-50! 50,44! 0,108! -50,44! -50,-50!')], AMBER, { R: 20, lw: 3.4, hatch: 0, gloss: 1 }); C.fill(q('0,-104! 16,-40! 16,40! 0,98! -43,42! -43,-48!'), '#fff6c8', 0.34); C.fill(q('16,-40! 44,-48! 44,42! 16,40!'), '#8a3408', 0.34); for (const l of ['0,-108! 16,-40! 16.1,-40!', '16,-40! 16,40! 16.1,40!', '16,40! 0,104! 0.1,104!', '16,-40! 46,-49! 46.1,-49!', '16,40! 46,43! 46.1,43!']) C.line(q(l), 2.4, '#7c3408', 0.8); };
     gem(212, 214, 0.6, 24); gem(126, 176, 1.06, -8); return out({ bloom: 0.3 });
   },
-  'hud-plank': plank, 'hud-scroll': scroll, 'hud-page': page,
+  'hud-won': ribbon(true), 'hud-lost': ribbon(false), 'hud-plank': plank, 'hud-scroll': scroll, 'hud-page': page,
   'hud-chain': C => { start(C); for (let i = 0; i < 5; i++) { const y = 60 + i * 60; gold(C, [oval(X, y, i % 2 ? 9 : 21, 38)], { R: 7, lw: 2.4, hole: i % 2 ? undefined : oval(X, y, 9, 26) }); } return out(); },
 };

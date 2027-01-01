@@ -1,5 +1,13 @@
 # Changelog
 
+## Cycle 3, part 40: how a match ends
+
+**Changed**
+- **A win and a loss look like themselves.** The outcome is written on a painted ribbon: green silk with a gold hem, lying on laurel, when the board is yours; dull and frayed, on bare twigs, when it is not.
+- **Your rival's hand is laid on a tray** for you to choose from, in place of a row of cards on a plain page.
+- **Every card that will remember the match is pictured** beside what it will remember.
+- The button under a hand you have not chosen from says "Choose a card first". It used to be a grey "Continue" with no reason given.
+
 ## Cycle 3, part 39: older things
 
 **Added**
