@@ -103,9 +103,11 @@ test('what the Grove takes is never counted as one of your cards’ deeds', () =
 test('an opponent knows about the law without being told: it takes a win only the Grove can give', () => {
   let found = 0; for (let k = 0; k < 300 && found < 12; k++) { const cfg = { hands: [cards(rng(k)), cards(rng(k + 900))], law: 'walk', rules: T.rules, first: 1 }, R = rng(k); let s = createMatch(cfg); while (s.open - s.placed > 2) s = play(s, R.pick(legalMoves(s))); const me = s.turn, ends = legalMoves(s).map(m => { const n = play(s, m); return [m, Math.min(...legalMoves(n).map(x => { const e = play(n, x); return winner(e) === me ? 1 : -1; }))]; }), good = ends.filter(e => e[1] === 1); if (!good.length || good.length === ends.length) continue; found++; const mv = chooseMove(s, { level: 5, seed: 1 }); assert.ok(good.some(([m]) => m.card === mv.card && m.cell === mv.cell)); } assert.ok(found >= 12);
 });
-test('a turn under the law, second battle and all, takes at most about twice as long', () => {
-  const time = law => { const s = play(createMatch({ hands: [E, F], rules: T.rules, law }), { card: 'mosshog', cell: 4 }), mv = { card: 'eel', cell: 7 }; for (let i = 0; i < 20000; i++) play(s, mv); let best = 1e9; for (let r = 0; r < 7; r++) { const t = performance.now(); for (let i = 0; i < 8000; i++) play(s, mv); best = Math.min(best, performance.now() - t); } return best; };
-  const plain = time(null), walk = time('walk'); assert.ok(walk < plain * 2.2, `${(walk / plain).toFixed(2)} times`); console.log(`# a turn under the law takes ${(walk / plain).toFixed(2)} times a plain one`);
+test('a turn under either law, second battle and all, takes at most about twice as long', () => {
+  // Short turns about, and the best of each: whatever else the machine is doing then falls on all three alike, and not on the best of them.
+  const on = law => ({ s: play(createMatch({ hands: [E, F], rules: T.rules, law }), { card: 'mosshog', cell: law === 'beam' ? 3 : 4 }), best: 1e9 }), all = { plain: on(null), walk: on('walk'), beam: on('beam') }, mv = { card: 'eel', cell: 7 };
+  for (const q of Object.values(all)) for (let i = 0; i < 20000; i++) play(q.s, mv); for (let r = 0; r < 80; r++) for (const q of Object.values(all)) { const t = performance.now(); for (let i = 0; i < 800; i++) play(q.s, mv); q.best = Math.min(q.best, performance.now() - t); }
+  for (const k of ['walk', 'beam']) { const x = all[k].best / all.plain.best; assert.ok(x < 2.2, `${k}: ${x.toFixed(2)} times`); console.log(`# a turn under ${k} takes ${x.toFixed(2)} times a plain one`); }
 });
 test('the hill can be reached and looked at, and hides nobody in its own region', () => {
   const s = fresh(); s.turned = ['lanternquay']; s.visited = ['lanternquay', 'rootholm']; const a = WD.area('rootholm'), h = a.objs.find(o => o.k === 'hill'), [ox, oy] = WD.origin('rootholm'); assert.ok(WD.path(s, 'over', WD.arrival('rootholm'), [ox + h.x + (h.w >> 1), oy + h.y + h.h - 1], { near: true }));
