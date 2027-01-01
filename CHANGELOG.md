@@ -21,7 +21,13 @@
 - Twelve unit tests, two browsers sharing one board on both sizes, and the whole service on Cloudflare's own runtime, on one computer.
 
 **Not done**
-- It has never run on a real Cloudflare account. Whether a free one allows enough computing to prove a score is the first thing to try there.
+- It had never run on a real Cloudflare account when this was written. See below.
+
+**The trial, 1 January 2027, 22:22 UTC**
+- On a real free account, at `grand-convergence.grandconvergence.workers.dev`: four honest scores went up in a fifth to three quarters of a second each, a false one was refused, and all four came down. So a free account allows enough computing to prove a score at that day's table. Sunday's, with every rule, has not been tried there.
+- One pretend player did the same through the game itself, on a phone-sized screen. Nothing was sent until the button was pressed.
+- A new version of the game put itself up within a minute of reaching `main`, and the three settings were kept.
+- Not proved there: the limit of twelve goes a minute from one address. The trial's own connection used 17 addresses for 18 calls, so no one of them ever reached it. It passes its test on one computer.
 
 ## Cycle 3, part 58: the day's table
 
