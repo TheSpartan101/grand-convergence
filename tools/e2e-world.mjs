@@ -394,7 +394,8 @@ export const worldSuites = b => ({
       // What the very first frame after opening would show, read before anything is drawn.
       const first = await p.evaluate(async at => { __GC.go(at); await Promise.resolve(); await Promise.resolve(); return [...document.querySelectorAll('.cards .card > img:first-child')].filter(i => { const r = i.parentElement.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && !i.src; }).length; }, at); need(first === 0, `${at}: the first frame is whole, ${first} bare`);
       const a = await look(); need(a.all >= 100 && a.got < a.all * 0.8 && a.bare === 0, `${at}: only those near are unpacked ${JSON.stringify(a)}`);
-      for (let k = 1; k <= 6; k++) { await p.evaluate(k => { const e = document.querySelector('.screen'); e.scrollTop = e.scrollHeight * k / 6; }, k); await wait(p, 120); const s = await look(); need(s.bare === 0, `${at}: nothing bare while scrolling ${JSON.stringify(s)}`); }
+      for (let k = 1; k <= 6; k++) { await p.evaluate(k => { const e = document.querySelector('.screen'); e.scrollTop = e.scrollHeight * k / 6; return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r)))); }, k); const s = await look(); // two drawn frames later, however long the machine takes over them
+      need(s.bare === 0, `${at}: nothing bare while scrolling ${JSON.stringify(s)}`); }
       need(await p.waitForFunction(() => { const l = [...document.querySelectorAll('.cards .card > img:first-child')].filter(i => { const r = i.parentElement.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }); return l.length && l.every(i => i.complete && i.naturalWidth > 0); }, null, { timeout: 8000 }), 'painted at the end');
     }
     // Choosing a card far down the list redraws the page where it was: the cards in view are there at once.
