@@ -1,5 +1,14 @@
 # Changelog
 
+## Cycle 3, part 60: four more paintings
+
+**Changed**
+- **Voltsteed** is a new painting: a horse at full stretch with lightning where its bones should be, and two more of itself fading out behind, where it was a moment ago. Somebody is still holding out an apple.
+- **The Blighted Squire** is a new painting. He is an acorn, like the Acorn Squire he used to be, split and glowing at the cracks. One eye has gone to ember and the other is still his own. The briars hold him up by the wrist, and something green has started up his sword.
+- **The Pearl Leviathan** is a new painting: coil upon coil of sea serpent round a pearl the size of a house, and a face that would rather you went away.
+- **The Stray Umbrella** is a new painting. Upside down, it is a boat. It is coming home along the flooded line, hung with a label from every train it was left on, with some other lost property aboard.
+- Gloamgate's view and its chart have the new umbrella in them, and bred cards know which way each of the four is looking.
+
 ## Cycle 3, part 59: the world's board, switched off
 
 **Added**
