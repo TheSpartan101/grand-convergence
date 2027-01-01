@@ -6,6 +6,8 @@ import { addEgg, NESTS } from '../game/nest.js';
 import { family } from './family.js';
 import { openMatch, endTable } from './match.js';
 import { bondWon, knows } from './bonds.js';
+import { grownFor, numbers } from '../game/rank.js';
+import { rankHTML, roseHTML } from './ranks.js';
 import { askTurning } from './think.js';
 import * as snd from './audio.js';
 import { CARD, EVOLUTIONS } from '../data/cards.js';
@@ -45,7 +47,7 @@ const miniHand = h => `<div class="five">${h.map(c => cardHTML(c, { el: 'button'
 /** A champion's match has more than one board: the stages in order, and which of them is next. */
 const steps = (npc, n) => `<ol class="steps">${PEOPLE[npc].stages.map((s, i) => `<li class="${i < n ? 'won' : i === n ? 'now' : ''}" ${i === n ? 'aria-current="step"' : ''}>${laid(P.holdOf(npc), s.board || HOLDS[P.holdOf(npc)].board) || '<figure class="laid"></figure>'}<b>${esc(s.name)}</b><small>${i < n ? 'Won' : i === n ? 'Next' : 'After that'}</small></li>`).join('')}</ol>`;
 /** What a match left behind besides its score. */
-const gains = r => `${r.concords.map(bondWon).join('')}${medalsWon(r.ach)}`;
+const gains = r => `${roseHTML(r.rose)}${r.concords.map(bondWon).join('')}${medalsWon(r.ach)}`;
 /** How a match ended, on its ribbon. */
 const ribbon = (t, won) => `<div class="banner ${won ? '' : 'low'}" style="--r:url(${asset('table', won ? 'hud-won' : 'hud-lost')})"><h1>${esc(t)}</h1></div>`;
 const purse = r => `<p class="takings"><span><b>${r.score[0]} to ${r.score[1]}</b>${r.heart ? ', decided by the heart' : ''}</span><span class="gold"><img src="${asset('table', 'hud-shard')}" alt="">+${r.shards} shards</span>${r.mote ? mote(r.mote, '+1') : ''}</p>`;
@@ -69,7 +71,10 @@ on({ opens(a) { const [n, v] = a.split(':'); G.S.opener[n] = +v; save(); G.reask
 
 /** Play a story-side match and then show its outcome. */
 /** New matches are played by the rules as they stand now. */
-export const modern = m => { if (m.cfg.rules?.concord && !m.moves.length) m.cfg = { ...m.cfg, rules: { ...m.cfg.rules, concord: 2 } }; return m; };
+export const modern = m => {
+  if (m.moves.length) return m; if (m.cfg.rules?.concord) m.cfg = { ...m.cfg, rules: { ...m.cfg.rules, concord: 2 } };
+  if (!['draft', 'local'].includes(m.kind)) { const grown = grownFor(G.S, m.cfg.hands[0], m.cfg.hands[1], m.ai?.level); if (grown) m.cfg = { ...m.cfg, grown }; } return m; // drafted cards are nobody's yet, and a friend beside you plays with the same cards as you
+};
 export function begin(m, after) { modern(m); save(); openMatch(m, (mm, how) => conclude(mm, how, after)); }
 export async function conclude(m, how, after) {
   const S = G.S;
@@ -185,9 +190,9 @@ const deedsHTML = l => { if (!l?.length) return ''; const big = { turn: 4, many:
 // Extra detail for the inspector: how the card has served you, where it is found, how it changes.
 setInspectExtra((id, hidden) => {
   if (hidden) return `Not yet found. ${P.whereFrom(id)}`;
-  const S = G.S, q = S.stats[id], a = P.analyse(id), e = P.evolution(S, id), own = S.owned.includes(id), home = homeOf(S, id), no = own && sendProblem(S, id);
+  const S = G.S, own0 = S.owned.includes(id), q = S.stats[id], a = P.analyse(id, own0 ? numbers(S, id) : undefined), e = P.evolution(S, id), own = S.owned.includes(id), home = homeOf(S, id), no = own && sendProblem(S, id);
   const other = e?.chosen && e.into.find(x => x !== e.chosen), f = Object.entries(P.FINISHES);
-  return `${home ? `<p class="gold"><b>Lives in ${esc(HOLDS[home.hold].name)}.</b> Visit it there. Win a match against it and it comes back with you.</p>` : ''}${own || home ? lifeHTML(id) : ''}${knows(S, id)}<div class="cols" style="gap:4px 20px"><div><h3>Strengths</h3><ul>${a.strong.map(x => `<li>${x}</li>`).join('')}</ul></div><div><h3>Weaknesses</h3><ul>${a.weak.map(x => `<li>${x}</li>`).join('')}</ul></div></div><p class="dim">${esc(P.whereFrom(id))}</p>
+  return `${home ? `<p class="gold"><b>Lives in ${esc(HOLDS[home.hold].name)}.</b> Visit it there. Win a match against it and it comes back with you.</p>` : ''}${own ? rankHTML(id) : ''}${own || home ? lifeHTML(id) : ''}${knows(S, id)}<div class="cols" style="gap:4px 20px"><div><h3>Strengths</h3><ul>${a.strong.map(x => `<li>${x}</li>`).join('')}</ul></div><div><h3>Weaknesses</h3><ul>${a.weak.map(x => `<li>${x}</li>`).join('')}</ul></div></div><p class="dim">${esc(P.whereFrom(id))}</p>
   ${own ? `<p>${q ? `Played ${q.p}, won ${q.w}, captured ${q.c} with its own edges.` : 'You have not played this card yet.'}</p><div class="chips">${f.map(([k, v]) => { const ok = P.finishOpen(S, id, k); return `<button class="${(S.finish[id] || 'plain') === k ? 'on' : ''}" ${ok ? '' : 'disabled style="opacity:.5"'} data-do="finish:${id}:${k}">${v.name}${ok ? '' : v.cup ? ' (win the Cup with it)' : ` (${v.wins} wins)`}</button>`; }).join('')}</div>` : ''}
   ${own ? `<p class="row"><button class="btn alt sm" data-do="homeFor:${id}" ${no ? 'disabled' : ''}>Find it a home</button><span class="dim small">${no ? esc(no) : 'It would leave your hands and live in a region you know.'}</span></p>` : ''}${isBred(id) ? family(id, own) : own ? `<p><button class="btn alt sm" data-do="pairWith:${id}">Breed this card</button></p>` : ''}${e && own ? `<h3 style="margin-top:12px">Two paths</h3>${e.chosen ? `<p>You chose ${esc(CARD[e.chosen].name)}.</p>${S.owned.includes(other) ? '' : S.turned.length >= 8 || Gr.habit(S, 'second') ? `<button class="btn sm" data-do="road:${id}" ${S.shards < P.OTHER_ROAD ? 'disabled' : ''}>Walk the other road, ${P.OTHER_ROAD} shards</button>` : ''}` : `<p>${esc(e.ask)}: ${e.have} of ${e.need}</p><div class="meter"><i style="width:${100 * e.have / e.need}%"></i></div>${e.ready ? `<button class="btn sm" style="margin-top:8px" data-do="evoOpen:${id}">Choose its path</button>` : ''}`}` : ''}`;
 });

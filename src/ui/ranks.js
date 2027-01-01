@@ -1,0 +1,25 @@
+// How a card's ranks look, and where its owner chooses what each one brings.
+import { G, on, esc, save, inspect, toast } from './core.js';
+import { called } from '../game/life.js';
+import * as K from '../game/rank.js';
+import * as P from '../game/progress.js';
+import * as snd from './audio.js';
+
+const cap = t => t[0].toUpperCase() + t.slice(1);
+/** The part of a card's own page about its ranks. */
+export function rankHTML(id) {
+  const S = G.S, at = K.settled(S, id), got = K.earned(S, id), has = K.learnt(S, id), goal = got < K.TOP ? K.needs(id, got + 1) : 0, what = K.next(S, id), v = K.numbers(S, id), from = G.growing?.id === id ? G.growing.from : null;
+  const edge = (d, on, to, go) => `<button class="g${d}" data-do="${go}" ${on ? '' : 'disabled'} aria-label="${cap(K.EDGES[d])}, ${v[d]}${on ? ' becomes ' + to : ''}"><b>${v[d]}</b>${on ? `<i>${to}</i>` : ''}</button>`;
+  const pick = !what ? '' : `<div class="growing"><div class="rose4">${[0, 1, 2, 3].map(d => (what === 'plus' ? edge(d, v[d] < 9, v[d] + 1, `grow:${id}:${K.plus(d)}`) : from === null ? edge(d, v[d] > 1, v[d] - 1, `growFrom:${id}:${d}`) : d === from ? `<button class="g${d} from" data-do="growFrom:${id}:-1" aria-label="${cap(K.EDGES[d])}, the point comes from here. Press to choose another"><b>${v[d]}</b><i>${v[d] - 1}</i></button>` : edge(d, v[d] < 9, v[d] + 1, `grow:${id}:${K.move(from, d)}`))).join('')}</div>
+    <p><b>Ready for rank ${at + 1}.</b> ${what === 'plus' ? 'Choose an edge to raise by one.' : from === null ? 'Move a point. Which edge can spare it?' : `From the ${K.EDGES[from]}. Which edge should have it?`}</p></div>`;
+  return `<section class="rank"><h3>Rank ${at}${got > at ? `, and ready for ${got}` : ` of ${K.TOP}`} <span class="knots" aria-hidden="true">${Array.from({ length: 5 }, (_, i) => `<i class="${i < at ? 'on' : i < got ? 'due' : ''}"></i>`).join('')}</span></h3>${pick}${goal ? `<div class="meter" role="img" aria-label="${has} of ${goal} towards rank ${got + 1}"><i style="width:${100 * Math.min(1, has / goal)}%"></i></div><p class="small dim">${has} of ${goal} towards rank ${got + 1}. One for a match, two more for winning it, and one for each capture with its own edges.</p>` : '<p class="small dim">It has nothing left to learn.</p>'}${at > 1 ? `<p><button class="btn alt sm" data-do="regrow:${id}" ${S.shards < K.REGROW ? 'disabled' : ''}>Choose again, ${K.REGROW} shards</button></p>` : ''}</section>`;
+}
+/** Said on the page a match ends on. */
+export const roseHTML = l => (l?.length ? `<div class="risers">${l.map(id => `<p><b>${esc(called(G.S, id))} has earned rank ${K.earned(G.S, id)}.</b> Open its page to choose what that brings.</p>`).join('')}</div>` : '');
+/** Across the top of the collection: everybody who is waiting. */
+export const readyHTML = S => { const l = K.ready(S); return l.length ? `<section class="risers"><h2>Ready to grow</h2><div class="chips">${l.map(id => `<button data-do="inspect:${id}">${esc(called(S, id))}, rank ${K.earned(S, id)}</button>`).join('')}</div></section>` : ''; };
+on({
+  growFrom(a) { const [id, d] = a.split(':'); G.growing = +d < 0 ? null : { id, from: +d }; inspect(id); },
+  grow(a) { const [id, n] = a.split(':'); if (!K.grow(G.S, id, +n)) return; G.growing = null; const got = P.sweepAch(G.S); save(); snd.play(K.settled(G.S, id) === K.TOP ? 'concord' : 'boost'); inspect(id); G.refresh?.(); if (K.settled(G.S, id) === K.TOP) toast(`${called(G.S, id)} is a master.${got.length ? ' Achievement: Nothing left to teach it' : ''}`); },
+  regrow(id) { if (!K.regrow(G.S, id)) return; G.growing = null; save(); snd.play('hush'); inspect(id); G.refresh?.(); },
+});

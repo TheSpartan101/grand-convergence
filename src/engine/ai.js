@@ -1,5 +1,5 @@
 // Opponents. They search by calling the same play() the player uses, and see only what view() allows.
-import { play, legalMoves, isOver, score, winner, sideValues, compare, handWeight, clone, vowable, vowKept } from './rules.js';
+import { play, legalMoves, isOver, score, winner, sideValues, compare, handWeight, clone, vowable, vowKept, valuesIn } from './rules.js';
 import { NEIGHBOUR, WEIGHT_LIMIT, opposite, RARITIES, ELEMENTS } from './constants.js';
 import { CARDS, CARD } from '../data/cards.js';
 import { rng } from './rng.js';
@@ -51,11 +51,11 @@ export function evaluate(s, me, st) {
       const h = s.hands[1 - c.owner];
       let k = 0;
       if (st.keen) for (const id of h) { // read the attacker as it would really stand on that cell
-        const a = CARD[id]; let x = a.values[opposite(d)]; const g = s.ground[j];
+        const a = CARD[id]; let x = valuesIn(s, 1 - c.owner, id)[opposite(d)]; const g = s.ground[j];
         if (s.rules.resonance && g) { if (g === a.element) x++; else if (ELEMENTS[g]?.opposes === a.element) x--; }
         if (s.rules.abilities) { if (a.ability === 'surge') x += s.rules.eclipse ? -1 : 1; if (c.def.ability === 'dread' && !c.silent) x--; }
         if (g !== 'ice' && !s.walls.has(i < j ? i * 9 + j : j * 9 + i) && compare(s.rules, x < 1 ? 1 : x > 9 ? 9 : x, vals[d])) k++;
-      } else for (const id of h) if (compare(s.rules, HV(id)[opposite(d)], vals[d])) k++;
+      } else for (const id of h) if (compare(s.rules, (s.grown ? valuesIn(s, 1 - c.owner, id) : HV(id))[opposite(d)], vals[d])) k++;
       if (h.length) { risk = Math.max(risk, k / h.length); wide += k / h.length; }
     }
     risk = risk * 0.7 + wide * 0.2; if (st.keen && c.shield && !c.silent) risk *= 0.4;

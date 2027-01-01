@@ -15,7 +15,7 @@ const wallKey = (a, b) => (a < b ? a * 9 + b : b * 9 + a);
  * @param {{hands:[string[],string[]], rules?:object, board?:object, first?:0|1, vows?:[number,number]}} cfg
  * State shape: cells[i] = null | { id, def, owner, from, v:[N,E,S,W], shield, silent, age, late }
  */
-export function createMatch({ hands, rules = {}, board = EMPTY_BOARD, first = 0, vows = null, keep = null, law = null }) {
+export function createMatch({ hands, rules = {}, board = EMPTY_BOARD, first = 0, vows = null, keep = null, law = null, grown = null }) {
   for (const h of hands) for (const id of h) if (!hatch(id)) throw new Error(`Unknown card: ${id}`);
   const ground = board.cells.slice();
   if (vows) for (const c of vows) if (!vowable(ground, c)) throw new Error('A vow must name an open cell.');
@@ -23,13 +23,15 @@ export function createMatch({ hands, rules = {}, board = EMPTY_BOARD, first = 0,
   const s = {
     rules, ground, walls: new Set((board.walls || []).map(([a, b]) => wallKey(a, b))),
     cells: Array(9).fill(null), hands: [hands[0].slice(), hands[1].slice()],
-    turn: first, first, placed: 0, concords: [], vows: rules.vow ? vows : null, keep: keep || NO_KEEP,
+    turn: first, first, placed: 0, concords: [], vows: rules.vow ? vows : null, keep: keep || NO_KEEP, grown,
     open: ground.filter(g => g !== 'void').length, law,
   };
   if (law) LAWS[law].setup(s, (id, i, owner) => { const def = CARD[id]; s.cells[i] = { id, def, owner, from: owner, v: def.values.slice(), shield: false, silent: false, age: 0, late: false, lit: 0, ward: false, mate: -1, giant: true }; s.open--; }); // a guardian already stands on the board
   return s;
 }
 
+/** A card's numbers as its player brought it to this table: printed, and whatever its ranks have changed. */
+export const valuesIn = (s, who, id) => { const v = CARD[id].values, g = s.grown?.[who]?.[id]; return g ? [clamp(v[0] + g[0]), clamp(v[1] + g[1]), clamp(v[2] + g[2]), clamp(v[3] + g[3])] : v.slice(); };
 export const vowable = (ground, c) => Number.isInteger(c) && c >= 0 && c < 9 && ground[c] !== 'void';
 export const vowKept = (s, p) => !!s.vows && s.cells[s.vows[p]]?.owner === p;
 
@@ -39,7 +41,7 @@ export function clone(s) {
     const c = s.cells[i];
     cells[i] = c && { id: c.id, def: c.def, owner: c.owner, from: c.from, v: [c.v[0], c.v[1], c.v[2], c.v[3]], shield: c.shield, silent: c.silent, age: c.age, late: c.late, lit: c.lit, ward: c.ward, mate: c.mate, giant: c.giant, seed: c.seed };
   }
-  return { rules: s.rules, ground: s.ground, walls: s.walls, cells, hands: [s.hands[0].slice(), s.hands[1].slice()], turn: s.turn, first: s.first, placed: s.placed, concords: s.concords, open: s.open, vows: s.vows, keep: s.keep, law: s.law };
+  return { rules: s.rules, ground: s.ground, walls: s.walls, cells, hands: [s.hands[0].slice(), s.hands[1].slice()], turn: s.turn, first: s.first, placed: s.placed, concords: s.concords, open: s.open, vows: s.vows, keep: s.keep, law: s.law, grown: s.grown };
 }
 
 /** Same faction, where a bred card counts as both of its parents' factions. */
@@ -186,7 +188,7 @@ export function play(s0, move, log) {
   const s = clone(s0), me = s.turn, foe = 1 - me, i = move.cell, R = s.rules;
   s.hands[me].splice(s.hands[me].indexOf(move.card), 1);
   const def = CARD[move.card];
-  const me1 = s.cells[i] = { id: def.id, def, owner: me, from: me, v: def.values.slice(), shield: !!R.abilities && def.ability === 'bulwark', silent: false, age: 0, late: !!R.dusk && s.placed >= s.open - 4,
+  const me1 = s.cells[i] = { id: def.id, def, owner: me, from: me, v: valuesIn(s, me, def.id), shield: !!R.abilities && def.ability === 'bulwark', silent: false, age: 0, late: !!R.dusk && s.placed >= s.open - 4,
     lit: has(s, me, 'wick') && s.placed < 2 ? 1 : has(s, me, 'candle') && s.placed >= s.open - 2 ? 2 : 0, ward: has(s, me, 'buckle') && s.placed < 2, mate: -1, seed: (has(s, me, 'seed') || has(s, me, 'pilot')) && s.placed < 2 };
   s.placed++;
   log?.push({ t: 'place', cell: i, card: def.id, owner: me });

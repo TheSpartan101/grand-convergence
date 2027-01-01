@@ -21,7 +21,7 @@ export function warm(s) { const out = []; for (const e of s.eggs) if (e.had < e.
 export const readyEggs = s => s.eggs.filter(e => e.had >= e.need);
 export function open(s, id) { const i = s.eggs.findIndex(e => e.id === id && e.had >= e.need); if (i < 0) return false; s.eggs.splice(i, 1); const k = hatch(id).born; if (k && !s.concords.includes(k)) s.concords.push(k); if (!s.owned.includes(id)) s.owned.push(id); if (!s.known.includes(id)) s.known.push(id); add(s, id, { k: 'born', n: s.tally.played }); return true; }
 /** Let a child go. It leaves your cards and hands; the same pair can always make it again. */
-export function release(s, id) { if (!isBred(id) || !s.owned.includes(id)) return false; s.owned = s.owned.filter(c => c !== id); for (const h of s.hands) h.cards = h.cards.filter(c => c !== id); delete s.stats[id]; delete s.finish[id]; forget(s, id); return true; }
+export function release(s, id) { if (!isBred(id) || !s.owned.includes(id)) return false; s.owned = s.owned.filter(c => c !== id); for (const h of s.hands) h.cards = h.cards.filter(c => c !== id); delete s.stats[id]; delete s.finish[id]; delete s.grow[id]; forget(s, id); return true; }
 /** The arrangements of b around a that touch at exactly ten. */
 export const tens = (a, b) => (canPair(a, b) ? ['right', 'below', 'left', 'above'].filter(d => cross(childId(a, b, d)).ten) : []);
 /** Printed ancestors, for the family tree and the deep-blood achievement. */

@@ -1,6 +1,7 @@
 // Progression rules. Pure functions over the save document: no DOM, no timers, fully testable.
 import { warm, printed, ancestors, theirChildren } from './nest.js';
 import { fusedChild, hatch, isBred, parents, generation } from '../engine/breed.js';
+import { earned } from './rank.js';
 import { CARD, EVOLUTIONS, CONCORDS } from '../data/cards.js';
 import { PEOPLE, HOLDS, SPOILS_BLOCK, ACHIEVEMENTS } from '../data/world.js';
 import { CARRIED } from '../data/keepsakes.js';
@@ -104,7 +105,9 @@ export function settle(s, m) {
   for (const k of rulesIn(m.cfg.rules, m.cfg.board)) if (!s.learnt.includes(k)) s.learnt.push(k);
   const T = s.tally; T.played++; if (won) { T.won++; T.streak++; T.best = Math.max(T.best, T.streak); } else T.streak = 0;
   for (const v of Object.values(d.caps)) T.captures += v; T.tens += d.tens; T.chains += d.chains;
+  const before = Object.fromEntries(mine.map(id => [id, earned(s, id)]));
   for (const id of mine) if (s.owned.includes(id)) { const q = (s.stats[id] ??= { p: 0, w: 0, c: 0, h: 0 }); q.p++; if (won) { q.w++; if (d.held.includes(id) || !m.moves.some(x => x.card === id)) q.h++; } q.c += d.caps[id] || 0; }
+  out.rose = mine.filter(id => s.owned.includes(id) && earned(s, id) > before[id]);
   for (const k of d.concords) if (!s.concords.includes(k)) { s.concords.push(k); out.concords.push(k); }
   if (m.npc) {
     const mem = (s.seen[m.npc] ??= {}); for (const mv of m.moves) if (mine.includes(mv.card)) mem[mv.card] = (mem[mv.card] || 0) + 1;
@@ -148,7 +151,7 @@ export function settle(s, m) {
 /** Achievements that depend on the collection rather than on one match. */
 export function sweepAch(s) {
   const got = [], A = (k, ok) => { if (ok && !s.ach.includes(k)) { s.ach.push(k); got.push(k); } };
-  A('concord', s.concords.length > 0); A('concordAll', s.concords.length >= Object.keys(CONCORDS).length); A('half', printed(s.known).length >= 50); const kids = s.known.filter(isBred); A('bred', kids.length > 0); A('kin', kids.some(c => hatch(c).born)); A('woken', kids.some(c => hatch(c).ability)); A('line', kids.some(c => generation(c) === 2)); A('blood', kids.some(c => new Set(ancestors(c).map(a => CARD[a].faction)).size >= 4)); A('evolve', Object.keys(s.paths).length > 0);
+  A('concord', s.concords.length > 0); A('concordAll', s.concords.length >= Object.keys(CONCORDS).length); A('half', printed(s.known).length >= 50); const kids = s.known.filter(isBred); A('bred', kids.length > 0); A('kin', kids.some(c => hatch(c).born)); A('master', Object.values(s.grow).some(l => l.length >= 4)); A('woken', kids.some(c => hatch(c).ability)); A('line', kids.some(c => generation(c) === 2)); A('blood', kids.some(c => new Set(ancestors(c).map(a => CARD[a].faction)).size >= 4)); A('evolve', Object.keys(s.paths).length > 0);
   A('puzzle10', s.puzzles.length >= 10); A('cup', s.cups > 0); A('end', !!s.ending); A('named', Object.keys(s.names).length > 0); A('home', s.homes.length > 0); A('rosette', Object.values(s.deeds).some(l => l.some(d => d.k === 'rosette'))); A('chose', Object.keys(s.chose).length > 0); A('hearths', HEARTHS.every(h => residents(s, h).length)); const signs = readSigns(s); A('guardian', Object.keys(TRIALS).some(h => trialWins(s, h))); A('sign', signs.some(x => x.state === 'yours')); A('signs', signs.filter(x => x.state === 'yours').length >= Object.keys(SIGNS).length); A('champion', !!s.beat.wren5);
   return got;
 }
@@ -168,8 +171,8 @@ export function chooseEnding(s, which) { s.ending ??= which; const c = which ===
 /** Facts for the card inspector, always computed from live data so they can never go stale. */
 /** Pairs that share a history, both of whose cards are yours, and who have never been put side by side. */
 export const unmet = s => Object.keys(CONCORDS).filter(k => !s.concords.includes(k) && CONCORDS[k].pair.every(c => s.owned.includes(c)));
-export function analyse(id) {
-  const c = CARD[id], v = c.values, D = ['north', 'east', 'south', 'west'], hi = Math.max(...v), lo = Math.min(...v), sum = v.reduce((a, b) => a + b, 0);
+export function analyse(id, v = CARD[id].values) {
+  const c = CARD[id], D = ['north', 'east', 'south', 'west'], hi = Math.max(...v), lo = Math.min(...v), sum = v.reduce((a, b) => a + b, 0);
   const list = f => v.map((x, i) => (f(x) ? D[i] : null)).filter(Boolean).join(' and ');
   const strong = [], weak = [];
   strong.push(`Hits hard to the ${list(x => x === hi)} (${hi}).`); if (lo <= 3) strong.push(`Its low ${lo} topples a ${10 - lo} under the Law of Ten.`);
