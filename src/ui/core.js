@@ -107,12 +107,14 @@ export const keepPic = (k, cls = '') => `<img class="kp ${cls}" src="${asset('ta
 /** An achievement's medal: a figure from the cards, standing in a gold rim. */
 export const medalHTML = of => `<span class="medal" aria-hidden="true"><span><img src="${asset('cuts', of)}" alt=""></span><img src="${asset('table', 'medal')}" alt=""></span>`;
 /** The rules of a match. Given the ones already `learnt`, those fold down to their names and only the new ones are spelt out. */
+/** A law's painted seal, or for a kind of ground, the ground itself. */
+export const sealPic = (k, kind = 'seal') => `<img class="law" src="${asset('table', kind + '-' + k)}" alt="">`;
 export const rulesHTML = (rules, board, RULES, TERRAIN, learnt = null) => {
-  const L = [rules.eclipse ? ['eclipse', 'Eclipse', 'Lower numbers win here.'] : ['base', 'Higher wins', 'A placed card captures each rival card it touches where its number is higher.'], ['base', 'A level score goes to the heart', 'If you finish equal, whoever owns the centre cell wins.', 'The heart decides']];
+  const L = [rules.eclipse ? ['eclipse', 'Eclipse', 'Lower numbers win here.'] : ['base', 'Higher wins', 'A placed card captures each rival card it touches where its number is higher.'], ['base', 'A level score goes to the heart', 'If you finish equal, whoever owns the centre cell wins.', 'The heart decides', sealPic('heart')]];
   for (const k in RULES) if (rules[k] && k !== 'eclipse') L.push([k, RULES[k].name, RULES[k].text]);
-  for (const t of new Set(board?.cells || [])) if (TERRAIN[t]) L.push([t, TERRAIN[t].name, TERRAIN[t].text]);
+  for (const t of new Set(board?.cells || [])) if (TERRAIN[t]) L.push([t, TERRAIN[t].name, TERRAIN[t].text, '', sealPic(t, 'tile')]);
   if (board?.walls?.length) L.push(['bramble', 'Bramble', 'Cards do not fight across a hedge.']);
-  const full = l => (l.length ? `<ul class="rules">${l.map(([, n, t]) => `<li><b>${n}.</b> ${t}</li>`).join('')}</ul>` : ''); if (!learnt) return full(L);
+  const full = l => (l.length ? `<ul class="rules">${l.map(([k, n, t, , pic]) => `<li>${pic || sealPic(k)}<span><b>${n}.</b> ${t}</span></li>`).join('')}</ul>` : ''); if (!learnt) return full(L);
   const old = L.filter(r => learnt.includes(r[0])), now = L.filter(r => !learnt.includes(r[0]));
-  return `${now.length && old.length ? '<h3 class="fresh">New to you</h3>' : ''}${full(now)}${old.length ? `<h3>${now.length ? 'And the rules you know' : 'Rules at this table'}</h3><div class="known">${old.map(([, n, t, short]) => `<details><summary>${short || n}</summary><p>${t}</p></details>`).join('')}</div>` : ''}`;
+  return `${now.length && old.length ? '<h3 class="fresh">New to you</h3>' : ''}${full(now)}${old.length ? `<h3>${now.length ? 'And the rules you know' : 'Rules at this table'}</h3><div class="known">${old.map(([k, n, t, short, pic]) => `<details><summary>${pic || sealPic(k)}${short || n}</summary><p>${t}</p></details>`).join('')}</div>` : ''}`;
 };

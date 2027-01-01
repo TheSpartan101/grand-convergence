@@ -1,5 +1,5 @@
 // The table. Holds no rules of its own: every change on screen comes from the engine's event log.
-import { G, $, $$, on, esc, asset, cardHTML, backHTML, wait, sheet, closeSheet, save, inspect, rulesHTML, faceOf, keepPic } from './core.js';
+import { G, $, $$, on, esc, asset, cardHTML, backHTML, wait, sheet, closeSheet, save, inspect, rulesHTML, sealPic, faceOf, keepPic } from './core.js';
 import { createMatch, play, isLegal, isOver, winner, score, sideValues, view, vowable, vowKept } from '../engine/table.js';
 import { CARD, CONCORDS } from '../data/cards.js';
 import { PEOPLE, HOLDS } from '../data/world.js';
@@ -42,7 +42,7 @@ export function openMatch(m, onEnd) {
   const hold = HOLDS[m.hold] ? m.hold : 'title', sitter = (who, k) => `<div class="sit ${k}" aria-hidden="true"><img src="${asset('people', who)}" alt=""></div>`;
   const beast = m.trial ? TRIALS[m.trial].card : m.wild || (m.home && !isBred(m.home) ? m.home : null), across = m.npc ? faceOf(m.npc) : hot || beast || m.home || m.kind === 'puzzle' ? null : 'stranger';
   $('#app').innerHTML = `<div class="match bgd" style="background-image:linear-gradient(#0c061400,#0c061470),url(${asset('places', hold)})">
-    <div class="side z">${across ? `<img src="${asset('people', across)}" alt="">` : ''}<div class="grow"><div class="who">${esc(foeName(m))}</div><div class="sub">${esc(m.sub || Object.keys(RULES).filter(k => m.cfg.rules[k]).map(k => RULES[k].name).join(', ') || 'Classic rules')}</div></div><span class="sc a" id="sa2">5</span><span class="vs dim">to</span><span class="sc z" id="sz">5</span>${keepChip(m, 1)}<button class="btn alt sm" data-do="rules">Rules</button><button class="btn alt sm" data-do="leave">Leave</button></div>
+    <div class="side z">${across ? `<img src="${asset('people', across)}" alt="">` : ''}<div class="grow"><div class="who">${esc(foeName(m))}</div>${m.sub ? `<div class="sub">${esc(m.sub)}</div>` : `<div class="sub inforce">${(l => (l.length ? l : ['base']).map(k => sealPic(k)).join('') + `<span>${l.map(k => RULES[k].name).join(', ') || 'Classic rules'}</span>`)(Object.keys(RULES).filter(k => m.cfg.rules[k]))}</div>`}</div><span class="sc a" id="sa2">5</span><span class="vs dim">to</span><span class="sc z" id="sz">5</span>${keepChip(m, 1)}<button class="btn alt sm" data-do="rules">Rules</button><button class="btn alt sm" data-do="leave">Leave</button></div>
     ${across ? sitter(across, 'z') : beast ? `<div class="looms ${m.trial ? 'vast' : ''}" aria-hidden="true"><img src="${asset('cuts', beast)}" alt=""></div>` : ''}${hot ? '' : sitter('you', 'a')}<div class="hand theirs" id="hz"></div><div class="board" id="bd" style="background-image:url(${asset('table', 'board-' + hold)})"></div><div class="hand mine" id="hm"></div>
     <div class="aids" id="aids"></div><div class="side a"><span class="grow say" id="s2" style="background:none;padding:0;text-align:left" role="status"></span><span class="sc a" id="sa">5</span></div><div class="say" id="sy" role="status"></div></div>`;
   if (matchMedia('(max-width:899px)').matches) $('#sy').remove(); else $('#s2').id = '';

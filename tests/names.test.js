@@ -1,6 +1,7 @@
+import { RULES, TERRAIN } from '../src/engine/constants.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
 // The screens only run in a browser, so a table used there but never imported would not be noticed until somebody opened that screen.
 const root = new URL('../src', import.meta.url).pathname, files = readdirSync(root, { recursive: true }).filter(f => f.endsWith('.js')), KNOWN = new Set(['JSON', 'CSS', 'URL', 'NaN']);
@@ -15,4 +16,8 @@ test('every table a file uses, it imports or makes', () => { const bad = files.f
 test('every crest has a name, a painting, and a champion who can lose it', async () => {
   const { existsSync } = await import('node:fs'), { CRESTS } = await import('../src/data/folk.js'), { HOLDS, PEOPLE } = await import('../src/data/world.js'); assert.equal(Object.keys(CRESTS).length, 8);
   for (const [id, name] of Object.entries(CRESTS)) { assert.match(name, /^Crest of the /); assert.ok(existsSync(new URL(`../assets/table/crest-${id}.webp`, import.meta.url)), `${id} has no painting`); assert.ok(PEOPLE[HOLDS[id].keeper].keeper, id); }
+});
+test('every law that can be in force has a painted seal, and every kind of ground its square', () => {
+  const have = f => assert.ok(existsSync(new URL(`../assets/table/${f}.webp`, import.meta.url)), f);
+  for (const k of [...Object.keys(RULES), 'base', 'heart', 'bramble']) have('seal-' + k); for (const k of Object.keys(TERRAIN)) have('tile-' + k);
 });

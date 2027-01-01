@@ -1,13 +1,13 @@
 // Paints the cards and writes them into assets: cards, cut-out subjects for bred cards and the world's beasts, frames and the card back.
 // A legendary's subject is also painted whole, as stand-<card>, for its entrance at the table.
-// Portraits are the plates called who-<person>, boards board-<region>, squares tile-<element>, eggs egg-<faction>, the nest nest-back and nest-front, crests crest-<region>, and the prologue plate-<name>.
+// Portraits are the plates called who-<person>, boards board-<region>, squares tile-<element>, eggs egg-<faction>, the nest nest-back and nest-front, crests crest-<region>, the laws' seals seal-<rule>, and the prologue plate-<name>.
 // usage: node tools/atelier/make.mjs [ids] [--frames] [--again]   (no ids: every plate there is; --again only saves what was last painted, at a new size)
 import { execFileSync } from 'node:child_process'; import { mkdirSync } from 'node:fs'; import { FACES } from './faces.js'; import { CARDS } from '../../src/data/cards.js';
 const root = new URL('../..', import.meta.url).pathname, out = root + '.cache/atelier', frames = process.argv.includes('--frames'), want = process.argv.slice(2).find(a => !a.startsWith('--')); mkdirSync(out, { recursive: true });
 // Everyone looks right once saved, towards their own words; the far seat at a table is turned round by the page.
 const left = Object.keys(FACES).filter(i => /\bf: -1/.test(FACES[i])).map(i => 'who-' + i);
 const grand = new Set(CARDS.filter(c => c.rarity === 'legendary').map(c => c.id));
-const list = want ? want.split(',') : execFileSync('node', [root + 'tools/atelier/pull.mjs', out, '--list'], { encoding: 'utf8' }).trim().split(','), jobs = [...(frames ? ['frame-lantern', 'frame-choir', 'frame-root', 'frame-kiln', 'frame-storm', 'frame-lost', 'frame-none', 'frame-back'] : []), ...(want === 'none' ? [] : list.flatMap(i => (/^(who|board|tile|plate)-/.test(i) ? [i] : /^(egg-|nest-|keep-|crest-|medal$)/.test(i) ? ['cut-' + i] : [i, 'cut-' + i, ...(grand.has(i) ? ['stand-' + i] : [])])))];
+const list = want ? want.split(',') : execFileSync('node', [root + 'tools/atelier/pull.mjs', out, '--list'], { encoding: 'utf8' }).trim().split(','), jobs = [...(frames ? ['frame-lantern', 'frame-choir', 'frame-root', 'frame-kiln', 'frame-storm', 'frame-lost', 'frame-none', 'frame-back'] : []), ...(want === 'none' ? [] : list.flatMap(i => (/^(who|board|tile|plate)-/.test(i) ? [i] : /^(egg-|nest-|keep-|crest-|seal-|medal$)/.test(i) ? ['cut-' + i] : [i, 'cut-' + i, ...(grand.has(i) ? ['stand-' + i] : [])])))];
 if (!process.argv.includes('--again')) console.log(execFileSync('node', [root + 'tools/atelier/pull.mjs', out, jobs.join(',')], { encoding: 'utf8', maxBuffer: 1e8 }).split('\n').filter(l => /FAIL|rror/.test(l)).join('\n') || `${jobs.length} painted`);
 execFileSync('python3', ['-c', `
 import sys,os
@@ -19,7 +19,7 @@ def go(j):
     if j.startswith('frame-'): kind,i,size,o='frames',j[6:],(720,864),dict(quality=70,alpha_quality=80)
     elif j.startswith('cut-egg-'): kind,i,size,o='table',j[4:],(360,432),dict(quality=74,alpha_quality=86)
     elif j.startswith('cut-keep-'): kind,i,size,o='table',j[4:],(240,288),dict(quality=78,alpha_quality=86)
-    elif j.startswith('cut-crest-'): kind,i,size,o='table',j[4:],(300,300),dict(quality=78,alpha_quality=86); b=im.getchannel('A').point(lambda a:255*(a>10)).getbbox(); q=max(b[2]-b[0],b[3]-b[1])//2+6; x,y=(b[0]+b[2])//2,(b[1]+b[3])//2; im=im.crop((x-q,y-q,x+q,y+q))
+    elif j.startswith(('cut-crest-','cut-seal-')): kind,i,size,o='table',j[4:],(300,300) if 'crest' in j else (176,176),dict(quality=78,alpha_quality=86); b=im.getchannel('A').point(lambda a:255*(a>10)).getbbox(); q=max(b[2]-b[0],b[3]-b[1])//2+6; x,y=(b[0]+b[2])//2,(b[1]+b[3])//2; im=im.crop((x-q,y-q,x+q,y+q))
     elif j=='cut-medal': kind,i,size,o='table','medal',(360,432),dict(quality=76,alpha_quality=86)
     elif j.startswith('cut-nest-'): kind,i,size,o='table',j[4:],(720,456),dict(quality=70,alpha_quality=80); im=im.crop((0,520,1200,1280))
     elif j.startswith('cut-'): kind,i,size,o='cuts',j[4:],(300,360),dict(quality=74,alpha_quality=84)

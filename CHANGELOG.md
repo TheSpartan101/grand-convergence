@@ -1,5 +1,18 @@
 # Changelog
 
+## Cycle 3, part 22: the seals of the laws
+
+The rules are the heart of the game and had only ever been lines of text.
+
+**Added**
+- **Sixteen painted seals**, one for every law a table can be played by, and for the two that always hold: two towers and a crown for *higher wins*, ten beads and a spark for the *Law of Ten*, a card mended with gold for *Fusion*, and so on. They stand beside each rule before a match, at the table, and in the codex, and in a row over every match.
+- **A writing desk**, painted, where a match by letter begins.
+
+**Changed**
+- **Your own table** is built by lighting seals, not by ticking boxes. What is in force is spelt out below as you go, including what the ground you have laid does.
+- **By letter** shows each match as its real board, from your side, with whose move it is and the score. It used to show a code and a count.
+- On a phone your own table now starts with the laws; they were under the Deal button.
+
 ## Cycle 3, part 21: the newcomer
 
 Played again from nothing, as somebody who has never seen it.
