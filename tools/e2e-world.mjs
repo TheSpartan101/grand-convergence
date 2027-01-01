@@ -277,6 +277,13 @@ export const worldSuites = b => ({
       await playMatch(p); for (let i = 0; i < 60 && !(await p.locator('.sheet [data-do="turning"]').count()); i++) { await talkThrough(p); await wait(p, 60); } won = await p.locator('#spoil h3').count() > 0; if (won) { const r = await S(p, () => { const q = e => document.querySelector(e)?.getBoundingClientRect().top ?? 1e9; return { spoil: q('#spoil .card'), medal: q('.sheet .medal, .sheet .won'), life: q('.life'), lines: document.querySelectorAll('.life li').length, h: innerHeight }; }); need(r.spoil < r.h - 60 && r.spoil < r.life && r.spoil < r.medal, `the prize comes first: ${JSON.stringify(r)}`); if (!g) need(r.lines <= 1, 'one memory after a first match'); await act(p, '#spoil [data-do^="spoil:"]'); } await act(p, '[data-do="resultDone"]'); await talkThrough(p); await p.waitForSelector('#wc'); }
     need(won, 'Pim was beaten'); need(!(await p.locator('#wg .how').count()), 'the hint goes once you have played'); return p;
   },
+  /** The first time into a Hold its name crosses the scene: once, in the way of nothing, and gone at the first key or tap. */
+  async arrival(o) {
+    const p = await open(b, o); await S(p, () => { const S = __GC.S, [x, y] = __GC.world.arrival('lanternquay'); S.scenes.push('opening'); S.beat.pim = 1; S.world.x = x; S.world.y = y; S.visited = []; __GC.go('world'); });
+    await p.waitForSelector('.arrival'); need(await S(p, () => { const a = document.querySelector('.arrival'), r = a.getBoundingClientRect(), g = document.querySelector('.wgoal').getBoundingClientRect(); return /Lanternquay/.test(a.innerText) && /lamps and ledgers/.test(a.innerText) && a.querySelector('.crest').naturalWidth > 0 && getComputedStyle(a).pointerEvents === 'none' && r.left >= 0 && r.right <= innerWidth + 1 && a.querySelector('.seal').getBoundingClientRect().top > (g.top < innerHeight / 2 ? g.bottom - 1 : 0); }), 'the crest, the name and the line, clear of the goal');
+    if (o.touch) await p.touchscreen.tap(o.w / 2, o.h * 0.7); else await p.keyboard.press('ArrowUp'); await p.waitForFunction(() => !document.querySelector('.arrival'), null, { timeout: 2500 });
+    await S(p, () => { __GC.go('cards'); __GC.go('world'); }); await wait(p, 300); need(!(await p.locator('.arrival').count()), 'only the first time'); return p;
+  },
   /** The prologue: four paintings, each whole and in its frame, with its words under it, and then the harbour. */
   async prologue(o) {
     const p = await open(b, o), seen = new Set(); await act(p, '.title button'); for (let i = 0; i < 4; i++) { await p.waitForSelector('.scene.plated .folio:not(.gone) > span img'); await wait(p, 120);

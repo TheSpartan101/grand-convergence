@@ -4,6 +4,9 @@
 
 Played again from nothing, as somebody who has never seen it.
 
+**Added**
+- **Arriving somewhere new.** The first time you walk into each of the nine Holds its name crosses the scene, under the crest you might win there, with one line about the place. Your first tap or key clears it.
+
 **Changed**
 - **The card you win comes straight after the score.** It used to sit under a medal, a list of memories and a box for naming, which on a phone put it off the bottom of the screen.
 - **The table teaches your first match.** It points at a number that is really there ("Toll Gull has a 2 on the left. A higher number beside it takes the card.") and leaves the answer to you. It stops after one match.

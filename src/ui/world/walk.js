@@ -1,4 +1,5 @@
 // The walkable world on screen: camera, movement, taps, and handing encounters to encounters.js.
+import { arrival } from './arrival.js';
 import { G, $, on, asset, save, toast, scene, sheet } from '../core.js';
 import * as E from '../encounters.js';
 import * as snd from '../audio.js';
@@ -113,7 +114,7 @@ function act(o = reach()) {
 on({ wact: () => holding() && act(), wmenu() { sheet('<h2>The Ninefold</h2><div class="list"><button class="btn" data-do="go:halls">The Halls: quick matches, puzzles, the Cup</button><button class="btn" data-do="go:codex">Codex</button><button class="btn alt" data-do="go:settings">Settings</button><button class="btn alt" data-do="go:title">Title screen</button><button class="btn alt" data-do="close">Keep walking</button></div>', { label: 'Menu' }); } });
 
 // --- signs on the glass
-function place(force) { const w = at(), id = moodOf(), l = WD.locate(w.map, w.x, w.y); if (!l) return; const name = w.map !== 'over' ? WD.CAVES[w.map].name : WD.placeName(id, l.x, l.y); if (!force && name === R.place) return; if (id !== R.region) { R.region = id; if (!force) { snd.music(id); } if (id !== 'unwritten' || P.isOpen(G.S, id)) { if (!G.S.visited.includes(id)) { G.S.visited.push(id); if (!force) toast(`You have reached ${HOLDS[id].name}`); } } } R.place = name; const e = $('#wp'); if (e) { e.textContent = name; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); } if (w.map === 'over' && !w.seen.includes(name)) { w.seen.push(name); save(); } }
+function place(force) { const w = at(), id = moodOf(), l = WD.locate(w.map, w.x, w.y); if (!l) return; const name = w.map !== 'over' ? WD.CAVES[w.map].name : WD.placeName(id, l.x, l.y); if (!force && name === R.place) return; if (id !== R.region) { R.region = id; if (!force) { snd.music(id); } if (id !== 'unwritten' || P.isOpen(G.S, id)) { if (!G.S.visited.includes(id)) { G.S.visited.push(id); arrival(id, force); } } } R.place = name; const e = $('#wp'); if (e) { e.textContent = name; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); } if (w.map === 'over' && !w.seen.includes(name)) { w.seen.push(name); save(); } }
 function goal() { const e = $('#wg'); if (e) { e.textContent = J.nextGoal(G.S); if (!G.S.tally.played) e.insertAdjacentHTML('beforeend', `<span class="how">${matchMedia('(hover:none)').matches ? 'Tap the ground to walk there. Tap someone to talk.' : 'Click the ground to walk there, or use the arrow keys. Click someone to talk.'}</span>`); } E.announce(); const b = $('#wj'); if (b) b.classList.toggle('new', traveller(G.S).points > 0); }
 
 // --- drawing
