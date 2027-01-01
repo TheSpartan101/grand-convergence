@@ -26,6 +26,7 @@ Controls: arrows or WASD to walk, E or Space to use what is in front of you, L t
 | `src/sound` | The score and the instruments. All of it is worked out at run time | No page access. `npm test` plays every bar; `node tools/listen.mjs` records any place to a file and measures it |
 | `src/game` | Saves, rewards, story progress, the journal | No page access |
 | `src/ui` | Screens, the match table, audio; `ui/world` draws and walks the map | The only code that touches the page |
+| `board` | The world's board of scores: the service, its front door and its privacy page. Switched off. Plan in `docs/WORLDWIDE.md` | Runs on a host, not in the page. Keeps as little as it can about anybody: read `docs/BOARD-IMPACT.md` before changing what it stores |
 | `tools` | Build, browser tests, balance simulations, art | Never shipped |
 
 ## Common changes

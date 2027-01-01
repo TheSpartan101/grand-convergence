@@ -1,6 +1,6 @@
 # The worldwide board: a plan
 
-Status: a plan. Nothing here is built, and no account has been made. Written 1 January 2027.
+Status: stage 1 is built and tested, and switched off. No account has been made, and nothing is live. Written 1 January 2027.
 
 Two conditions: it costs nothing, and it keeps within data protection law. This was written with care from the sources below, by somebody who is not a lawyer.
 
@@ -31,7 +31,7 @@ Past a free limit, calls fail until midnight UTC. There is no bill. The game mus
 
 ## What is kept
 
-For each score: the day, a ready-made name, the moves, the points, and a scrambled copy of a removal key. All of it is deleted after 30 days.
+For each of a day's best hundred scores: the day, a ready-made name, the points, and a scrambled copy of a removal key. Any other score is only added to a count. The moves are checked and forgotten. All of it is deleted after 30 days. [The impact assessment](BOARD-IMPACT.md) goes through it line by line.
 
 | Not kept | How |
 | --- | --- |
@@ -59,18 +59,18 @@ Other countries have their own rules, and only the UK's were looked at. Collecti
 ## Fair play
 
 - Every score is played through before it goes up. Made-up ones are turned away.
-- Nobody's moves are shown until that day is over, so they cannot be copied.
+- Nobody's moves are ever shown or kept, so they cannot be copied.
 - It cannot tell a first go from a tenth, and it cannot tell whether a computer chose the moves. The page will say so.
 - No prizes. A board worth cheating needs accounts, and accounts need personal data.
 
 ## In what order
 
-1. **Build it, switched off.** The board, its page, the names, the privacy note, the impact assessment, and tests, run against a local copy of Cloudflare's system. No account needed.
+1. **Build it, switched off.** Done. `board/` is the service and its privacy page, `src/ui/far.js` the player's side, `src/game/names.js` the names, `wrangler.jsonc` the settings. Tested with Node's own SQLite, in two browsers at once, and on Cloudflare's own runtime on one computer, where sending and proving a score took 30 to 63 ms from end to end.
 2. **The owner's part.** ~~A new email address for the game~~ (made, and tried); a free Cloudflare account under the owner's own private address, without adding a payment card; connecting the GitHub repository to it; the ICO's self-assessment.
-3. **A quiet trial** at the new address. Prove the computing limit, flood it on purpose, switch the board off and see that the game carries on.
+3. **A quiet trial** at the new address, with `node tools/board-check.mjs <address>`, which plays the day's table, sends four honest scores and a false one, and takes them all down. Prove the computing limit, flood it on purpose, switch the board off and see that the game carries on.
 4. **Open it,** and link to it from the page on Claude. Progress is kept separately at each address: Settings already has a save code that carries it across.
 
-If it ever goes wrong, one setting hides the button and the board, and the game plays on.
+The board is shut unless three settings are made on the host: `OPEN` is `yes`, and `OWNER` and `CONTACT` say who looks after it. Clearing `OPEN` shuts it again, and the game plays on.
 
 ## Sources
 

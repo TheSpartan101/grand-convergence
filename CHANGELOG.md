@@ -1,5 +1,19 @@
 # Changelog
 
+## Cycle 3, part 59: the world's board, switched off
+
+**Added**
+- A board of scores for everybody, for when the game has a home that may go online. It is built and tested, and nothing about it is live: on the page the game is on now there is nothing new to see. The plan is in `docs/WORLDWIDE.md`.
+- After the day's table a player may put the score on it, under a ready-made name such as "Patient Crab of Lanternquay". There are 12,800, and each wears its creature's picture. Nobody can type one.
+- Every score is played through by the board before it counts. The best hundred of a day are listed; the rest are counted, and nothing else of them is kept. Scores can be taken down, and all of it goes after 30 days.
+- A page that says what is kept and who looks after it, and a short impact assessment. The board will not open until somebody is named there.
+
+**Tested**
+- Twelve unit tests, two browsers sharing one board on both sizes, and the whole service on Cloudflare's own runtime, on one computer.
+
+**Not done**
+- It has never run on a real Cloudflare account. Whether a free one allows enough computing to prove a score is the first thing to try there.
+
 ## Cycle 3, part 58: the day's table
 
 **Added**

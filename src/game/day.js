@@ -6,6 +6,7 @@ import { ELEMENTS, WEIGHT_LIMIT } from '../engine/constants.js';
 import { CARDS, CONCORDS } from '../data/cards.js';
 import { PEOPLE } from '../data/world.js';
 import { digest } from './progress.js';
+import { isName } from './names.js';
 
 const DAY = 864e5, FIRST = Date.UTC(2027, 0, 1) / DAY; // the first table was laid on this day
 /** The number of the day's table at a moment in time. It changes at midnight, universal time, everywhere at once. */
@@ -87,9 +88,9 @@ export function standings(s, days, guests = {}) {
   put('you', 'you', tidy(s.daily.name) || 'You', s.daily.mine); for (const [n, o] of Object.entries(s.daily.friends)) put('friend', n, n, o); for (const [g, o] of Object.entries(guests)) put('guest', g, PEOPLE[g].name, o);
   const rank = { you: 0, friend: 1, guest: 2 }; rows.sort((a, b) => b.points - a.points || rank[a.kind] - rank[b.kind] || a.name.localeCompare(b.name)); let place = 0; rows.forEach((r, i) => { if (!i || r.points !== rows[i - 1].points) place = i + 1; r.place = place; }); return rows;
 }
-export const blank = () => ({ name: '', mine: {}, friends: {}, n: 0, all: 0, best: 0, bestOn: 0, run: 0, long: 0, last: 0 });
+export const blank = () => ({ name: '', mine: {}, friends: {}, n: 0, all: 0, best: 0, bestOn: 0, run: 0, long: 0, last: 0, far: { name: -1, sent: {} } }); // `far`: my name on the world's board, and for each day's score sent there [the key that takes it down, its name, 0 not answered, 1 listed, 2 only counted]
 const whole = (x, top = 1e9) => (Number.isFinite(x) ? Math.min(top, Math.max(0, Math.floor(x))) : 0), goes = o => trim(Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([d, g]) => /^\d{1,7}$/.test(d) && +d > 0 && Array.isArray(g) && /^([0-4][0-8]){0,5}$/.test(g[0])).map(([d, g]) => [d, [g[0], whole(g[1], 9999)]])));
 /** Bring whatever a save holds into shape. */
-export function mendDay(s) { const f = blank(), d = s.daily && typeof s.daily === 'object' ? s.daily : {}; s.daily = { ...f, name: tidy(d.name), mine: goes(d.mine), friends: Object.fromEntries(Object.entries(d.friends && typeof d.friends === 'object' && !Array.isArray(d.friends) ? d.friends : {}).map(([n, o]) => [tidy(n), goes(o)]).filter(([n, o]) => n && Object.keys(o).length).slice(0, FRIENDS)) }; for (const k of ['n', 'all', 'best', 'bestOn', 'run', 'long', 'last']) s.daily[k] = whole(d[k]); }
+export function mendDay(s) { const f = blank(), d = s.daily && typeof s.daily === 'object' ? s.daily : {}; s.daily = { ...f, name: tidy(d.name), mine: goes(d.mine), friends: Object.fromEntries(Object.entries(d.friends && typeof d.friends === 'object' && !Array.isArray(d.friends) ? d.friends : {}).map(([n, o]) => [tidy(n), goes(o)]).filter(([n, o]) => n && Object.keys(o).length).slice(0, FRIENDS)) }; for (const k of ['n', 'all', 'best', 'bestOn', 'run', 'long', 'last']) s.daily[k] = whole(d[k]); const w = d.far && typeof d.far === 'object' ? d.far : {}; s.daily.far = { name: isName(w.name) ? w.name : -1, sent: Object.fromEntries(Object.entries(w.sent && typeof w.sent === 'object' ? w.sent : {}).filter(([day, x]) => /^\d{1,7}$/.test(day) && Array.isArray(x) && /^[\w-]{22}$/.test(x[0]) && isName(x[1]) && [0, 1, 2].includes(x[2])).sort((a, b) => b[0] - a[0]).slice(0, 31)) }; }
 /** How many days in a row, as of today: a run is over once a day has been missed. */
 export const running = (s, today) => (s.daily.last >= today - 1 ? s.daily.run : 0);

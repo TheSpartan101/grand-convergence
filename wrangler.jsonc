@@ -1,0 +1,16 @@
+// How Cloudflare serves the game and the world's board. Nothing here is live: see docs/WORLDWIDE.md.
+{
+  "name": "grand-convergence",
+  "main": "board/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // OPEN, OWNER and CONTACT are set on the host, not here, and a new version leaves them alone.
+  "keep_vars": true,
+  // Cloudflare's own record of calls can hold visitors' internet addresses. Off.
+  "observability": { "enabled": false },
+  "build": { "command": "node tools/build.mjs --board" },
+  "assets": { "directory": "dist", "binding": "ASSETS" },
+  "durable_objects": { "bindings": [{ "name": "BOARD", "class_name": "Board" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Board"] }]
+}
