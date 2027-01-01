@@ -47,6 +47,31 @@ export default {
     const lid = shape(`${X - 88},${Y}! ${X - 44},${Y - 44} ${X},${Y - 56} ${X + 44},${Y - 44} ${X + 88},${Y}! ${X + 44},${Y + 40} ${X},${Y + 50} ${X - 44},${Y + 40}`); gold(C, [lid], { R: 10, lw: 2.6, gloss: 1.2 }); const in2 = shape(`${X - 70},${Y - 1}! ${X - 36},${Y - 32} ${X},${Y - 42} ${X + 36},${Y - 32} ${X + 70},${Y - 1}! ${X + 36},${Y + 28} ${X},${Y + 36} ${X - 36},${Y + 28}`); solid(C, [in2], ['#8a94b0', '#d8e0ec', '#ffffff', '#ffffff'], { R: 20, lw: 2.4, hatch: 0 });
     inside(C, in2, () => { ball(C, X, Y - 3, 34, ['#3a1404', '#a8480c', '#ffb02c', '#fff0a0', '#ffffff'], { hatch: 0, lw: 2.2 }); C.fill(oval(X, Y - 3, 16), '#12061a'); C.fill(oval(X - 11, Y - 15, 8), '#ffffff'); });
   }),
+  // The four that only the bar along the top needs, and the stone beside the purse.
+  'hud-world': medallion(['#3a1030', '#b8486c', '#ffc88c'], C => inside(C, oval(X, Y, 107), () => {
+    const GREEN = ['#08281c', '#1c6434', '#58ac44', '#c0e878', '#fffff0'], FAR = ['#14283c', '#2c6068', '#64a890', '#c0e8c0', '#ffffff'], WOOD = ['#1e0e08', '#5c341a', '#a8703c', '#e4b878', '#fff0c8'];
+    ball(C, X - 58, Y - 34, 25, ['#a84410', '#f08c20', '#ffd250', '#fff4b0', '#ffffff'], { hatch: 0, lw: 2.2 }); solid(C, [shape(`20,${Y + 24} 78,${Y - 14} 138,${Y + 10} 214,${Y - 22} 286,${Y + 16} 286,310! 20,310!`)], FAR, { R: 30, lw: 2.6, hatch: 0.2 }); solid(C, [shape(`20,${Y + 54} 92,${Y + 24} 168,${Y + 40} 286,${Y + 30} 286,310! 20,310!`)], GREEN, { R: 34, lw: 2.6, hatch: 0.25 });
+    solid(C, [shape(`96,310! 152,${Y + 84} 112,${Y + 62} 128,${Y + 34} 138,${Y + 34} 134,${Y + 58} 190,${Y + 82} 172,310!`)], PAPER, { R: 12, lw: 2.2, hatch: 0 });
+    solid(C, [limb(`${X + 24},${Y + 84},8 ${X + 22},${Y - 84},7`)], WOOD, { R: 8, lw: 2.6, hatch: 0.2 }); solid(C, [shape(T('-62,-15! 34,-17! 56,0! 34,17! -62,15!', X + 33, Y - 52, 1, -5))], RED, { R: 10, lw: 2.6, hatch: 0 }); solid(C, [shape(T('56,-14! -34,-16! -56,0! -34,16! 56,14!', X + 12, Y - 12, 1, 5))], PAPER, { R: 10, lw: 2.6, hatch: 0 });
+  })),
+  'hud-halls': medallion(['#200a3c', '#6a2ca0', '#d88cf4'], C => {
+    both(d => gold(C, [limb(`${X + d * 42},${Y - 46},7 ${X + d * 80},${Y - 50},7 ${X + d * 76},${Y - 6},7 ${X + d * 30},${Y + 10},5.500`)], { R: 7, lw: 2.4 }));
+    gold(C, [shape(`${X - 54},${Y - 64}! ${X + 54},${Y - 64}! ${X + 46},${Y - 12} ${X + 15},${Y + 24} ${X + 11},${Y + 48}! ${X + 42},${Y + 66}! ${X + 42},${Y + 76}! ${X - 42},${Y + 76}! ${X - 42},${Y + 66}! ${X - 11},${Y + 48}! ${X - 15},${Y + 24} ${X - 46},${Y - 12}`)], { R: 26, lw: 2.8, gloss: 1.2 });
+    gold(C, [oval(X, Y - 64, 56, 14)], { R: 6, lw: 2.4 }); C.fill(oval(X, Y - 63, 46, 8.5), '#4a1c0c'); ball(C, X, Y - 20, 17, RED, { hatch: 0, gloss: 1.6, lw: 2.2 });
+  }),
+  'hud-codex': medallion(['#34061c', '#a0205c', '#ff8cb0'], C => {
+    const q = s => shape(T(s, X, Y, 1, -9)), BLUE = ['#100a34', '#342c90', '#6c70e0', '#bcc4ff', '#ffffff']; solid(C, [q('-48,-62! 66,-62! 66,78! -48,78!')], PAPER, { R: 8, lw: 2.6, hatch: 0 }); for (let i = 0; i < 3; i++) C.line(q(`-44,${69 - i * 4}! 60,${69 - i * 4}! 60.1,${69.1 - i * 4}!`), 1.6, '#8a5c34', 0.8);
+    solid(C, [q('-60,-76! 56,-76! 60,-72 60,58 56,62! -60,62!')], BLUE, { R: 18, lw: 2.8, hatch: 0.15 }); solid(C, [q('-60,-76! -40,-76! -40,62! -60,62!')], ['#0a0620', '#201a5c', '#4c48a8', '#a0a4f0', '#ffffff'], { R: 9, lw: 2.4, hatch: 0 });
+    for (const s of ['36,-76! 60,-76! 60,-50!', '60,36! 60,62! 36,62!']) gold(C, [q(s)], { R: 6, lw: 2 }); const star = []; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 - 0.157, r = i % 2 ? 15 : i % 4 ? 27 : 42; star.push([X + 9 + Math.sin(a) * r, Y - 9 - Math.cos(a) * r]); } gold(C, [star], { R: 9, lw: 2.4, gloss: 1.3 }); ball(C, X + 9, Y - 9, 9, RED, { hatch: 0, gloss: 1.6, lw: 1.8 });
+  }),
+  'hud-settings': medallion(['#0c1c30', '#2c5478', '#90c8e8'], C => {
+    const cog = []; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.2, at = (d, r) => cog.push([X + Math.cos(a + d) * r, Y + Math.sin(a + d) * r]); at(-0.26, 60); at(-0.18, 84); at(0.18, 84); at(0.26, 60); }
+    gold(C, [cog], { R: 17, lw: 2.8, gloss: 1.2, hole: oval(X, Y, 30) }); ball(C, X, Y, 20, RED, { hatch: 0, gloss: 1.6, lw: 2.2 });
+  }),
+  'hud-shard': C => {
+    start(C); const AMBER = ['#6a2408', '#c8741c', '#ffc440', '#fff0a0', '#ffffff'], gem = (x, y, s, r) => { const q = t => shape(T(t, x, y, s, r)); solid(C, [q('0,-112! 50,-50! 50,44! 0,108! -50,44! -50,-50!')], AMBER, { R: 20, lw: 3.4, hatch: 0, gloss: 1 }); C.fill(q('0,-104! 16,-40! 16,40! 0,98! -43,42! -43,-48!'), '#fff6c8', 0.34); C.fill(q('16,-40! 44,-48! 44,42! 16,40!'), '#8a3408', 0.34); for (const l of ['0,-108! 16,-40! 16.1,-40!', '16,-40! 16,40! 16.1,40!', '16,40! 0,104! 0.1,104!', '16,-40! 46,-49! 46.1,-49!', '16,40! 46,43! 46.1,43!']) C.line(q(l), 2.4, '#7c3408', 0.8); };
+    gem(212, 214, 0.6, 24); gem(126, 176, 1.06, -8); return out({ bloom: 0.3 });
+  },
   'hud-plank': plank, 'hud-scroll': scroll, 'hud-page': page,
   'hud-chain': C => { start(C); for (let i = 0; i < 5; i++) { const y = 60 + i * 60; gold(C, [oval(X, y, i % 2 ? 9 : 21, 38)], { R: 7, lw: 2.4, hole: i % 2 ? undefined : oval(X, y, 9, 26) }); } return out(); },
 };

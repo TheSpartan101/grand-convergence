@@ -1,5 +1,10 @@
 # Changelog
 
+## Cycle 3, part 37: a painted bar
+
+**Changed**
+- **The bar along the top of every page is painted.** Each place has an enamel medallion in a gold ring: a signpost for the world, a cup for the Halls, a tome for the codex and a cog for Settings, beside the journal, map, cards, hand and nest that the world's own buttons already wear. The page you are on is lit. Your shards have a stone beside them.
+
 ## Cycle 3, part 36: two tabs, one story
 
 **Fixed**
