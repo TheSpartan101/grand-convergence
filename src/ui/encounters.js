@@ -147,7 +147,7 @@ on({ async end(w) { closeSheet(); const c = P.chooseEnding(G.S, w); save(); snd.
 /** Talk to someone: greeting first time, then offer a match, gossip and their other business. */
 export async function talk(npc, opts = {}) {
   const S = G.S, L = PEOPLE[npc], first = !S.met.includes(npc), hello = first ? L.intro : Say.greeting(S, npc); if (first) S.met.push(npc);
-  const more = first ? '' : Say.aboutTurning(S, npc) || Ch.remark(S, P.holdOf(npc), npc) || neighbours(npc) || Say.remembered(S, npc); save(); // one thing at a time: the newest, and the rest will keep
+  const more = first ? '' : Ch.remark(S, P.holdOf(npc), npc) || Say.aboutTurning(S, npc) || neighbours(npc) || Say.remembered(S, npc); save(); // one thing at a time: the newest, and the rest will keep
   await scene([[npc, hello], ...(more ? [[npc, more]] : [])]);
   if (opts.direct) return challenge(npc);
   if (L.keeper) for (let g; (g = Gr.giftFrom(S, P.holdOf(npc)));) { await scene([[npc, g.text]]); Gr.acceptGift(S, g); P.sweepAch(S); save(); snd.play('concord'); toast(g.keep ? `${KEEPSAKES[g.keep].name}: a keepsake. Put it in a hand to carry it.` : `${CARD[g.card].name} joins your collection`); }
