@@ -22,7 +22,7 @@ function measure(c) {
   const s = 5, w = W / s, h = H / s, t = cv(w, h), g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data, on = (x, y) => d[(y * w + x) * 4 + 3] > 90;
   let n = 0, sx = 0, sy = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (on(x, y)) { n++; sx += x; sy += y; } const cx = n ? sx / n : w / 2, cy = n ? sy / n : h / 2;
   const span = (vert, at) => { let a = 1e9, b = -1; for (let k = -2; k <= 2; k++) { const q = Math.round(at) + k; for (let i = 0; i < (vert ? w : h); i++) if (q >= 0 && (vert ? on(i, q) : on(q, i))) { a = Math.min(a, i); b = Math.max(b, i); } } return b < 0 ? [w * 0.3 * s, w * 0.7 * s] : [a * s, (b + 1) * s]; };
-  return { cx: cx * s, cy: cy * s, row: span(true, cy), col: span(false, cx) };
+  return { cx: cx * s, cy: cy * s, n: n || 1, row: span(true, cy), col: span(false, cx) };
 }
 /** The corners of whatever is painted on a canvas. */
 function box(c) { const s = 5, w = W / s, h = H / s, t = cv(w, h), g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; let a = w, b = h, e = 0, f = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 90) { a = Math.min(a, x); e = Math.max(e, x + 1); b = Math.min(b, y); f = Math.max(f, y + 1); } return e ? [a * s, b * s, e * s, f * s] : [0, 0, W, H]; }
@@ -39,18 +39,43 @@ function mend(g, seam, side, R, again) {
   all(7, 'rgba(36,10,18,.34)', 1.6, 2.4); all(2.6, '#4e260c'); const G = side ? g.createLinearGradient(0, 0, W * 0.3, H) : g.createLinearGradient(0, 0, W, H * 0.3); for (let i = 0; i <= 10; i++) G.addColorStop(i / 10, ['#e09c26', '#ffd764', '#c9821c', '#f4bc40'][i % 4]); all(0, G); all(0, '#fff0b0', -0.7, -0.8, 0.36);
   g.fillStyle = '#fffdf0'; for (const [x, y, r] of knots) if (r > 3.6) { g.beginPath(); g.arc(x - r * 0.3, y - r * 0.34, r * 0.24, 0, 7); g.fill(); } g.restore();
 }
+/** Cut the same way twice, a card loses its inner half altogether: what shows is one grandparent, and the other is gone. So each side is [who shows, who would be lost]. */
+export const keeps = id => parents(id).map((q, i) => { const t = parents(q); return t && q[1] === id[1] ? [t[i], t[1 - i]] : [q, null]; });
+/** Cut the other way, both grandparents show, but sometimes one is no more than a foot or a bit of chain. Which of them, if so. */
+function scrap(c, m, q, side, first) {
+  const s = 5, w = W / s, h = H / s, t = cv(w, h), g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data, n = [0, 0]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const off = side ? y * s - H / 2 - 8 : x * s - W / 2; if (d[(y * w + x) * 4 + 3] > 90 && Math.abs(off) > 14 && (side ? x * s < m.cx : y * s < m.cy) === first) n[+(off > 0)]++; } // the old mend itself is nobody
+  const k = n[0] < n[1] ? 0 : 1; return n[k] < (n[0] + n[1]) * 0.3 ? parents(q)[k] : null;
+}
+/** Who was set in the gold of each card painted so far. */
+export const cameos = {};
+/** Whoever would be lost is set in the mend as a cameo: the whole creature, small, on a light ground, in a ring of the same gold. */
+async function cameo(g, x, y, r, id) {
+  const cut = await pic(id), [a, b, e, f] = box(cut), h = Math.max(e - a, f - b) * 0.5, cx = (a + e) / 2, cy = (b + f) / 2, [dark, mid, pale] = PAL[hatch(id).faction], ring = (q, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(x, y, q, 0, 7); g.stroke(); };
+  g.save(); g.shadowColor = 'rgba(20,6,12,.8)'; g.shadowBlur = 9; g.shadowOffsetY = 3; g.fillStyle = '#4e260c'; g.beginPath(); g.arc(x, y, r + 5.4, 0, 7); g.fill(); g.restore();
+  g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.clip(); let s = g.createRadialGradient(x, y - r * 0.15, r * 0.1, x, y, r * 1.1); s.addColorStop(0, '#fffdf0'); s.addColorStop(0.45, pale); s.addColorStop(0.85, mid); s.addColorStop(1, dark); g.fillStyle = s; g.fillRect(x - r, y - r, r * 2, r * 2); g.shadowColor = 'rgba(20,6,12,.55)'; g.shadowBlur = 4; g.drawImage(cut, x - cx * r / h, y - cy * r / h, W * r / h, H * r / h); g.shadowColor = 'transparent'; s = g.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.3, x, y, r); s.addColorStop(0, 'rgba(255,248,220,.14)'); s.addColorStop(0.6, 'rgba(20,6,12,0)'); s.addColorStop(1, 'rgba(20,6,12,.55)'); g.fillStyle = s; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore();
+  const G = g.createLinearGradient(x - r, y - r, x + r, y + r); for (const [t, c] of [[0, '#fff0b0'], [0.3, '#f4bc40'], [0.6, '#c9821c'], [0.8, '#ffd764'], [1, '#a8640f']]) G.addColorStop(t, c); ring(r + 2, 5.6, '#4e260c'); ring(r + 2, 4, G); g.strokeStyle = '#fffbe0'; g.lineWidth = 1; g.beginPath(); g.arc(x, y, r + 2.6, 3.4, 4.9); g.stroke();
+  for (let k = 0; k < 4; k++) { const t = 0.785 + k * 1.571, u = x + Math.cos(t) * (r + 3.4), v = y + Math.sin(t) * (r + 3.4); g.fillStyle = '#4e260c'; g.beginPath(); g.arc(u, v, 4, 0, 7); g.fill(); g.fillStyle = '#ffd764'; g.beginPath(); g.arc(u, v, 2.9, 0, 7); g.fill(); g.fillStyle = '#fffdf0'; g.beginPath(); g.arc(u - 0.9, v - 1, 0.9, 0, 7); g.fill(); }
+}
+/** The place on the seam, nearest to where it was wanted, that has most of the creature round it. */
+function setting(c, seam, side, want, taken) {
+  const t = cv(W / 5, H / 5), q = t.getContext('2d', { willReadFrequently: true }); q.drawImage(c, 0, 0, W / 5, H / 5); const d = q.getImageData(0, 0, W / 5, H / 5).data; let best = null, top = -1e9;
+  for (const [x, y] of seam) { const at = side ? y : x; if (x < 52 || x > W - 52 || y < 60 || y > H - 72 || (taken && Math.hypot(x - taken[0], y - taken[1]) < 62)) continue; let n = 0, m = 0; for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++) { const u = Math.round(x / 5) + i, v = Math.round(y / 5) + j; if (i * i + j * j > 26 || u < 0 || v < 0 || u >= W / 5 || v >= H / 5) continue; m++; if (d[(v * (W / 5) + u) * 4 + 3] > 90) n++; } const score = n / m - Math.abs(at - want) / 150; if (score > top) { top = score; best = [x, y]; } }
+  return best || (side ? [W / 2, want] : [want, H / 2 + 8]);
+}
 /** The creature alone, on nothing. Kept at a size that stands being shown large; only the last few dozen are held on to. */
 const S = 1.6, HOLD = 36;
 export function body(id) {
   const old = Object.keys(bodies); if (!bodies[id] && old.length >= HOLD) delete bodies[old[0]];
   return (bodies[id] ??= (async () => {
     const p = parents(id), c = cv(W * S, H * S), g = c.getContext('2d'); g.scale(S, S); g.imageSmoothingQuality = 'high'; if (!p) { g.drawImage(await pic(id), 0, 0, W, H); return c; }
-    const [A, B] = await Promise.all(p.map(body)), side = id[1] === '1', R = rnd(hash(id)), a = measure(A), b = measure(B), sa = side ? a.col : a.row, sb = side ? b.col : b.row, la = sa[1] - sa[0], lb = sb[1] - sb[0], want = Math.max(110, Math.min(200, (la + lb) / 2)), fit = l => Math.max(0.72, Math.min(1.35, want / l));
+    const who = keeps(id), [A, B] = await Promise.all(who.map(([k]) => body(k))), side = id[1] === '1', R = rnd(hash(id)), a = measure(A), b = measure(B), sa = side ? a.col : a.row, sb = side ? b.col : b.row, la = sa[1] - sa[0], lb = sb[1] - sb[0], want = Math.max(110, Math.min(200, (la + lb) / 2)), fit = l => Math.max(0.72, Math.min(1.35, want / l)), ka = fit(la), kb = fit(lb), less = (a.n * ka * ka) / (b.n * kb * kb), q = Math.max(0.78, Math.min(1.28, less < 0.5 ? (0.5 / less) ** 0.25 : less > 2 ? (2 / less) ** 0.25 : 1)); // neither half may be a scrap beside the other
     const M = side ? W / 2 : H / 2 + 8, L = side ? H : W, seam = Array.from({ length: 6 }, (_, i) => { const t = -10 + i * (L + 20) / 5, o = M + (i % 2 ? 1 : -1) * 9 * (0.35 + R()); return side ? [o, t] : [t, o]; }).flatMap((q, i, all) => (i ? crack(R, all[i - 1], q, 7, 3).slice(1) : [q]));
     const cut = q => { q.beginPath(); seam.forEach((o, i) => q[i ? 'lineTo' : 'moveTo'](...o)); };
-    const put = (img, m, s, l, first) => { const k = fit(l), mid = (s[0] + s[1]) / 2; g.save(); cut(g); if (side) { g.lineTo(first ? -20 : W + 20, H + 20); g.lineTo(first ? -20 : W + 20, -20); } else { g.lineTo(W + 20, first ? -20 : H + 20); g.lineTo(-20, first ? -20 : H + 20); } g.closePath(); g.clip(); side ? g.translate(M, H / 2) : g.translate(W / 2, M); g.scale(k, k); side ? g.translate(-m.cx, -mid) : g.translate(-mid, -m.cy); g.drawImage(img, 0, 0, W, H); g.restore(); };
-    put(A, a, sa, la, true); put(B, b, sb, lb, false);
-    mend(g, seam, side, R, p.some(isBred)); return c;
+    const put = (img, m, s, k, first) => { const mid = (s[0] + s[1]) / 2; g.save(); cut(g); if (side) { g.lineTo(first ? -20 : W + 20, H + 20); g.lineTo(first ? -20 : W + 20, -20); } else { g.lineTo(W + 20, first ? -20 : H + 20); g.lineTo(-20, first ? -20 : H + 20); } g.closePath(); g.clip(); side ? g.translate(M, H / 2) : g.translate(W / 2, M); g.scale(k, k); side ? g.translate(-m.cx, -mid) : g.translate(-mid, -m.cy); g.drawImage(img, 0, 0, W, H); g.restore(); };
+    put(A, a, sa, ka * q, true); put(B, b, sb, kb / q, false);
+    mend(g, seam, side, R, who.some(([k]) => isBred(k)));
+    const lost = who.map(([k, l], i) => l || (isBred(k) ? scrap(i ? B : A, i ? b : a, k, side, !i) : null)), both = lost[0] && lost[1]; cameos[id] = lost.filter(Boolean); let first = null; for (const i of [0, 1]) if (lost[i]) { const at = setting(c, seam, side, side ? (both ? [204, 268][i] : 244) : (both ? [92, 208][i] : [92, 208][i]), first); first = at; await cameo(g, at[0], at[1], both ? 25 : 28, lost[i]); }
+    return c;
   })());
 }
 let grain; const paper = () => { if (grain) return grain; const c = (grain = cv(128, 128)), g = c.getContext('2d'), d = g.createImageData(128, 128), R = rnd(99); for (let i = 0; i < d.data.length; i += 4) { const v = R() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 9; } g.putImageData(d, 0, 0); return c; };

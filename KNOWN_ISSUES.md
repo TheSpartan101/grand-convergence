@@ -6,7 +6,7 @@
 | 2 | Medium | The world in words has never been tried by someone who uses a screen reader | The Look button and the L key list what is near, which way and how far, and walk you there; what is in reach is announced. Checked only by automated tests |
 | 3 | Medium | Strong play still prefers a corner opening | Less than before; see `docs/BALANCE.md` |
 | 4 | Medium | Not tried on a real phone | Only on an emulated one, without a graphics chip. The 3D world's speed on real devices is unmeasured. It lowers its own quality when slow, and then falls back to the flat view |
-| 10 | Low | Some chimeras are odder than others | Tall, thin or faceless subjects (bells, doors, towers) join less clearly than animals. In a grandchild the smallest quarter can be hard to make out |
+| 10 | Low | Some chimeras are odder than others | Tall, thin or faceless subjects (bells, doors, towers) join less clearly than animals. Every parent and grandparent can now be found in the picture. Among those who show in the body, the smallest share in 180 random bred cards was 18% of a child and 6% of a grandchild |
 | 11 | Low | Rematches have not been measured for difficulty | The children people bring weigh the same as the cards they replace |
 | 5 | Medium | No online play | One device, or match codes |
 | 6 | Low | Opponents do not weigh Reach threats when judging a position | They see them once they search far enough ahead |

@@ -23,6 +23,8 @@ One continuous map, three by three regions of 44 by 32 tiles, with no loading be
 
 Rules are at the top of `src/engine/breed.js`; eggs are in `src/game/nest.js`; pictures in `src/ui/chimera.js`. A child is worked out entirely from its id (`x1.crab.heron`), so a save or a match code holds only the id, and a made-up one is refused. `tools/cutouts.mjs` must be run again whenever a plate changes.
 
+A grandchild can only show four creatures if its parents were joined the other way from itself. `keeps` in `src/ui/chimera.js` says who would be lost; `scrap` finds anyone who is left with less than 30% of their half; both are set in the mend as cameos, two at most.
+
 ## Homecoming (cycle 3)
 
 `src/game/home.js` holds the rules, `src/data/hearths.js` the words, `src/ui/world/hearth.js` the pages. `homes` in the save lists who lives where. `things(S, region)` in `src/world/index.js` adds them to what is on the map; always ask it, not `area(region).objs`, when the question is what the player can see or touch. They stand only on open ground that has nothing within a step of it (`bedsOf`), so they can never close a path, and `tests/home.test.js` walks every region to prove it. Time is counted in matches played, never in hours.

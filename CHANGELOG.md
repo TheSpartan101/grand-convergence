@@ -1,5 +1,16 @@
 # Changelog
 
+## Cycle 3, part 29: nobody is lost in the joining
+
+**Fixed**
+- **Grandparents used to vanish.** When a card was joined the same way in both generations, its two inner grandparents did not show at all. In a sample of 60 random grandchildren, at least half were missing somebody. Now anyone who would be lost is set into the gold as a cameo: the whole creature, small, on a light ground, in a gold ring. Anyone left with only a foot or a bit of chain gets one too.
+- The same cards had two lots of gold lying on top of each other. They have one clean mend now.
+
+**Changed**
+- The two halves of a bred card are better matched in size. The smallest share either parent had in a sample of 60 children went from 7% of the creature to 18%.
+- The family page says who is in the gold.
+- Cards you have already bred keep their numbers, names and histories. Only the picture is better.
+
 ## Cycle 3, part 28: eight places you can recognise
 
 **Changed**
