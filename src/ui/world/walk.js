@@ -114,7 +114,7 @@ on({ wact: () => holding() && act(), wmenu() { sheet('<h2>The Ninefold</h2><div 
 
 // --- signs on the glass
 function place(force) { const w = at(), id = moodOf(), l = WD.locate(w.map, w.x, w.y); if (!l) return; const name = w.map !== 'over' ? WD.CAVES[w.map].name : WD.placeName(id, l.x, l.y); if (!force && name === R.place) return; if (id !== R.region) { R.region = id; if (!force) { snd.music(id); } if (id !== 'unwritten' || P.isOpen(G.S, id)) { if (!G.S.visited.includes(id)) { G.S.visited.push(id); if (!force) toast(`You have reached ${HOLDS[id].name}`); } } } R.place = name; const e = $('#wp'); if (e) { e.textContent = name; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); } if (w.map === 'over' && !w.seen.includes(name)) { w.seen.push(name); save(); } }
-function goal() { const e = $('#wg'); if (e) e.textContent = J.nextGoal(G.S); E.announce(); const b = $('#wj'); if (b) b.classList.toggle('new', traveller(G.S).points > 0); }
+function goal() { const e = $('#wg'); if (e) { e.textContent = J.nextGoal(G.S); if (!G.S.tally.played) e.insertAdjacentHTML('beforeend', `<span class="how">${matchMedia('(hover:none)').matches ? 'Tap the ground to walk there. Tap someone to talk.' : 'Click the ground to walk there, or use the arrow keys. Click someone to talk.'}</span>`); } E.announce(); const b = $('#wj'); if (b) b.classList.toggle('new', traveller(G.S).points > 0); }
 
 // --- drawing
 const still = () => !G.S.settings.motion;

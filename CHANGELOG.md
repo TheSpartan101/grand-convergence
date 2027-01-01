@@ -1,5 +1,18 @@
 # Changelog
 
+## Cycle 3, part 21: the newcomer
+
+Played again from nothing, as somebody who has never seen it.
+
+**Changed**
+- **The card you win comes straight after the score.** It used to sit under a medal, a list of memories and a box for naming, which on a phone put it off the bottom of the screen.
+- **The table teaches your first match.** It points at a number that is really there ("Toll Gull has a 2 on the left. A higher number beside it takes the card.") and leaves the answer to you. It stops after one match.
+- The world says how to walk until you have played.
+- After a match each card is remembered once, not once for everything it did, and only one of them after your very first.
+
+**Fixed**
+- On the smallest phones the table ran off the bottom of the screen, taking the last line of words and your score with it.
+
 ## Cycle 3, part 20: the story, painted
 
 **Added**

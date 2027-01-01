@@ -13,6 +13,7 @@ import * as snd from './audio.js';
 import * as fx from './fx.js';
 import { fusedChild, hatch, isBred } from '../engine/breed.js';
 import { nick } from '../game/life.js';
+import { lesson } from '../game/lesson.js';
 import { entrance, leave } from './entrance.js';
 
 /** The words for a guardian's law. */
@@ -87,7 +88,7 @@ async function proceed() {
   const k = M.token; if (M.m.kind === 'replay') { M.busy = true; return draw(); }
   if (isOver(M.st)) return finish();
   if (M.m.kind === 'letter' && M.st.turn !== 0) { M.onEnd?.(M.m, 'sent'); return; }
-  if (M.m.kind === 'local' || M.st.turn === 0) { M.busy = false; draw(); say(M.m.kind === 'local' ? `<b>${M.st.turn ? 'Player two' : 'Player one'}</b>, choose a card.` : M.m.prompt || (M.m.moves.length ? 'Your turn. Choose a card.' : 'You open. Choose a card.')); return; }
+  if (M.m.kind === 'local' || M.st.turn === 0) { M.busy = false; draw(); say(M.m.kind === 'local' ? `<b>${M.st.turn ? 'Player two' : 'Player one'}</b>, choose a card.` : M.m.prompt || (M.m.kind === 'story' && !G.S.tally.played ? lesson(M.st) : M.m.moves.length ? 'Your turn. Choose a card.' : 'You open. Choose a card.')); return; }
   M.busy = true; draw(); say(`${esc(foeName(M.m))} is thinking.`);
   const [mv] = await Promise.all([askMove(M.st, { ...M.m.ai, seed: M.m.moves.length * 31 + (M.m.seed || Date.now() % 9973) }), wait(620)]);
   if (M?.token !== k) return; await commit(mv);
