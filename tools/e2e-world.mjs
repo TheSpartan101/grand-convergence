@@ -52,6 +52,13 @@ async function decided(b, o, k, other) {
   return p;
 }
 export const worldSuites = b => ({
+  /** Every button over the world can be seen, and the view can be read and walked by name alone. */
+  async looking(o) {
+    const p = await open(b, o), S = f => p.evaluate(f), clash = () => S(() => { const R = [...document.querySelectorAll('.wtop button,.wplace,.wgoal,.wact:not([hidden]),.wlook')].map(e => [e.innerText, e.getBoundingClientRect()]), out = []; R.forEach(([t, r], i) => { if (r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight) out.push(t + ' is off the screen'); for (const [u, q] of R.slice(i + 1)) if (r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom) out.push(t + ' / ' + u); }); return out; });
+    await S(() => { const S = __GC.S; S.scenes.push('opening'); S.beat.pim = 1; S.met.push('pim'); const [a, c] = __GC.world.origin('lanternquay'); Object.assign(S.world, { map: 'over', x: a + 15, y: c + 23 }); __GC.go('world'); }); await p.waitForFunction(() => (__GC.walk?.lit?.at || __GC.walk?.cam) && document.getAnimations().every(a => a.playState !== 'running' || a.effect.getTiming().iterations === Infinity)); let hid = await clash(); if (hid.length) throw new Error('things lie over each other: ' + hid.join('; '));
+    await act(p, '[data-do="wmenu"]'); await p.waitForSelector('.ov [data-do="go:settings"]'); await act(p, '.ov [data-do="close"]'); if (o.touch) await act(p, '#wl'); else await p.keyboard.press('l'); await p.waitForSelector('.looks'); hid = await covered(p); if (hid.length) throw new Error('covered: ' + hid); if (await overflow(p) > 0) throw new Error('the list scrolls sideways');
+    const t = await p.locator('.look', { hasText: 'Harbourmaster Corvane' }).innerText(); if (!/\d+ steps, north/.test(t)) throw new Error('no directions: ' + t); await p.locator('.look', { hasText: 'Harbourmaster Corvane' }).click(); await p.waitForSelector('.scene', { timeout: 20000 }); const said = await p.locator('.scene').innerText(); if (!/Corvane/.test(said)) throw new Error('walked to someone else: ' + said.slice(0, 80)); await talkThrough(p); return p;
+  },
   /** Expansion 03's first gate: Lanternquay from a new game to its crest. */
   async firstRegion(o) {
     const p = await open(b, o); await act(p, '[data-do="newGame"]'); await talkThrough(p); await p.waitForSelector('#wc'); await wait(p, 200); need(await overflow(p) <= 0, 'world scrolls sideways');

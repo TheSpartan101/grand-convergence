@@ -25,8 +25,8 @@ const F = { faction: '', element: '', rarity: '', show: 'all', sort: 'set' };
 
 const SCREENS = {
   title() {
-    const S = G.S, has = S.scenes.includes('opening'); snd.music('title');
-    app().innerHTML = `<div class="screen title" style="background-image:linear-gradient(#160b1c00 45%,#160b1ce6 88%),url(${asset('places', 'title')})"><div class="in"><h1>The Grand Convergence</h1><p class="lead">Eight Holds. One blank square. Five cards in your hand.</p>${S.live ? '<button class="btn hot" data-do="resume">Return to your match</button>' : ''}<button class="btn ${S.live ? '' : 'hot'}" data-do="${has ? 'go:world' : 'newGame'}">${has ? 'Continue' : 'Begin'}</button><button class="btn alt" data-do="go:halls">The Halls</button><button class="btn alt" data-do="go:settings">Settings</button></div></div>`;
+    const S = G.S, has = S.scenes.includes('opening'), hand = S.hands[S.active]?.cards || [], five = has && hand.length === 5 ? hand : ['weaver', 'pyredrake', 'leviathan', 'heron', 'hollowstag']; snd.music('title'); // your own hand, once you have one
+    app().innerHTML = `<div class="screen title" style="--sky:url(${asset('places', 'title')})"><div class="in"><header><h1>The Grand Convergence</h1><p class="lead">Eight Holds. One blank square. Five cards in your hand.</p></header><div class="fan" aria-hidden="true">${five.map((id, i) => cardHTML(id, { attrs: `style="--i:${i - 2};--n:${i}"` })).join('')}</div><nav>${S.live ? '<button class="btn hot" data-do="resume">Return to your match</button>' : ''}<button class="btn ${S.live ? '' : 'hot'}" data-do="${has ? 'go:world' : 'newGame'}">${has ? 'Continue' : 'Begin'}</button><button class="btn alt" data-do="go:halls">The Halls</button><button class="btn alt" data-do="go:settings">Settings</button></nav></div></div>`;
   },
   cards() {
     const S = G.S;

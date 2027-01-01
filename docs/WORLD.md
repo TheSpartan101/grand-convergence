@@ -104,6 +104,10 @@ unwritten    wren5                level 5  won 21%
 
 Skarnspire is meant to look like that. A mixed hand struggles because the region rewards five cards of one faction. With a Storm hand (Thunder Roc, Voltsteed, Kite Fox, Cliff Swift, Tempest Drummer), over 24 matches each: Isaura stage one 58%, stage two 88%; Rook 63%; Zephyrine 58%; Ambrose 54%; Wren 38%.
 
+## The world in words (cycle 3)
+
+`src/world/look.js` lists what is near, which way and how many steps, with no drawing in it; `src/ui/world/around.js` shows it. Any new kind of object needs a line in `nameOf`, and a test fails if one is missing.
+
 ## Decisions (cycle 3)
 
 One so far, in Rootholm. `src/data/choices.js` holds the scene, the two ways and what each changes; `src/game/choices.js` makes it, once, and stores it as `chose: { rootholm: 'grow' | 'cut' }`. Anything in the world can depend on it: conditions take `chose: [region, way]` and `unless: [region, way]`, and an object's `says` list gives it other words. `tableFor` swaps the brambles on ordinary tables. The pictures are in `src/ui/world/roots.js`.

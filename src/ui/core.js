@@ -7,6 +7,7 @@ import { ELEMENTS, FACTIONS, RARITIES, ABILITIES } from '../engine/constants.js'
 import { glyph, ELEMENT, ABILITY } from './glyphs.js';
 import * as snd from './audio.js';
 import { plateURL, isBred, setCuts } from './chimera.js';
+import { CARDS } from '../data/cards.js';
 import { fresh, makeStore } from '../game/save.js';
 
 let local; try { local = window.localStorage; } catch { local = null; }
@@ -58,7 +59,7 @@ export function sheet(html, { wide, hold, label = 'Dialog' } = {}) {
   document.body.append(o); $('.sheet', o).focus({ preventScroll: true }); return o;
 }
 export function closeSheet() { const o = $('.ov'); if (!o) return; o.remove(); prior?.isConnected && prior.focus({ preventScroll: true }); G.onClose?.(); }
-on({ close: closeSheet, inspect: id => inspect(id) });
+on({ close: closeSheet, inspect: id => inspect(id), plate: id => plate(id) });
 export function toast(t) { $$('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 3600); }
 
 /** Dialogue. lines: [personId|null, text][]. Resolves when the last line is dismissed. */
@@ -89,8 +90,15 @@ let extra = () => ''; export const setInspectExtra = f => (extra = f);
 export function inspect(id) {
   const c = hatch(id), own = G.S.known.includes(id);
   if (!own && !G.seeAll?.includes(id)) return sheet(`<h2>Undiscovered</h2><p>${esc(extra(id, true))}</p>`, { label: 'Undiscovered card' });
-  sheet(`<div class="insp"><div>${cardHTML(id)}<div id="fins"></div></div><div><h2>${esc(called(G.S, id))}</h2><p class="dim">${nick(G.S, id) ? `<b>${esc(c.name)}.</b> ` : ''}${RARITIES[c.rarity].name}, weight ${RARITIES[c.rarity].weight}. ${ELEMENTS[c.element].name} ${c.kind.toLowerCase()} ${c.faction === 'none' ? 'of no Hold' : 'of the ' + FACTIONS[c.faction].name + (c.faction2 ? ' and the ' + FACTIONS[c.faction2].name : '')}. ${esc(c.role)}.</p>${c.ability ? `<p><b class="gold">${glyph(ABILITY, c.ability)} ${ABILITIES[c.ability].name}.</b> ${ABILITIES[c.ability].text}</p>` : ''}<p><em>${esc(c.lore)}</em></p>${extra(id)}</div></div>`, { wide: true, label: called(G.S, id) });
+  sheet(`<div class="insp"><div>${cardHTML(id, { attrs: `data-do="plate:${id}"` })}<p class="seeall"><button class="btn alt sm" data-do="plate:${id}">See the painting</button></p><div id="fins"></div></div><div><h2>${esc(called(G.S, id))}</h2><p class="dim">${nick(G.S, id) ? `<b>${esc(c.name)}.</b> ` : ''}${RARITIES[c.rarity].name}, weight ${RARITIES[c.rarity].weight}. ${ELEMENTS[c.element].name} ${c.kind.toLowerCase()} ${c.faction === 'none' ? 'of no Hold' : 'of the ' + FACTIONS[c.faction].name + (c.faction2 ? ' and the ' + FACTIONS[c.faction2].name : '')}. ${esc(c.role)}.</p>${c.ability ? `<p><b class="gold">${glyph(ABILITY, c.ability)} ${ABILITIES[c.ability].name}.</b> ${ABILITIES[c.ability].text}</p>` : ''}<p><em>${esc(c.lore)}</em></p>${extra(id)}</div></div>`, { wide: true, label: called(G.S, id) });
 }
+/** The painting by itself, as large as the screen allows, and on to the next one you know. */
+export function plate(id) {
+  const all = [...CARDS.map(c => c.id), ...G.S.known.filter(isBred)].filter(x => x === id || G.S.known.includes(x) || G.seeAll?.includes(x)), i = all.indexOf(id), c = hatch(id), turn = (d, t) => `<button class="btn alt turnp" data-do="plate:${all[(i + d + all.length) % all.length]}" data-turn="${d}" aria-label="${t}">${d < 0 ? '‹' : '›'}</button>`;
+  const o = sheet(`<img class="haze" src="${asset('cards', id)}" ${c.bred ? `data-bred="${id}"` : ''} alt="" aria-hidden="true"><figure><div class="canvas"><img src="${asset('cards', id)}" ${c.bred ? `data-bred="${id}"` : ''} alt="The painting of ${esc(c.name)}" draggable="false"></div><figcaption><h2>${esc(called(G.S, id))}</h2><p>${esc(c.lore)}</p><div class="row">${all.length > 1 ? turn(-1, 'The painting before') : ''}<button class="btn" data-do="inspect:${id}">Back to the card</button>${all.length > 1 ? turn(1, 'The next painting') : ''}</div></figcaption></figure>`, { wide: true, label: `The painting of ${c.name}` });
+  o.classList.add('plate'); if (!G.S.settings.motion) return; const f = $('.canvas', o); o.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; f.style.transform = `perspective(1400px) rotateY(${(e.clientX / innerWidth - 0.5) * 7}deg) rotateX(${(0.5 - e.clientY / innerHeight) * 5}deg)`; });
+}
+document.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], b = d && $(`.plate [data-turn="${d}"]`); if (b) { e.preventDefault(); e.stopPropagation(); b.click(); } }, true);
 export const rulesHTML = (rules, board, RULES, TERRAIN) => {
   const li = [`<li><b>Higher wins.</b> A placed card captures each rival card it touches where its number is ${rules.eclipse ? 'lower' : 'higher'}.</li>`, '<li><b>A level score goes to the heart.</b> If you finish equal, whoever owns the centre cell wins.</li>'];
   if (rules.eclipse) li[0] = '<li><b>Eclipse.</b> Lower numbers win here.</li>';

@@ -1,5 +1,16 @@
 # Changelog
 
+## Cycle 3, part 9: looking
+
+**Added**
+- **See the painting.** Every card you know can be opened as the picture alone, as large as the screen allows, with the next and the one before a tap or an arrow key away. The paintings are stored larger so they stay sharp there, and the card frames with them.
+- **A new first page.** Five painted cards fanned over the harbour, and your own hand once you have one.
+- **Look.** A button over the world, and the L key. It says in words what is near you, which way, and how many steps, and what other regions you can reach. Choose anything to walk to it. Made for people who cannot see the picture, and useful to anyone who is lost.
+- What is in reach is now spoken by a screen reader as it changes.
+
+**Fixed**
+- On phones, the More button (the Halls, the codex, settings, the title screen) lay hidden under the name of the place. All six buttons now fit on one line.
+
 ## Cycle 3, part 8: a decision
 
 Once Rootholm's crest is yours, something starts growing out of the old sawn root.

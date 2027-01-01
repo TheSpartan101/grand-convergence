@@ -14,7 +14,7 @@ npm run e2e            # browser tests, all suites, desktop and phone (needs Pla
 npm run e2e -- firstRegion,cairn     # just some suites
 ```
 
-Controls: arrows or WASD to walk, E or Space to use what is in front of you, J for the journal, M for the map. Or tap where you want to go, and tap people and things to use them.
+Controls: arrows or WASD to walk, E or Space to use what is in front of you, L to hear what is around you, J for the journal, M for the map. Or tap where you want to go, and tap people and things to use them.
 
 ## How it fits together
 

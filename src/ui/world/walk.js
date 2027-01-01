@@ -17,6 +17,7 @@ import { TRIALS } from '../../data/trials.js';
 import { mood as guardianMood } from '../../game/trials.js';
 import { traceFlat } from './traces.js';
 import { strip, endArt, flat } from './roots.js';
+import { lookRound, saying } from './around.js';
 import { canChoose } from '../../game/choices.js';
 import { isRead, news } from '../../game/signs.js';
 import { habit, traveller } from '../../game/growth.js';
@@ -30,7 +31,7 @@ let R = null; // running view: { cv, g, px, chunks, pos, from, t, path, keys, ra
 const at = () => G.S.world;
 
 export function openWorld() {
-  const S = G.S; snd.music(moodOf()); document.querySelector('#app').innerHTML = `<div class="world"><canvas id="wc" tabindex="0" aria-label="The Ninefold. Move with arrow keys or tap where you want to go."></canvas><div class="wtop"><button class="btn sm" id="wj" data-do="go:journal">Journal</button><button class="btn alt sm" data-do="go:map">Map</button><button class="btn alt sm" data-do="go:cards">Cards</button><button class="btn alt sm" data-do="go:hands">Hands</button><button class="btn alt sm" data-do="go:nest">Breed</button><button class="btn alt sm" data-do="wmenu">More</button></div><div class="wplace" id="wp" role="status"></div><div class="wgoal" id="wg"></div><button class="btn hot wact" id="wa" data-do="wact" hidden></button></div>`;
+  const S = G.S; snd.music(moodOf()); document.querySelector('#app').innerHTML = `<div class="world"><canvas id="wc" tabindex="0" aria-label="The Ninefold. Move with the arrow keys or tap where you want to go. Press L to hear what is around you."></canvas><div class="wtop"><button class="btn sm" id="wj" data-do="go:journal">Journal</button><button class="btn alt sm" data-do="go:map">Map</button><button class="btn alt sm" data-do="go:cards">Cards</button><button class="btn alt sm" data-do="go:hands">Hands</button><button class="btn alt sm" data-do="go:nest">Breed</button><button class="btn alt sm" data-do="wmenu">More</button></div><div class="wplace" id="wp" role="status"></div><div class="wgoal" id="wg"></div><button class="btn hot wact" id="wa" data-do="wact" hidden></button><button class="btn alt wlook" id="wl" data-do="look" aria-label="Look around"><svg viewBox="0 0 32 20" aria-hidden="true"><path d="M1 10Q16-7 31 10 16 27 1 10z"/><circle cx="16" cy="10" r="5.500"/></svg>Look</button><div class="hear" id="ws" role="status"></div></div>`;
   if (keep && (G.S.settings.flat || G.flat)) { keep.lit.close(); keep = null; } if (keep) $('#wc').replaceWith(keep.cv); const cv = $('#wc'), k = {}, lit = keep ? keep.lit : G.S.settings.flat || G.flat ? null : open3d(cv); if (lit?.slow && !G.lean && !G.fine) G.lean = 2; R = { cv, lit, g: lit ? null : cv.getContext('2d'), chunks: new Map(), path: [], keys: k, t: 1, from: [at().x, at().y], busy: false, bits: [], last: performance.now(), stepN: 0, cam: null }; G.walk = R;
   fit(); place(true); hint(); goal(); R.raf = requestAnimationFrame(frame); cv.focus({ preventScroll: true });
   if (!keep) { cv.addEventListener('pointerdown', tap); if (lit) { keep = { cv, lit }; cv.addEventListener('webglcontextlost', () => { if (keep?.cv !== cv) return; keep = null; G.flat = 1; if (R) G.go('world'); }); } } const out = news(S)[0]; if (out) { save(); setTimeout(() => R && toast(`In ${HOLDS[out.hold].name}, whoever left this has come out: ${out.name.toLowerCase()}`), 900); } E.setBack(() => G.go('world')); G.refresh = () => { goal(); hint(); };
@@ -45,7 +46,7 @@ const holding = () => R && !R.busy && !$('.ov') && !$('.scene');
 
 // --- movement
 const KEY = { ArrowUp: 0, w: 0, W: 0, ArrowRight: 1, d: 1, D: 1, ArrowDown: 2, s: 2, S: 2, ArrowLeft: 3, a: 3, A: 3 };
-document.addEventListener('keydown', e => { if (!R || !holding()) return; if (e.key in KEY) { if (e.target.closest?.('button,select,input')) R.cv.focus({ preventScroll: true }); e.preventDefault(); R.keys[KEY[e.key]] = 1; R.path = []; R.goto = null; } else if ((e.key === 'e' || e.key === 'E' || e.key === ' ' || e.key === 'Enter') && !e.target.closest?.('button') && !e.repeat) { e.preventDefault(); act(); } else if (e.key === 'j' || e.key === 'J') G.go('journal'); else if (e.key === 'm' || e.key === 'M') G.go('map'); });
+document.addEventListener('keydown', e => { if (!R || !holding()) return; if (e.key in KEY) { if (e.target.closest?.('button,select,input')) R.cv.focus({ preventScroll: true }); e.preventDefault(); R.keys[KEY[e.key]] = 1; R.path = []; R.goto = null; } else if ((e.key === 'e' || e.key === 'E' || e.key === ' ' || e.key === 'Enter') && !e.target.closest?.('button') && !e.repeat) { e.preventDefault(); act(); } else if (e.key === 'l' || e.key === 'L') { e.preventDefault(); lookRound(); } else if (e.key === 'j' || e.key === 'J') G.go('journal'); else if (e.key === 'm' || e.key === 'M') G.go('map'); });
 document.addEventListener('keyup', e => { if (R && e.key in KEY) delete R.keys[KEY[e.key]]; });
 addEventListener('blur', () => { if (R) R.keys = {}; });
 function tap(e) {
@@ -91,7 +92,7 @@ function reach() {
 }
 const VERB = { hill: o => (guardianMood(G.S, o.hold) === 'asleep' ? 'Look at the hill' : 'Knock on the hill'), npc: o => `Talk to ${PEOPLE[o.id].name}`, folk: o => `Talk to ${FOLK[o.id].name}`, sign: () => 'Read the sign', root: () => 'Look at the root', house: o => (o.act === 'shop' ? 'Go in: ' : o.act === 'inn' ? 'Rest at ' : 'Look in: ') + o.name, chest: () => 'Open the chest', node: o => nodeVerb(o), lore: o => `Look at: ${o.name}`, site: o => `Look at: ${HOLDS[o.h].site.name}`, wild: () => 'Approach it slowly', trace: o => (isRead(G.S, o.card) ? 'Look again: ' : 'Look closer: ') + o.name.toLowerCase(), home: o => `Sit with ${called(G.S, o.id)}`, table: () => 'Sit at the table', door: () => 'Look at the door', gate: () => 'Look at the gate', bench: () => 'Use the binder’s bench', bloom: o => (at().flags['bloom:' + o.id] ? 'Look at the stems' : `Gather ${ELEMENTS[o.el].name.toLowerCase()} motes`) };
 const nodeVerb = o => { const z = WD.puzzleOf(o.set); return `Touch the ${z.names[o.i]} ${z.kind}`; };
-function hint() { const b = $('#wa'); if (!b || !R) return; const o = reach(); R.near = o; b.hidden = !o; if (o) b.textContent = VERB[o.k]?.(o) || 'Look'; }
+function hint() { const b = $('#wa'); if (!b || !R) return; const o = reach(); R.near = o; b.hidden = !o; if (o) b.textContent = VERB[o.k]?.(o) || 'Look'; saying(o ? b.textContent : ''); }
 function act(o = reach()) {
   if (!o || !R) return; const S = G.S; snd.play('tap'); if (!['house'].includes(o.k)) { const [ox, oy] = at().map === 'over' ? WD.origin(o.area) : [0, 0]; face(ox + o.x, oy + o.y); }
   const then = () => { goal(); hint(); save(); };

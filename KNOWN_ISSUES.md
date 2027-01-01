@@ -3,7 +3,7 @@
 | # | Severity | What | Notes |
 |---|---|---|---|
 | 1 | High | Nobody has playtested the game | Every difficulty figure is AI against AI |
-| 2 | High | The walking view is not described to screen readers | Menus, matches and the journal are. The canvas only announces the place and the action in reach |
+| 2 | Medium | The world in words has never been tried by someone who uses a screen reader | The Look button and the L key list what is near, which way and how far, and walk you there; what is in reach is announced. Checked only by automated tests |
 | 3 | Medium | Strong play still prefers a corner opening | Less than before; see `docs/BALANCE.md` |
 | 4 | Medium | Not tried on a real phone | Only on an emulated one, without a graphics chip. The 3D world's speed on real devices is unmeasured. It lowers its own quality when slow, and then falls back to the flat view |
 | 14 | Low | Lamps and windows in the world burn at every hour | The world has no time of day yet; each region keeps one |
@@ -17,3 +17,4 @@
 | 8 | Low | Take back lets you see an opponent's reply before choosing again | Deliberate, once a match, on the road only |
 | 9 | Low | A buckled first card has no mark on it | The keepsake is named at the table and in Rules |
 | 15 | Low | A turn under the Grove's law takes about 1.3 times as long to work out | The target was under 1.1. The Grove fights a second battle every turn. Opponents still answer within about half a second |
+| 16 | Low | The collection page is heavy | Showing all 100 paintings takes about 290 MB more than the first page at its peak, up from 210 MB before the larger paintings. Measured in a desktop browser set to a phone's size; never on a real phone |
