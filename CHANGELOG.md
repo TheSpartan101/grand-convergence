@@ -4,7 +4,7 @@
 
 **Added**
 - **A place for every card there could ever be: all 791,980,300 of them.** The Book of Kin opens with your fifth crest. It has a hundred chapters, one for each printed card, and each chapter has three parts: 198 cards, then 39,600, then 7,880,004.
-- **Whoever is yours when a match ends writes the next part of its own chapter.** A printed card writes its children, a child writes the second part, and a child of a child writes the third. It works in any match, and it does not matter who brought the card or who won.
+- **Whoever is yours when a match ends writes the next part of its own chapter.** A printed card writes its children, a child writes the second part, and a child of a child writes the third. It works in any match, and it does not matter who brought the card or who won. The page after a match says how many were written.
 - **An evening with the Book:** a match against the Archive Moth with ten cards lent from its pages, chosen so that nearly all of them have something to write.
 - **Look anybody up** by chapter, rarity or ability, and call them out of the Book for shards. Then the card is yours to play.
 - **Nine seals on the cover,** the first at ten cards and the last at all of them. Each pays shards and takes a ninth off the price of calling a card out. When the Book is full, everybody in it is free.
