@@ -21,6 +21,7 @@
 - **News covered the place's name and the hint on a phone.** It now appears lower down, clear of both. On a wide screen it is at the top right, clear of the buttons.
 - On a phone held sideways, the name and the hint were stacked over a third of the view. The hint has moved to the foot of the screen.
 - In a window about 1000 pixels wide, the hint ran under the main button.
+- On a phone held sideways, the banner shown when you first reach a place ran off the bottom of the screen. It is smaller there now, and always starts below the hint.
 - The main button broke its words over two lines on a phone with room to spare.
 
 ## Cycle 3, part 29: nobody is lost in the joining
