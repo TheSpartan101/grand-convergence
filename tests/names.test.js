@@ -29,6 +29,9 @@ test('every picture the screens ask for by name has been painted', () => {
   const asked = files.flatMap(f => [...readFileSync(`${root}/${f}`, 'utf8').matchAll(/asset\('(\w+)', '([\w-]+)'\)/g)].map(m => `${m[1]}/${m[2]}`)); assert.ok(asked.includes('table/wide-title') && asked.includes('table/wide-hollow'), 'the check sees them');
   for (const a of new Set(asked)) assert.ok(existsSync(new URL(`../assets/${a}.webp`, import.meta.url)), a);
 });
+test('every Guardian has its own painting, and a word for walking up to it', async () => {
+  const { TRIALS } = await import('../src/data/trials.js'), { REGIONS } = await import('../src/world/index.js'); for (const [h, T] of Object.entries(TRIALS)) { assert.ok(existsSync(new URL(`../assets/places/guard-${h}.webp`, import.meta.url)), h); assert.ok(REGIONS[h].puzzle.name && T.wake === 'seq:' + REGIONS[h].puzzle.id, 'what wakes it is the puzzle the journal names'); }
+});
 test('every Hold has a painting to stand behind its pages', async () => {
   const { HOLDS } = await import('../src/data/world.js'); assert.equal(Object.keys(HOLDS).length, 9); for (const h of Object.keys(HOLDS)) assert.ok(existsSync(new URL(`../assets/places/${h}.webp`, import.meta.url)), h);
 });

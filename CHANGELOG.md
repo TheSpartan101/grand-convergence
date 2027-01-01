@@ -1,5 +1,15 @@
 # Changelog
 
+## Cycle 3, part 39: older things
+
+**Added**
+- **A page in the journal for the Guardians.** Each of the three has a new painting, as wide as the screen: the whole creature, its Hold no higher than its knees, and you, very small, with a lamp. One you have only heard of is a shape in the dark. One that sleeps is hardly more, with the two things that would wake it and a light for each you have done. An awake one comes first. Once you have beaten it, its page keeps its law and what it left you.
+- The same painting opens the challenge when you sit down with it.
+
+**Changed**
+- **The "More" menu in the world has painted doors** to the Halls, the Codex, Settings and the title screen, where it had five plain bars. The menu on the other pages has the same ones.
+- You call to the island. You do not knock on it.
+
 ## Cycle 3, part 38: the Slow Hand
 
 **Added**

@@ -25,7 +25,7 @@ export const TRIALS = {
     lost: ['The beam swings out to sea again. It was very polite about it. You have the feeling it is used to people not quite arriving.'],
   },
   hollowmere: {
-    look: 'A round island', near: 'the round island', entry: 'You played the island, and the island let go of the town. It gave you a ring to hold.',
+    look: 'A round island', near: 'the round island', verb: 'Call to ', entry: 'You played the island, and the island let go of the town. It gave you a ring to hold.',
     name: 'The Slow Hand', card: 'slowhand', law: 'haul', level: 4, first: 1, hand: ['ysmere', 'nautilus', 'belljelly', 'eel', 'maren'],
     rules: { converge: true, chain: true, abilities: true, kinship: true }, board: ground({}), wake: 'seq:hm', keep: 'ring', hill: 'The round island with eight rings',
     lawName: 'The Hand gathers', lawText: 'The Hand lies in the middle of the board with an arm on every cell round it, and its own side always opens. After every card, yours or theirs, it draws the whole edge round by one cell, clockwise, cards and gaps alike. Then it strikes whatever has come to rest beside it, for whoever holds it. Take the Hand, and it gathers for you.',
