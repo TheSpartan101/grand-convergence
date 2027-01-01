@@ -6,6 +6,8 @@
 | 2 | High | The walking view is not described to screen readers | Menus, matches and the journal are. The canvas only announces the place and the action in reach |
 | 3 | Medium | Strong play still prefers a corner opening | Less than before; see `docs/BALANCE.md` |
 | 4 | Medium | Not tried on a real phone | Only on an emulated one. On a slow device the world looks softer, because it draws fewer pixels |
+| 10 | Low | Some chimeras are odder than others | Tall, thin or faceless subjects (bells, doors, towers) join less clearly than animals |
+| 11 | Low | Rematches have not been measured for difficulty | The children people bring weigh the same as the cards they replace |
 | 5 | Medium | No online play | One device, or match codes |
 | 6 | Low | Opponents do not weigh Reach threats when judging a position | They see them once they search far enough ahead |
 | 7 | Low | The page is about 7 MB | Everything is in one file, by design |

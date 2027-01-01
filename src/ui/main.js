@@ -1,11 +1,14 @@
+import { painted } from './chimera.js';
+import { cardHTML } from './core.js';
 import { G } from './core.js';
 import './screens.js';
 import './halls.js';
+import './nest.js';
 import { setRules } from './world/journal.js';
 import { motion } from './screens.js';
 import { setBack, rulesOf } from './encounters.js';
 import * as snd from './audio.js';
 snd.setVolume(G.S.settings.sfx, G.S.settings.music); motion(); setBack(() => G.go('world')); setRules(rulesOf);
 G.go('title');
-window.__GC = G; // read by the end-to-end tests
+G.cardHTML = cardHTML; G.painted = painted; window.__GC = G; // read by the end-to-end tests
 

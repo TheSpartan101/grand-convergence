@@ -1,8 +1,8 @@
 // Runs opponents and analysis in a worker so the table stays smooth; falls back to the main thread.
 import { chooseMove, solve, chooseVow } from '../engine/ai.js';
 import { createMatch, play } from '../engine/rules.js';
-import { CARD } from '../data/cards.js';
-const revive = s => ({ ...s, walls: new Set(s.walls), cells: s.cells.map(c => c && { ...c, def: CARD[c.id] }) });
+import { hatch } from '../engine/breed.js';
+const revive = s => (s.hands.flat().forEach(hatch), { ...s, walls: new Set(s.walls), cells: s.cells.map(c => c && { ...c, def: hatch(c.id) }) });
 export const pack = s => ({ ...s, walls: [...s.walls], cells: s.cells.map(c => c && { ...c, def: undefined }) });
 /** Find the player's last placement that gave away a won position. Exact for the last `depth` cells. */
 export function turningPoint(cfg, moves, depth = 6) {

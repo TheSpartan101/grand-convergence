@@ -2,6 +2,7 @@
 // Pure and deterministic. The UI, the AI, the simulator, puzzles and replays all go through play().
 import { NEIGHBOUR, ELEMENTS, HAND_SIZE, WEIGHT_LIMIT, RARITIES, opposite } from './constants.js';
 import { CARD, CONCORD_KEY } from '../data/cards.js';
+import { hatch } from './breed.js';
 
 const clamp = v => (v < 1 ? 1 : v > 9 ? 9 : v);
 export const EMPTY_BOARD = { cells: Array(9).fill(null), walls: [] };
@@ -14,7 +15,7 @@ const wallKey = (a, b) => (a < b ? a * 9 + b : b * 9 + a);
  * State shape: cells[i] = null | { id, def, owner, from, v:[N,E,S,W], shield, silent, age, late }
  */
 export function createMatch({ hands, rules = {}, board = EMPTY_BOARD, first = 0, vows = null, keep = null }) {
-  for (const h of hands) for (const id of h) if (!CARD[id]) throw new Error(`Unknown card: ${id}`);
+  for (const h of hands) for (const id of h) if (!hatch(id)) throw new Error(`Unknown card: ${id}`);
   const ground = board.cells.slice();
   if (vows) for (const c of vows) if (!vowable(ground, c)) throw new Error('A vow must name an open cell.');
   return {
@@ -37,6 +38,8 @@ export function clone(s) {
   return { rules: s.rules, ground: s.ground, walls: s.walls, cells, hands: [s.hands[0].slice(), s.hands[1].slice()], turn: s.turn, first: s.first, placed: s.placed, concords: s.concords, open: s.open, vows: s.vows, keep: s.keep };
 }
 
+/** Same faction, where a bred card counts as both of its parents' factions. */
+export const kin = (a, b) => a.faction !== 'none' && (a.faction === b.faction || a.faction === b.faction2 || (!!a.faction2 && (a.faction2 === b.faction || a.faction2 === b.faction2)));
 const active = (s, c, name) => s.rules.abilities && !c.silent && c.def.ability === name;
 
 /** Whole-card modifier from standing conditions, itemised when `why` is supplied. */
@@ -53,15 +56,15 @@ export function modifier(s, i, why) {
   if (c.lit) { m++; why?.push([c.lit === 1 ? 'Trimmed Wick' : 'Dusk Candle', 1]); }
   if (c.late) { m++; why?.push(['Long Dusk', 1]); }
   if (r.kinship || r.abilities) {
-    let kin = false, dread = 0;
+    let near = false, dread = 0;
     for (let d = 0; d < 4; d++) {
       const j = NEIGHBOUR[i][d];
       const n = j >= 0 ? s.cells[j] : null;
       if (!n) continue;
-      if (n.owner === c.owner) { if (n.def.faction === c.def.faction && c.def.faction !== 'none') kin = true; }
+      if (n.owner === c.owner) { if (kin(c.def, n.def)) near = true; }
       else if (active(s, n, 'dread')) dread++;
     }
-    if (r.kinship && kin) { m++; why?.push(['Kinship', 1]); }
+    if (r.kinship && near) { m++; why?.push(['Kinship', 1]); }
     if (dread && !has(s, c.owner, 'glove')) { m -= dread; why?.push(['Dread', -dread]); }
   }
   return m;
@@ -214,13 +217,13 @@ export function play(s0, move, log) {
   return s;
 }
 
-export const handWeight = ids => ids.reduce((n, id) => n + (CARD[id] ? RARITIES[CARD[id].rarity].weight : 0), 0);
+export const handWeight = ids => ids.reduce((n, id) => n + (hatch(id) ? RARITIES[CARD[id].rarity].weight : 0), 0);
 /** Returns a list of problems; an empty list means the hand is legal. */
 export function validateHand(ids, { owned, limit = WEIGHT_LIMIT, only } = {}) {
   const e = [];
   if (ids.length !== HAND_SIZE) e.push(`A hand is ${HAND_SIZE} cards; this one has ${ids.length}.`);
   if (new Set(ids).size !== ids.length) e.push('Each card can appear only once.');
-  const bad = ids.filter(id => !CARD[id]);
+  const bad = ids.filter(id => !hatch(id));
   if (bad.length) e.push(`Unknown card: ${bad.join(', ')}.`);
   if (owned && ids.some(id => CARD[id] && !owned.includes(id))) e.push('You do not own every card in this hand.');
   const w = handWeight(ids);

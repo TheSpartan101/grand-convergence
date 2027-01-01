@@ -19,6 +19,10 @@ One continuous map, three by three regions of 44 by 32 tiles, with no loading be
 - **Keepsakes**: eight, one per region. One rides with a hand and uses 1 or 2 of its 11 weight. Ten opponents carry one. They are not used in the Halls.
 - **Binding**: a bench in each settlement knows two recipes. Motes come from 40 blooms and from first wins; there are enough for every binding without repeating a match.
 
+## Breeding (cycle 2)
+
+Rules are at the top of `src/engine/breed.js`; eggs are in `src/game/nest.js`; pictures in `src/ui/chimera.js`. A child is worked out entirely from its id (`x1.crab.heron`), so a save or a match code holds only the id, and a made-up one is refused. `tools/cutouts.mjs` must be run again whenever a plate changes.
+
 ## Progress gates
 
 | Gate | Opens when |

@@ -37,3 +37,17 @@ What a keepsake is worth to someone who gives up its weight in cards (`node tool
 Three were changed after measuring: Buckle and Candle went from weight 1 to 2, and Lens from any card at weight 1 (67%) to commons only at weight 2.
 
 Opponents who now carry one, against the same middling player with **no** keepsake (`road-check`, 20 to 60 matches each): Burr 28%, Osric 28%, Sorrel 34%, Adaeze 50% then 30%. Three more were given one and had it taken away again because it made them too hard: Petrus, Sable, and Isaura, whose Weathervane removed the one weakness of her own board (her second stage fell from 88% to 30% against a Storm hand, and the browser test, a strong player, lost to her 14 times running).
+
+## Cycle 2: bred cards
+
+One card in a fair hand is swapped for a child of the same weight (`node tools/breed-check.mjs 480`, 480 matches each, margin 4.5 points). 50% means exactly as good as a printed card.
+
+| Weight | Any child | Best-shaped of 25 |
+|---|---|---|
+| Common | 51.5% | 51.5% |
+| Uncommon | 45.8% | 51.3% |
+| Rare | 44.4% | 49.2% |
+| Legendary | 46.3% | 48.8% |
+| With a woken ability | 46.7% | 50.6% |
+
+So a careless pairing is slightly worse than a printed card and a careful one is level. Breeding buys shape, not power. Grandchildren follow the same strength limits but were not measured separately.

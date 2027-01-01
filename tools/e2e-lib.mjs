@@ -7,7 +7,7 @@ export const launch = () => pw.chromium.launch();
 export async function open(browser, { w = 1280, h = 800, touch = false, save = null, scale = 1 } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, deviceScaleFactor: scale }), p = await ctx.newPage(); p.errors = [];
   p.on('pageerror', e => p.errors.push(String(e.stack || e).slice(0, 600))); p.on('console', m => m.type() === 'error' && p.errors.push(m.text()));
-  if (save) await p.addInitScript(s => { if (!sessionStorage.seeded) { sessionStorage.seeded = 1; for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); } }, save);
+  if (save) { await p.goto(URL_); await p.evaluate(s => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, save); } // not an init script: on a file:// reload those can run before storage is ready, and put the old save back
   await p.goto(URL_); await p.waitForSelector('.title'); await p.evaluate(() => { const s = __GC.S.settings; s.motion = false; s.speed = 2.5; document.documentElement.classList.add('still'); }); p.touch = touch; p.setDefaultTimeout(9000); return p;
 }
 export const act = (p, sel, o = {}) => p.locator(sel).first()[p.touch ? 'tap' : 'click']({ timeout: 5000, ...o });

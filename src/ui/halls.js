@@ -12,6 +12,7 @@ import { validateHand, handWeight, createMatch, play, isOver, winner, replay } f
 import { chooseMove, STYLES } from '../engine/ai.js';
 import { rng } from '../engine/rng.js';
 import * as P from '../game/progress.js';
+import { addEgg, litter, NESTS } from '../game/nest.js';
 
 const EMPTY = { cells: Array(9).fill(null), walls: [] };
 const FULL = { converge: true, chain: true, abilities: true, resonance: true, kinship: true, concord: true, vow: true };
@@ -25,7 +26,7 @@ register({
   halls() {
     const S = G.S; snd.music('cup'); E.setBack(() => G.go('halls'));
     const it = (d, n, t, tag = '') => `<button class="item" data-do="${d}"><div class="grow"><h3>${n}</h3><p class="dim">${t}</p></div>${tag ? `<span class="tag">${tag}</span>` : ''}</button>`;
-    page(`<h1>The Halls</h1><p class="dim">Matches with nothing riding on them but shards and pride.</p><div class="cols" style="margin-top:16px"><div class="list">${it('duelClassic', 'Classic', 'Higher wins, nothing else. The game as it was first dealt.')}${it('duelFull', 'Advanced', 'The Law of Ten, chains, abilities, resonance, kinship and the Vow.')}${it('go:puzzles', 'Fine print', 'Positions with exactly one winning move.', `${S.puzzles.length} of ${PUZZLES.length}`)}${it('draft', 'Draft duel', 'Fifteen cards face up. Take turns choosing five each, then play.')}</div><div class="list">${it('survival', 'Survival', 'One hand, one life, harder every time.', `Best ${S.survival}`)}${it('cup', 'The Nine Lamps Cup', 'Eight players, three rounds.', S.cups ? `Won ${S.cups}` : '')}${it('go:custom', 'Your own table', 'Choose the rules, build the board, play a rival or a friend beside you.')}${it('go:letters', 'By letter', 'Play a friend anywhere by sending codes back and forth.')}</div></div>`);
+    page(`<h1>The Halls</h1><p class="dim">Matches with nothing riding on them but shards and pride.</p><div class="cols" style="margin-top:16px"><div class="list">${it('duelClassic', 'Classic', 'Higher wins, nothing else. The game as it was first dealt.')}${it('duelFull', 'Advanced', 'The Law of Ten, chains, abilities, resonance, kinship and the Vow.')}${it('go:puzzles', 'Fine print', 'Positions with exactly one winning move.', `${S.puzzles.length} of ${PUZZLES.length}`)}${it('draft', 'Draft duel', 'Fifteen cards face up. Take turns choosing five each, then play.')}${it('show', 'The Chimera Show', 'Nothing but bred cards on either side. Win, and take home an egg from the other table.')}</div><div class="list">${it('survival', 'Survival', 'One hand, one life, harder every time.', `Best ${S.survival}`)}${it('cup', 'The Nine Lamps Cup', 'Eight players, three rounds.', S.cups ? `Won ${S.cups}` : '')}${it('go:custom', 'Your own table', 'Choose the rules, build the board, play a rival or a friend beside you.')}${it('go:letters', 'By letter', 'Play a friend anywhere by sending codes back and forth.')}</div></div>`);
   },
   puzzles() {
     const S = G.S; E.setBack(() => G.go('puzzles'));
@@ -71,6 +72,16 @@ function cupDone(r) {
   if (C.round > 2) { S.cups++; S.shards += 150; for (const c of G.result.m.cfg.hands[0]) (S.stats[c] ??= { p: 0, w: 0, c: 0, h: 0 }).cup = true; S.cup = null; P.sweepAch(S); save(); toast('You have won the Nine Lamps Cup. +150 shards'); return; }
   save(); G.go('cup'); return true;
 }
+// --- The Chimera Show: lent hands of random children. The prize is an egg from the losing table.
+function show() {
+  const R = rng(seed()), pool = litter(R), hands = [randomHand(R, WEIGHT_LIMIT, pool), randomHand(R, WEIGHT_LIMIT, pool)], level = Math.min(5, 2 + Math.floor(G.S.turned.length / 2)); G.S.shows = (G.S.shows || 0) + 1; G.seeAll = hands[0];
+  G.pending = () => E.begin({ cfg: { hands, rules: FULL, board: evens(R), first: G.S.shows % 2 }, moves: [], kind: 'show', resume: 'halls', vsName: 'A proud breeder', vs: 'The Chimera Show', ai: { level, style: R.pick(Object.keys(STYLES)) }, again: () => show() }, shown);
+  sheet(`<h1>The Chimera Show</h1><p>Every card here is a child of two others, and no two shows are the same. You play these five. Win, and choose one of theirs to take home as an egg.</p><div class="five">${hands[0].map(c => cardHTML(c, { el: 'button', attrs: `data-do="inspectAny:${c}"`, plain: true })).join('')}</div><p class="dim">${E.levelText(level)} opponent. Advanced rules.</p><div class="row"><button class="btn hot" data-do="startMatch">Deal</button><button class="btn alt" data-do="show">Another five</button><button class="btn alt" data-do="close">Not now</button></div>`, { wide: true, label: 'The Chimera Show' });
+}
+function shown(r, m) {
+  if (!r.won) return; stay(); const l = m.cfg.hands[1], room = G.S.eggs.length < NESTS; G.result = { m, r, show: room ? l : null }; G.seeAll = l;
+  sheet(`<h1>Best in show</h1><p>${room ? 'Choose one of theirs. It comes to you as an egg and hatches after two matches.' : 'All three of your nests are full, so there is nowhere to put a prize. Hatch one first next time.'}</p><div id="prize"><div class="five">${l.map(c => cardHTML(c, { el: 'button', attrs: `data-do="${room ? 'showEgg' : 'inspectAny'}:${c}"`, plain: true })).join('')}</div></div><div class="row" style="margin-top:16px"><button class="btn hot" data-do="show">Show again</button><button class="btn alt" data-do="go:nest">The nest</button><button class="btn alt" data-do="go:halls">The Halls</button></div>`, { hold: true, wide: true, label: 'Best in show' }); return true;
+}
 // --- Draft: a shared face-up pool, alternating picks
 function draftScreen() {
   const D = G.draft; E.setBack(() => G.go('halls')); G.at = 'draft';
@@ -96,6 +107,7 @@ const LR = { converge: true, chain: true, abilities: true, kinship: true };
 on({
   duelClassic: () => duel({}, 'Classic', EMPTY), duelFull: () => duel(FULL, 'Advanced'), survival: () => survive(0), cup: () => G.go('cup'),
   cupPlay() { const foe = G.S.cup.field[1]; E.ask(() => ({ title: PEOPLE[foe].name, npc: foe, rules: CUP, board: EMPTY, level: PEOPLE[foe].level, start: () => { const m = P.storyMatch(G.S, foe, { kind: 'cup', rules: CUP, board: EMPTY, level: Math.min(5, PEOPLE[foe].level + (G.S.cup.round > 1 ? 1 : 0)) }); m.resume = 'halls'; E.begin(m, cupDone); } })); },
+  show: () => show(), showEgg(id) { const r = G.result?.show; if (!r?.includes(id)) return; const e = addEgg(G.S, id, 2); G.result.show = null; save(); if (!e) return toast('There was no room in the nest.'); snd.play('concord'); $('#prize').innerHTML = '<p class="gold"><b>The egg is in your nest.</b> It hatches after two more matches.</p>'; },
   draft() { const R = rng(seed()); G.draft = { pool: R.shuffle(CARDS.filter(c => RARITIES[c.rarity].weight < 4)).slice(0, 15).map(c => c.id), mine: [], theirs: [], R }; G.go('draft'); },
   draftPick(c) { const D = G.draft; if (D.mine.length >= 5 || !D.pool.includes(c)) return; D.mine.push(c); D.pool = D.pool.filter(x => x !== c); const t = D.pool.map(x => [worth(x, D.theirs) + D.R() * 1.5, x]).sort((a, b) => b[0] - a[0])[0][1]; D.theirs.push(t); D.pool = D.pool.filter(x => x !== t); G.go('draft'); },
   draftGo() { const D = G.draft; E.begin({ cfg: { hands: [D.mine, D.theirs], rules: FULL, board: evens(D.R), first: 1 }, moves: [], kind: 'draft', resume: 'halls', vsName: 'The other drafter', vs: 'Draft duel', ai: { level: Math.min(5, 2 + Math.floor(G.S.turned.length / 3)), style: 'balanced' } }); },
@@ -117,4 +129,4 @@ on({
   showLetter(id) { const x = G.S.letters[id]; if (!x) return; if (!x.cfg.hands[1]) return letterCode(x, 'Still waiting for your friend’s first move. This is the invitation.'); const s = replay(x.cfg, x.moves); if (isOver(s) || s.turn !== x.me) return letterCode(x, isOver(s) ? 'This match is finished.' : 'It is your friend’s turn. Send this code if you have not yet.'); letterView(x); },
   dropLetter(id) { delete G.S.letters[id]; save(); keep(); }, async copyLetter() { try { await navigator.clipboard.writeText($('#lout').value); toast('Code copied'); } catch { $('#lout').select(); toast('Select and copy the code above'); } },
 });
-G.resumeHall = m => { const after = { survival: survived, cup: cupDone }[m.kind]; home(); E.begin(m, after); };
+G.resumeHall = m => { const after = { survival: survived, cup: cupDone, show: shown }[m.kind]; home(); E.begin(m, after); };

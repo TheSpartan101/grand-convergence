@@ -1,5 +1,23 @@
 # Changelog
 
+## Cycle 2: breeding
+
+**Added**
+- Breeding. Two cards laid edge to edge leave a child that keeps the far half of each, in its numbers and in its picture. If the touching numbers make exactly ten, an ability wakes. 19,800 possible children from the 100 printed cards, and children can breed once more.
+- Every child is painted in the browser from the two creatures themselves, mended along the join, with both homes in its sky and its frame.
+- The nest: three eggs at a time, warmed by playing matches, won or lost. A hatching scene, and a family tree in the card reader.
+- The Chimera Show in the Halls: both hands are bred cards. Win and take home an egg from the other table.
+- People you have beaten bring children of their own to a rematch.
+- Four achievements, a source of renown, and an "Only bred" filter in the collection.
+
+**Changed**
+- Saves are version 4. Older ones still load.
+- A bred card counts as both of its homes for Kinship.
+
+**Fixed**
+- On a phone, reading a card showed no picture of it.
+- The test helper could put an old save back on reload, so the older reload check was not reliable. The game's own saving was not affected.
+
 ## Cycle 1: growing
 
 **Added**

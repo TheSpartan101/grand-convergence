@@ -1,9 +1,10 @@
 // UI foundation: assets, card rendering, overlays, dialogue and the shared save handle.
-import { CARD } from '../data/cards.js';
+import { hatch } from '../engine/breed.js';
 import { PEOPLE } from '../data/world.js';
 import { ELEMENTS, FACTIONS, RARITIES, ABILITIES } from '../engine/constants.js';
 import { glyph, ELEMENT, ABILITY, frame } from './glyphs.js';
 import * as snd from './audio.js';
+import { plateURL, isBred, setCuts } from './chimera.js';
 import { fresh, makeStore } from '../game/save.js';
 
 let local; try { local = window.localStorage; } catch { local = null; }
@@ -17,17 +18,18 @@ export const wait = ms => new Promise(r => setTimeout(r, G.S.settings.motion ? m
 const urls = {};
 /** Embedded images become blob URLs once, so repeated cards share one decoded image. */
 export function asset(kind, id) {
-  const k = kind + '/' + id; if (urls[k]) return urls[k];
+  if (kind === 'cards' && isBred(id)) return plateURL(id); const k = kind + '/' + id; if (urls[k]) return urls[k];
   const d = window.GC_ASSETS?.[k]; if (!d) return '';
   const bin = atob(d), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
   return (urls[k] = URL.createObjectURL(new Blob([a], { type: 'image/webp' })));
 }
+setCuts(id => asset('cuts', id));
 /** The one card renderer. `vals` are live numbers; without them the printed ones are shown. */
-export function cardHTML(id, { owner = null, vals, base, spent, silent, el = 'div', attrs = '', lock, cls = '', plain } = {}) {
-  const c = CARD[id], v = vals || c.values, b = base || c.values, w = RARITIES[c.rarity].weight, fin = plain ? 'plain' : G.S.finish[id] || 'plain';
+export function cardHTML(id, { owner = null, vals, base, spent, silent, el = 'div', attrs = '', lock, cls = '', plain, veil } = {}) {
+  const c = hatch(id), v = vals || c.values, b = base || c.values, w = RARITIES[c.rarity].weight, fin = plain ? 'plain' : G.S.finish[id] || 'plain';
   const label = lock ? 'Undiscovered card' : `${c.name}. North ${v[0]}, east ${v[1]}, south ${v[2]}, west ${v[3]}. ${ELEMENTS[c.element].name}, ${FACTIONS[c.faction].name}${c.ability ? ', ' + ABILITIES[c.ability].name : ''}`;
   const num = (k, i) => `<b class="${k} ${v[i] > b[i] ? 'up' : v[i] < b[i] ? 'dn' : ''}">${v[i]}</b>`;
-  return `<${el} class="card r-${c.rarity} ${owner === null ? '' : 'o' + owner} fin-${owner === null || owner === 0 ? fin : 'plain'} ${lock ? 'lock' : ''} ${cls}" ${el === 'div' ? 'role="img"' : ''} aria-label="${esc(label)}" ${attrs}><img src="${asset('cards', id)}" alt="" draggable="false">${frame(c.faction)}${lock ? '' : num('n', 0) + num('e', 1) + num('s', 2) + num('w', 3) + `<span class="el ${c.element}">${glyph(ELEMENT, c.element)}</span>${c.ability ? `<span class="ab ${silent ? 'off' : ''} ${spent ? 'spent' : ''}">${glyph(ABILITY, c.ability)}</span>` : ''}<span class="pip">${'<i></i>'.repeat(w)}</span>`}</${el}>`;
+  return `<${el} class="card r-${c.rarity} ${c.bred ? 'bred' : ''} ${c.bred && c.ability ? 'woken' : ''} ${owner === null ? '' : 'o' + owner} fin-${owner === null || owner === 0 ? fin : 'plain'} ${lock ? 'lock' : ''} ${cls}" ${el === 'div' ? 'role="img"' : ''} aria-label="${esc(label)}" ${attrs}><img src="${veil ? plateURL('?' + id) : asset('cards', id)}" ${c.bred ? `data-bred="${veil ? '?' : ''}${id}"` : ''} alt="" draggable="false">${c.bred ? c.homes.map((f, i) => `<span class="half h${id[1]}${i}">${frame(f)}</span>`).join('') : frame(c.faction)}${lock ? '' : num('n', 0) + num('e', 1) + num('s', 2) + num('w', 3) + `<span class="el ${c.element}">${glyph(ELEMENT, c.element)}</span>${c.ability ? `<span class="ab ${silent ? 'off' : ''} ${spent ? 'spent' : ''}">${glyph(ABILITY, c.ability)}</span>` : ''}<span class="pip">${'<i></i>'.repeat(w)}</span>`}</${el}>`;
 }
 export const backHTML = () => '<div class="card back" role="img" aria-label="Hidden card"></div>';
 
@@ -72,9 +74,9 @@ export function scene(lines) {
 export const faceOf = id => PEOPLE[id]?.face || id.replace(/\d$/, '');
 let extra = () => ''; export const setInspectExtra = f => (extra = f);
 export function inspect(id) {
-  const c = CARD[id], own = G.S.known.includes(id);
+  const c = hatch(id), own = G.S.known.includes(id);
   if (!own && !G.seeAll?.includes(id)) return sheet(`<h2>Undiscovered</h2><p>${esc(extra(id, true))}</p>`, { label: 'Undiscovered card' });
-  sheet(`<div class="insp"><div>${cardHTML(id)}<div id="fins"></div></div><div><h2>${esc(c.name)}</h2><p class="dim">${RARITIES[c.rarity].name}, weight ${RARITIES[c.rarity].weight}. ${ELEMENTS[c.element].name} ${c.kind.toLowerCase()} ${c.faction === 'none' ? 'of no Hold' : 'of the ' + FACTIONS[c.faction].name}. ${esc(c.role)}.</p>${c.ability ? `<p><b class="gold">${glyph(ABILITY, c.ability)} ${ABILITIES[c.ability].name}.</b> ${ABILITIES[c.ability].text}</p>` : ''}<p><em>${esc(c.lore)}</em></p>${extra(id)}</div></div>`, { wide: true, label: c.name });
+  sheet(`<div class="insp"><div>${cardHTML(id)}<div id="fins"></div></div><div><h2>${esc(c.name)}</h2><p class="dim">${RARITIES[c.rarity].name}, weight ${RARITIES[c.rarity].weight}. ${ELEMENTS[c.element].name} ${c.kind.toLowerCase()} ${c.faction === 'none' ? 'of no Hold' : 'of the ' + FACTIONS[c.faction].name + (c.faction2 ? ' and the ' + FACTIONS[c.faction2].name : '')}. ${esc(c.role)}.</p>${c.ability ? `<p><b class="gold">${glyph(ABILITY, c.ability)} ${ABILITIES[c.ability].name}.</b> ${ABILITIES[c.ability].text}</p>` : ''}<p><em>${esc(c.lore)}</em></p>${extra(id)}</div></div>`, { wide: true, label: c.name });
 }
 export const rulesHTML = (rules, board, RULES, TERRAIN) => {
   const li = [`<li><b>Higher wins.</b> A placed card captures each rival card it touches where its number is ${rules.eclipse ? 'lower' : 'higher'}.</li>`, '<li><b>A level score goes to the heart.</b> If you finish equal, whoever owns the centre cell wins.</li>'];

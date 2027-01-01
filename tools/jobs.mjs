@@ -1,7 +1,8 @@
 // Simulation jobs. Each returns plain counts so chunks can be added together.
 import { rng } from '../src/engine/rng.js';
 import { randomHand, run } from './simlib.mjs';
-import { CARDS } from '../src/data/cards.js';
+import { CARDS, CARD } from '../src/data/cards.js';
+import { hatch } from '../src/engine/breed.js';
 import { PEOPLE, HOLDS, START_HAND } from '../src/data/world.js';
 import * as P from '../src/game/progress.js';
 import { KEEPSAKES } from '../src/data/keepsakes.js';
@@ -27,5 +28,12 @@ void CARDS; void HOLDS; void START_HAND;
 export function kept(id, where, games, seed) {
   const R = rng(seed), t = { n: 0, w: 0 }, H = where && HOLDS[where];
   for (let g = 0; g < games; g++) { const w = KEEPSAKES[id]?.weight || 0, r = run({ hands: [randomHand(R, undefined, WEIGHT_LIMIT - w), randomHand(R)], rules: H ? H.keeperRules || H.rules : FULL, board: H ? H.board : board(R), first: g % 2, keep: [id === 'none' ? null : id, null] }, [{ level: 3 }, { level: 3 }], R); t.n++; if (r.w === 0) t.w++; }
+  return t;
+}
+/** Bred cards against printed ones at the same weight. `pick`: 0 random children; n: the best-shaped of n candidates, as a careful breeder would choose. */
+export function bred(rarity, pick, games, seed) {
+  const R = rng(seed), t = { n: 0, w: 0 }, shape = c => { const v = c.values; return Math.max(v[1] + v[2], v[2] + v[3], v[0] + v[1], v[0] + v[3]) + (c.ability ? 1.5 : 0) + v.reduce((a, b) => a + b, 0) * 0.3; };
+  const child = () => { let best = null; for (let k = 0; k < Math.max(1, pick);) { const [a, b] = R.shuffle(CARDS).slice(0, 2), c = hatch(`x${1 + R.int(2)}.${a.id}.${b.id}`); if (rarity === 'woken' ? !c.ability : c.rarity !== rarity) continue; k++; if (!best || shape(c) > shape(best)) best = c; } return best; };
+  for (let g = 0; g < games; g++) { const base = randomHand(R), k = rarity === 'woken' ? R.int(5) : base.findIndex(id => CARD[id].rarity === rarity); if (k < 0) { g--; continue; } let c = child(); if (rarity === 'woken') { for (let i = 0; i < 60 && c.rarity !== CARD[base[k]].rarity; i++) c = child(); if (c.rarity !== CARD[base[k]].rarity) { g--; continue; } } const mine = base.map((x, i) => (i === k ? c.id : x)); const r = run({ hands: [mine, randomHand(R)], rules: FULL, board: board(R), first: g % 2 }, [{ level: 3 }, { level: 3 }], R); t.n++; if (r.w === 0) t.w++; }
   return t;
 }

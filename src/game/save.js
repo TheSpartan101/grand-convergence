@@ -1,15 +1,15 @@
 // Save data: one versioned JSON document. Works without storage (private windows) by falling back to memory.
 import { START_CARDS, START_HAND, HOLDS } from '../data/world.js';
 import { MOTE_OF } from '../data/growth.js';
-import { CARD } from '../data/cards.js';
+import { hatch, isBred } from '../engine/breed.js';
 export const KEY = 'grand-convergence';
-export const VERSION = 3;
+export const VERSION = 4;
 export const fresh = () => ({
   v: VERSION, owned: [...START_CARDS], known: [...START_CARDS], hands: [{ name: 'First hand', cards: [...START_HAND] }], active: 0, shards: 60,
   turned: [], visited: [], sites: {}, feats: [], gauntlets: [], beat: {}, lostTo: {}, met: [], opener: {}, seen: {}, scenes: [], gate: false, ending: null,
   stats: {}, paths: {}, finish: {}, concords: [], ach: [], history: [], puzzles: [], survival: 0, cups: 0, tally: { played: 0, won: 0, captures: 0, tens: 0, chains: 0, best: 0, streak: 0 },
   world: { map: 'over', x: 15, y: 91, dir: 2, exit: null, flags: {}, clues: [], quests: {}, seq: {}, seen: [], spoke: {} }, letters: {},
-  level: 1, habits: [], motes: {}, keeps: [], gifts: {},
+  level: 1, habits: [], motes: {}, keeps: [], gifts: {}, eggs: [],
   live: null, settings: { sfx: 0.7, music: 0.35, speed: 1, motion: true, hints: true, skill: 0 },
 });
 /** Bring any stored document up to the current shape; unknown cards are dropped, missing fields filled in. */
@@ -17,7 +17,8 @@ export function migrate(d) {
   if (!d || typeof d !== 'object' || !Array.isArray(d.owned)) throw new Error('This is not a Grand Convergence save.');
   if (d.v > VERSION) throw new Error('This save comes from a newer version of the game.');
   const f = fresh(), s = { ...f, ...d, v: VERSION, settings: { ...f.settings, ...d.settings }, tally: { ...f.tally, ...d.tally }, world: { ...f.world, ...d.world } }; // version 1 had no walkable world: its Holds, wins and cards carry over
-  s.owned = [...new Set(s.owned.filter(c => CARD[c]))]; s.known = [...new Set([...s.known, ...s.owned].filter(c => CARD[c]))];
+  s.owned = [...new Set(s.owned.filter(c => hatch(c)))]; s.known = [...new Set([...s.known, ...s.owned].filter(c => hatch(c)))];
+  s.eggs = (Array.isArray(s.eggs) ? s.eggs : []).filter(e => isBred(e?.id) && hatch(e.id)).slice(0, 3).map(e => ({ id: e.id, need: Math.max(1, e.need | 0), had: Math.max(0, e.had | 0) }));
   if (s.owned.length < 5) s.owned = [...new Set([...s.owned, ...START_CARDS])];
   if (!d.motes) { s.motes = {}; for (const [h, H] of Object.entries(HOLDS)) for (const p of H.people) if (s.beat[p]) s.motes[MOTE_OF[h]] = (s.motes[MOTE_OF[h]] || 0) + 1; } // versions 1 and 2 had no motes: past first wins are paid out
   s.hands = (Array.isArray(s.hands) ? s.hands : []).map(h => ({ name: String(h.name || 'Hand').slice(0, 24), cards: (h.cards || []).filter(c => s.owned.includes(c)).slice(0, 5), ...(s.keeps.includes(h.keep) ? { keep: h.keep } : {}) }));

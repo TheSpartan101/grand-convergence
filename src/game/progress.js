@@ -1,4 +1,6 @@
 // Progression rules. Pure functions over the save document: no DOM, no timers, fully testable.
+import { warm, printed, ancestors, theirChildren } from './nest.js';
+import { hatch, isBred, parents, generation } from '../engine/breed.js';
 import { CARD, EVOLUTIONS, CONCORDS } from '../data/cards.js';
 import { PEOPLE, HOLDS, SPOILS_BLOCK, ACHIEVEMENTS } from '../data/world.js';
 import { CARRIED } from '../data/keepsakes.js';
@@ -43,12 +45,14 @@ export function opponentHand(s, npc, seed = 1) {
   }
   return best;
 }
+/** What they actually put down: their hand, with a child or two of their own once you have beaten them. */
+export function bringing(s, npc) { const p = PEOPLE[npc], h = opponentHand(s, npc, s.tally.played + 1); return p.mirror ? h : theirChildren(h, p.hands.flat(), s.beat[npc] || 0, npc); }
 export function memoryOf(s, npc) { const m = s.seen[npc] || {}, n = Math.max(1, (s.beat[npc] || 0) + (s.lostTo[npc] || 0)); return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, Math.min(1, v / n)])); }
 
 export function condProblems(cond, cards) {
   const e = [];
   if (cond?.rarity && cards.some(c => CARD[c].rarity !== cond.rarity)) e.push(`This contest allows only ${cond.rarity} cards.`);
-  if (cond?.faction && cards.some(c => CARD[c].faction !== cond.faction)) e.push('Every card must belong to the named faction.');
+  if (cond?.faction && cards.some(c => ![CARD[c].faction, CARD[c].faction2].includes(cond.faction))) e.push('Every card must belong to the named faction.');
   if (cond?.weight && handWeight(cards) > cond.weight) e.push(`This hand weighs ${handWeight(cards)}. The contest allows ${cond.weight}.`);
   if (cond?.plain && cards.some(c => CARD[c].ability)) e.push('This contest allows only cards without abilities.');
   return e;
@@ -61,7 +65,7 @@ export function storyMatch(s, npc, { kind = 'story', level, rules, board, hand, 
   const mine = hand || s.hands[s.active].cards, first = s.opener[npc] ? 1 : 0;
   s.opener[npc] = first ? 0 : 1; // whoever opened last time goes second next time
   const n = kind === 'story' && p.stages ? step || 0 : -1, G = p.stages?.[n]; // some champions are fought in stages; only the last one counts
-  return { cfg: { hands: [mine, G ? p.hands[G.hand] : opponentHand(s, npc, s.tally.played + 1)], rules: rules || G?.rules || (p.keeper && H.keeperRules) || H.rules, board: board || G?.board || H.board, first, keep: [hand ? null : s.hands[s.active].keep || null, CARRIED[npc] || null] }, moves: [], kind: G && n < p.stages.length - 1 ? 'stage' : kind, npc, hold: hid, step: G ? n : step, ai: { level: skill(s, level || Math.min(5, p.level + ((s.beat[npc] || 0) >= 2 ? 1 : 0))), style: p.style, memory: memoryOf(s, npc) } };
+  return { cfg: { hands: [mine, G ? p.hands[G.hand] : bringing(s, npc)], rules: rules || G?.rules || (p.keeper && H.keeperRules) || H.rules, board: board || G?.board || H.board, first, keep: [hand ? null : s.hands[s.active].keep || null, CARRIED[npc] || null] }, moves: [], kind: G && n < p.stages.length - 1 ? 'stage' : kind, npc, hold: hid, step: G ? n : step, ai: { level: skill(s, level || Math.min(5, p.level + ((s.beat[npc] || 0) >= 2 ? 1 : 0))), style: p.style, memory: memoryOf(s, npc) } };
 }
 
 /** Replay a finished match and gather what happened, for both rewards and the record. */
@@ -82,7 +86,7 @@ export function settle(s, m) {
   const d = digest(m), won = d.winner === 0, out = { won, draw: d.winner === -1, score: d.score, heart: d.heart, digest: d, shards: 0, cards: [], notes: [], spoils: [], evolve: [], concords: [], ach: [], turned: null, scenes: [] };
   const mine = m.cfg.hands[0], p = m.npc && PEOPLE[m.npc];
   const friendly = m.kind === 'local' || m.kind === 'puzzle' || m.kind === 'letter';
-  s.live = null;
+  s.live = null; out.eggs = friendly ? [] : warm(s);
   const rec = { at: Date.now(), kind: m.kind, vs: m.npc || m.vs || null, won: d.winner, score: d.score, cfg: m.cfg, moves: m.moves };
   if (m.kind !== 'puzzle') s.history = [rec, ...s.history].slice(0, 40);
   if (friendly) return out;
@@ -126,7 +130,7 @@ export function settle(s, m) {
 /** Achievements that depend on the collection rather than on one match. */
 export function sweepAch(s) {
   const got = [], A = (k, ok) => { if (ok && !s.ach.includes(k)) { s.ach.push(k); got.push(k); } };
-  A('concord', s.concords.length > 0); A('concordAll', s.concords.length >= Object.keys(CONCORDS).length); A('half', s.known.length >= 50); A('evolve', Object.keys(s.paths).length > 0);
+  A('concord', s.concords.length > 0); A('concordAll', s.concords.length >= Object.keys(CONCORDS).length); A('half', printed(s.known).length >= 50); const kids = s.known.filter(isBred); A('bred', kids.length > 0); A('woken', kids.some(c => hatch(c).ability)); A('line', kids.some(c => generation(c) === 2)); A('blood', kids.some(c => new Set(ancestors(c).map(a => CARD[a].faction)).size >= 4)); A('evolve', Object.keys(s.paths).length > 0);
   A('puzzle10', s.puzzles.length >= 10); A('cup', s.cups > 0); A('end', !!s.ending); A('champion', !!s.beat.wren5);
   return got;
 }
@@ -154,6 +158,7 @@ export function analyse(id) {
   return { sum, strong, weak };
 }
 export function whereFrom(id) {
+  if (isBred(id)) return `Bred from ${parents(id).map(c => hatch(c).name).join(' and ')}.`;
   if (id === 'ninth' || id === 'dealer') return 'Given at the end of the story.';
   const parent = Object.entries(EVOLUTIONS).find(([, e]) => e.into.includes(id)); if (parent) return `A path taken by ${CARD[parent[0]].name}.`;
   if (RECIPES[id]) return `Bound at the binder’s bench in ${HOLDS[RECIPES[id].hold].name}, from ${RECIPES[id].from.map(c => CARD[c].name).join(' and ')}.`;

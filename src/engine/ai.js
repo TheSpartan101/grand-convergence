@@ -65,8 +65,7 @@ export function evaluate(s, me, st) {
   }
   return v;
 }
-const vals = Object.fromEntries(CARDS.map(c => [c.id, c.values]));
-const HV = id => vals[id];
+const HV = id => CARD[id].values;
 
 const budget = { nodes: 0, max: Infinity };
 class OutOfTime extends Error {}

@@ -6,6 +6,7 @@ import { CARD } from '../data/cards.js';
 import { KEEPSAKES } from '../data/keepsakes.js';
 import { RENOWN, LEVELS_AT, RANKS, PATHS, RECIPES, GIFTS, LAST_GIFT, MOTE_OF, RESET_COST } from '../data/growth.js';
 import { REGIONS, CAVES } from '../world/index.js';
+import { isBred } from '../engine/breed.js';
 import { handWeight, validateHand } from '../engine/rules.js';
 import { WEIGHT_LIMIT } from '../engine/constants.js';
 import * as P from './progress.js';
@@ -16,7 +17,7 @@ export function renownParts(s) {
   const f = Object.keys(s.world.flags), has = p => f.filter(k => k.startsWith(p)).length;
   return [['People beaten', Object.keys(s.beat).filter(n => PEOPLE[n]).reduce((a, n) => a + PEOPLE[n].level, 0), RENOWN.win], ['Crests', s.turned.filter(h => h !== 'unwritten').length, RENOWN.crest], ['Errands', Object.values(s.world.quests).filter(q => q === 'done').length, RENOWN.errand], ['Mysteries', has('myst:'), RENOWN.mystery],
     ['Chests', has('chest:'), RENOWN.chest], ['Things noticed', s.world.clues.length, RENOWN.clue], ['Places', s.world.seen.length, RENOWN.place], ['Caves', has('cave:'), RENOWN.cave], ['Puzzles in the world', has('seq:'), RENOWN.puzzle], ['Feats', s.feats.length, RENOWN.feat], ['Gauntlets', s.gauntlets.length, RENOWN.gauntlet], ['Curiosities', count(s.sites), RENOWN.site],
-    ['Concords', s.concords.length, RENOWN.concord], ['Cards grown', count(s.paths), RENOWN.evolve], ['Cards bound', Object.keys(RECIPES).filter(c => s.known.includes(c)).length, RENOWN.bound], ['The Cup', s.cups ? 1 : 0, RENOWN.cup], ['The ending', s.ending ? 1 : 0, RENOWN.ending]];
+    ['Concords', s.concords.length, RENOWN.concord], ['Cards grown', count(s.paths), RENOWN.evolve], ['Cards bound', Object.keys(RECIPES).filter(c => s.known.includes(c)).length, RENOWN.bound], ['Cards bred, up to ten', Math.min(10, s.known.filter(isBred).length), RENOWN.bred], ['The Cup', s.cups ? 1 : 0, RENOWN.cup], ['The ending', s.ending ? 1 : 0, RENOWN.ending]];
 }
 export const renown = s => renownParts(s).reduce((a, [, n, w]) => a + n * w, 0);
 export const levelOf = r => 1 + LEVELS_AT.filter(x => r >= x).length;
