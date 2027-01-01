@@ -6,6 +6,8 @@ const SOLID = new Set([T.water, T.rock, T.tree, T.paper]);
 export const solidTile = t => SOLID.has(t);
 /** Object footprints that block walking: [w, h]. The object's x,y is its top-left tile. */
 export const size = o => (o.k === 'house' || o.k === 'land' || o.k === 'hill' ? [o.w, o.h] : [1, 1]);
+/** Lies on the ground and is walked over. */
+export const underfoot = o => o.k === 'root' && !o.text;
 export const doorOf = o => [o.x + (o.w >> 1), o.y + o.h]; // the tile you stand on to use a house
 
 /**
@@ -34,5 +36,8 @@ export function buildMap(spec) {
     const f = (x, y) => 0.5 + 0.28 * Math.sin(x * 0.45 + spec.seed) * Math.cos(y * 0.52 - spec.seed) + 0.22 * Math.sin((x + y) * 0.31 + spec.seed * 2);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = y * w + x; if (t[q] !== T[spec.base || 'ground'] || keep[q] || R() > spec.trees * f(x, y) * 1.6) continue; let near = false; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = get(x + i, y + j); if (n === T.road || n === T.plaza || n === T.plank) near = R() < 0.75; } if (!near) t[q] = T.tree; }
   }
+  // Things added since the region was first drawn come last, so that the wood round everything else stays exactly as people remember it.
+  const clear = (x, y, a, b) => { for (let j = y; j < y + b; j++) for (let i = x; i < x + a; i++) if (inn(i, j) && t[j * w + i] === T.tree) t[j * w + i] = T.ground; };
+  for (const c of spec.clear || []) clear(...c); for (const o of spec.later || []) { for (const [x, y] of o.spots || [[o.x, o.y]]) clear(x, y, ...size(o)); objs.push({ ...o }); }
   return { w, h, t, objs, blocked };
 }

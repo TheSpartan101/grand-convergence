@@ -14,6 +14,7 @@ import { handWeight, validateHand } from '../engine/rules.js';
 import * as P from '../game/progress.js';
 import { CRESTS } from '../data/folk.js';
 import { KEEPSAKES, CARRIED } from '../data/keepsakes.js';
+import * as Ch from '../game/choices.js';
 import { TRIALS } from '../data/trials.js';
 import { ELEMENT, glyph } from './glyphs.js';
 import { ELEMENTS } from '../engine/constants.js';
@@ -87,7 +88,7 @@ function showResult(m, r, after) {
     <div id="turnp"></div><div class="row" style="margin-top:18px"><button class="btn" data-do="resultDone" ${r.spoils.length ? 'disabled id="rd"' : ''}>Continue</button>${again ? `<button class="btn alt" data-do="again" ${r.spoils.length ? 'disabled id="ra"' : ''}>Play again</button>` : ''}<button class="btn alt" data-do="turning">Where did it turn?</button></div>`, { hold: true, label: 'Result' });
 }
 on({
-  spoil(id) { const S = G.S; if (!G.result?.r.spoils.includes(id)) return; P.grant(S, id); G.result.r.spoils = []; save(); snd.play('concord'); $('#spoil').innerHTML = `<h3>${esc(CARD[id].name)} is yours</h3><div class="insp" style="grid-template-columns:130px 1fr">${cardHTML(id)}<p><em>${esc(CARD[id].lore)}</em></p></div>`; for (const q of ['#rd', '#ra']) if ($(q)) $(q).disabled = false; },
+  spoil(id) { const S = G.S; if (!G.result?.r.spoils.includes(id)) return; P.grant(S, id); G.result.r.spoils = []; save(); snd.play('concord'); $('#spoil').innerHTML = `<h3>${esc(CARD[id].name)} is yours</h3><div class="insp small">${cardHTML(id)}<p><em>${esc(CARD[id].lore)}</em></p></div>`; for (const q of ['#rd', '#ra']) if ($(q)) $(q).disabled = false; },
   async turning(_, t) {
     t.disabled = true; const box = $('#turnp'); box.innerHTML = '<p class="dim">Replaying the end of the match.</p>'; const { m } = G.result; let x; try { x = await askTurning(m.cfg, m.moves); } catch { x = null; } if (!box.isConnected) return;
     if (!x) box.innerHTML = '<p>This one is too tangled to solve exactly.</p>';
@@ -116,7 +117,7 @@ on({ async end(w) { closeSheet(); const c = P.chooseEnding(G.S, w); save(); awai
 export async function talk(npc, opts = {}) {
   const S = G.S, L = PEOPLE[npc], first = !S.met.includes(npc);
   if (first) { S.met.push(npc); save(); }
-  const mem = first ? '' : recall(npc); const near = first ? '' : neighbours(npc); await scene([[npc, first ? L.intro : L.again], ...(mem ? [[npc, mem]] : []), ...(near ? [[npc, near]] : [])]); if (near) save();
+  const mem = first ? '' : recall(npc); const near = first ? '' : neighbours(npc), word = first ? '' : Ch.remark(S, P.holdOf(npc), npc); await scene([[npc, first ? L.intro : L.again], ...(mem ? [[npc, mem]] : []), ...(near ? [[npc, near]] : []), ...(word ? [[npc, word]] : [])]); if (near || word) save();
   if (opts.direct) return challenge(npc);
   if (L.keeper) for (let g; (g = Gr.giftFrom(S, P.holdOf(npc)));) { await scene([[npc, g.text]]); Gr.acceptGift(S, g); P.sweepAch(S); save(); snd.play('concord'); toast(g.keep ? `${KEEPSAKES[g.keep].name}: a keepsake. Put it in a hand to carry it.` : `${CARD[g.card].name} joins your collection`); }
   if (L.keeper && !P.keeperReady(S, P.holdOf(npc))) { const need = P.KNOWN - P.beatenIn(S, P.holdOf(npc)); return scene([[npc, `Not yet. I sit down with people this place already knows. Win against ${need} more of ours, and come back.`]]); }

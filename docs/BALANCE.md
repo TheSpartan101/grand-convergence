@@ -68,3 +68,15 @@ The aim was 25 to 50% for a middling player with a sensible hand. The Grove walk
 The Guardian always places first. When it walked every other card and the opener alternated, going first won about 3% of matches, so both were changed.
 
 The **Grove Seed** was measured six ways (`keep-check`, 800 matches each after the first, margin 3.5 points, against 51.5% with no keepsake). Growing by 1 for two turns at weight 2: 42%. The same at weight 1: 47%. Growing for three turns: 47%. Walking one cell at weight 1: 45%. Walking one cell and arriving with +1, at weight 1: 45%. The same at weight 0: **51% anywhere, 54% in Rootholm**. The last is the one in the game.
+
+## Cycle 3: the decision in Rootholm
+
+It changes the brambles on ordinary tables there. 400 matches a row between random fair hands (margin 4.9 points):
+
+| Table | Opener wins | Ends level | Level 4 beats level 2 |
+|---|---|---|---|
+| As it was, two brambles | 56.3% | 27.5% | 89.8% |
+| Grown, four | 54% | 29% | 92% |
+| Cut, none | 55.5% | 32.8% | 90% |
+
+No difference is larger than the margin, so neither way is the better one to play on. The two creatures are the same rarity but were not measured against each other.

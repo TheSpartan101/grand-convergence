@@ -4,7 +4,9 @@ export default {
   settlement: 'The Centre Court', road: 'The Unwritten', start: [22, 20],
   places: [['The Centre Court', 13, 7, 19, 13]],
   pal: { ground: '#efe4cb', ground2: '#e4d6b8', road: '#d9c7a2', road2: '#b9a67f', water: '#cfd8d2', water2: '#aebbb6', rock: '#c9bda4', plaza: '#e0cfab', tree: '#e6d8bb', tree2: '#cdbd9b', kind: 'paper', roof: ['#e08a2e', '#2c6f86', '#b8392c'], wall: '#fbf3e0' },
-  spec: { seed: 83, trees: 0.2, rim: { n: 'tree', e: 'tree', s: 'tree', w: 'tree' }, exits: 'nesw',
+  spec: { clear: [[2, 4, 12, 3]], later: [...Array.from({ length: 12 }, (_, i) => ({ k: 'root', hold: 'rootholm', i: 36 + i, x: 1 + i, y: 5, when: { chose: ['rootholm', 'grow'] } })),
+      { k: 'root', hold: 'rootholm', i: 48, x: 13, y: 5, text: 'An old root comes up out of the paper here, sawn through a long time ago. Someone has stood a jar of water next to it, in case.', says: [{ when: { chose: ['rootholm', 'grow'] }, text: 'A root has come up between the stones, all the way from Rootholm, green to the tip. It has stopped here, just short of the middle, the way you would stop at a door.' }] }],
+    seed: 83, trees: 0.2, rim: { n: 'tree', e: 'tree', s: 'tree', w: 'tree' }, exits: 'nesw',
     ops: [['road', 22, 1, 22, 30], ['road', 1, 16, 42, 16], ['plaza', 14, 9, 17, 11]],
     objs: [
       { k: 'table', x: 22, y: 14 }, { k: 'door', x: 22, y: 8, when: { champ: 3 } }, ...[[14, 9], [30, 9], [14, 19], [30, 19]].map(([x, y]) => ({ k: 'prop', type: 'lamp', x, y })),

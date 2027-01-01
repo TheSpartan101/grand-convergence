@@ -104,6 +104,12 @@ unwritten    wren5                level 5  won 21%
 
 Skarnspire is meant to look like that. A mixed hand struggles because the region rewards five cards of one faction. With a Storm hand (Thunder Roc, Voltsteed, Kite Fox, Cliff Swift, Tempest Drummer), over 24 matches each: Isaura stage one 58%, stage two 88%; Rook 63%; Zephyrine 58%; Ambrose 54%; Wren 38%.
 
+## Decisions (cycle 3)
+
+One so far, in Rootholm. `src/data/choices.js` holds the scene, the two ways and what each changes; `src/game/choices.js` makes it, once, and stores it as `chose: { rootholm: 'grow' | 'cut' }`. Anything in the world can depend on it: conditions take `chose: [region, way]` and `unless: [region, way]`, and an object's `says` list gives it other words. `tableFor` swaps the brambles on ordinary tables. The pictures are in `src/ui/world/roots.js`.
+
+Things added to a region after it was first released go in its `spec.later`, with trees removed by `spec.clear`. Both are applied after the wood is grown, so nothing that was already there moves.
+
 ## Guardians (cycle 3)
 
 One so far, in Rootholm. `src/data/trials.js` holds who it is, its hand, rules and words; `src/game/trials.js` says what mood it is in (`asleep`, `up`, `rests`) and deals the match; `src/engine/laws.js` holds the law itself, which is ordinary deterministic engine code, so previews, replays, match codes and opponents all follow it without special cases. The hill is an object of kind `hill` in `src/world/rootholm.js`, drawn by `colossus` in `src/ui/world/view3d.js`. `tests/guardian.test.js` checks the law and the trial; the browser suite `guardian` wakes it and plays it to a win.

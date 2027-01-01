@@ -16,6 +16,8 @@ export async function open(browser, { w = 1280, h = 800, touch = false, save = n
 /** Press something as a person would. On a phone some tabs live under More. */
 export const act = async (p, sel, o = {}) => { const k = /^\[data-do="go:(map|halls|codex|settings)"\]$/.exec(sel)?.[1]; if (k && await p.locator('.bar .more').isVisible().catch(() => false)) { await press(p, '.bar .more'); return press(p, `[data-do="tabGo:${k}"]`); } return press(p, sel, o); };
 const press = (p, sel, o = {}) => p.locator(sel).first()[p.touch ? 'tap' : 'click']({ timeout: 12000, ...o });
+/** Buttons in the open window that something else lies on top of, so that a person could not press them. */
+export const covered = p => p.evaluate(() => { const o = document.querySelector('.ov'); if (!o) return []; const s = o.querySelector('.sheet').getBoundingClientRect(); return [...o.querySelectorAll('button')].filter(b => { const r = b.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2; if (!r.width || x < s.left || x > s.right || y < Math.max(0, s.top) || y > Math.min(innerHeight, s.bottom)) return false; const e = document.elementFromPoint(x, y); return e && !b.contains(e) && !e.contains(b) && !e.closest('.toast'); }).map(b => b.innerText || b.getAttribute('aria-label')); });
 export const talkThrough = async p => { for (let i = 0; i < 80; i++) { if (!(await p.locator('.scene').count())) { await p.waitForTimeout(40); if (!(await p.locator('.scene').count())) return; } await p.keyboard.press('Enter'); await p.waitForTimeout(8); } throw new Error('dialogue never ended'); };
 /** Choose a card and put it down, waiting for the page to register each tap. On touch the first tap previews. */
 export async function place(p, mv, n) {

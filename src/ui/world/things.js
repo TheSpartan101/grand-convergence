@@ -8,6 +8,7 @@ import * as J from '../../game/journal.js';
 import * as Gr from '../../game/growth.js';
 import { ELEMENTS } from '../../engine/constants.js';
 import { CARD, CARDS } from '../../data/cards.js';
+import { hatch } from '../../engine/breed.js';
 import { PEOPLE, HOLDS } from '../../data/world.js';
 import { FOLK, QUESTS, LOOKS } from '../../data/folk.js';
 import { handWeight } from '../../engine/rules.js';
@@ -19,13 +20,24 @@ import { TRIALS } from '../../data/trials.js';
 import { SIGNS } from '../../data/signs.js';
 import { has } from '../../game/home.js';
 import { called } from '../../game/life.js';
+import * as Ch from '../../game/choices.js';
+import { CHOICES } from '../../data/choices.js';
 
 const PLAIN = [['#c98f66', '#2a1a14', '#5a7a8a', 'none'], ['#8a5a3c', '#1c1210', '#8c5a3a', 'cap'], ['#e2b592', '#8c5a2c', '#5a6a4a', 'scarf']];
 export const lookOf = o => (o.k === 'folk' ? FOLK[o.id].look : LOOKS[o.id] || LOOKS[PEOPLE[o.id].face] || LOOKS[o.id.replace(/\d$/, '')] || PLAIN[o.id.length % 3]);
 const told = r => [r.card ? CARD[r.card].name + ' joins your collection' : '', r.shards ? `+${r.shards} shards` : ''].filter(Boolean).join('. ');
 export const gift = g => { const r = P.reward(G.S, g); save(); snd.play(r.card ? 'concord' : 'coin'); toast(told(r)); return r; };
-export async function openChest(o) { const f = G.S.world.flags, k = 'chest:' + o.id; if (f[k]) return scene([[null, 'Empty. You check again anyway.']]); f[k] = 1; const r = gift(o.give); if (r.card) await new Promise(ok => { const s = sheet(`<h2>${esc(CARD[r.card].name)}</h2><div class="insp" style="grid-template-columns:150px 1fr">${cardHTML(r.card)}<div><p><em>${esc(CARD[r.card].lore)}</em></p>${r.shards ? `<p class="gold">+${r.shards} shards</p>` : ''}<button class="btn" data-do="close">Take it</button></div></div>`, { label: 'Found' }); const t = setInterval(() => { if (!s.isConnected) { clearInterval(t); ok(); } }, 60); }); }
-export async function readLore(o) { const c = G.S.world.clues, fresh = !c.includes(o.id); await scene([[null, o.text]]); if (fresh) { c.push(o.id); save(); toast(`Noted in your journal: ${o.name}`); await J.answered(G.S).reduce((p, m) => p.then(() => scene(m.lines)).then(() => gift(m.give || {})), Promise.resolve()); } }
+export async function openChest(o) { const f = G.S.world.flags, k = 'chest:' + o.id; if (f[k]) return scene([[null, 'Empty. You check again anyway.']]); f[k] = 1; const r = gift(o.give); if (r.card) await new Promise(ok => { const s = sheet(`<h2>${esc(CARD[r.card].name)}</h2><div class="insp small">${cardHTML(r.card)}<div><p><em>${esc(CARD[r.card].lore)}</em></p>${r.shards ? `<p class="gold">+${r.shards} shards</p>` : ''}<button class="btn" data-do="close">Take it</button></div></div>`, { label: 'Found' }); const t = setInterval(() => { if (!s.isConnected) { clearInterval(t); ok(); } }, 60); }); }
+/** The one decision a region asks of you. Nothing is settled until a button that says what it does is pressed, and you can come back later. */
+export async function decide(hold) {
+  const C = CHOICES[hold]; await scene(C.scene);
+  sheet(`<h2>${esc(C.ask)}</h2><div class="ways">${Object.entries(C.ways).map(([k, w]) => `<div><h3>${esc(w.act)}</h3><p>${esc(w.means)}</p><button class="btn hot" data-do="decide:${hold}.${k}">${esc(w.act)}</button></div>`).join('')}</div><p class="dim">There is no wrong answer, and no going back on it. Champions’ tables do not change.</p><div class="row"><button class="btn alt" data-do="close">Think about it</button></div>`, { label: C.ask });
+}
+on({ async decide(a) {
+  const [hold, k] = a.split('.'), r = Ch.choose(G.S, hold, k); if (!r) return closeSheet(); P.sweepAch(G.S); save(); closeSheet(); snd.play(k === 'cut' ? 'hush' : 'boost'); G.refresh?.(); await scene(r.way.then); snd.play('concord');
+  if (!r.card) return toast('You know this one already. +60 shards'); const c = hatch(r.card); sheet(`<h2>${esc(c.name)}</h2><div class="insp small">${cardHTML(r.card)}<div><p>It is yours. ${esc(c.lore || '')}</p><p class="dim">${esc(r.way.mark)} You will see the difference here from now on.</p><button class="btn" data-do="close">Take it along</button></div></div>`, { label: c.name });
+} });
+export async function readLore(o) { if (o.decide && Ch.canChoose(G.S, o.decide)) return decide(o.decide); o = { ...o, text: J.words(G.S, o) }; const c = G.S.world.clues, fresh = !c.includes(o.id); await scene([[null, o.text]]); if (fresh) { c.push(o.id); save(); toast(`Noted in your journal: ${o.name}`); await J.answered(G.S).reduce((p, m) => p.then(() => scene(m.lines)).then(() => gift(m.give || {})), Promise.resolve()); } }
 /** Ordered puzzles: a wrong touch puts everything out. */
 export async function useNode(o) {
   const w = G.S.world, z = WD.puzzleOf(o.set); if (w.flags['seq:' + o.set]) return scene([[null, 'It stays as you left it.']]);

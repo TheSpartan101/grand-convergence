@@ -5,6 +5,7 @@ import { handWeight } from '../engine/rules.js';
 import { WEIGHT_LIMIT } from '../engine/constants.js';
 import { CARDS } from '../data/cards.js';
 import { HOLDS } from '../data/world.js';
+import { CHOICES } from '../data/choices.js';
 import { rng } from '../engine/rng.js';
 import { add, called } from './life.js';
 export const ROOM = 3, HEARTHS = Object.keys(HOLDS).filter(h => h !== 'unwritten'), GIFT_EVERY = 4, GIFT_MOST = 3;
@@ -33,9 +34,9 @@ export const motesWaiting = (s, h) => Math.max(0, Math.min(GIFT_MOST, Math.floor
 export function collect(s, id) { const h = homeOf(s, id), n = h ? motesWaiting(s, h) : 0, el = h && hatch(id).element; if (n) { s.motes[el] = (s.motes[el] || 0) + n; h.gift = s.tally.played; } return n ? { el, n } : null; }
 
 const hash = t => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7) >>> 0, AROUND = [0, 2, 8, 6, 1, 5, 7, 3];
-/** The ordinary tables of a region, with the element of each creature living there on one cell. It lies there for both players. The heart is never touched. */
+/** The ordinary tables of a region, with its brambles as your decision there left them and the element of each creature living there on one cell. It lies there for both players. The heart is never touched. */
 export function tableFor(s, hold, rules, board) {
-  const live = residents(s, hold), cells = board.cells.slice(), lights = [];
+  const way = CHOICES[hold]?.ways[s.chose[hold]]; if (way) board = { ...board, walls: way.walls }; const live = residents(s, hold), cells = board.cells.slice(), lights = [];
   for (const r of live) { const at = hash(r.id) % 8; for (let k = 0; k < 8; k++) { const c = AROUND[(at + k) % 8]; if (!cells[c]) { cells[c] = hatch(r.id).element; lights.push({ id: r.id, cell: c }); break; } } }
   return lights.length ? { rules: { ...rules, resonance: true }, board: { ...board, cells }, lights } : { rules, board, lights };
 }

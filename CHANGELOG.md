@@ -1,5 +1,21 @@
 # Changelog
 
+## Cycle 3, part 8: a decision
+
+Once Rootholm's crest is yours, something starts growing out of the old sawn root.
+
+**Added**
+- **One choice, made once.** Let the shoot grow, or cut it back. Each button says what it will do, you can go away and think about it, and there is no wrong answer.
+- **Let it grow**, and the root runs across the whole wood in flower. The signpost goes on wandering, and brambles thicken on ordinary tables there. **Cut it back**, and the old root is laid as a path of sawn rounds. The signpost stays where it is, and the brambles let go.
+- People mention it, things read differently, and it is drawn on the map. The other end of the root turns up much later, somewhere else.
+- Either way a creature comes with you: a different one each way, of the same rarity.
+
+**Fixed**
+- On a phone, the picture of a card found in a chest, or taken after a match, lay over its own text and button.
+
+**Changed**
+- The cut root looks like one. It was drawn as a stone marker.
+
 ## Cycle 3, part 7: the first Guardian
 
 The hill in Rootholm with three houses on it is not a hill.

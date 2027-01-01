@@ -1,5 +1,5 @@
 // Assembles regions into one continuous map and answers questions about it. No drawing, no DOM.
-import { buildMap, W, H, T, solidTile, size, doorOf } from './build.js';
+import { buildMap, W, H, T, solidTile, size, doorOf, underfoot } from './build.js';
 import { SIGNS } from '../data/signs.js';
 import { shows } from '../game/signs.js';
 import { HOLDS } from '../data/world.js';
@@ -15,7 +15,7 @@ import cindermarch from './cindermarch.js';
 import skarnspire from './skarnspire.js';
 import unwritten from './unwritten.js';
 export const REGIONS = { lanternquay, rootholm, ossuary, hollowmere, gloamgate, cairn, cindermarch, skarnspire, unwritten };
-export { W, H, size, doorOf };
+export { W, H, size, doorOf, underfoot };
 export const CAVES = {};
 for (const [id, r] of Object.entries(REGIONS)) { r.id = id; for (const [c, v] of Object.entries(r.caves || {})) CAVES[c] = v; }
 const cellOf = id => HOLDS[id].cell, byCell = Object.fromEntries(Object.keys(HOLDS).map(h => [cellOf(h), h]));
@@ -26,7 +26,7 @@ export const area = id => (built[id] ??= REGIONS[id] ? withSigns(id, buildMap(RE
 /** Open ground in a region: walkable, with nothing within a step of it, so whatever stands there can never close a path. */
 function openGround(id, a) {
   const taken = new Uint8Array(W * H), [sx, sy] = REGIONS[id].start || [12, 22], out = [], mark = (x, y) => { if (x >= 0 && y >= 0 && x < W && y < H) taken[y * W + x] = 1; };
-  for (const o of a.objs) { const [w, h] = size(o); for (const [ox, oy] of o.spots || [[o.x, o.y]]) for (let j = 0; j <= h; j++) for (let i = 0; i < w; i++) mark(ox + i, oy + j); if (o.sight) for (let k = 1; k <= o.sight; k++) mark(o.x + [0, 1, 0, -1][o.dir ?? 2] * k, o.y + [-1, 0, 1, 0][o.dir ?? 2] * k); } mark(sx, sy);
+  for (const o of a.objs) { const [w, h] = size(o); for (const [ox, oy] of o.spots || [[o.x, o.y]]) for (let j = o.k === 'root' ? -1 : 0; j <= h; j++) for (let i = 0; i < w; i++) mark(ox + i, oy + j); if (o.sight) for (let k = 1; k <= o.sight; k++) mark(o.x + [0, 1, 0, -1][o.dir ?? 2] * k, o.y + [-1, 0, 1, 0][o.dir ?? 2] * k); } mark(sx, sy);
   const free = (x, y) => { const t = a.t[y * W + x]; return !solidTile(t) && t !== T.ice && t !== T.plank && !taken[y * W + x]; };
   for (let y = 3; y < H - 3; y++) for (let x = 3; x < W - 3; x++) { let ok = true; for (let j = -1; j <= 1 && ok; j++) for (let i = -1; i <= 1 && ok; i++) ok = free(x + i, y + j); if (ok) out.push([x, y]); } return out;
 }
@@ -75,7 +75,7 @@ export function things(S, id) {
 /** Object under a tile, if any. Footprints of houses and landmarks count. */
 export function objectAt(S, map, gx, gy) {
   const l = locate(map, gx, gy); if (!l?.a) return null;
-  for (const o of things(S, l.id)) { const [x, y] = spotOf(S, o), [w, h] = size(o); if (l.x >= x && l.y >= y && l.x < x + w && l.y < y + h && present(S, o)) return { ...o, x, y, area: l.id }; }
+  for (const o of things(S, l.id)) { if (underfoot(o)) continue; const [x, y] = spotOf(S, o), [w, h] = size(o); if (l.x >= x && l.y >= y && l.x < x + w && l.y < y + h && present(S, o)) return { ...o, x, y, area: l.id }; }
   return null;
 }
 /** Can the player stand here? Closed regions, solid ground and people are walls. */

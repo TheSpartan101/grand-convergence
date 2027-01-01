@@ -7,6 +7,8 @@ import { residents, HEARTHS } from './home.js';
 import { REGIONS } from '../world/index.js';
 
 /** The line someone says now: the first whose condition holds. */
+/** The words on a thing, which may change with what you have done. */
+export const words = (s, o) => o.says?.find(l => P.met(s, l.when))?.text || o.text;
 export const saying = (s, F) => F.say.find(l => P.met(s, l.when))?.text || F.say.at(-1).text;
 /** Does this person have an errand to give or to finish? */
 export const folkWants = (s, id) => { const F = FOLK[id], q = QUESTS[F.quest], st = s.world.quests[F.quest]; return !!(q && st !== 'done' && P.met(s, q.after) && (!st || P.met(s, q.need))) || !!(F.trade && !s.world.spoke[id]) || !!(F.clue && !s.world.clues.includes(F.clue)); };
