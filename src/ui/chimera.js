@@ -41,6 +41,9 @@ function mend(g, seam, side, R, again) {
 }
 /** Cut the same way twice, a card loses its inner half altogether: what shows is one grandparent, and the other is gone. So each side is [who shows, who would be lost]. */
 export const keeps = id => parents(id).map((q, i) => { const t = parents(q); return t && q[1] === id[1] ? [t[i], t[1 - i]] : [q, null]; });
+const leaves = id => parents(id)?.flatMap(leaves) ?? [id];
+/** Who needs setting in the gold, one place for each side. `scraps` are those too small to make out. Cousins can share a grandparent: nobody is set twice, or set at all if they show on the other side. */
+export const unseen = (who, scraps = []) => { const seen = who.flatMap(([k], i) => leaves(k).filter(q => q !== scraps[i])), L = who.map(([, l], i) => l || scraps[i] || null); return L.map((l, i) => (l && !seen.includes(l) && L.indexOf(l) === i ? l : null)); };
 /** Cut the other way, both grandparents show, but sometimes one is no more than a foot or a bit of chain. Which of them, if so. */
 function scrap(c, m, q, side, first) {
   const s = 5, w = W / s, h = H / s, t = cv(w, h), g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data, n = [0, 0]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const off = side ? y * s - H / 2 - 8 : x * s - W / 2; if (d[(y * w + x) * 4 + 3] > 90 && Math.abs(off) > 14 && (side ? x * s < m.cx : y * s < m.cy) === first) n[+(off > 0)]++; } // the old mend itself is nobody
@@ -74,7 +77,7 @@ export function body(id) {
     const put = (img, m, s, k, first) => { const mid = (s[0] + s[1]) / 2; g.save(); cut(g); if (side) { g.lineTo(first ? -20 : W + 20, H + 20); g.lineTo(first ? -20 : W + 20, -20); } else { g.lineTo(W + 20, first ? -20 : H + 20); g.lineTo(-20, first ? -20 : H + 20); } g.closePath(); g.clip(); side ? g.translate(M, H / 2) : g.translate(W / 2, M); g.scale(k, k); side ? g.translate(-m.cx, -mid) : g.translate(-mid, -m.cy); g.drawImage(img, 0, 0, W, H); g.restore(); };
     put(A, a, sa, ka * q, true); put(B, b, sb, kb / q, false);
     mend(g, seam, side, R, who.some(([k]) => isBred(k)));
-    const lost = who.map(([k, l], i) => l || (isBred(k) ? scrap(i ? B : A, i ? b : a, k, side, !i) : null)), both = lost[0] && lost[1]; cameos[id] = lost.filter(Boolean); let first = null; for (const i of [0, 1]) if (lost[i]) { const at = setting(c, seam, side, side ? (both ? [204, 268][i] : 244) : (both ? [92, 208][i] : [92, 208][i]), first); first = at; await cameo(g, at[0], at[1], both ? 25 : 28, lost[i]); }
+    const lost = unseen(who, who.map(([k, l], i) => (!l && isBred(k) ? scrap(i ? B : A, i ? b : a, k, side, !i) : null))), both = lost[0] && lost[1]; cameos[id] = lost.filter(Boolean); let first = null; for (const i of [0, 1]) if (lost[i]) { const at = setting(c, seam, side, side ? (both ? [204, 268][i] : 244) : (both ? [92, 208][i] : [92, 208][i]), first); first = at; await cameo(g, at[0], at[1], both ? 25 : 28, lost[i]); }
     return c;
   })());
 }
