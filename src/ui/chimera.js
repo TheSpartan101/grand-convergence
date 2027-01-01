@@ -4,10 +4,11 @@ import { hatch, isBred, parents } from '../engine/breed.js';
 const W = 300, H = 360, LW = 420, LH = 504, cv = (w = W, h = H) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 export const PAL = { lantern: ['#0f2f3d', '#3d8a86', '#ffe6ae'], choir: ['#0a3550', '#2aa3a0', '#dcf7e6'], root: ['#29371b', '#9aa646', '#f6ecb8'], kiln: ['#4b1016', '#e8602b', '#ffe09a'], storm: ['#34417f', '#a9b9ea', '#fffbe4'], lost: ['#22172f', '#84609c', '#efe2f6'], none: ['#6d5a40', '#d8c39a', '#fffaf0'] };
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }, rnd = s => () => (s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x9e3779b9 | 0, ((s ^ (s >>> 13)) >>> 0) / 4294967296);
-const pics = {}, bodies = {}; let load = () => '', scene = null; export const setCuts = (f, g) => { load = f; scene = g; };
-const pic = id => (pics[id] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = load(id); }));
+const drawn = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; }); // once it is here
+const pics = {}, bodies = {}; let load = async () => '', scene = null; export const setCuts = (f, g) => { load = f; scene = g; };
+const pic = id => (pics[id] ??= load(id).then(drawn));
 /** Where a card's creature lives, without it: the painting with the creature lifted out, and the hole healed from what surrounds it. A bred card's is its parents' two, run together where they meet. */
-const art = id => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = scene(id); });
+const art = id => scene(id).then(drawn);
 async function land(id) {
   const two = parents(id), c = cv(LW, LH), g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
   if (two) { const [a, b] = await Promise.all(two.map(land)), side = id[1] === '1', q = b.getContext('2d'), m = side ? q.createLinearGradient(LW * 0.36, 0, LW * 0.64, 0) : q.createLinearGradient(0, LH * 0.38, 0, LH * 0.66); m.addColorStop(0, '#0000'); m.addColorStop(1, '#000'); q.globalCompositeOperation = 'destination-in'; q.fillStyle = m; q.fillRect(0, 0, LW, LH); g.drawImage(a, 0, 0); g.drawImage(b, 0, 0); return c; }
@@ -96,7 +97,7 @@ export async function plate(key) {
   g.save(); g.shadowColor = 'rgba(10,4,14,.75)'; g.shadowBlur = 22; g.shadowOffsetY = 7; const [x0, y0, x1, y1] = box(B), z = Math.max(0.96, Math.min(1.34, 262 / (x1 - x0), 296 / (y1 - y0))), lean = (v, m) => Math.max(-m, Math.min(m, v)); g.drawImage(B, 150 - 150 * z + lean((150 - (x0 + x1) / 2) * z, 20), 180 - 180 * z + lean((176 - (y0 + y1) / 2) * z, 26), W * z, H * z); g.restore();
   g.fillStyle = g.createPattern(paper(), 'repeat'); g.fillRect(0, 0, W, H); s = g.createRadialGradient(150, 170, 120, 150, 170, 260); s.addColorStop(0, 'rgba(12,4,16,0)'); s.addColorStop(1, 'rgba(12,4,16,.4)'); g.fillStyle = s; g.fillRect(0, 0, W, H); return c;
 }
-const urls = {}, going = {}, WAIT = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="300" height="360"%3E%3Crect width="300" height="360" fill="%233a2740"/%3E%3C/svg%3E';
+const urls = {}, going = {}, WAIT = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="360"><rect width="300" height="360" fill="#2a1a34"/></svg>'); // encoded, because it is written into pages between quotes
 /** An address to show now. An id that starts with ? is the same picture with the creature in shadow, for a child not yet hatched. If the picture is not painted yet, every place showing it is filled in when it is. */
 export function plateURL(id) {
   if (urls[id]) return urls[id]; going[id] ??= plate(id).then(c => new Promise(ok => c.toBlob(b => ok(URL.createObjectURL(b)), 'image/webp', 0.86))).then(u => { urls[id] = u; document.querySelectorAll(`img[data-bred="${id}"]`).forEach(i => (i.src = u)); return u; }).catch(e => console.error('plate', id, e)); return WAIT;

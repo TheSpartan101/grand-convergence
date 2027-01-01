@@ -16,21 +16,30 @@
 <p role="status">Unfolding the map</p>
 </div></div>
 <script>
-// Loads the pictures, a part at a time, then the game. A part that fails is tried three times; after that the player is asked.
+// Loads the pictures the first minutes need, then the game, and then all the others while it is played. A part that fails is tried three times. After that,
+// if play has not begun, the player is asked; if it has, the part is asked for again, less and less often, until it comes.
 (() => {
-  const files = /*FILES*/, game = /*GAME*/, nine = document.querySelector('.nine'), squares = nine.querySelectorAll('i:not(.blank)'), say = document.querySelector('.waiting p');
-  let lit = 0;
+  const files = /*FIRST*/, rest = /*REST*/, game = /*GAME*/, nine = document.querySelector('.nine'), squares = nine.querySelectorAll('i:not(.blank)'), say = document.querySelector('.waiting p');
+  let come = 0; window.GC_LEFT = rest.length;
   const load = (src, tries = 3) => new Promise((ok, no) => {
     const s = document.createElement('script'); s.src = src; s.onload = ok;
     s.onerror = () => { s.remove(); if (tries > 1) setTimeout(() => load(src, tries - 1).then(ok, no), 700); else no(src); };
     document.body.append(s);
   });
-  const all = list => Promise.allSettled(list.map(f => load(f).then(() => { squares[lit++].className = 'lit'; nine.setAttribute('aria-valuenow', lit); }))).then(async r => {
+  const all = list => Promise.allSettled(list.map(f => load(f).then(() => { come++; const lit = Math.round(8 * come / files.length); for (let i = 0; i < lit; i++) squares[i].className = 'lit'; nine.setAttribute('aria-valuenow', lit); }))).then(async r => {
     const left = list.filter((f, i) => r[i].status === 'rejected');
-    if (!left.length) try { return await load(game); } catch { /* fall through to asking */ }
+    if (!left.length) try { await load(game); const go = () => { more(); more(); }; if (document.readyState === 'complete') go(); else addEventListener('load', () => setTimeout(go)); return; } catch { /* fall through to asking */ }
     say.innerHTML = 'Part of the map did not arrive. Anything you have saved is safe.<button class="btn">Try again</button>';
     say.querySelector('button').onclick = () => { say.textContent = 'Unfolding the map'; all(left); };
   });
+  let at = 0;
+  const more = async () => {
+    while (at < rest.length) {
+      const f = rest[at++];
+      for (let k = 0; ; k++) { try { await load(f); break; } catch { if (k === 1) dispatchEvent(new Event('gc-slow')); await new Promise(r => setTimeout(r, Math.min(30000, 2000 * 2 ** k))); } }
+      window.GC_LEFT--; dispatchEvent(new Event('gc-part'));
+    }
+  };
   all(files);
 })();
 </script>

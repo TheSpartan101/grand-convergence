@@ -12,7 +12,7 @@
 | 6 | Low | Opponents do not weigh Reach threats when judging a position | They see them once they search far enough ahead |
 | 12 | Low | Fused pairs favour whoever makes one | In simulation, the only side to fuse wins about 60% of matches, and 26 to 47% of pairs are taken whole |
 | 13 | Low | Histories rebuilt from older saves can be incomplete | Only the last 40 matches were kept, so earlier deeds are missing and no match numbers are shown |
-| 7 | Low | The game is about 21 MB to download | Nearly all of it is pictures. They come in eight parts, and the waiting screen shows each one arrive |
+| 7 | Low | The game is about 21 MB to download | Nearly all of it is pictures. Play begins after about 5.8 MB; the rest comes while you play. Until a picture arrives, a small lit grid stands in for it. If a part cannot be fetched you are told once, and the game keeps asking for it |
 | 8 | Low | Take back lets you see an opponent's reply before choosing again | Deliberate, once a match, on the road only |
 | 9 | Low | A buckled first card has no mark on it | The keepsake is named at the table and in Rules |
 | 15 | Low | A turn under a Guardian's law takes 1.3 to 1.9 times as long to work out | The target was under 1.1. There is a second battle every turn, for the Grove (about 1.35), for the Light (about 1.35) and for the Hand (about 1.85). On a desktop the slowest answer measured was 0.13 seconds |

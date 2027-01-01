@@ -1,6 +1,7 @@
 // The walkable world on screen: camera, movement, taps, and handing encounters to encounters.js.
 import { arrival } from './arrival.js';
 import { G, $, on, asset, save, toast, scene, sheet } from '../core.js';
+import { have } from '../pictures.js';
 import * as E from '../encounters.js';
 import * as snd from '../audio.js';
 import * as WD from '../../world/index.js';
@@ -175,7 +176,7 @@ function mark(g, kind, x, y, now) {
   if (kind.startsWith('trace:')) { g.imageSmoothingEnabled = false; g.translate(0, -b / u); g.drawImage(traceFlat(kind.slice(6)), -84, -60, 168, 120); return g.restore(); }
   if (kind.startsWith('hill:')) { const T = TRIALS[kind.slice(5)], m = guardianMood(G.S, kind.slice(5)), up = m === 'up', q = (pics[kind + m] ??= (body(T.card).then(c => (q.c = dressed(T.card, c, m !== 'asleep', up))), {})), r = up ? 1 : 0.77; if (q.c) { g.translate(0, -b / u); g.drawImage(q.c, 0, 0, 300, 360 * r, -350, 20 - 840 * r, 700, 840 * r); } return g.restore(); }
   if (kind.startsWith('home:')) { const id = kind.slice(5), q = (pics[kind] ??= (body(id).then(c => (q.c = c)), {})); if (q.c) g.drawImage(q.c, -60, -92, 120, 144); return g.restore(); }
-  if (kind.startsWith('wild:')) { const id = kind.slice(5), i = (pics[id] ??= Object.assign(new Image(), { src: asset('cards', id) })), r = 46; g.shadowColor = '#fff3b0'; g.shadowBlur = 26 * u; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = '#ffe9a0'; g.fill(); g.shadowBlur = 0; g.beginPath(); g.arc(0, 0, r - 5, 0, 7); g.clip(); if (i.complete && i.naturalWidth) g.drawImage(i, -r, -r * 1.3, r * 2, r * 2.4); }
+  if (kind.startsWith('wild:')) { const id = kind.slice(5), i = (pics[id] ??= (q => (have('cards', id).then(src => (q.src = src)), q))(new Image())), r = 46; g.shadowColor = '#fff3b0'; g.shadowBlur = 26 * u; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = '#ffe9a0'; g.fill(); g.shadowBlur = 0; g.beginPath(); g.arc(0, 0, r - 5, 0, 7); g.clip(); if (i.complete && i.naturalWidth) g.drawImage(i, -r, -r * 1.3, r * 2, r * 2.4); }
   else { const C = { play: '#f0573a', keeper: '#edb748', want: '#35b6a4', look: '#f3e7cf', alert: '#f0573a' }[kind]; if (kind === 'look') { g.fillStyle = C; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? 5 : 15; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.fill(); } else { const s = kind === 'alert' ? 1.7 : 1; g.scale(s, s); g.fillStyle = '#160b1c'; g.beginPath(); g.roundRect(-15, -19, 30, 38, 5); g.fill(); g.fillStyle = C; g.beginPath(); g.roundRect(-11.5, -15.5, 23, 31, 3); g.fill(); g.fillStyle = kind === 'keeper' ? '#160b1c' : '#fff'; g.font = '700 27px "Alegreya Sans",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; if (kind === 'alert') g.fillText('!', 0, 2); else if (kind === 'want') g.fillText('?', 0, 2); else { g.beginPath(); g.moveTo(0, -8); g.lineTo(6, 0); g.lineTo(0, 8); g.lineTo(-6, 0); g.fill(); } } }
   g.restore();
 }

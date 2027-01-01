@@ -47,7 +47,8 @@ on({
   mate(id) { const q = Q(); q[q.at] = id; if (q.at === 'a' && !q.b) q.at = 'b'; if (q.a && q.b) { const t = N.tens(q.a, q.b); if (t.length && !t.includes(q.dir)) q.dir = t[0]; } redo(q.a && q.b); if (q.a && q.b) $('.pairing').scrollIntoView({ block: 'center' }); },
   layEgg() { const q = Q(), e = N.lay(G.S, q.a, q.b, q.dir); if (!e) return; G.pair = null; save(); snd.play('place'); toast(`An egg. It hatches after ${e.need} matches.`); redo(true); },
   async hatch(id) {
-    const S = G.S; if (!N.open(S, id)) return; const got = P.sweepAch(S), c = hatch(id); save(); await painted(id);
+    const S = G.S; if (!N.open(S, id)) return; const got = P.sweepAch(S), c = hatch(id); save(); await Promise.race([painted(id), new Promise(r => setTimeout(r, 1500))]); // its parents' pictures may still be on their way
+   
     sheet(`<div class="hatching"><div class="stagebox"><div class="burst"></div><div class="eggy">${nested(eggSVG(id, 1, 1), 'twigs')}</div><div class="babe">${cardHTML(id)}</div></div><div class="after"><h1>${esc(c.name)}</h1><p><em>${esc(c.lore)}</em></p>${c.ability ? `<p class="gold"><b>${ABILITIES[c.ability].name} is awake.</b></p>` : ''}${medalsWon(got)}<div class="row" style="justify-content:center">${nameField(id)}</div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn hot" data-do="close">Welcome it</button><button class="btn alt" data-do="inspect:${id}">Look closer</button></div></div></div>`, { label: `${c.name} has hatched` });
     G.onClose = () => { G.onClose = null; if (G.at === 'nest') redo(true); announce(); }; for (const t of [0, 420, 800]) wait(t).then(() => snd.play('tap')); await wait(1250); snd.play('concord');
   },

@@ -7,6 +7,7 @@ import { ELEMENTS, FACTIONS, RARITIES, ABILITIES } from '../engine/constants.js'
 import { glyph, ELEMENT, ABILITY } from './glyphs.js';
 import * as snd from './audio.js';
 import { plateURL, isBred, setCuts } from './chimera.js';
+import { picture, have } from './pictures.js';
 import { CARDS } from '../data/cards.js';
 import { fresh, makeStore } from '../game/save.js';
 import { witness } from '../game/chronicle.js';
@@ -19,15 +20,9 @@ export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<':
 export const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
 export const wait = ms => new Promise(r => setTimeout(r, G.S.settings.motion ? ms / G.S.settings.speed : Math.min(ms, 90)));
 
-const urls = {};
-/** Embedded images become blob URLs once, so repeated cards share one decoded image. */
-export function asset(kind, id) {
-  if (kind === 'cards' && isBred(id)) return plateURL(id); const k = kind + '/' + id; if (urls[k]) return urls[k];
-  const d = window.GC_ASSETS?.[k]; if (!d) return '';
-  const bin = atob(d), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
-  return (urls[k] = URL.createObjectURL(new Blob([a], { type: 'image/webp' })));
-}
-setCuts(id => asset('cuts', id), id => asset('cards', id));
+/** The address of a picture, or of its stand-in if it is still on its way. */
+export const asset = (kind, id) => (kind === 'cards' && isBred(id) ? plateURL(id) : picture(kind, id));
+setCuts(id => have('cuts', id), id => have('cards', id));
 // A long list unpacks a card's picture only when the card is near the screen: those in view before the page is first drawn, so nothing blinks, and the rest as they come.
 let near, asked; const NEAR = 900, fetchPic = i => { const id = i.dataset.later; delete i.dataset.later; i.src = asset('cards', id); };
 function spread() {

@@ -1,5 +1,15 @@
 # Changelog
 
+## Cycle 3, part 42: a shorter wait at the door
+
+**Changed**
+- **Play begins after about 5.8 MB in place of 22.** The pictures a newcomer's first minutes need come first: the title, the prologue, Lanternquay, its players and their cards. Everything else arrives while you play. A browser test plays the prologue, two matches and both results with the rest held back, and fails if a single picture is missing.
+- A picture still on its way is a small grid of nine squares, lighting one after another. When it arrives it takes its place, and nothing on the page moves.
+- If the connection drops during play you are told once. The game goes on, and keeps asking until every picture has come.
+
+**Fixed**
+- Opening the large view of a bred card before its picture was ready showed a broken image.
+
 ## Cycle 3, part 41: torn pictures
 
 **Added**
