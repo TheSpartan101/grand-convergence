@@ -1,5 +1,18 @@
 # Changelog
 
+## Cycle 3, part 2: a world in the light
+
+**Changed**
+- The world you walk is drawn in a new way: small pixel people in a lit, solid place. Roofs, trees, cliffs and landmarks have real height and throw shadows, lamps and furnaces light what is near them, water moves, and things far away soften. Every region has its own hour, light and weather.
+- Trees and roofs thin out around you, so nothing hides you.
+- Coming back from a match or the card book is immediate, because the world is kept ready.
+
+**Added**
+- "Simple scenery" in Settings draws the world flat, for old devices or to save battery. The game also switches to it by itself if a device cannot keep up or has no 3D drawing.
+
+**Fixed**
+- A low stone or flower no longer takes presses meant for the ground behind it.
+
 ## Cycle 3, part 1: a card's life
 
 **Added**

@@ -13,21 +13,23 @@ import { paintChunk, palette, CH } from './ground.js';
 import { lookOf, folkTalk, useNode, openChest, readLore, meetWild, inn, onArrive, gatherBloom } from './things.js';
 import { habit, traveller } from '../../game/growth.js';
 import { ELEMENTS } from '../../engine/constants.js';
+import { open3d } from './view3d.js';
 
 const { W, H, size, doorOf } = WD, DIR = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+let keep = null; // the 3D stage stays up between visits, so coming back from a match is instant
 let R = null; // running view: { cv, g, px, chunks, pos, from, t, path, keys, raf, busy, target, bits }
 const at = () => G.S.world;
 
 export function openWorld() {
   const S = G.S; snd.music(moodOf()); document.querySelector('#app').innerHTML = `<div class="world"><canvas id="wc" tabindex="0" aria-label="The Ninefold. Move with arrow keys or tap where you want to go."></canvas><div class="wtop"><button class="btn sm" id="wj" data-do="go:journal">Journal</button><button class="btn alt sm" data-do="go:map">Map</button><button class="btn alt sm" data-do="go:cards">Cards</button><button class="btn alt sm" data-do="go:hands">Hands</button><button class="btn alt sm" data-do="go:nest">Breed</button><button class="btn alt sm" data-do="wmenu">More</button></div><div class="wplace" id="wp" role="status"></div><div class="wgoal" id="wg"></div><button class="btn hot wact" id="wa" data-do="wact" hidden></button></div>`;
-  const cv = $('#wc'), k = {}; R = { cv, g: cv.getContext('2d'), chunks: new Map(), path: [], keys: k, t: 1, from: [at().x, at().y], busy: false, bits: [], last: performance.now(), stepN: 0, cam: null }; G.walk = R;
+  if (keep && (G.S.settings.flat || G.flat)) { keep.lit.close(); keep = null; } if (keep) $('#wc').replaceWith(keep.cv); const cv = $('#wc'), k = {}, lit = keep ? keep.lit : G.S.settings.flat || G.flat ? null : open3d(cv); if (lit?.slow && !G.lean && !G.fine) G.lean = 2; R = { cv, lit, g: lit ? null : cv.getContext('2d'), chunks: new Map(), path: [], keys: k, t: 1, from: [at().x, at().y], busy: false, bits: [], last: performance.now(), stepN: 0, cam: null }; G.walk = R;
   fit(); place(true); hint(); goal(); R.raf = requestAnimationFrame(frame); cv.focus({ preventScroll: true });
-  cv.addEventListener('pointerdown', tap); E.setBack(() => G.go('world')); G.refresh = () => { goal(); hint(); };
+  if (!keep) { cv.addEventListener('pointerdown', tap); if (lit) { keep = { cv, lit }; cv.addEventListener('webglcontextlost', () => { if (keep?.cv !== cv) return; keep = null; G.flat = 1; if (R) G.go('world'); }); } } E.setBack(() => G.go('world')); G.refresh = () => { goal(); hint(); };
 }
 /** The table in the centre court: three finals in order, then the door. */
 function championship() { const S = G.S, c = P.champ(S); if (c >= 3) return scene([[null, S.beat.redactor ? 'The table is yours. Nobody sits down at it now without asking you first.' : S.gate ? 'Someone has laid out two cups by the door.' : 'You won here. Everyone is looking at the door.']]); return E.talk(['ansel4', 'magpie4', 'wren5'][c]); }
 export function closeWorld() { if (R) { cancelAnimationFrame(R.raf); R = null; G.walk = null; } }
-function fit() { const dpr = Math.min([2, 1.5, 1][G.lean || 0], window.devicePixelRatio || 1), w = R.cv.clientWidth, h = R.cv.clientHeight; R.w = w; R.h = h; R.ts = Math.round(Math.max(34, Math.min(62, Math.max(w / 24, Math.min(h / 15, w / 8.5))))); R.px = Math.round(R.ts * dpr); R.dpr = R.px / R.ts; R.cv.width = Math.round(w * R.dpr); R.cv.height = Math.round(h * R.dpr); R.chunks.clear(); }
+function fit() { const dpr = Math.min([2, 1.5, 1][G.lean || 0], window.devicePixelRatio || 1), w = R.cv.clientWidth, h = R.cv.clientHeight; R.w = w; R.h = h; R.ts = Math.round(Math.max(34, Math.min(62, Math.max(w / 24, Math.min(h / 15, w / 8.5))))); R.px = Math.round(R.ts * dpr); R.dpr = R.px / R.ts; if (R.lit) return R.lit.fit(w, h, G.lean || 0); R.cv.width = Math.round(w * R.dpr); R.cv.height = Math.round(h * R.dpr); R.chunks.clear(); }
 addEventListener('resize', () => R && fit());
 const moodOf = () => (at().map === 'over' ? WD.regionAt(at().x, at().y) : WD.CAVES[at().map].region);
 const holding = () => R && !R.busy && !$('.ov') && !$('.scene');
@@ -38,7 +40,7 @@ document.addEventListener('keydown', e => { if (!R || !holding()) return; if (e.
 document.addEventListener('keyup', e => { if (R && e.key in KEY) delete R.keys[KEY[e.key]]; });
 addEventListener('blur', () => { if (R) R.keys = {}; });
 function tap(e) {
-  if (!holding() || !R.cam) return; R.cv.focus({ preventScroll: true }); const b = R.cv.getBoundingClientRect(), gx = Math.floor((e.clientX - b.left) / R.ts + R.cam[0]), gy = Math.floor((e.clientY - b.top) / R.ts + R.cam[1]); goTo(gx, gy);
+  if (!holding() || !(R.cam || R.lit?.at)) return; R.cv.focus({ preventScroll: true }); const b = R.cv.getBoundingClientRect(); if (R.lit) return goTo(...R.lit.pick(e.clientX - b.left, e.clientY - b.top)); const gx = Math.floor((e.clientX - b.left) / R.ts + R.cam[0]), gy = Math.floor((e.clientY - b.top) / R.ts + R.cam[1]); goTo(gx, gy);
 }
 /** Walk to a tile; if something stands there, walk up to it and use it. Tall things are also picked by their upper half. */
 export function goTo(gx, gy) {
@@ -100,15 +102,17 @@ function goal() { const e = $('#wg'); if (e) e.textContent = J.nextGoal(G.S); E.
 const still = () => !G.S.settings.motion;
 /** Slow devices: if frames keep arriving late, draw fewer pixels, then drop the soft light. Decided once per visit, never back and forth. */
 function pace(dt) { if ((G.lean || 0) >= 2) return; R.lag = (R.lag || 0) * 0.94 + dt * 0.06; R.seen = (R.seen || 0) + 1; if (R.seen > 45 && R.lag > 27) { G.lean = (G.lean || 0) + 1; R.seen = 0; R.lag = 0; fit(); } }
+/** No picture from the 3D view, or only a crawl: go back to the flat drawing for the rest of this visit. */
+function crawl(dt) { if (!R.lit || G.keepLit || (G.lean || 0) < 2) return; R.slowFor = (R.slowFor || 0) * 0.95 + dt * 0.05; R.slowN = (R.slowN || 0) + 1; if (R.slowN > 60 && R.slowFor > 90) { const old = keep; keep = null; G.flat = 1; old?.lit.close(); G.go('world'); return true; } }
 const soft = {}; /** A round falloff drawn once and stamped, instead of a new gradient for every lamp on every frame. */
 function blob(c, a) { const k = c + a; if (soft[k]) return soft[k]; const cv = (soft[k] = document.createElement('canvas')), g = ((cv.width = cv.height = 128), cv.getContext('2d')), gr = g.createRadialGradient(64, 64, 9, 64, 64, 64); gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return cv; }
 function frame(now) {
-  if (!R) return; if (!R.cv.isConnected) return closeWorld(); const dt = Math.min(60, now - R.last); R.last = now; const w = at();
+  if (!R) return; if (!R.cv.isConnected) return closeWorld(); const dt = Math.min(R.lit ? 110 : 60, now - R.last); R.last = now; R.dt = dt; const w = at();
   if (R.cv.clientWidth !== R.w || R.cv.clientHeight !== R.h) fit();
-  pace(dt);
+  pace(now - R.was || 16); if (crawl(now - R.was || 16)) return; R.was = now;
   const fast = R.path.length > 7 || G.fastWalk; if (R.t < 1) { R.t += dt / ((still() ? 24 : fast ? 95 : 150) / (habit(G.S, 'stride') ? 1.5 : 1)); if (R.t >= 1) { R.t = 1; landed(); if (!R) return; } }
   if (R.t >= 1 && holding()) { const [ia, ib] = DIR[w.dir ?? 2], slide = R.moved && WD.tileAt(w.map, w.x, w.y) === T.ice && WD.walkable(G.S, w.map, w.x + ia, w.y + ib), d = slide ? w.dir : Object.keys(R.keys)[0]; if (slide && R.path.length) R.path.shift(); if (d !== undefined) tryStep(+d); else if (R.path.length) { const [x, y] = R.path.shift(), k = DIR.findIndex(([a, b]) => a === x - w.x && b === y - w.y); if (k < 0 || !tryStep(k)) R.path = []; } else if (R.goto) arrive(); if (R.t >= 1) R.bumped && !Object.keys(R.keys).length && (R.bumped = 0); }
-  draw(now); R.raf = requestAnimationFrame(frame);
+  R.lit ? R.lit.draw(R, now, still()) : draw(now); R.raf = requestAnimationFrame(frame);
 }
 function draw(now) {
   const { g, px, dpr } = R, S = G.S, w = at(), t = Math.min(1, R.t), x = R.from[0] + (w.x - R.from[0]) * t, y = R.from[1] + (w.y - R.from[1]) * t, vw = R.w / R.ts, vh = R.h / R.ts, lim = w.map === 'over' ? [W * 3, H * 3] : [WD.area(w.map).w, WD.area(w.map).h];
