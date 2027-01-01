@@ -5,7 +5,7 @@ import { register, bar, app } from './screens.js';
 import * as E from './encounters.js';
 import * as snd from './audio.js';
 import { tutor } from './primer.js';
-import { cover, num, SHORT } from './kinparts.js';
+import { countUp, cover, num, SHORT } from './kinparts.js';
 import * as K from '../game/kin.js';
 import * as P from '../game/progress.js';
 import { unlocked, opensWith } from '../game/steps.js';
@@ -34,10 +34,11 @@ register({
   book() {
     const S = G.S; snd.music('cup'); E.setBack(() => G.go('book')); if (!unlocked(S, 'book')) return shut(); K.sealUp(S); save(); const n = K.written(S), q = Q(), full = n >= K.TOTAL, on = S.live?.kind === 'book', deep = K.depth(S), done = CARDS.filter(c => K.at(S, c.id) >= deep).length;
     const sel = (k, all, o) => `<select data-look="${k}" aria-label="${all}"><option value="">${all}</option>${o.map(([v, t]) => `<option value="${v}" ${q[k] === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
-    app().innerHTML = `<div ${behind('codex')}>${bar('cards')}<div class="wrap">${cover(`<p class="tallies" role="status"><b>${num(n)}</b><span>of ${num(K.TOTAL)}</span></p><p>${says(S, n)}</p><p class="row"><button class="btn hot" data-do="${on ? 'resume' : 'evening'}">${on ? 'Back to the table' : full ? 'Play from the book' : 'An evening with the book'}</button><span class="dim">${full ? 'Ten cards, anybody at all.' : `${done} of ${CARDS.length} chapters are as full as they can be tonight.`}</span></p>`)}
+    app().innerHTML = `<div ${behind('codex')}>${bar('cards')}<div class="wrap">${cover(`<p class="tallies" role="status"><b data-to="${n}">${num(n)}</b><span>of ${num(K.TOTAL)}</span></p><p>${says(S, n)}</p><p class="row"><button class="btn hot" data-do="${on ? 'resume' : 'evening'}">${on ? 'Back to the table' : full ? 'Play from the book' : 'An evening with the book'}</button><span class="dim">${full ? 'Ten cards, anybody at all.' : `${done} of ${CARDS.length} chapters are as full as they can be tonight.`}</span></p>`)}
       ${sealsHTML(S)}${tutor('book', 'Shall I show you how somebody gets into it?')}
       <h2>Look somebody up</h2><p class="dim">Call a card out and it is yours to play. Each seal takes a ninth off the price.</p><div class="row lookup">${sel('chapter', 'Anybody’s chapter', CARDS.filter(c => K.at(S, c.id)).map(c => [c.id, c.name]).sort((a, b) => a[1].localeCompare(b[1])))}${sel('rarity', 'Any rarity', Object.entries(RARITIES).map(([k, r]) => [k, r.name]))}${sel('ability', 'With or without an ability', [['any', 'Any ability'], ...Object.entries(ABILITIES).map(([k, a]) => [k, a.name])])}<button class="btn" data-do="lookUp">${q.l ? 'Turn the page' : 'Open it there'}</button></div><div id="found">${found()}</div>
       <h2>The hundred chapters</h2><p class="dim">Each begins with one printed card. Three marks: its children, then itself with anybody’s child, then everyone its children could have.</p>${Object.entries(FACTIONS).map(([f, F]) => { const l = CARDS.filter(c => c.faction === f); return l.length ? `<h3>${esc(F.name)}</h3><div class="chapters">${l.map(c => { const k = S.known.includes(c.id); return `<button class="${k ? '' : 'unmet'} ${K.at(S, c.id) === 3 ? 'whole' : ''}" data-do="chapter:${c.id}" aria-label="${k ? esc(c.name) : 'Nobody you have met'}, ${K.at(S, c.id)} of 3 parts written">${k ? `<img src="${asset('cards', c.id)}" alt="">` : '<em>?</em>'}${pips(S, c.id)}</button>`; }).join('')}</div>` : ''; }).join('')}</div></div>`;
+    countUp($('.tallies b'), G.kinSeen ?? n); G.kinSeen = n;
     for (const e of document.querySelectorAll('[data-look]')) e.onchange = () => { q[e.dataset.look] = e.value; };
   },
 });
