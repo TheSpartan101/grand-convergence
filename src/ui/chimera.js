@@ -1,6 +1,7 @@
 // Paints bred cards. Each parent gives the half it kept: the two creatures are broken along the same crack, matched in size
 // where they meet, and mended with gold. Works for grandchildren too, because a child can be cut again like any other.
 import { hatch, isBred, parents } from '../engine/breed.js';
+import { stack, turn } from './facing.js';
 const W = 300, H = 360, LW = 420, LH = 504, cv = (w = W, h = H) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 export const PAL = { lantern: ['#0f2f3d', '#3d8a86', '#ffe6ae'], choir: ['#0a3550', '#2aa3a0', '#dcf7e6'], root: ['#29371b', '#9aa646', '#f6ecb8'], kiln: ['#4b1016', '#e8602b', '#ffe09a'], storm: ['#34417f', '#a9b9ea', '#fffbe4'], lost: ['#22172f', '#84609c', '#efe2f6'], none: ['#6d5a40', '#d8c39a', '#fffaf0'] };
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }, rnd = s => () => (s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x9e3779b9 | 0, ((s ^ (s >>> 13)) >>> 0) / 4294967296);
@@ -23,7 +24,7 @@ function measure(c) {
   const s = 5, w = W / s, h = H / s, t = cv(w, h), g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data, on = (x, y) => d[(y * w + x) * 4 + 3] > 90;
   let n = 0, sx = 0, sy = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (on(x, y)) { n++; sx += x; sy += y; } const cx = n ? sx / n : w / 2, cy = n ? sy / n : h / 2;
   const span = (vert, at) => { let a = 1e9, b = -1; for (let k = -2; k <= 2; k++) { const q = Math.round(at) + k; for (let i = 0; i < (vert ? w : h); i++) if (q >= 0 && (vert ? on(i, q) : on(q, i))) { a = Math.min(a, i); b = Math.max(b, i); } } return b < 0 ? [w * 0.3 * s, w * 0.7 * s] : [a * s, (b + 1) * s]; };
-  return { cx: cx * s, cy: cy * s, n: n || 1, row: span(true, cy), col: span(false, cx) };
+  return { cx: cx * s, cy: cy * s, n: n || 1, row: span(true, cy), col: span(false, cx), across: y => span(true, y / s) };
 }
 /** The corners of whatever is painted on a canvas. */
 function box(c) { const s = 5, w = W / s, h = H / s, t = cv(w, h), g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; let a = w, b = h, e = 0, f = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 90) { a = Math.min(a, x); e = Math.max(e, x + 1); b = Math.min(b, y); f = Math.max(f, y + 1); } return e ? [a * s, b * s, e * s, f * s] : [0, 0, W, H]; }
@@ -46,8 +47,9 @@ const leaves = id => parents(id)?.flatMap(leaves) ?? [id];
 /** Who needs setting in the gold, one place for each side. `scraps` are those too small to make out. Cousins can share a grandparent: nobody is set twice, or set at all if they show on the other side. */
 export const unseen = (who, scraps = []) => { const seen = who.flatMap(([k], i) => leaves(k).filter(q => q !== scraps[i])), L = who.map(([, l], i) => l || scraps[i] || null); return L.map((l, i) => (l && !seen.includes(l) && L.indexOf(l) === i ? l : null)); };
 /** Cut the other way, both grandparents show, but sometimes one is no more than a foot or a bit of chain. Which of them, if so. */
+const mends = {}; // how far down each child made one above the other was mended
 function scrap(c, m, q, side, first) {
-  const s = 5, w = W / s, h = H / s, t = cv(w, h), g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data, n = [0, 0]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const off = side ? y * s - H / 2 - 8 : x * s - W / 2; if (d[(y * w + x) * 4 + 3] > 90 && Math.abs(off) > 14 && (side ? x * s < m.cx : y * s < m.cy) === first) n[+(off > 0)]++; } // the old mend itself is nobody
+  const s = 5, w = W / s, h = H / s, t = cv(w, h), g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data, n = [0, 0]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const off = side ? y * s - (mends[q] ?? H / 2 + 8) : x * s - W / 2; if (d[(y * w + x) * 4 + 3] > 90 && Math.abs(off) > 14 && (side ? x * s < m.cx : y * s < m.cy) === first) n[+(off > 0)]++; } // the old mend itself is nobody
   const k = n[0] < n[1] ? 0 : 1; return n[k] < (n[0] + n[1]) * 0.3 ? parents(q)[k] : null;
 }
 /** Who was set in the gold of each card painted so far. */
@@ -67,16 +69,16 @@ function setting(c, seam, side, want, taken) {
   return best || (side ? [W / 2, want] : [want, H / 2 + 8]);
 }
 /** The creature alone, on nothing. Kept at a size that stands being shown large; only the last few dozen are held on to. */
-const S = 1.6, HOLD = 36;
+const S = 1.6, HOLD = 36, mirrored = q => { const c = cv(q.width, q.height), g = c.getContext('2d'); g.translate(q.width, 0); g.scale(-1, 1); g.drawImage(q, 0, 0); return c; }; // turned round, so that somebody's face shows (facing.js)
 export function body(id) {
   const old = Object.keys(bodies); if (!bodies[id] && old.length >= HOLD) delete bodies[old[0]];
   return (bodies[id] ??= (async () => {
     const p = parents(id), c = cv(W * S, H * S), g = c.getContext('2d'); g.scale(S, S); g.imageSmoothingQuality = 'high'; if (!p) { g.drawImage(await pic(id), 0, 0, W, H); return c; }
-    const who = keeps(id), [A, B] = await Promise.all(who.map(([k]) => body(k))), side = id[1] === '1', R = rnd(hash(id)), a = measure(A), b = measure(B), sa = side ? a.col : a.row, sb = side ? b.col : b.row, la = sa[1] - sa[0], lb = sb[1] - sb[0], want = Math.max(110, Math.min(200, (la + lb) / 2)), fit = l => Math.max(0.72, Math.min(1.35, want / l)), ka = fit(la), kb = fit(lb), less = (a.n * ka * ka) / (b.n * kb * kb), q = Math.max(0.78, Math.min(1.28, less < 0.5 ? (0.5 / less) ** 0.25 : less > 2 ? (2 / less) ** 0.25 : 1)); // neither half may be a scrap beside the other
-    const M = side ? W / 2 : H / 2 + 8, L = side ? H : W, seam = Array.from({ length: 6 }, (_, i) => { const t = -10 + i * (L + 20) / 5, o = M + (i % 2 ? 1 : -1) * 9 * (0.35 + R()); return side ? [o, t] : [t, o]; }).flatMap((q, i, all) => (i ? crack(R, all[i - 1], q, 7, 3).slice(1) : [q]));
+    const who = keeps(id), side = id[1] === '1', about = side ? turn(who[0][0], who[1][0], hash(id)) : -1, [A, B] = await Promise.all(who.map(([k], i) => body(k).then(q => (i === about ? mirrored(q) : q)))), R = rnd(hash(id)), a = measure(A), b = measure(B), how = side ? '' : stack(who[0][0], who[1][0]), [, top, , foot] = how ? box(how === 'hat' ? B : A) : [0, 0, 0, 0], tall = foot - top; if (how === 'hat') { b.cy = top - 5; b.row = b.across(top + tall * 0.16); } if (how === 'feet') { a.cy = foot - tall * 0.07; a.row = a.across(foot - tall * 0.2); } const sa = side ? a.col : a.row, sb = side ? b.col : b.row, la = sa[1] - sa[0], lb = sb[1] - sb[0], want = Math.max(110, Math.min(200, (la + lb) / 2)), fit = l => Math.max(0.72, Math.min(1.35, want / l)), ka = fit(la), kb = fit(lb), less = (a.n * ka * ka) / (b.n * kb * kb), q = Math.max(0.78, Math.min(1.28, less < 0.5 ? (0.5 / less) ** 0.25 : less > 2 ? (2 / less) ** 0.25 : 1)); // neither half may be a scrap beside the other
+    const M = side ? W / 2 : how === 'hat' ? 126 : how === 'feet' ? 244 : H / 2 + 8, whole = Math.min(1.15, (how === 'hat' ? H - 8 - M : M - 8) / (tall * 0.95 || 1)), KA = how === 'feet' ? whole : how ? Math.max(0.72, Math.min(1.35, 170 / la)) : ka * q, KB = how === 'hat' ? whole : how ? Math.max(0.72, Math.min(1.35, 170 / lb)) : kb / q; if (!side) mends[id] = M; const L = side ? H : W, seam = Array.from({ length: 6 }, (_, i) => { const t = -10 + i * (L + 20) / 5, o = M + (i % 2 ? 1 : -1) * 9 * (0.35 + R()); return side ? [o, t] : [t, o]; }).flatMap((q, i, all) => (i ? crack(R, all[i - 1], q, 7, 3).slice(1) : [q]));
     const cut = q => { q.beginPath(); seam.forEach((o, i) => q[i ? 'lineTo' : 'moveTo'](...o)); };
     const put = (img, m, s, k, first) => { const mid = (s[0] + s[1]) / 2; g.save(); cut(g); if (side) { g.lineTo(first ? -20 : W + 20, H + 20); g.lineTo(first ? -20 : W + 20, -20); } else { g.lineTo(W + 20, first ? -20 : H + 20); g.lineTo(-20, first ? -20 : H + 20); } g.closePath(); g.clip(); side ? g.translate(M, H / 2) : g.translate(W / 2, M); g.scale(k, k); side ? g.translate(-m.cx, -mid) : g.translate(-mid, -m.cy); g.drawImage(img, 0, 0, W, H); g.restore(); };
-    put(A, a, sa, ka * q, true); put(B, b, sb, kb / q, false);
+    put(A, a, sa, KA, true); put(B, b, sb, KB, false);
     mend(g, seam, side, R, who.some(([k]) => isBred(k)));
     const lost = unseen(who, who.map(([k, l], i) => (!l && isBred(k) ? scrap(i ? B : A, i ? b : a, k, side, !i) : null))), both = lost[0] && lost[1]; cameos[id] = lost.filter(Boolean); let first = null; for (const i of [0, 1]) if (lost[i]) { const at = setting(c, seam, side, side ? (both ? [204, 268][i] : 244) : (both ? [92, 208][i] : [92, 208][i]), first); first = at; await cameo(g, at[0], at[1], both ? 25 : 28, lost[i]); }
     return c;

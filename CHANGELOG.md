@@ -1,5 +1,16 @@
 # Changelog
 
+## Cycle 3, part 56: faces
+
+**Changed**
+- **Everybody has eyes.** Every painted person, on the cards and in the world, has a proper iris, a pupil, a shadow from the lid and a point of light. At card size their eyes used to look blank.
+- **The Walker of Nine Roads is a new painting**: in mid-stride, with nine roads streaming off their back, and the front boot coming down where the map has run out.
+- **The Ossuary Jackal is a new painting**, with a jackal's legs and a tail, and some of the things it has dug up.
+- Caelith's arm and hand are redrawn.
+
+**Fixed**
+- **Bred cards no longer come out without a face.** Of the 19,800 ways to pair two printed cards, 2,594 used to show nobody's face, because both had been broken away. Now one parent turns round, or the lower one keeps its whole head and wears the other like a hat. What a bred card can do has not changed, only its picture.
+
 ## Cycle 3, part 55: hearsay
 
 **Added**

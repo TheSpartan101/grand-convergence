@@ -25,6 +25,8 @@ Rules are at the top of `src/engine/breed.js`; eggs are in `src/game/nest.js`; p
 
 A grandchild can only show four creatures if its parents were joined the other way from itself. `keeps` in `src/ui/chimera.js` says who would be lost; `scrap` finds anyone who is left with less than 30% of their half; both are set in the mend as cameos, two at most.
 
+A child shows a face if either parent has one. `src/ui/facing.js` says which way each of the hundred looks. When an even break would leave nobody's face, one parent of a side-by-side child turns round, and in a child made one above the other whoever has the face is kept whole and wears, or stands on, the other.
+
 ## Lessons (cycle 3)
 
 `src/data/lessons.js` has every lesson. One played at the table is a list of positions: who is already down, what is in hand, and a test of what the placement did. `tests/lessons.test.js` finds an answer to each and makes sure at least half the placements are wrong. `node tools/e2e.mjs lessons` takes them all in a browser, wrongly first. A new law or kind of ground needs a lesson, or the tests fail.
