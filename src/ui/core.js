@@ -1,9 +1,10 @@
 // UI foundation: assets, card rendering, overlays, dialogue and the shared save handle.
 import { hatch } from '../engine/breed.js';
 import { nick, called, NAME_MAX } from '../game/life.js';
-import { PEOPLE } from '../data/world.js';
+import { PEOPLE, HOLDS } from '../data/world.js';
+import { regionAt, CAVES } from '../world/index.js';
 import { ELEMENTS, FACTIONS, RARITIES, ABILITIES } from '../engine/constants.js';
-import { glyph, ELEMENT, ABILITY, frame } from './glyphs.js';
+import { glyph, ELEMENT, ABILITY } from './glyphs.js';
 import * as snd from './audio.js';
 import { plateURL, isBred, setCuts } from './chimera.js';
 import { fresh, makeStore } from '../game/save.js';
@@ -24,15 +25,15 @@ export function asset(kind, id) {
   const bin = atob(d), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
   return (urls[k] = URL.createObjectURL(new Blob([a], { type: 'image/webp' })));
 }
-setCuts(id => asset('cuts', id));
+setCuts(id => asset('cuts', id), id => asset('cards', id));
 /** The one card renderer. `vals` are live numbers; without them the printed ones are shown. */
 export function cardHTML(id, { owner = null, vals, base, spent, silent, el = 'div', attrs = '', lock, cls = '', plain, veil } = {}) {
   const c = hatch(id), v = vals || c.values, b = base || c.values, w = RARITIES[c.rarity].weight, fin = plain ? 'plain' : G.S.finish[id] || 'plain';
   const own = owner === null && !veil && nick(G.S, id), label = lock ? 'Undiscovered card' : `${own ? own + ', ' : ''}${c.name}. North ${v[0]}, east ${v[1]}, south ${v[2]}, west ${v[3]}. ${ELEMENTS[c.element].name}, ${FACTIONS[c.faction].name}${c.ability ? ', ' + ABILITIES[c.ability].name : ''}`;
-  const num = (k, i) => `<b class="${k} ${v[i] > b[i] ? 'up' : v[i] < b[i] ? 'dn' : ''}">${v[i]}</b>`;
-  return `<${el} class="card r-${c.rarity} ${c.bred ? 'bred' : ''} ${c.bred && c.ability ? 'woken' : ''} ${owner === null ? '' : 'o' + owner} fin-${owner === null || owner === 0 ? fin : 'plain'} ${lock ? 'lock' : ''} ${cls}" ${el === 'div' ? 'role="img"' : ''} aria-label="${esc(label)}" ${attrs}><img src="${veil ? plateURL('?' + id) : asset('cards', id)}" ${c.bred ? `data-bred="${veil ? '?' : ''}${id}"` : ''} alt="" draggable="false">${c.bred ? c.homes.map((f, i) => `<span class="half h${id[1]}${i}">${frame(f)}</span>`).join('') : frame(c.faction)}${lock ? '' : num('n', 0) + num('e', 1) + num('s', 2) + num('w', 3) + `<span class="el ${c.element}">${glyph(ELEMENT, c.element)}</span>${c.ability ? `<span class="ab ${silent ? 'off' : ''} ${spent ? 'spent' : ''}">${glyph(ABILITY, c.ability)}</span>` : ''}<span class="pip">${'<i></i>'.repeat(w)}</span>`}</${el}>`;
+  const num = (k, i) => `<b class="${k} ${v[i] > b[i] ? 'up' : v[i] < b[i] ? 'dn' : ''} ${v[i] > 9 ? 'ten' : ''}">${v[i]}</b>`, frame = f => `<img class="fr" src="${asset('frames', f)}" alt="" draggable="false">`;
+  return `<${el} class="card r-${c.rarity} ${c.bred ? 'bred' : ''} ${c.bred && c.ability ? 'woken' : ''} ${owner === null ? '' : 'o' + owner} fin-${owner === null || owner === 0 ? fin : 'plain'} ${lock ? 'lock' : ''} ${cls}" ${el === 'div' ? 'role="img"' : ''} aria-label="${esc(label)}" ${attrs}><img src="${veil ? plateURL('?' + id) : asset('cards', id)}" ${c.bred ? `data-bred="${veil ? '?' : ''}${id}"` : ''} alt="" draggable="false">${c.bred ? c.homes.map((f, i) => `<span class="half h${id[1]}${i}">${frame(f)}</span>`).join('') : frame(c.faction)}${owner === null ? '' : '<i class="own"></i>'}${lock ? '' : num('n', 0) + num('e', 1) + num('s', 2) + num('w', 3) + `<span class="el ${c.element}">${glyph(ELEMENT, c.element)}</span>${c.ability ? `<span class="ab ${silent ? 'off' : ''} ${spent ? 'spent' : ''}">${glyph(ABILITY, c.ability)}</span>` : ''}<span class="pip">${'<i></i>'.repeat(w)}</span>`}</${el}>`;
 }
-export const backHTML = () => '<div class="card back" role="img" aria-label="Hidden card"></div>';
+export const backHTML = () => `<div class="card back" role="img" aria-label="Hidden card"><img src="${asset('frames', 'back')}" alt="" draggable="false"></div>`;
 
 /** Delegated actions: any element with data-do="name:arg" calls the handler registered for it. */
 const acts = {};
@@ -72,6 +73,8 @@ export function scene(lines) {
     document.addEventListener('keydown', key, true); el.addEventListener('click', e => { e.stopPropagation(); snd.unlock(); next(); }); next();
   });
 }
+/** The place you last stood, painted softly behind a page of text. */
+export const behind = () => { const w = G.S.world, id = w.map === 'over' ? regionAt(w.x, w.y) : CAVES[w.map]?.region; return `style="--sky:url(${asset('places', HOLDS[id] ? id : 'title')})"`; };
 export const faceOf = id => PEOPLE[id]?.face || id.replace(/\d$/, '');
 /** The caption under a card: the name you gave it, with its kind below. */
 export const caption = id => { const n = nick(G.S, id), k = esc(hatch(id).name); return n ? `<span class="nick">${esc(n)}</span><small>${k}</small>` : k; };

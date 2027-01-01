@@ -2,7 +2,7 @@
 import { G, $, $$, on, esc, asset, cardHTML, backHTML, wait, sheet, closeSheet, save, inspect, rulesHTML, faceOf } from './core.js';
 import { createMatch, play, isLegal, isOver, winner, score, sideValues, view, vowable, vowKept } from '../engine/table.js';
 import { CARD, CONCORDS } from '../data/cards.js';
-import { PEOPLE } from '../data/world.js';
+import { PEOPLE, HOLDS } from '../data/world.js';
 import { RULES, TERRAIN, ELEMENTS } from '../engine/constants.js';
 import { KEEPSAKES } from '../data/keepsakes.js';
 import { glyph, ELEMENT } from './glyphs.js';
@@ -28,9 +28,10 @@ export function openMatch(m, onEnd) {
   const token = {}; let st = createMatch(m.cfg); for (const mv of m.moves) st = play(st, mv);
   M = { m, st, sel: null, busy: false, token, onEnd, peek: null };
   const hot = m.kind === 'local' || m.kind === 'letter';
-  $('#app').innerHTML = `<div class="match bgd" style="background-image:url(${asset('places', m.hold || 'title')})">
+  const hold = HOLDS[m.hold] ? m.hold : 'title', sitter = (who, k) => `<div class="sit ${k}" aria-hidden="true"><img src="${asset('people', who)}" alt=""></div>`;
+  $('#app').innerHTML = `<div class="match bgd" style="background-image:linear-gradient(#0c061400,#0c061470),url(${asset('places', hold)})">
     <div class="side z">${m.npc ? `<img src="${asset('people', faceOf(m.npc))}" alt="">` : ''}<div class="grow"><div class="who">${esc(foeName(m))}</div><div class="sub">${esc(m.sub || Object.keys(RULES).filter(k => m.cfg.rules[k]).map(k => RULES[k].name).join(', ') || 'Classic rules')}</div></div><span class="sc a" id="sa2">5</span><span class="vs dim">to</span><span class="sc z" id="sz">5</span>${keepChip(m, 1)}<button class="btn alt sm" data-do="rules">Rules</button><button class="btn alt sm" data-do="leave">Leave</button></div>
-    <div class="hand theirs" id="hz"></div><div class="board" id="bd"></div><div class="hand mine" id="hm"></div>
+    ${m.npc ? sitter(faceOf(m.npc), 'z') : ''}${hot ? '' : sitter('you', 'a')}<div class="hand theirs" id="hz"></div><div class="board" id="bd" style="background-image:url(${asset('table', 'board-' + hold)})"></div><div class="hand mine" id="hm"></div>
     <div class="aids" id="aids"></div><div class="side a"><span class="grow say" id="s2" style="background:none;padding:0;text-align:left" role="status"></span><span class="sc a" id="sa">5</span></div><div class="say" id="sy" role="status"></div></div>`;
   if (matchMedia('(max-width:899px)').matches) $('#sy').remove(); else $('#s2').id = '';
   M.sy = $('#sy') || $('#s2'); M.hot = hot; snd.music('match'); draw(); vows();
@@ -57,13 +58,13 @@ function cellHTML(i) {
   const c = M.st.cells[i], g = M.st.ground[i], el = ELEMENTS[g];
   const chip = c && g ? `<span class="chip el ${g}" title="${el?.name || TERRAIN[g].name}">${el ? glyph(ELEMENT, g) : g === 'ice' ? '❄' : '▲'}</span>` : '';
   const can = !c && g !== 'void' && ((M.sel !== null && !M.busy) || (M.vowing !== null && M.vowing !== undefined));
-  return `<button class="cell ${i === 4 ? 'heart' : ''} ${TERRAIN[g] ? g : ''} ${can ? 'can' : ''}" data-cell="${i}" data-do="cell:${i}" data-quiet="1" ${flagged(i) ? 'data-vow="1"' : ''} aria-label="${c ? '' : `Empty cell ${i + 1}${i === 4 ? ', the heart' : ''}${g ? ', ' + (el?.name || TERRAIN[g].name) : ''}`}">${c ? cardHTML(c.id, { owner: c.owner, vals: sideValues(M.st, i), spent: c.def.ability === 'bulwark' && !c.shield, silent: c.silent }) : g ? (el ? `<span class="g el ${g}">${glyph(ELEMENT, g)}</span><span class="gt">${el.name}</span>` : `<span class="gt">${TERRAIN[g].name}</span>`) : ''}${chip}${flagged(i)}</button>`;
+  return `<button class="cell ${i === 4 ? 'heart' : ''} ${TERRAIN[g] ? g : ''} ${can ? 'can' : ''}" data-cell="${i}" data-do="cell:${i}" data-quiet="1" ${flagged(i) ? 'data-vow="1"' : ''} aria-label="${c ? '' : `Empty cell ${i + 1}${i === 4 ? ', the heart' : ''}${g ? ', ' + (el?.name || TERRAIN[g].name) : ''}`}">${c ? cardHTML(c.id, { owner: c.owner, vals: sideValues(M.st, i), spent: c.def.ability === 'bulwark' && !c.shield, silent: c.silent }) : g ? `<span class="tl" style="background-image:url(${asset('table', 'tile-' + g)})"></span><span class="gt">${el ? `<i class="el ${g}">${glyph(ELEMENT, g)}</i>` : ''}${el?.name || TERRAIN[g].name}</span>` : ''}${chip}${flagged(i)}</button>`;
 }
 /** Small flags showing who vowed which cell. */
 function flagged(i) { const v = M.st.vows || M.vow; if (!v) return ''; const b = bottom(); return [0, 1].filter(p => v[p] === i).map(p => `<span class="vow v${p} ${M.st.cells[i]?.owner === p ? 'kept' : ''}" title="${p === b ? 'Your vow' : 'Their vow'}"></span>`).join(''); }
 function draw() {
   const { st, m } = M, b = bottom(), shown = view(st, m.kind === 'local' ? b : 0), my = m.kind === 'local' ? st.hands[b] : st.hands[0], th = m.kind === 'local' ? shown.hands[1 - b] : shown.hands[1];
-  $('#bd').innerHTML = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(cellHTML).join('') + (m.cfg.board?.walls || []).map(([a, c]) => { const v = c - a === 3, r = (a / 3) | 0, k = a % 3; return `<span class="wall" style="${v ? `left:calc(8px + ${k}*(var(--c) + 6px) + 6%);width:calc(var(--c) - 8%);top:calc(8px + ${r + 1}*(var(--c)*1.2 + 6px) - 9px);height:12px` : `top:calc(8px + ${r}*(var(--c)*1.2 + 6px) + 5%);height:calc(var(--c)*1.2 - 10%);left:calc(8px + ${k + 1}*(var(--c) + 6px) - 9px);width:12px`}"></span>`; }).join('');
+  $('#bd').innerHTML = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(cellHTML).join('') + (m.cfg.board?.walls || []).map(([a, c]) => { const v = c - a === 3, r = (a / 3) | 0, k = a % 3; return `<span class="wall ${v ? 'flat' : ''}" style="${v ? `left:calc(var(--pad) + ${k}*(var(--c) + var(--gap)) + 6%);width:calc(var(--c) - 8%);top:calc(var(--pad) + ${r + 1}*(var(--c)*1.2 + var(--gap)) - 9px);height:12px` : `top:calc(var(--pad) + ${r}*(var(--c)*1.2 + var(--gap)) + 5%);height:calc(var(--c)*1.2 - 10%);left:calc(var(--pad) + ${k + 1}*(var(--c) + var(--gap)) - 9px);width:12px`}"></span>`; }).join('');
   welds();
   const slot = (id, o, mine) => `<div class="slot ${mine && M.sel === id ? 'sel' : ''}">${id ? cardHTML(id, { owner: o, el: 'button', attrs: mine ? `data-do="pick:${id}" data-quiet="1"` : `data-do="inspectAny:${id}"` }) : backHTML()}</div>`;
   $('#hm').innerHTML = my.map(id => slot(id, b, true)).join(''); $('#hm').classList.toggle('wait', !myTurn());

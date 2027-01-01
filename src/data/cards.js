@@ -1,4 +1,4 @@
-// Card definitions. Data only: adding a card means adding a row here and a plate in tools/art/plates.mjs.
+// Card definitions. Data only: adding a card means adding a row here and a painter in tools/atelier.
 // id, name, faction, element, rarity, kind, [N,E,S,W], ability|null, role, lore
 const L = 'lantern', C = 'choir', R = 'root', K = 'kiln', S = 'storm', U = 'lost';
 const c = 'common', u = 'uncommon', r = 'rare', l = 'legendary';

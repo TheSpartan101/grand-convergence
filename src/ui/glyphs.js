@@ -25,14 +25,3 @@ export const ABILITY = {
 };
 export const glyph = (set, k, cls = '') => `<svg class="gl ${cls}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${set[k] || ''}</svg>`;
 
-/** Faction frames: seven silhouettes on a 300x360 card. `c` strokes take the owner's colour. */
-const F = {
-  lantern: '<path class="f0" d="M0 0H300V360H0ZM14 346H286V132C286 60 230 14 150 14S14 60 14 132Z"/><path class="f1" d="M14 346H286V132C286 60 230 14 150 14S14 60 14 132Z"/><circle class="f2" cx="26" cy="26" r="9"/><circle class="f2" cx="274" cy="26" r="9"/>',
-  choir: '<path class="f0" d="M0 0H300V360H0ZM14 14V346q17-13 34 0t34 0 34 0 34 0 34 0 34 0 34 0 34 0V14q-17 13-34 0t-34 0-34 0-34 0-34 0-34 0-34 0-34 0Z"/><path class="f1" d="M14 14V346q17-13 34 0t34 0 34 0 34 0 34 0 34 0 34 0 34 0V14q-17 13-34 0t-34 0-34 0-34 0-34 0-34 0-34 0-34 0Z"/>',
-  root: '<path class="f0" d="M0 0H300V360H0ZM14 14V346H286V14Z"/><path class="f1" d="M14 60Q4 30 14 14 40 4 70 14H230Q262 4 286 14 296 36 286 66V294Q296 330 286 346 258 356 226 346H74Q36 356 14 346 4 322 14 290Z"/><path class="f2" d="M14 14C44 16 58 32 58 58 32 56 16 44 14 14ZM286 14C256 16 242 32 242 58 268 56 284 44 286 14ZM14 346C44 344 58 328 58 302 32 304 16 316 14 346ZM286 346C256 344 242 328 242 302 268 304 284 316 286 346Z"/>',
-  kiln: '<path class="f0" d="M0 0H300V360H0ZM48 14L14 48V312L48 346H252L286 312V48L252 14Z"/><path class="f1" d="M48 14L14 48V312L48 346H252L286 312V48L252 14Z"/><path class="f2" d="M20 11a9 9 0 1 0 .1 0ZM280 11a9 9 0 1 0 .1 0ZM20 331a9 9 0 1 0 .1 0ZM280 331a9 9 0 1 0 .1 0Z"/>',
-  storm: '<path class="f0" d="M0 0H300V360H0ZM60 14L44 34H14V130L24 150 14 170V326H44L60 346H240L256 326H286V170L276 150 286 130V34H256L240 14Z"/><path class="f1" d="M60 14L44 34H14V130L24 150 14 170V326H44L60 346H240L256 326H286V170L276 150 286 130V34H256L240 14Z"/><path class="f2" d="M4 4H40L22 22 28 26 4 30ZM296 356H260L278 338 272 334 296 330Z"/>',
-  lost: '<path class="f0" d="M0 0H300V360H0ZM14 20L40 12 74 18 128 11 190 17 236 12 288 18 284 80 289 140 283 210 288 280 284 346 230 341 180 348 120 342 66 348 13 342 17 280 11 220 16 150 12 84Z"/><path class="f1" stroke-dasharray="70 9 26 9" d="M14 20L40 12 74 18 128 11 190 17 236 12 288 18 284 80 289 140 283 210 288 280 284 346 230 341 180 348 120 342 66 348 13 342 17 280 11 220 16 150 12 84Z"/>',
-  none: '<path class="f0" d="M0 0H300V360H0ZM14 14V346H286V14Z"/><path class="f1" d="M14 14V346H286V14Z"/><path class="f1 thin" d="M26 26V334H274V26Z"/><path class="f2" d="M6 6H36V36H6ZM264 6H294V36H264ZM6 324H36V354H6ZM264 324H294V354H264Z"/>',
-};
-export const frame = f => `<svg class="fr" viewBox="0 0 300 360" preserveAspectRatio="none" aria-hidden="true">${F[f]}</svg>`;

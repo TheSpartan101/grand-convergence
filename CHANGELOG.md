@@ -1,5 +1,47 @@
 # Changelog
 
+## Cycle 3, part 4: the table, the people and the places
+
+**Changed**
+- Matches are played on a carved and painted board. Each region has its own, and the region itself is behind it.
+- Squares with an element or a terrain are painted: a flame, a sea, a cut stone, ice, a dark moon. The name is still written on each one. Walls between squares are riveted iron.
+- All 46 people have new painted portraits, and you have one too. On a wide screen you and your opponent sit facing each other over your cards. In conversation the portrait is larger and you can see more of the world behind it.
+- A challenge, a visit and a result open with the two of you face to face in front of the place you are in, with the score between you.
+- The small walking figures have the hair, hats, beards and coats of their portraits.
+- The pictures of each region, on the map, in the journal and on the title screen, are now taken from the walkable world itself.
+- Menus have the place you last stood behind them. The Halls show a card for each kind of match.
+- On a phone, the marker on the map no longer covers the name of the place you are in.
+
+**Removed**
+- The old tools that drew flat portraits and places. Nothing uses them any more.
+
+## Cycle 3, part 3: a hundred paintings
+
+**Changed**
+- All 100 cards have new pictures. Each one is made from the card's own sentence, and somebody small is always in it, so you can see how big the thing is and what it means to them.
+- Every region has its own carved frame, its own light and its own colours. Legendary cards have pictures that fill the whole card.
+- Numbers sit in cups on the four sides, so the picture stays clear in the middle. A coloured ring shows whose card it is.
+- Bred cards keep the light and colours of the two paintings they came from, and so do their children.
+- Cards you have not found yet show as a dim ghost of the picture instead of a black shape.
+- A card is larger on its own page.
+- The marks for the two Vows are smaller, so they no longer cover the card next to them.
+
+**Fixed**
+- The browser tests never closed the pages they opened. Worlds left running slowed every later test until some timed out. Each test now closes what it opened.
+
+## Cycle 3, part 2: a world in the light
+
+**Changed**
+- The world you walk is drawn in a new way: small pixel people in a lit, solid place. Roofs, trees, cliffs and landmarks have real height and throw shadows, lamps and furnaces light what is near them, water moves, and things far away soften. Every region has its own hour, light and weather.
+- Trees and roofs thin out around you, so nothing hides you.
+- Coming back from a match or the card book is immediate, because the world is kept ready.
+
+**Added**
+- "Simple scenery" in Settings draws the world flat, for old devices or to save battery. The game also switches to it by itself if a device cannot keep up or has no 3D drawing.
+
+**Fixed**
+- A low stone or flower no longer takes presses meant for the ground behind it.
+
 ## Cycle 3, part 1: a card's life
 
 **Added**

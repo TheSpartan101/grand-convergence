@@ -54,7 +54,7 @@ export const QUESTS = {
 };
 /** Look of each walking figure: [skin, hair, coat, hat]. */
 export const LOOKS = {
-  you: ['#c98f66', '#3a2430', '#1f8f83', 'satchel'], pim: ['#b97a52', '#2a1712', '#e0a02e', 'cap:#c9452f'], hesper: ['#e2b592', '#e9e4de', '#274a58', 'bun'], corvane: ['#7a4a32', '#e6e1d8', '#1f3f5a', 'tricorn:#16304a'], wren: ['#d99c74', '#d9502a', '#2b2440', 'wild'], dorrit: ['#d8a07c', '#7a4a2c', '#7f8a6a', 'hood:#7f8a6a'], salt: ['#c08a62', '#d8c08a', '#4a8a9a', 'none'], smuggler: ['#8f5a40', '#1c1218', '#5a2434', 'tricorn:#2a1622'], magpie: ['#5e3a2a', '#f1ece2', '#5a3a7a', 'bun'], ansel: ['#ead0b8', '#8d8890', '#7d7a86', 'brim:#6d6a76'],
+  you: ['#c98f66', '#3a2430', '#1f8f83', 'satchel'], pim: ['#c08458', '#4a2a1c', '#e0a02e', 'curls:#c8402e'], hesper: ['#d8a888', '#3a2a34', '#5a2c44', 'bun'], corvane: ['#8a5438', '#e6e1d8', '#1f3a5c', 'cap:#1f3a5c', 'beard'], wren: ['#d99c74', '#d9502a', '#2b2440', 'wild'], dorrit: ['#d8a07c', '#7a4a2c', '#7f8a6a', 'hood:#7f8a6a'], salt: ['#c8906a', '#d8b070', '#e8dcc0', 'wild', 'beard'], smuggler: ['#8f5a40', '#1c1218', '#5a2434', 'tricorn:#2a1622'], magpie: ['#6a4230', '#f1ece2', '#44307a', 'curls'], ansel: ['#ead0b8', '#8d8890', '#7d7a86', 'brim:#6d6a76'],
 };
 /** Crests of Mastery, one from each champion. */
 export const CRESTS = { lanternquay: 'Crest of the Kept Light', rootholm: 'Crest of the Third Ring', ossuary: 'Crest of the Long Dusk', hollowmere: 'Crest of the Drowned Bell', gloamgate: 'Crest of the Curtain', cairn: 'Crest of the Counted Stone', cindermarch: 'Crest of the Second Heating', skarnspire: 'Crest of the Late Thunder' };

@@ -12,7 +12,7 @@ export const fresh = () => ({
   stats: {}, paths: {}, finish: {}, concords: [], ach: [], history: [], puzzles: [], survival: 0, cups: 0, tally: { played: 0, won: 0, captures: 0, tens: 0, chains: 0, best: 0, streak: 0 },
   world: { map: 'over', x: 15, y: 91, dir: 2, exit: null, flags: {}, clues: [], quests: {}, seq: {}, seen: [], spoke: {} }, letters: {},
   level: 1, habits: [], motes: {}, keeps: [], gifts: {}, eggs: [], names: {}, deeds: {}, homes: [],
-  live: null, settings: { sfx: 0.7, music: 0.35, speed: 1, motion: true, hints: true, skill: 0 },
+  live: null, settings: { sfx: 0.7, music: 0.35, speed: 1, motion: true, hints: true, skill: 0, flat: false },
 });
 /** Bring any stored document up to the current shape; unknown cards are dropped, missing fields filled in. */
 export function migrate(d) {
