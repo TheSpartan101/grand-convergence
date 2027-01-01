@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { build } from 'esbuild';
 const R = new URL('..', import.meta.url).pathname, js = async (e, o = {}) => (await build({ entryPoints: [R + e], bundle: true, write: false, format: 'iife', target: 'es2021', charset: 'utf8', legalComments: 'none', ...o })).outputFiles[0].text;
 const safe = s => s.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--');
-const assets = {}; for (const k of ['cards', 'cuts', 'frames', 'places', 'people', 'table']) for (const f of readdirSync(`${R}assets/${k}`)) assets[`${k}/${f.replace('.webp', '')}`] = readFileSync(`${R}assets/${k}/${f}`).toString('base64');
+const assets = {}; for (const k of ['cards', 'cuts', 'stand', 'frames', 'places', 'people', 'table']) for (const f of readdirSync(`${R}assets/${k}`)) assets[`${k}/${f.replace('.webp', '')}`] = readFileSync(`${R}assets/${k}/${f}`).toString('base64');
 const font = (n, f, w) => `@font-face{font-family:'${n}';font-weight:${w};font-display:swap;src:url(data:font/woff2;base64,${readFileSync(`${R}assets/fonts/${f}.woff2`).toString('base64')}) format('woff2')}`;
 const css = font('Grenze Gotisch', 'gotisch', '100 900') + font('Alegreya Sans', 'as400', 400) + font('Alegreya Sans', 'as700', 700) + readFileSync(R + 'src/ui/style.css', 'utf8');
 const [app, worker] = await Promise.all([js('src/ui/main.js'), js('src/ui/worker.js')]);

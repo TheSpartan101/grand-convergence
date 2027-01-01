@@ -13,6 +13,7 @@ import * as snd from './audio.js';
 import * as fx from './fx.js';
 import { fusedChild, hatch, isBred } from '../engine/breed.js';
 import { nick } from '../game/life.js';
+import { entrance, leave } from './entrance.js';
 
 /** The words for a guardian's law. */
 const lawOf = id => Object.values(TRIALS).find(t => t.law === id);
@@ -55,7 +56,7 @@ async function vows() {
   m.cfg = { ...m.cfg, vows: got }; M.st = createMatch(m.cfg); M.busy = false; proceed();
 }
 export const inMatch = () => !!M; G.table = () => M; // G.table lets the end-to-end tests read the position
-export function endTable() { M = null; }
+export function endTable() { M = null; leave(); }
 const bottom = () => (M.m.kind === 'local' ? M.st.turn : 0);
 function say(t) { if (M?.sy) M.sy.innerHTML = t; }
 /** A card's name in the running commentary: yours by the names you gave them, everyone else's by their kind. */
@@ -92,6 +93,7 @@ async function commit(mv) {
   const k = M.token, before = M.st, log = [], who = before.turn; const after = play(before, mv, log);
   M.busy = true; M.sel = null; M.peek = null; M.m.moves.push({ card: mv.card, cell: mv.cell });
   if (!['puzzle', 'letter', 'replay'].includes(M.m.kind)) { G.S.live = { ...M.m, onEnd: undefined }; save(); }
+  if (CARD[mv.card]?.rarity === 'legendary' && !['puzzle', 'replay'].includes(M.m.kind) && !(M.came ??= new Set()).has(mv.card)) { M.came.add(mv.card); const t = await entrance(mv.card, who, yours(mv.card) && who === 0 ? yours(mv.card) : ''); if (M?.token !== k) return leave(); if (t) { await wait(t); if (M?.token !== k) return leave(); } }
   // Show the card arriving before its battle resolves.
   const tmp = { ...before, cells: before.cells.slice(), hands: after.hands, ground: before.ground }; const mid = structuredClone({ v: CARD[mv.card].values });
   tmp.cells[mv.cell] = { id: mv.card, def: CARD[mv.card], owner: who, from: who, v: mid.v, shield: CARD[mv.card].ability === 'bulwark' && !!before.rules.abilities, silent: false, age: 0, late: after.cells[mv.cell].late, lit: after.cells[mv.cell].lit, mate: -1 }; tmp.placed++;

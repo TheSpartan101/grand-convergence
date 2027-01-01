@@ -1,5 +1,15 @@
 # Changelog
 
+## Cycle 3, part 11: entrances
+
+**Added**
+- **A legendary makes an entrance.** The first time each of the nine is played in a match, by either side, its subject steps out of the painting, whole, across the table. If you have named the card, its own name comes first. It takes a second, follows the match speed setting, and never appears with motion turned off.
+- The nine were painted again on a larger canvas for this, so no wing or branch is cut off by the edge of a card.
+
+**Fixed**
+- If a device took the 3D view away, or the game gave it up because the device was slow, whatever window was open closed by itself, an offer to play included. Now the ground is redrawn and the window stays, with the keyboard still in it.
+- A very quick tap of an arrow key could be missed on a slow device. Every tap is a step now.
+
 ## Cycle 3, part 10: the map and the book
 
 **Added**
