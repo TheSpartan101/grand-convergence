@@ -140,6 +140,8 @@ Things added to a region after it was first released go in its `spec.later`, wit
 
 Four so far: the Grove That Walks in Rootholm, the Light That Turns off Lanternquay, the Slow Hand in the bay at Hollowmere, and the Hungry Forge in Cindermarch. `src/data/trials.js` holds who it is, its hand, rules and words; `src/game/trials.js` says what mood it is in (`asleep`, `up`, `rests`) and deals the match; `src/engine/laws.js` holds the law itself, which is ordinary deterministic engine code, so previews, replays, match codes and opponents all follow it without special cases. Each stands in its region as an object of kind `hill`, drawn by `colossus` in `src/ui/world/view3d.js`; `src/ui/world/giants.js` shuts its eyes or puts out its lamp while it sleeps, and says how deep it lies in the water. `goal` and `awe` in the same view move the camera back as you come near. `tests/guardian.test.js` checks the law and the trial; the browser suites `guardian`, `lighthouse`, `slowHand` and `furnace` wake each one and play it to a win.
 
+What a placement would do under a law is worked out in `src/game/foretell.js`, from the engine's own account of the turn and from how the turn ends. The board's highlights and the line under it both come from there.
+
 To add another: an entry in `TRIALS`, a law in `LAWS` with `setup`, `next` and `after`, a keepsake with `trial: true` and its painting, and an object of kind `hill` in the region's `spec.later`.
 
 ## The hours

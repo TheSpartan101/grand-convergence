@@ -133,7 +133,7 @@ const scenes = {
     for (const [x, y, s, r, t] of [[-146, 262, 0.7, BLUE, 2], [-106, 258, 0.6, RED, -3], [-66, 264, 0.75, GOLDEN, 1], [66, 256, 0.55, LEAF, 2], [100, 258, 0.6, PLUM, -2], [418, 256, 0.62, RED, 3], [452, 264, 0.8, BLUE, -2], [-150, 306, 1.25, LEAF, -4], [-92, 296, 1, PLUM, 3], [438, 318, 1.5, GOLDEN, 4]]) door(x, y, s, r, t);
     // the one it does
     beam(C, 256, 190, 20, 352, 10, 92, '#fff0ff', 0.6); C.light(256, 190, 170, '#ff90d8', 0.42); cast(C, 'ashkerah', 262, 342, 1.04, { at: [150, 345], tint: '#1c0840', k: 0.3, from: 180, rim: '#ffe0f8', r: 0.1 }); C.light(258, 200, 46, '#ffffff', 0.7);
-    const SH = shape(T('-8,-54 8,-54 14,-44 8,-34 4,-32 4,30! 22,32! 22,42! 4,42! 4,50! 18,52! 18,62! -4,62! -4,-32 -8,-34 -14,-44', -6, 340, 1, 64)).map(([x, y]) => [x, 340 + (y - 340) * 0.42]); C.fill(SH, '#1c0828', 0.55); C.light(40, 176, 120, '#ffe8a0', 0.55); cast(C, 'key', 40, 178, 1.2, { at: [140, 174], rot: 52, rim: '#fff4d8', r: 0.26, from: 0 });
+    const SH = shape(T('-8,-54 8,-54 14,-44 8,-34 4,-32 4,30! 22,32! 22,42! 4,42! 4,50! 18,52! 18,62! -4,62! -4,-32 -8,-34 -14,-44', -20, 340, 1.1, 244)).map(([x, y]) => [x, 340 + (y - 340) * 0.42]); C.fill(SH, '#1c0828', 0.55); C.light(40, 176, 120, '#ffe8a0', 0.55); cast(C, 'key', 14, 178, 1.14, { at: [140, 174], rot: 232, rim: '#fff4d8', r: 0.26, from: 0 });
     for (const [x, y, q] of [[92, 138, 12], [236, 92, 9], [300, 262, 8]]) C.star(x, y, q, '#ffffff'); K.motes(C, 110, ['#ffe0ff', '#ffffff', '#ffe0a0'], { x: [-170, 470], y: [40, 340] }); return END;
   },
   // Two instruments, one direction: the middle. All the weather of the storm country, and one still place in it.

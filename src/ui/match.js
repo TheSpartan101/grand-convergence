@@ -14,6 +14,7 @@ import * as fx from './fx.js';
 import { fusedChild, hatch, isBred } from '../engine/breed.js';
 import { nick } from '../game/life.js';
 import { lesson } from '../game/lesson.js';
+import { foretell, tell } from '../game/foretell.js';
 import { entrance, leave } from './entrance.js';
 import { meeting } from './bonds.js';
 import { settled } from '../game/rank.js';
@@ -28,7 +29,7 @@ const treads = (sure = '') => `<span class="treads ${sure}" aria-hidden="true"><
 /** The turning light: how far round its beam has come (M.aim holds it back while a turn is being shown), the cells it will fall on next, and how it is drawn. */
 const aim = () => M.aim ?? M.st.placed, due = () => (M.st.law === 'beam' && aim() < 8 ? LAWS.beam.next({ placed: aim() }).slice(1) : []), swing = n => [-130, -90, -50, 0, 50, 90, 130, 180][n % 8] + 360 * Math.floor(n / 8);
 /** The Slow Hand's arms, which lie under the cards, and on the edge a ring between each cell and the next, pointing the way it will turn; they keep clear of the numbers. */
-const UNDER = { haul: 'hand-arms', weld: 'forge-rail' }, arms = () => (UNDER[M.st.law] ? `<img class="arms" src="${asset('table', UNDER[M.st.law])}" alt="">` : ''), way = ['right', 'right', 'down', 'down', 'left', 'left', 'up', 'up'], PLACE = ['the top left', 'the top', 'the top right', 'the left', 'the middle', 'the right', 'the bottom left', 'the bottom', 'the bottom right'];
+const UNDER = { haul: 'hand-arms', weld: 'forge-rail' }, arms = () => (UNDER[M.st.law] ? `<img class="arms" src="${asset('table', UNDER[M.st.law])}" alt="">` : ''), way = ['right', 'right', 'down', 'down', 'left', 'left', 'up', 'up'];
 const flow = () => (UNDER[M.st.law] ? RING.map((a, k) => { const b = RING[(k + 1) % 8], x = (a % 3 + b % 3) / 2, y = (((a / 3) | 0) + ((b / 3) | 0)) / 2, out = v => (v === 0 ? 0.24 : v === 2 ? 0.76 : 0.5); return `<i class="flow ${way[k]}" aria-hidden="true" style="left:calc(var(--pad) + ${x + out(x)}*var(--c) + ${x}*var(--gap));top:calc(var(--pad) + ${y + out(y)}*var(--c)*1.2 + ${y}*var(--gap))"></i>`; }).join('') : '');
 const rays = () => (M.st.law === 'beam' && aim() < 8 ? `<span class="rays o${M.st.cells[4].owner}" aria-hidden="true"><i style="transform:rotate(${swing(aim())}deg)"><b></b><b></b></i></span>` : '');
 let M = null; // { m, st, shown, sel, busy, done, token }
@@ -168,16 +169,12 @@ function finish() { const m = M.m, st = M.st; M.busy = true; draw(); const w = w
 
 /** Preview: what would this placement do, straight from the engine. */
 function peek(i) {
-  clearPeek(); if (!myTurn() || M.sel === null || !isLegal(M.st, { card: M.sel, cell: i })) return; M.peek = i; const e = $(`[data-cell="${i}"]`), log = []; play(M.st, { card: M.sel, cell: i }, log); const me = M.st.turn;
+  clearPeek(); if (!myTurn() || M.sel === null || !isLegal(M.st, { card: M.sel, cell: i })) return; M.peek = i; const e = $(`[data-cell="${i}"]`), log = [], me = M.st.turn, f = foretell(log, play(M.st, { card: M.sel, cell: i }, log), i, me), cls = (c, n) => $(`[data-cell="${c}"]`)?.classList.add(n);
   if (!G.S.settings.hints) return;
-  e.insertAdjacentHTML('beforeend', cardHTML(M.sel, { owner: me, vals: brought(me, M.sel).base, ...brought(me, M.sel), cls: 'ghost' })); let g = 0, lost = false;
-  const shone = log.findIndex(x => x.t === 'beam'), pulled = log.findIndex(x => x.t === 'haul' && x.cell === 4), welds = log.findIndex(x => x.t === 'weld'), law = Math.max(shone, pulled, welds), glow = law < 0 ? [] : log.slice(law).filter(x => x.t === 'capture'); let round = 0; // what the Hand takes is shown on the card as it lies now, before the edge has turned
-  for (const q of log) if (q.t === 'haul') round++; else if (q.t === 'capture') { const ev = { ...q, cell: onward(q.cell, -round) }; if (glow.includes(q)) glow[glow.indexOf(q)] = ev; if (ev.to === me) { if (!glow.includes(ev)) g++; $(`[data-cell="${ev.cell}"]`)?.classList.add('win'); } else { if (ev.cell === i) lost = true; else $(`[data-cell="${ev.cell}"]`)?.classList.add('lose'); } }
-  const steps = log.filter(x => x.t === 'walk'), by = log.filter(x => x.t === 'capture' && steps.some(w => w.cell === x.by)); if (steps.length) { $$('#bd .treads').forEach(x => x.classList.add('no')); for (const w of steps) $(`[data-cell="${w.cell}"]`)?.insertAdjacentHTML('beforeend', treads('sure')); } const who = steps.some(w => !w.seed) ? 'the Grove' : 'your first card';
-  if (shone >= 0) { $('#bd .rays')?.classList.add('sure'); for (const i of log[shone].on) $(`[data-cell="${i}"]`)?.classList.add('lit'); } const mine = glow.filter(x => x.to === me).length, theirs = glow.length - mine;
-  const rest = onward(i, round); if (round && rest !== i) $(`[data-cell="${rest}"]`)?.insertAdjacentHTML('beforeend', '<span class="rest" aria-hidden="true"></span>');
-  e.classList.add(lost ? 'lose' : 'win'); const tens = log.filter(x => x.t === 'capture' && x.how === 'ten').length, fu = log.find(x => x.t === 'fuse'), wd = log[welds], both = wd && nm(wd.to); if (wd) $(`[data-cell="${onward(wd.by, -round)}"]`)?.classList.add('fusing'); if (fu) $(`[data-cell="${fu.by}"]`)?.classList.add('fusing');
-  say(`${nm(M.sel)}: ${fu ? `fuses with ${nm(M.st.cells[fu.by])}, ` : ''}${g ? `takes ${g}${tens ? ', by ten' : ''}` : 'takes nothing now'}${lost ? (glow.some(x => x.cell === i) ? (wd ? `, but the Forge welds it to ${both} and keeps both` : pulled < 0 ? ', but the light falls and takes it' : ', but the Hand gathers it') : by.some(x => x.cell === i) ? `, but ${who} walks and takes it` : ', but is answered and lost') : ''}. ${steps.length && !lost && by.length ? `Then ${who} walks and takes ${by.length}. ` : ''}${round && rest !== i ? `It comes to rest at ${PLACE[rest]}. ` : ''}${wd && !lost ? `Then the Forge welds it to ${both}${wd.mixed ? ', and both are yours' : ''}. ` : ''}${!wd && (mine || (theirs && !lost)) ? `Then ${pulled < 0 ? 'the light' : 'the Hand'} takes ${[mine && `${mine} for you`, theirs && `${theirs} for them`].filter(Boolean).join(' and ')}. ` : ''}${matchMedia('(hover:none)').matches ? 'Tap again to place.' : ''}`);
+  e.insertAdjacentHTML('beforeend', cardHTML(M.sel, { owner: me, vals: brought(me, M.sel).base, ...brought(me, M.sel), cls: 'ghost' })); e.classList.add(f.lost ? 'lose' : 'win'); for (const c of f.won) cls(c, 'win'); for (const c of f.gone) cls(c, 'lose');
+  if (f.walks.length) { $$('#bd .treads').forEach(x => x.classList.add('no')); for (const w of f.walks) $(`[data-cell="${w.cell}"]`)?.insertAdjacentHTML('beforeend', treads('sure')); } if (f.beam) { $('#bd .rays')?.classList.add('sure'); for (const c of f.beam.on) cls(c, 'lit'); }
+  if (f.round && f.rest !== i) $(`[data-cell="${f.rest}"]`)?.insertAdjacentHTML('beforeend', '<span class="rest" aria-hidden="true"></span>'); if (f.weld) cls(onward(f.weld.by, -f.round), 'fusing'); if (f.fuse) cls(f.fuse.by, 'fusing');
+  say(`${tell(f, nm(M.sel), nm, f.fuse && nm(M.st.cells[f.fuse.by]))} ${matchMedia('(hover:none)').matches ? 'Tap again to place.' : ''}`);
 }
 function clearPeek() { if (M) M.peek = null; $$('#bd .treads').forEach(x => (x.classList.contains('sure') ? x.replaceWith() : x.classList.toggle('no', false))); $$('.ghost,.rest').forEach(x => x.remove()); $('#bd .rays')?.classList.remove('sure'); $$('.cell.win,.cell.lose,.cell.fusing,.cell.lit').forEach(x => x.classList.remove('win', 'lose', 'fusing', 'lit')); }
 // Browsers repeat pointerover for a mouse that has not moved whenever the page changes under it; only a real move may preview.
