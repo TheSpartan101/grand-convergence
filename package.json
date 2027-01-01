@@ -6,7 +6,7 @@
   "description": "The Grand Convergence: a strategic collectible card adventure.",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "art": "node tools/render-art.mjs",
+    "art": "node tools/atelier/make.mjs",
     "puzzles": "node tools/gen-puzzles.mjs",
     "sim": "node tools/simulate.mjs",
     "build": "node tools/build.mjs",

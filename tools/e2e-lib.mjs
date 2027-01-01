@@ -3,9 +3,12 @@ import pw from '/opt/node22/lib/node_modules/playwright/index.js';
 import { createMatch, play, isOver } from '../src/engine/rules.js';
 import { chooseMove } from '../src/engine/ai.js';
 export const URL_ = 'file://' + new URL('../dist/index.html', import.meta.url).pathname;
+import { AsyncLocalStorage } from 'node:async_hooks';
+/** The pages each suite opened, so the runner can close them when it ends. Left open, they go on drawing the world and slow every suite after them. */
+export const opened = new AsyncLocalStorage();
 export const launch = () => pw.chromium.launch();
 export async function open(browser, { w = 1280, h = 800, touch = false, save = null, scale = 1 } = {}) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, deviceScaleFactor: scale }), p = await ctx.newPage(); p.errors = [];
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, deviceScaleFactor: scale }), p = await ctx.newPage(); opened.getStore()?.push(p); p.errors = [];
   p.on('pageerror', e => p.errors.push(String(e.stack || e).slice(0, 600))); p.on('console', m => m.type() === 'error' && p.errors.push(m.text()));
   if (save) { await p.goto(URL_); await p.evaluate(s => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, save); } // not an init script: on a file:// reload those can run before storage is ready, and put the old save back
   await p.goto(URL_); await p.waitForSelector('.title'); await p.evaluate(() => { const s = __GC.S.settings; s.motion = false; s.speed = 2.5; document.documentElement.classList.add('still'); __GC.keepLit = 1; }); p.touch = touch; p.setDefaultTimeout(9000); return p;

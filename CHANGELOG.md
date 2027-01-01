@@ -1,5 +1,19 @@
 # Changelog
 
+## Cycle 3, part 3: a hundred paintings
+
+**Changed**
+- All 100 cards have new pictures. Each one is made from the card's own sentence, and somebody small is always in it, so you can see how big the thing is and what it means to them.
+- Every region has its own carved frame, its own light and its own colours. Legendary cards have pictures that fill the whole card.
+- Numbers sit in cups on the four sides, so the picture stays clear in the middle. A coloured ring shows whose card it is.
+- Bred cards keep the light and colours of the two paintings they came from, and so do their children.
+- Cards you have not found yet show as a dim ghost of the picture instead of a black shape.
+- A card is larger on its own page.
+- The marks for the two Vows are smaller, so they no longer cover the card next to them.
+
+**Fixed**
+- The browser tests never closed the pages they opened. Worlds left running slowed every later test until some timed out. Each test now closes what it opened.
+
 ## Cycle 3, part 2: a world in the light
 
 **Changed**

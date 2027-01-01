@@ -6,6 +6,7 @@
 | 2 | High | The walking view is not described to screen readers | Menus, matches and the journal are. The canvas only announces the place and the action in reach |
 | 3 | Medium | Strong play still prefers a corner opening | Less than before; see `docs/BALANCE.md` |
 | 4 | Medium | Not tried on a real phone | Only on an emulated one, without a graphics chip. The 3D world's speed on real devices is unmeasured. It lowers its own quality when slow, and then falls back to the flat view |
+| 15 | Medium | The cards now look better than what is round them | The match table, portraits and menus are still in the older, flatter style |
 | 14 | Low | Lamps and windows in the world burn at every hour | The world has no time of day yet; each region keeps one |
 | 10 | Low | Some chimeras are odder than others | Tall, thin or faceless subjects (bells, doors, towers) join less clearly than animals |
 | 11 | Low | Rematches have not been measured for difficulty | The children people bring weigh the same as the cards they replace |
@@ -13,6 +14,6 @@
 | 6 | Low | Opponents do not weigh Reach threats when judging a position | They see them once they search far enough ahead |
 | 12 | Low | Fused pairs favour whoever makes one | In simulation, the only side to fuse wins about 60% of matches, and 26 to 47% of pairs are taken whole |
 | 13 | Low | Histories rebuilt from older saves can be incomplete | Only the last 40 matches were kept, so earlier deeds are missing and no match numbers are shown |
-| 7 | Low | The page is about 8 MB | Everything is in one file, by design |
+| 7 | Low | The page is about 11 MB | Everything is in one file, by design. Most of it is pictures |
 | 8 | Low | Take back lets you see an opponent's reply before choosing again | Deliberate, once a match, on the road only |
 | 9 | Low | A buckled first card has no mark on it | The keepsake is named at the table and in Rules |

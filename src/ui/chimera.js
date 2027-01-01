@@ -4,8 +4,10 @@ import { hatch, isBred, parents } from '../engine/breed.js';
 const W = 300, H = 360, cv = (w = W, h = H) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 export const PAL = { lantern: ['#0f2f3d', '#3d8a86', '#ffe6ae'], choir: ['#0a3550', '#2aa3a0', '#dcf7e6'], root: ['#29371b', '#9aa646', '#f6ecb8'], kiln: ['#4b1016', '#e8602b', '#ffe09a'], storm: ['#34417f', '#a9b9ea', '#fffbe4'], lost: ['#22172f', '#84609c', '#efe2f6'], none: ['#6d5a40', '#d8c39a', '#fffaf0'] };
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }, rnd = s => () => (s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x9e3779b9 | 0, ((s ^ (s >>> 13)) >>> 0) / 4294967296);
-const pics = {}, bodies = {}; let load = () => ''; export const setCuts = f => (load = f);
+const pics = {}, bodies = {}; let load = () => '', scene = null; export const setCuts = (f, g) => { load = f; scene = g; };
 const pic = id => (pics[id] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = load(id); }));
+/** The air of a painted card: the picture shrunk to almost nothing and drawn back large, so only its light and colour are left. */
+const airs = {}, air = id => (airs[id] ??= (async () => { const two = parents(id), c = cv(20, 24), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; if (two) { const [a, b] = await Promise.all(two.map(air)); g.drawImage(a, 0, 0); g.save(); g.beginPath(); id[1] === '1' ? g.rect(10, 0, 10, 24) : g.rect(0, 12, 20, 12); g.clip(); g.drawImage(b, 0, 0); g.restore(); return c; } const i = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = scene(id); }), m = cv(80, 96), q = m.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(i, 0, 0, 80, 96); g.drawImage(m, 0, 0, 20, 24); return c; })());
 /** Where the creature is: its box, its middle, and how wide it is where it will be cut. */
 function measure(c) {
   const s = 5, w = W / s, h = H / s, t = cv(w, h), g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data, on = (x, y) => d[(y * w + x) * 4 + 3] > 90;
@@ -33,6 +35,7 @@ export async function plate(key) {
   const veil = key[0] === '?', id = veil ? key.slice(1) : key;
   const k = hatch(id), [pa, pb] = parents(id).map(hatch), P = PAL[pa.faction], Q = PAL[pb.faction], side = id[1] === '1', R = rnd(hash(id) ^ 77), B = veil ? shadow(await body(id)) : await body(id), c = cv(420, 504), g = c.getContext('2d'); g.scale(1.4, 1.4);
   let s = side ? g.createLinearGradient(0, 60, W, 300) : g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, P[0]); s.addColorStop(0.42, P[1]); s.addColorStop(0.58, Q[1]); s.addColorStop(1, Q[0]); g.fillStyle = s; g.fillRect(0, 0, W, H);
+  if (scene) { const q = await air(id); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.globalAlpha = 0.86; g.drawImage(q, 0, 0, W, H); g.globalAlpha = 1; }
   const cx = 150, cy = side ? 168 : 188, n = 14 + (hash(id) % 3) * 4, tilt = R(); g.save(); g.globalAlpha = 0.16; g.fillStyle = P[2]; for (let i = 0; i < n; i++) { const a = (i + tilt) / n * 6.2832, b = a + 6.2832 / n * 0.46; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * 420, cy + Math.sin(a) * 420); g.lineTo(cx + Math.cos(b) * 420, cy + Math.sin(b) * 420); g.fill(); } g.restore();
   s = g.createRadialGradient(cx, cy, 10, cx, cy, 190); s.addColorStop(0, k.ability ? 'rgba(255,214,110,.9)' : 'rgba(255,240,205,.55)'); s.addColorStop(0.5, k.ability ? 'rgba(255,190,80,.35)' : 'rgba(255,240,205,.16)'); s.addColorStop(1, 'rgba(255,220,150,0)'); g.fillStyle = s; g.fillRect(0, 0, W, H);
   if (k.ability) { g.strokeStyle = '#ffe08a'; for (const [r, w, o] of [[132, 3, 0.8], [146, 1.5, 0.55]]) { g.globalAlpha = o; g.lineWidth = w; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke(); } g.globalAlpha = 1; }
