@@ -238,7 +238,7 @@ export function play(s0, move, log) {
     const a = s.cells.findIndex(c => c && c.seed && c.owner === me && c.from === me); if (a >= 0) { log?.push({ t: 'flare', cell: a, owner: me }); strike(s, a, log); }
   }
   if (has(s, me, 'ring') && (s.placed + (me === s.first ? 1 : 0)) >> 1 === 2 && turnEdge(s)) log?.push({ t: 'haul', cell: -1, owner: me }); // The Eighth Ring: as your second card goes down, the edge turns once
-  if (s.law) LAWS[s.law].after(s, log, k => strike(s, k, log), bump);
+  if (s.law) LAWS[s.law].after(s, log, k => strike(s, k, log), bump, i);
   s.turn = foe;
   if (R.abilities) for (let k = 0; k < 9; k++) {
     const c = s.cells[k];

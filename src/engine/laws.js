@@ -41,4 +41,16 @@ export const LAWS = {
     setup(s, stand) { stand('slowhand', 4, 1); },
     after(s, log, strike) { if (!turnEdge(s)) return; log?.push({ t: 'haul', cell: 4, owner: s.cells[4].owner }); strike(4); },
   },
+  /** The Hungry Forge. It stands in the middle from the start. After every card it welds that card to the next one clockwise round the edge, if there is
+   *  one there and neither is welded already: both grow by 1, and from then on they fall together. If they belonged to different players, whoever holds the Forge has both. */
+  weld: {
+    setup(s, stand) { stand('hungryforge', 4, 1); },
+    /** The cell a card laid here would be welded to, or -1. */
+    partner(s, i) { const j = onward(i), a = s.cells[i], b = s.cells[j]; return i !== 4 && b && b.mate < 0 && !(a && a.mate >= 0) ? j : -1; },
+    after(s, log, strike, bump, at) {
+      const j = this.partner(s, at); if (j < 0 || !s.cells[at]) return; const a = s.cells[at], b = s.cells[j], to = s.cells[4].owner, mixed = a.owner !== b.owner;
+      a.mate = j; b.mate = at; bump(a, 1); bump(b, 1); log?.push({ t: 'weld', cell: at, by: j, owner: to, mixed });
+      if (mixed) { const k = a.owner === to ? j : at; s.cells[k].owner = to; log?.push({ t: 'capture', cell: k, to, by: 4, how: 'weld', at: 0, df: 0, depth: 0 }); }
+    },
+  },
 };
