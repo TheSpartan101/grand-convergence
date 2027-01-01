@@ -25,3 +25,7 @@ test('every room in the Halls has its picture', () => {
   const src = readFileSync(new URL('../src/ui/halls.js', import.meta.url), 'utf8'), rooms = new Set([...src.matchAll(/gate\('[\w:]+', '(\w+)'/g), ...src.matchAll(/, '(fine|bench|draft|post)'\)\}/g)].map(m => m[1])); assert.ok(rooms.size >= 8, [...rooms].join());
   for (const r of [...[...rooms].map(r => 'room-' + r), 'room-show', 'plate-cup', 'lamp-out', 'lamp-lit', 'lamp-cup', 'rosette']) assert.ok(existsSync(new URL(`../assets/table/${r}.webp`, import.meta.url)), r);
 });
+test('every picture the screens ask for by name has been painted', () => {
+  const asked = files.flatMap(f => [...readFileSync(`${root}/${f}`, 'utf8').matchAll(/asset\('(\w+)', '([\w-]+)'\)/g)].map(m => `${m[1]}/${m[2]}`)); assert.ok(asked.includes('table/wide-title') && asked.includes('table/wide-hollow'), 'the check sees them');
+  for (const a of new Set(asked)) assert.ok(existsSync(new URL(`../assets/${a}.webp`, import.meta.url)), a);
+});

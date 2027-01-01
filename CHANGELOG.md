@@ -1,5 +1,19 @@
 # Changelog
 
+## Cycle 3, part 27: the first thing you see, and the nest
+
+**Changed**
+- **The title is a painting of the whole game.** Eight Holds stand on the eight squares of one great board: the lighthouse, the tree town, the drowned towers, the mountain, the castle in the clouds, the volcano, the clock gate and the bones in the sand. The ninth square is blank. Somebody in a hat stands on it, and cards rise out of the light. It replaces a blurred photograph of the pixel town.
+- **Your five cards are held below it like a hand**, so they no longer cover the picture.
+- **The nest is inside a tree.** Cards used to be bred in an empty brown box. Now it is a warm hollow with lanterns, a shelf of eggs nobody has come back for, pictures of joined pairs on strings, and two guests asleep in the straw. Your three nests sit on a bough, and a tag hangs under each one with its parents and how long it still needs.
+
+**Fixed**
+- On a phone held sideways, a card on the title page lapped over the Continue button.
+
+**For those who read the code**
+- `tools/atelier/world.js` and `hollow.js` paint pictures as wide as a screen (1920 by 1080). `tools/atelier/make.mjs wide-title` paints one again.
+- New checks: every picture a screen asks for by name must exist, and a browser suite, `widePaintings`, looks at the title on four shapes of screen and at the nests on their bough.
+
 ## Cycle 3, part 26: the stair
 
 **Added**

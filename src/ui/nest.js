@@ -1,5 +1,5 @@
 // The nest: choosing a pair, turning them until their edges agree, and hatching what comes of it.
-import { asset, backHTML, behind, G, $, on, esc, cardHTML, caption, nameField, sheet, closeSheet, save, toast, inspect, wait, medalsWon } from './core.js';
+import { asset, backHTML, G, $, on, esc, cardHTML, caption, nameField, sheet, closeSheet, save, toast, inspect, wait, medalsWon } from './core.js';
 import { register, bar, app } from './screens.js';
 import { announce } from './encounters.js';
 import * as snd from './audio.js';
@@ -22,7 +22,7 @@ export function eggSVG(id, had, need) {
 }
 /** Something lying in the nest: the far half is drawn behind it, the near rim in front. */
 const nested = (inner, cls = '') => `<div class="lair ${cls}"><img class="far" src="${asset('table', 'nest-back')}" alt="">${inner}<img class="near" src="${asset('table', 'nest-front')}" alt=""></div>`;
-const nests = S => `<div class="nests">${[0, 1, 2].map(i => { const e = S.eggs[i]; if (!e) return `<div class="nestbox">${nested('', 'twigs')}<p class="dim">An empty nest</p></div>`; const left = e.need - e.had, p = parents(e.id).map(x => called(S, x)); return `<div class="nestbox">${nested(eggSVG(e.id, e.had, e.need), 'twigs')}<p class="small">${esc(p[0])} and ${esc(p[1])}</p>${left > 0 ? `<p><b>${left} more ${left === 1 ? 'match' : 'matches'}</b></p>` : `<button class="btn hot" data-do="hatch:${e.id}">Hatch it</button>`}</div>`; }).join('')}</div>`;
+const nests = S => `<div class="nests">${[0, 1, 2].map(i => { const e = S.eggs[i]; if (!e) return `<div class="nestbox">${nested('', 'twigs')}<div class="hangtag bare"><p>An empty nest</p></div></div>`; const left = e.need - e.had, p = parents(e.id).map(x => called(S, x)); return `<div class="nestbox">${nested(eggSVG(e.id, e.had, e.need), 'twigs')}<div class="hangtag"><p class="small">${esc(p[0])} and ${esc(p[1])}</p>${left > 0 ? `<p><b>${left} more ${left === 1 ? 'match' : 'matches'}</b></p>` : `<button class="btn hot" data-do="hatch:${e.id}">Hatch it</button>`}</div></div>`; }).join('')}</div>`;
 function pairing(S) {
   const q = Q(), slot = k => { const id = q[k]; return `<div class="pslot ${q.at === k ? 'on' : ''}">${id ? cardHTML(id, { el: 'button', attrs: `data-do="slot:${k}"`, plain: true }) : `<button class="empty" data-do="slot:${k}">${backHTML()}<span>Choose a card</span></button>`}</div>`; };
   if (!q.a || !q.b) return `${nested(`<div class="pair right">${slot('a')}${slot('b')}</div>`)}<p class="tell">${q.a || q.b ? 'Now choose the other one below.' : 'Choose any two of your cards below. You keep them both.'}</p>`;
@@ -37,7 +37,7 @@ register({
   nest() {
     const S = G.S, q = Q(); for (const k of ['a', 'b']) if (q[k] && !S.owned.includes(q[k])) q[k] = null; snd.music('cup');
     const other = q[q.at === 'a' ? 'b' : 'a'], mark = c => other && other !== c.id && N.tens(other, c.id).length, l = S.owned.map(hatch).filter(c => generation(c.id) < GENERATIONS && c.id !== other).sort((a, b) => !!mark(b) - !!mark(a) || !!b.bred - !!a.bred || CARDS.indexOf(a) - CARDS.indexOf(b));
-    app().innerHTML = `<div class="screen nestp" ${behind()}>${bar('nest')}<div class="wrap"><h1>The nest</h1><p class="dim">Lay two cards edge to edge. Their child keeps the far half of each, in its numbers and in its picture. If the edges that touch make exactly ten, an ability wakes.</p>${S.eggs.length ? nests(S) : ''}<section class="pairing" aria-live="polite">${pairing(S)}</section>
+    app().innerHTML = `<div class="screen nestp" style="--sky:url(${asset('table', 'wide-hollow')});--bough:url(${asset('table', 'bough')})">${bar('nest')}<div class="wrap"><h1>The nest</h1><p class="lede">Lay two cards edge to edge. Their child keeps the far half of each, in its numbers and in its picture. If the edges that touch make exactly ten, an ability wakes.</p>${S.eggs.length ? nests(S) : ''}<section class="pairing" aria-live="polite">${pairing(S)}</section>
       <h2 style="margin-top:20px">${q.at === 'a' ? 'First card' : 'Second card'}</h2><p class="dim">${other ? '<span class="tenmark">10</span> marks a card that can touch the other at ten. ' : ''}Children can breed too, once.</p><div class="cards">${l.map(c => `<div class="${q[q.at] === c.id ? 'picked' : ''}">${cardHTML(c.id, { el: 'button', later: true, attrs: `data-do="mate:${c.id}"`, plain: true })}<div class="nm">${mark(c) ? '<span class="tenmark">10</span> ' : ''}${caption(c.id)}</div></div>`).join('')}</div>${S.eggs.length ? '' : `<h2 style="margin-top:22px">Your nests</h2>${nests(S)}<p class="dim">An egg hatches after two matches, or four if one of its parents was bred. It does not matter who wins.</p>`}<p class="dim">Put five cards you bred in one hand and you can enter them in the Chimera Show, in the Halls.</p></div></div>`;
   },
 });

@@ -109,4 +109,4 @@ Computer against computer, the climber playing at level 4, always taking the tra
 | Five strong cards | no | 271 | 4.64 | 10 |
 | Five strong cards | yes | 284 | 4.48 | 10 |
 
-Trading helps a thin collection a little and a good one not at all, because the weight limit still holds.
+Trading helps a thin collection a little. For a good one these runs show no clear difference, because the weight limit still holds.
