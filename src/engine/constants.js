@@ -69,9 +69,13 @@ export const RULES = {
   veiled: { name: 'Veiled hands', text: 'You cannot see your rival’s hand, and they cannot see yours.' },
 };
 
+/** Every rule and kind of ground a match can have, and those one match does have. 'base' is the two that never change. */
+export const rulesIn = (rules, board) => ['base', ...Object.keys(RULES).filter(k => rules?.[k]), ...Object.keys(TERRAIN).filter(t => board?.cells?.includes(t)), ...(board?.walls?.length ? ['bramble'] : [])];
+
 /** Special ground. A board is { cells: [9 tokens or null], walls: [[a,b], ...] }. */
 export const TERRAIN = {
   ice: { name: 'Ice', text: 'A card placed on ice captures nothing on arrival.' },
   caldera: { name: 'Caldera', text: 'A card standing here loses 1 from every side each time a turn ends.' },
   void: { name: 'Void', text: 'Nothing can be placed here.' },
 };
+export const RULE_KEYS = ['base', ...Object.keys(RULES), ...Object.keys(TERRAIN), 'bramble'];

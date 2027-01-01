@@ -5,7 +5,7 @@ import { CARD, EVOLUTIONS, CONCORDS } from '../data/cards.js';
 import { PEOPLE, HOLDS, SPOILS_BLOCK, ACHIEVEMENTS } from '../data/world.js';
 import { CARRIED } from '../data/keepsakes.js';
 import { RECIPES, GIFTS, LAST_GIFT } from '../data/growth.js';
-import { RARITIES, WEIGHT_LIMIT } from '../engine/constants.js';
+import { RARITIES, WEIGHT_LIMIT, rulesIn } from '../engine/constants.js';
 import { createMatch, play, winner, score, handWeight, validateHand } from '../engine/rules.js';
 import { chooseMove } from '../engine/ai.js';
 import { rng } from '../engine/rng.js';
@@ -100,6 +100,7 @@ export function settle(s, m) {
   const rec = { at: Date.now(), kind: m.kind, vs: m.npc || m.vs || null, won: d.winner, score: d.score, cfg: m.cfg, moves: m.moves };
   if (m.kind !== 'puzzle') s.history = [rec, ...s.history].slice(0, 40);
   if (friendly) return out;
+  for (const k of rulesIn(m.cfg.rules, m.cfg.board)) if (!s.learnt.includes(k)) s.learnt.push(k);
   const T = s.tally; T.played++; if (won) { T.won++; T.streak++; T.best = Math.max(T.best, T.streak); } else T.streak = 0;
   for (const v of Object.values(d.caps)) T.captures += v; T.tens += d.tens; T.chains += d.chains;
   for (const id of mine) if (s.owned.includes(id)) { const q = (s.stats[id] ??= { p: 0, w: 0, c: 0, h: 0 }); q.p++; if (won) { q.w++; if (d.held.includes(id) || !m.moves.some(x => x.card === id)) q.h++; } q.c += d.caps[id] || 0; }

@@ -1,11 +1,14 @@
 # Changelog
 
-## Cycle 3, part 13: the album and the tray
+## Cycle 3, part 13: the album, the tray and the stranger
 
 **Changed**
 - **The collection is an album.** Each home has its own chapter, opened by a painting of it, its creed, and how many of its cards you have found. Found cards come first and large; the ones you are missing are small dark slots beneath. Cards you bred have a chapter of their own, with the nest.
 - On a phone the filters fold behind one button, which says how many are on.
 - **Your hand lies in a carved tray**, large enough to read. Its weight is counted out in brass weights that stay in view while you look through your cards, and a card you cannot add says why: already in the hand, or too heavy. The weight no longer turns red for other reasons.
+- **Before a match you see who you are up against**, both faces, and the table as it will be laid, with its elements, ice, calderas and brambles. Rules you have not met are spelt out; rules you have played before fold down to their names, and open when pressed. Older saves read theirs back from the matches they kept.
+- **The stranger in the Halls has a face**, or as much of one as they will show you, and sits across the table.
+- Notices appear at the top of the screen, where they no longer cover buttons.
 
 ## Cycle 3, part 12: the nest, and where you are going
 

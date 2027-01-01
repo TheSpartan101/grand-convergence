@@ -100,11 +100,13 @@ export function plate(id) {
   o.classList.add('plate'); if (!G.S.settings.motion) return; const f = $('.canvas', o); o.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; f.style.transform = `perspective(1400px) rotateY(${(e.clientX / innerWidth - 0.5) * 7}deg) rotateX(${(0.5 - e.clientY / innerHeight) * 5}deg)`; });
 }
 document.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], b = d && $(`.plate [data-turn="${d}"]`); if (b) { e.preventDefault(); e.stopPropagation(); b.click(); } }, true);
-export const rulesHTML = (rules, board, RULES, TERRAIN) => {
-  const li = [`<li><b>Higher wins.</b> A placed card captures each rival card it touches where its number is ${rules.eclipse ? 'lower' : 'higher'}.</li>`, '<li><b>A level score goes to the heart.</b> If you finish equal, whoever owns the centre cell wins.</li>'];
-  if (rules.eclipse) li[0] = '<li><b>Eclipse.</b> Lower numbers win here.</li>';
-  for (const k in RULES) if (rules[k] && k !== 'eclipse') li.push(`<li><b>${RULES[k].name}.</b> ${RULES[k].text}</li>`);
-  for (const t of new Set(board?.cells || [])) if (TERRAIN[t]) li.push(`<li><b>${TERRAIN[t].name}.</b> ${TERRAIN[t].text}</li>`);
-  if (board?.walls?.length) li.push('<li><b>Bramble.</b> Cards do not fight across a hedge.</li>');
-  return `<ul class="rules">${li.join('')}</ul>`;
+/** The rules of a match. Given the ones already `learnt`, those fold down to their names and only the new ones are spelt out. */
+export const rulesHTML = (rules, board, RULES, TERRAIN, learnt = null) => {
+  const L = [rules.eclipse ? ['eclipse', 'Eclipse', 'Lower numbers win here.'] : ['base', 'Higher wins', 'A placed card captures each rival card it touches where its number is higher.'], ['base', 'A level score goes to the heart', 'If you finish equal, whoever owns the centre cell wins.', 'The heart decides']];
+  for (const k in RULES) if (rules[k] && k !== 'eclipse') L.push([k, RULES[k].name, RULES[k].text]);
+  for (const t of new Set(board?.cells || [])) if (TERRAIN[t]) L.push([t, TERRAIN[t].name, TERRAIN[t].text]);
+  if (board?.walls?.length) L.push(['bramble', 'Bramble', 'Cards do not fight across a hedge.']);
+  const full = l => (l.length ? `<ul class="rules">${l.map(([, n, t]) => `<li><b>${n}.</b> ${t}</li>`).join('')}</ul>` : ''); if (!learnt) return full(L);
+  const old = L.filter(r => learnt.includes(r[0])), now = L.filter(r => !learnt.includes(r[0]));
+  return `${now.length && old.length ? '<h3 class="fresh">New to you</h3>' : ''}${full(now)}${old.length ? `<h3>${now.length ? 'And the rules you know' : 'Rules at this table'}</h3><div class="known">${old.map(([, n, t, short]) => `<details><summary>${short || n}</summary><p>${t}</p></details>`).join('')}</div>` : ''}`;
 };

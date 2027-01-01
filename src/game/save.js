@@ -2,6 +2,7 @@
 import { START_CARDS, START_HAND, HOLDS } from '../data/world.js';
 import { MOTE_OF } from '../data/growth.js';
 import { hatch, isBred } from '../engine/breed.js';
+import { RULE_KEYS, rulesIn } from '../engine/constants.js';
 import { remember, mend } from './life.js';
 import { mendHomes } from './home.js';
 import { mendChoices } from './choices.js';
@@ -13,7 +14,7 @@ export const fresh = () => ({
   turned: [], visited: [], sites: {}, feats: [], gauntlets: [], beat: {}, lostTo: {}, met: [], opener: {}, seen: {}, scenes: [], gate: false, ending: null,
   stats: {}, paths: {}, finish: {}, concords: [], ach: [], history: [], puzzles: [], survival: 0, cups: 0, tally: { played: 0, won: 0, captures: 0, tens: 0, chains: 0, best: 0, streak: 0 },
   world: { map: 'over', x: 15, y: 91, dir: 2, exit: null, flags: {}, clues: [], quests: {}, seq: {}, seen: [], spoke: {} }, letters: {},
-  level: 1, habits: [], motes: {}, keeps: [], gifts: {}, eggs: [], names: {}, deeds: {}, homes: [], chose: {}, log: [],
+  level: 1, habits: [], motes: {}, keeps: [], gifts: {}, eggs: [], names: {}, deeds: {}, homes: [], chose: {}, log: [], learnt: [],
   live: null, settings: { sfx: 0.7, music: 0.35, speed: 1, motion: true, hints: true, skill: 0, flat: false },
 });
 /** Bring any stored document up to the current shape; unknown cards are dropped, missing fields filled in. */
@@ -28,6 +29,7 @@ export function migrate(d) {
   s.hands = (Array.isArray(s.hands) ? s.hands : []).map(h => ({ name: String(h.name || 'Hand').slice(0, 24), cards: (h.cards || []).filter(c => s.owned.includes(c)).slice(0, 5), ...(s.keeps.includes(h.keep) ? { keep: h.keep } : {}) }));
   if (!s.hands.length) s.hands = f.hands;
   mendChoices(s); mendLog(s); mendHomes(s); mend(s); if (!d.deeds) remember(s); // versions 1 to 4 had no histories: they are read back from the matches still kept
+  s.learnt = [...new Set([...(Array.isArray(d.learnt) ? d.learnt : []), ...(Array.isArray(s.history) ? s.history : []).flatMap(h => (h?.cfg?.rules ? rulesIn(h.cfg.rules, h.cfg.board) : []))])].filter(k => RULE_KEYS.includes(k)); // older saves: the rules of the matches still kept
   s.active = Math.min(Math.max(0, s.active | 0), s.hands.length - 1);
   return s;
 }
