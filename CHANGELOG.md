@@ -1,5 +1,14 @@
 # Changelog
 
+## Cycle 3, part 48: rarity you can see
+
+**Changed**
+- **Each rarity has its own look.** A common, an uncommon and a rare used to differ only by a few small white diamonds. Now a common is plain, an uncommon has a silver edge, a rare a sapphire edge and a foil that catches the light as you pass over it, and a legendary a gold edge, a stronger foil and its glow. The stones in the corner are cut in the same colours, and keep them at the table, where the edge shows who owns the card.
+- A card's own page says its rarity with its stones.
+
+**Added**
+- The codex explains rarity: one card of each kind, what it weighs, and how many there are.
+
 ## Cycle 3, part 47: the Hungry Forge
 
 **Added**
