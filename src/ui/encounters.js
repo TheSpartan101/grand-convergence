@@ -24,6 +24,7 @@ import * as P from '../game/progress.js';
 import { CRESTS } from '../data/folk.js';
 import { KEEPSAKES, CARRIED } from '../data/keepsakes.js';
 import * as Ch from '../game/choices.js';
+import * as Say from '../game/say.js';
 import { TRIALS } from '../data/trials.js';
 import { crestPic } from './world/crest.js'; import { comeAlive } from './world/squares.js';
 import { pass, MATCH } from '../world/hours.js';
@@ -33,7 +34,7 @@ import * as Gr from '../game/growth.js';
 import { homeOf, residents, mention, sendProblem } from '../game/home.js';
 import { TALK, TABLES, CHILD } from '../data/hearths.js';
 import { rename, nick, called, deedsOf, deedText } from '../game/life.js';
-import { recall } from '../game/recall.js';
+
 
 let back = () => G.go('world'); export const setBack = f => (back = f); export const goBack = () => { endTable(); closeSheet(); save(); back(); };
 export const levelText = l => ['', 'Novice', 'Steady', 'Sharp', 'Expert', 'Master'][l] || 'Master';
@@ -86,7 +87,7 @@ export async function conclude(m, how, after) {
   const S = G.S;
   if (how === 'away') { S.live ??= { ...m, onEnd: undefined }; save(); return goBack(); }
   if (how === 'forfeit') { if (m.kind === 'day') record(S, m, true); S.live = null; S.tally.played++; S.tally.streak = 0; if (m.npc) S.lostTo[m.npc] = (S.lostTo[m.npc] || 0) + 1; save(); after?.({ won: false, forfeit: true }, m); return goBack(); }
-  pass(S, MATCH); const r = P.settle(S, m); if (m.kind === 'day') record(S, m); if (r.won && m.npc && ['story', 'feat', 'gauntlet'].includes(m.kind)) r.mote = Gr.winMote(S, m.npc); r.level = Gr.risen(S); save(); if (m.npc && PEOPLE[m.npc]) { const L = PEOPLE[m.npc]; if (L.lose && ['story', 'feat'].includes(m.kind)) await scene([[m.npc, r.won ? L.lose : L.win]]); }
+  pass(S, MATCH); const r = P.settle(S, m); if (m.kind === 'day') record(S, m); if (r.won && m.npc && ['story', 'feat', 'gauntlet'].includes(m.kind)) r.mote = Gr.winMote(S, m.npc); r.level = Gr.risen(S); save(); if (m.npc && PEOPLE[m.npc]) { const L = PEOPLE[m.npc]; const word = ['story', 'feat'].includes(m.kind) && Say.afterword(S, m.npc, r, m.cfg.hands[0]); if (word) { save(); await scene([[m.npc, word]]); } }
   if (m.kind === 'stage' && r.won) { await stageOn(m, r); return; }
   if (m.kind === 'trial') { const T = TRIALS[m.trial]; await scene((r.trial === 1 ? T.won : r.won ? T.wonAgain : T.lost).map(t => [null, t])); }
   showResult(m, r, after);
@@ -145,12 +146,12 @@ on({ async end(w) { closeSheet(); const c = P.chooseEnding(G.S, w); save(); snd.
 
 /** Talk to someone: greeting first time, then offer a match, gossip and their other business. */
 export async function talk(npc, opts = {}) {
-  const S = G.S, L = PEOPLE[npc], first = !S.met.includes(npc);
-  if (first) { S.met.push(npc); save(); }
-  const mem = first ? '' : recall(S, npc); const near = first ? '' : neighbours(npc), word = first ? '' : Ch.remark(S, P.holdOf(npc), npc); await scene([[npc, first ? L.intro : L.again], ...(mem ? [[npc, mem]] : []), ...(near ? [[npc, near]] : []), ...(word ? [[npc, word]] : [])]); if (near || word) save();
+  const S = G.S, L = PEOPLE[npc], first = !S.met.includes(npc), hello = first ? L.intro : Say.greeting(S, npc); if (first) S.met.push(npc);
+  const more = first ? '' : Say.aboutTurning(S, npc) || Ch.remark(S, P.holdOf(npc), npc) || neighbours(npc) || Say.remembered(S, npc); save(); // one thing at a time: the newest, and the rest will keep
+  await scene([[npc, hello], ...(more ? [[npc, more]] : [])]);
   if (opts.direct) return challenge(npc);
   if (L.keeper) for (let g; (g = Gr.giftFrom(S, P.holdOf(npc)));) { await scene([[npc, g.text]]); Gr.acceptGift(S, g); P.sweepAch(S); save(); snd.play('concord'); toast(g.keep ? `${KEEPSAKES[g.keep].name}: a keepsake. Put it in a hand to carry it.` : `${CARD[g.card].name} joins your collection`); }
-  if (L.keeper && !P.keeperReady(S, P.holdOf(npc))) { const need = P.KNOWN - P.beatenIn(S, P.holdOf(npc)); return scene([[npc, `Not yet. I sit down with people this place already knows. Win against ${need} more of ours, and come back.`]]); }
+  if (L.keeper && !P.keeperReady(S, P.holdOf(npc))) { const need = P.KNOWN - P.beatenIn(S, P.holdOf(npc)); return scene([[npc, `Not yet. Beat ${need} more of our players first, then come and find me.`]]); }
   const won = S.beat[npc] || 0, lost = S.lostTo[npc] || 0, h = P.holdOf(npc), H = HOLDS[h], shop = H?.shop?.keeper === npc, feat = H?.feat?.vs === npc && won, g = H?.gauntlet && npc === 'sable' && won;
   sheet(`${facing(npc, h)}<div><div><h2>${esc(L.name)}</h2><p class="dim">${esc(L.title)}. ${levelText(L.level)} player.</p>${won + lost ? `<p>You have won ${won} and lost ${lost}.</p>` : ''}</div></div>
     <div class="list" style="margin-top:12px"><button class="btn hot" data-do="challenge:${npc}">Play a match</button>${feat ? `<button class="btn" data-do="feat:${h}">Attempt the feat: ${esc(H.feat.name)}${S.feats.includes(h) ? ' (done)' : ''}</button>` : ''}${g ? `<button class="btn" data-do="gauntlet:${h}">${esc(H.gauntlet.name)}${S.gauntlets.includes(H.gauntlet.id) ? ' (cleared)' : ''}</button>` : ''}${shop ? `<button class="btn" data-do="shop:${h}">See what is for sale</button>` : ''}${L.gossip ? `<button class="btn alt" data-do="gossip:${npc}">Ask for news</button>` : ''}${L.keeper && S.turned.includes(h) ? `<button class="btn alt" data-do="testimony:${h}">Hear their testimony</button>` : ''}<button class="btn alt" data-do="close">Take your leave</button></div>`, { label: L.name });

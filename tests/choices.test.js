@@ -42,7 +42,7 @@ test('both outcomes can be seen: the root, the signpost and the words on things'
   const a = look(ready()), g = made('rootholm', 'grow'), c = made('rootholm', 'cut'), G = look(g), C = look(c); assert.equal(a.signs.length, 2); assert.equal(G.signs.length, 2); assert.equal(C.signs.length, 2);
   for (const [x, y] of [[a, G], [a, C], [G, C]]) assert.ok(x.words.filter(t => !y.words.includes(t)).length >= 5, 'at least five things read differently');
   const at = s => new Set([0, 1, 2, 3, 4, 5].map(n => { s.tally.played = n; return look(s).signs.join('|'); })); assert.equal(at(g).size, 3, 'the signpost goes on moving'); assert.equal(at(c).size, 1, 'the signpost stays put');
-  for (const id of ['peg', 'jun']) { g.world.flags['seq:rh'] = c.world.flags['seq:rh'] = 1; assert.notEqual(J.saying(g, FOLK[id]), J.saying(c, FOLK[id])); } const s = made('rootholm', 'cut'); assert.match(J.saying(s, FOLK.peg), /Who wakes first/, 'the hint stays until it is not needed');
+  for (const id of ['peg', 'jun']) { g.world.flags['seq:rh'] = c.world.flags['seq:rh'] = 1; assert.notEqual(J.saying(g, FOLK[id]), J.saying(c, FOLK[id])); } const s = made('rootholm', 'cut'); assert.match(J.saying(s, FOLK.peg), /Who’s up first/, 'the hint stays until it is not needed');
 });
 test('nothing either way closes a path, and the root is walked over', () => {
   for (const k of ['', 'grow', 'cut']) for (const n of [0, 1, 2]) {

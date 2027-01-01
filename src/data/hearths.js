@@ -18,7 +18,7 @@ export const VISITS = {
   umbra: ['You have been sitting there some time before you notice {n} is beside you, and has been since you came.', '{n} has found the one dark corner for miles. It makes room.'],
 };
 /** Said once by each person, about each creature that has come to live near them. */
-export const TALK = ['That’s {n}, isn’t it? It’s taken to sleeping in our doorway. We’ve stopped using the door.', 'Your {n} watched us play all last night. Never said a word. Better manners than my brother.', 'Somebody’s been leaving {n} a saucer of something. I won’t say who. It was me.',
-  'The children follow {n} about. Or {n} follows them. It’s hard to say who’s minding whom.', 'I said good morning to {n}, and I’d swear it waited for me to finish.', 'Funny. I can’t think what this place was like before {n} came. And it’s only been a little while.'];
-export const TABLES = ['You’ll have seen the table. That’s {n}’s doing. We tried wiping it off and then we stopped trying.', 'Mind the lit cell. {n} sat on the table for an hour and now it’s like that. It’ll help you as soon as me.', 'We play round {n} these days. Gives the place a bit of character.'];
-export const CHILD = 'One of these is {n}’s, by the way. You’ll know it when you see it.';
+export const TALK = ['That’s {n}, isn’t it? It sleeps in our doorway now. We go in by the window.', '{n} watched us play all last night. It’s got better manners than my brother.', 'Somebody’s been putting a saucer out for {n}. All right, it’s me.',
+  'The children follow {n} round all day. Or it follows them, I can’t tell.', 'I said good morning to {n} today and I think it nodded.', 'I like having {n} about. I didn’t think I would.'];
+export const TABLES = ['You’ll have seen the table. {n} did that. We tried to wipe it off.', 'Watch that lit square. {n} sat on the table for an hour and now it’s like that. It works for you as well as me.', 'We have to play round {n} these days. It won’t move.'];
+export const CHILD = 'One of my cards is {n}’s little one, by the way. See if you can spot it.';

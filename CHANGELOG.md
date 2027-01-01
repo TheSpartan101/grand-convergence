@@ -1,5 +1,17 @@
 # Changelog
 
+## Cycle 3, part 63: people who talk like people
+
+**Changed**
+- **Everybody has been given new words.** All fifty-six people you can play, the townsfolk, the errands, the Keepers' testimonies, the story scenes, the sixteen on the stair: about a thousand lines. They used to share one voice, and nearly every line ended on a clever saying. Now each of them wants something, talks their own way, and mostly talks about that. The clues that puzzles depend on are the same.
+- **What they say after a match is about that match.** The first time you beat somebody has words of its own. After that it depends: a close one, a rout, or one card of yours that took three or more, by name. They used to say one fixed line whatever had happened.
+- **Nobody repeats themselves.** Not the same line twice running after a match, not the same hello two visits in a row, and what they remember of your games comes up once for each game, not every time you say hello. If they have nothing new to say, they say nothing.
+- **One thing at a time.** People used to say up to four things in a row before you could do anything. Now it is hello and, at most, one piece of news.
+
+**Added**
+- When a Hold turns to you, the people who live there have something to say about it, once each.
+- `docs/VOICES.md`: who everyone is, what they want, how they talk, and the rules for writing a line. `tests/say.test.js` plays out thousands of results and checks that what is said is true.
+
 ## Cycle 3, part 62: a way back, and a longer view
 
 **Fixed**

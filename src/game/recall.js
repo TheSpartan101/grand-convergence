@@ -1,6 +1,5 @@
 // People remember: the card you keep bringing, who is ahead, a close finish. Read from the record, never invented.
 import { PEOPLE } from '../data/world.js';
-import { MEMORY } from '../data/memory.js';
 import { called } from './life.js';
 /** Somebody met in several places is still one person, and remembers all of it. */
 export const selves = npc => Object.keys(PEOPLE).filter(k => PEOPLE[k].name === PEOPLE[npc].name);
@@ -12,8 +11,8 @@ export function between(s, npc) {
 /** Which of their memories comes to mind: it moves on each time you play. */
 export function recallKind(s, npc) {
   const { won, lost, card, last } = between(s, npc), n = won + lost; if (!n) return null; const k = (n + npc.length) % 3;
-  if (k === 0 && last && Math.abs(last.score[0] - last.score[1]) <= 1) return 'close'; if (card && (k === 1 || won === lost)) return 'card'; return won > lost ? 'up' : won < lost ? 'down' : null;
+  if (k === 0 && last && Math.abs(last.score[0] - last.score[1]) <= 2) return 'close'; if (card && (k === 1 || won === lost)) return 'card'; return won > lost ? 'up' : won < lost ? 'down' : null;
 }
 export function recall(s, npc) {
-  const k = MEMORY[npc] && recallKind(s, npc); if (!k) return ''; const t = MEMORY[npc][['card', 'up', 'down', 'close'].indexOf(k)], c = k === 'card' ? called(s, between(s, npc).card) : ''; return t.replaceAll('{c}', npc === 'dealer' ? c.toUpperCase() : c);
+  const k = PEOPLE[npc].mem && recallKind(s, npc); if (!k) return ''; const t = PEOPLE[npc].mem[['card', 'up', 'down', 'close'].indexOf(k)], c = k === 'card' ? called(s, between(s, npc).card) : ''; return t.replaceAll('{c}', npc === 'dealer' ? c.toUpperCase() : c);
 }

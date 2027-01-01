@@ -10,22 +10,22 @@ const ALL = { converge: true, chain: true, abilities: true, resonance: true, kin
 const LAWS = [{ converge: true }, { converge: true, chain: true }, { converge: true, chain: true, abilities: true }, { ...ALL }, { ...ALL, storm: true }, { ...ALL, eclipse: true }, { ...ALL, veiled: true }, { ...ALL, dusk: true, storm: true }];
 /** Who lives on each landing, from the bottom: a card, where its feet are in its picture (of 360), what it says the first time you come by, and what it says when you have been all the way round. */
 export const RESIDENTS = [
-  ['whelp', 302, 'You are the first today. I have been practising my roar.', 'You again! My roar is better now. Listen. No? Fine.'],
-  ['snail', 334, 'I set out for the top in spring. Which spring, I could not say.', 'You overtook me. Everyone does. I see more.'],
-  ['kettleknight', 340, 'Nobody passes! Unless they win. I think those are the rules.', 'Nobody passes twice! I have checked the rules this time.'],
-  ['mosshog', 330, 'Mind the moss. I only just got it to stay.', 'You stepped on the moss. We will settle it with cards.'],
-  ['heron', 344, 'I hold the light for whoever climbs. I do not promise to hold it still.', 'I kept it lit. I had a feeling about you.'],
-  ['toad', 327, 'Sit. Breathe. Good. Now you have lost your place, and it is my move.', 'Deep breath in. That was mine, actually. I need a lot of them.'],
-  ['mantis', 341, 'I wind myself once a day, just before somebody loses.', 'I have wound myself twice, for you. Be flattered.'],
-  ['pyredrake', 314, 'They told you I was at the top. This is only the top of the bottom.', 'I have moved up in the world. So have you, apparently.'],
-  ['papercrow', 319, 'I have read your last letter. It was mostly about the stairs.', 'I wrote you a reply, and then I ate it.'],
-  ['forgotten', 360, 'We have met. No, do not apologise. Everyone says that.', 'You remembered. Nobody has done that before. I will still win.'],
-  ['clock', 332, 'You are late, or early. I gave up knowing which.', 'Same time as before, whenever that was.'],
-  ['hollowstag', 338, 'It is quiet up here. I keep it that way by winning.', 'It was quiet. Then I heard you on the stair, and I was glad.'],
-  ['sphinx', 328, 'No riddles. Only cards. I was asked to be brief.', 'Same answer as before.'],
-  ['eclipse', 326, 'I ate the last lamp on this landing. You may keep yours.', 'They replaced the lamp. It was delicious.'],
-  ['colossus', 358, 'The stair shakes when I sit down. Do not let it hurry you.', 'I have been standing since you left, to be polite.'],
-  ['walker', 353, 'There is another storey. There is always another storey. After you.', 'I told you. Shall we go round again?'],
+  ['whelp', 302, 'You’re the first one today! Do you want to hear my roar? It’s nearly ready.', 'You again! My roar’s better now. Listen. … Did you hear it?'],
+  ['snail', 334, 'I set out for the top in spring. I don’t know which spring.', 'Oh, hello. You passed me. Everybody passes me.'],
+  ['kettleknight', 340, 'Nobody passes! Unless they win. I think that’s how it goes.', 'Nobody passes twice! I looked it up this time.'],
+  ['mosshog', 330, 'Mind the moss. I’ve only just got it to stay.', 'You trod on the moss last time. I’ve been waiting to bring it up.'],
+  ['heron', 344, 'I hold the light up for people. My arm’s tired. Quick game?', 'I kept it lit for you. I had a feeling you’d be back.'],
+  ['toad', 327, 'Sit down. Breathe in. Hold it. Lovely. Right, my go.', 'Deep breath in. Oh, that one was mine. I need a lot of them.'],
+  ['mantis', 341, 'I wind myself up once a day. I’ve just done it. You’ve picked a bad time.', 'I’ve wound myself up twice today. That’s because of you.'],
+  ['pyredrake', 314, 'Did they say I’d be at the top? They tell everyone that. It goes on for ages.', 'You’ve been all the way up? What’s there? No, don’t tell me.'],
+  ['papercrow', 319, 'I read your last letter. It was mostly about stairs.', 'I wrote you a letter back. Then I ate it. Sorry.'],
+  ['forgotten', 360, 'We’ve met, actually. No, it’s all right. People always say that.', 'You remembered me! Nobody’s ever done that. I still want to win, though.'],
+  ['clock', 332, 'You’re late. Or you’re early. I’ve got no hands, so it’s hard to say.', 'Same time as before, is it? I’ll take your word for it.'],
+  ['hollowstag', 338, 'It’s quiet up here. I like it quiet.', 'I heard you on the stairs again. I didn’t mind.'],
+  ['sphinx', 328, 'I’m not doing riddles today. Just cards.', 'Still no riddles. All right, one. No. Cards.'],
+  ['eclipse', 326, 'I ate the lamp on this landing. You can keep yours, I’m full.', 'They put in a new lamp. I ate that as well.'],
+  ['colossus', 358, 'The stairs shake when I sit down. Don’t worry, they’ve held so far.', 'I’ve been standing up since you left. I didn’t want to break anything.'],
+  ['walker', 353, 'There’s another floor after this. There’s always another floor. After you.', 'I did say. Shall we go round again?'],
 ].map(([id, foot, first, again]) => ({ id, foot, first, again }));
 /** Landings on one storey: the picture shows this many at a time. */
 export const STOREY = 8;
