@@ -104,7 +104,7 @@ async function commit(mv) {
   const k = M.token, before = M.st, log = [], who = before.turn; const after = play(before, mv, log);
   M.busy = true; M.sel = null; M.peek = null; M.aim = before.placed; M.m.moves.push({ card: mv.card, cell: mv.cell });
   if (!['puzzle', 'letter', 'replay'].includes(M.m.kind)) { G.S.live = { ...M.m, onEnd: undefined }; save(); }
-  if (CARD[mv.card]?.rarity === 'legendary' && !['puzzle', 'replay'].includes(M.m.kind) && !(M.came ??= new Set()).has(mv.card)) { M.came.add(mv.card); const t = await entrance(mv.card, who, yours(mv.card) && who === 0 ? yours(mv.card) : ''); if (M?.token !== k) return leave(); if (t) { await wait(t); if (M?.token !== k) return leave(); } }
+  if (CARD[mv.card]?.rarity === 'legendary' && !['puzzle', 'replay'].includes(M.m.kind) && !(M.came ??= new Set()).has(who + mv.card)) { M.came.add(who + mv.card); /* each player's own: a rival may hold the same card */ const t = await entrance(mv.card, who, yours(mv.card) && who === 0 ? yours(mv.card) : ''); if (M?.token !== k) return leave(); if (t) { await wait(t); if (M?.token !== k) return leave(); } }
   // Show the card arriving before its battle resolves.
   const tmp = { ...before, cells: before.cells.slice(), hands: after.hands, ground: before.ground }; const mid = ({ v: valuesIn(before, who, mv.card) });
   const now = after.cells[log.reduce((i, e) => (e.t === 'haul' ? onward(i) : e.t === 'walk' && e.from === i ? e.cell : i), mv.cell)]; // wherever the board has moved it to

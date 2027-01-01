@@ -1,5 +1,13 @@
 # Changelog
 
+## Cycle 3, part 50: masters step out of the frame
+
+**Added**
+- **At the fifth rank a card's subject climbs over its own frame**, in the collection, in your hand and on the board, and its numbers are set in gold rings in front of it. Cards you have bred keep the gold edge and the glow, since their two halves are already joined in the picture.
+
+**Fixed**
+- If a rival held the same legendary as you and played it first, yours never made its entrance. Each player's now makes its own.
+
 ## Cycle 3, part 49: what they learnt
 
 **Added**
