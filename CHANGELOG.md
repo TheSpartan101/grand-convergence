@@ -1,5 +1,11 @@
 # Changelog
 
+## Cycle 3, part 13: the album
+
+**Changed**
+- **The collection is an album.** Each home has its own chapter, opened by a painting of it, its creed, and how many of its cards you have found. Found cards come first and large; the ones you are missing are small dark slots beneath. Cards you bred have a chapter of their own, with the nest.
+- On a phone the filters fold behind one button, which says how many are on.
+
 ## Cycle 3, part 12: the nest, and where you are going
 
 **Changed**
