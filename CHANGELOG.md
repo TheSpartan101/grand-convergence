@@ -8,6 +8,14 @@
 - **Nobody repeats themselves.** Not the same line twice running after a match, not the same hello two visits in a row, and what they remember of your games comes up once for each game, not every time you say hello. If they have nothing new to say, they say nothing.
 - **One thing at a time.** People used to say up to four things in a row before you could do anything. Now it is hello and, at most, one piece of news.
 
+**Painted again**
+- **The Eel of Nine Knots**: eight of them tied and numbered, and the ninth tag in its teeth.
+- **The Fallen Chandelier**: a glass face under a crown, six candles still lit, holding itself up off the ballroom floor.
+- **The Glacier Abbot**: a mountain in a monk's hood, with villages on its shoulders and one small red book.
+- **The Harbour Astrolabe**: a winking sun, eight islands lit round the dial, and a dark place where the ninth would be.
+- **The Paper Crow**: folded out of pages, the writing still on them, pulling the last word out of a book.
+- Sixteen larger pictures that these creatures live in have been painted again to match, and so have all their children.
+
 **Added**
 - When a Hold turns to you, the people who live there have something to say about it, once each.
 - `docs/VOICES.md`: who everyone is, what they want, how they talk, and the rules for writing a line. `tests/say.test.js` plays out thousands of results and checks that what is said is true.
