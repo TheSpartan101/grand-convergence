@@ -1,5 +1,11 @@
 # Changelog
 
+## Cycle 3, part 18: the prologue
+
+**Changed**
+- **The opening is an illustrated book.** It was four boxes of text over a dimmed title screen. Each line now has a painting of its own: the coin whose middle has been rubbed smooth, the map and five cards somebody left you, a town leaning towards a card as it is set down, and eight crests round a square nobody has drawn.
+- It fits a phone upright or on its side. With animation off, nothing moves.
+
 ## Cycle 3, part 17: the crests
 
 **Changed**

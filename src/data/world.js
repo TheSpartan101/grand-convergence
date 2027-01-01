@@ -160,13 +160,13 @@ export const HOLDS = {
 for (const [id, p] of Object.entries(PLAYERS)) { PEOPLE[id] = p; if (p.hold !== 'unwritten') HOLDS[p.hold].people.push(id); }
 export const HOLD_ORDER = ['hollowmere', 'cairn', 'skarnspire', 'rootholm', 'unwritten', 'cindermarch', 'lanternquay', 'ossuary', 'gloamgate'];
 
-/** Story scenes: [speaker or null, line]. */
+/** Story scenes: [speaker or null, line, plate]. A plate is a painting shown over the words, and stays until the next one. */
 export const SCENES = {
   opening: [
-    [null, 'The Ninefold has eight Holds. Everyone knows this. It is on the coins.'],
-    [null, 'You were left two things by someone whose name you can’t quite bring to mind: a hand of old cards, and a map drawn on a grid of nine squares. The middle one is blank.'],
-    [null, 'The cards are called Vestiges. Each holds something the world has mostly forgotten. When two players set them down, the world leans toward whoever holds more of the board.'],
-    [null, 'Turn a Keeper’s board and the Hold turns with it. Earn the crests of all eight, and you will sit at the Grand Championship as one of the great players. That is why you are going. You may also find out what the paper is being so quiet about.']],
+    [null, 'The Ninefold has eight Holds. Everyone knows this. It is on the coins.', 'coin'],
+    [null, 'You were left two things by someone whose name you can’t quite bring to mind: a hand of old cards, and a map drawn on a grid of nine squares. The middle one is blank.', 'legacy'],
+    [null, 'The cards are called Vestiges. Each holds something the world has mostly forgotten. When two players set them down, the world leans toward whoever holds more of the board.', 'lean'],
+    [null, 'Turn a Keeper’s board and the Hold turns with it. Earn the crests of all eight, and you will sit at the Grand Championship as one of the great players. That is why you are going. You may also find out what the paper is being so quiet about.', 'square']],
   afterThree: [[null, 'Three Holds have turned. On the road, a stranger in grey tips their hat and says, very pleasantly, “You might stop there. A lot of people do.” When you look back the road is empty, and you can’t remember the face.'], ['wren1', 'You saw one too? Grey coat? That’s the Quiet Hand. My mother used to cross the street.']],
   allEight: [
     [null, 'The eighth Hold turns. On your map, eight squares are your colour. The middle one is still blank, but now it has edges.'],
