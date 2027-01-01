@@ -5,6 +5,10 @@
 **Added**
 - **A pencil sketch and a rumour on every square of the map you know nothing about.** They are what the mapmaker was told: a town up a tree, a whale in a desert, a mountain made of books. Press one to see it large. Once you have been there, the square's page remembers what the map used to say.
 - The middle square is still bare paper.
+- **Every table is a picture of its own Hold.** The cloth of the nine squares is now one tapestry: a lighthouse and its beam in Lanternquay, a great tree in Rootholm, a whale's bones in the Ossuary Sands, a drowned bell in Hollowmere. Your cards cover it as you play. The table used for wild matches carries the eight Holds' marks, each in the square where the map has it.
+
+**Changed**
+- The ten tables used to be one table in ten colours. Lanternquay's mark is now a lighthouse, Hollowmere's a bell and Rootholm's a tree, where two of them used to share the same waves.
 
 ## Cycle 3, part 54: the Book of Kin
 

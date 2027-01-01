@@ -124,6 +124,8 @@ A Hold that has turned is shown as a painting, `assets/table/atlas-<region>.webp
 
 `src/game/chronicle.js` is told nothing. Each time the game is saved, `witness` compares what is true with what is already written in `s.log` and adds the difference. To record a new kind of thing, add it to `facts` and to `tell`. The log stops at 220 entries; the small ones go first.
 
+Each Hold's table is a tapestry of that Hold across all nine squares (`tools/atelier/looms.js`), drawn only in the cloth's own colours and woven over, so a card, a number or a mark is always the clearest thing in a square.
+
 An unknown square carries hearsay (`src/data/hearsay.js`): a line the mapmaker was told and a drawing of it (`tools/atelier/rumours.js`). Each is a little wrong and a little right, and none of them names the place. Lanternquay has none because every game begins there. The Unwritten has none because nobody has heard anything about it, and that is the point of it.
 
 ## Decisions (cycle 3)
