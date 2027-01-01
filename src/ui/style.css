@@ -98,7 +98,7 @@ label.set{display:flex;gap:12px;align-items:center;justify-content:space-between
 select,input[type=text],textarea{background:#140b16;border:2px solid var(--line);border-radius:4px;padding:8px 10px;min-height:44px;font-size:16px}textarea{width:100%;min-height:90px;font:14px/1.4 ui-monospace,monospace}
 .edit button{padding:0}
 .rules{display:grid;gap:7px;padding:0;list-style:none}.rules li b{color:var(--gold)}
-.still *,.still *::after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}.still .why,.still .toast,.still .hail{animation:none!important}
+.still *,.still *::before,.still *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}.still .why,.still .toast,.still .hail{animation:none!important}
 @media(prefers-reduced-motion:reduce){.card.r-legendary::after{animation:none}}
 
 .bar .more{display:none}@media(max-width:700px){.bar{gap:0;padding:4px 4px}.bar button{padding:8px 4px;min-width:44px;font-size:15px;flex:1 0 auto}.bar button.x{display:none}.bar .more{display:block}}@media(max-width:560px){.bar .purse{padding:0 4px;font-size:14px}.bar .purse i{display:none}}

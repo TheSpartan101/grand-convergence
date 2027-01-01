@@ -5,6 +5,8 @@
 **Fixed**
 - **A save the game could not open was replaced without a word.** The game began a new story, and the next thing you did wrote over the old one. A spare was kept, but nothing ever mentioned it. Now the title screen says what happened, and nothing is written until you choose.
 
+- With animation switched off, the cards on the title screen shook slightly and never stopped, and so could anything else that loops. Now everything comes to rest.
+
 **Added**
 - The game keeps a copy of your save from the last time it opened properly, and offers to go back to it.
 - The save that would not open is set aside. Settings shows it, can copy its code, and can change places with it if a later version opens it.
