@@ -1,5 +1,12 @@
 # Changelog
 
+## Cycle 3, part 19: the way in
+
+**Changed**
+- **The game arrives in pieces, and shows you.** The pictures used to be inside one file that had nearly reached the largest size a page may be. They are now in eight parts beside a small page. While they load you see the grid from the coins: a crest lights as each part arrives, and the middle stays blank.
+- A part that fails to load is tried again, three times. If it still will not come the game says so and offers a button, where before a broken download was a blank page.
+- It still opens straight from a folder on a disk, with no server.
+
 ## Cycle 3, part 18: the prologue
 
 **Changed**

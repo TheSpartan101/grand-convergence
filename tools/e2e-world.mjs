@@ -1,5 +1,5 @@
 // Browser tests of the walkable world. Every step is a real tap on the canvas or a real key press; the page is only asked where things are.
-import { open, act, place, talkThrough, playMatch, closeResult, overflow, covered, wide } from './e2e-lib.mjs';
+import { URL_, open, act, place, talkThrough, playMatch, closeResult, overflow, covered, wide } from './e2e-lib.mjs';
 import { play, replay } from '../src/engine/rules.js';
 const wait = (p, ms) => p.waitForTimeout(ms);
 const state = p => p.evaluate(() => { const w = __GC.S.world; return { x: w.x, y: w.y, map: w.map, screen: !!__GC.walk, ov: !!document.querySelector('.ov'), scene: !!document.querySelector('.scene'), match: !!__GC.table?.() }; });
@@ -260,6 +260,14 @@ export const worldSuites = b => ({
     await S(p, () => __GC.go('journal')); await act(p, '[data-do="jtab:signs"]'); need(/1 of 16 read/.test(await text('.wrap')) && /Have 200 shards/.test(await text('.wrap')), 'the journal gives the hint'); need(await overflow(p) <= 0, 'the signs page scrolls sideways');
     await S(p, () => { __GC.S.shards = 250; __GC.go('world'); }); need(await there(), 'it has come out'); await p.waitForFunction(() => /inky paw prints/.test(document.querySelector('.toast')?.textContent || '')); for (let n = 0; n < 9 && !(await S(p, () => __GC.S.owned.includes('ledgercat'))); n++) { await go('wild', () => p.locator('[data-do="startMatch"]').count()); await act(p, '[data-do="startMatch"]'); await playMatch(p, 5); await closeResult(p); }
     need(await S(p, () => __GC.S.owned.includes('ledgercat') && __GC.S.ach.includes('sign')), 'it came with you'); need(!(await there()), 'and is gone from the road'); await S(p, () => __GC.go('journal')); await act(p, '[data-do="jtab:signs"]'); need(/It was Ledger Cat/.test(await text('.wrap')), 'the journal remembers who it was'); return p;
+  },
+  /** The way in: the pictures come in eight parts. One that fails is tried again; if it goes on failing the player is asked, and nothing is lost. */
+  async arriving(o) {
+    const ctx = await b.newContext({ viewport: { width: o.w || 1280, height: o.h || 800 } }), p = await ctx.newPage(); p.errors = []; p.on('pageerror', e => p.errors.push(String(e))); let down = true, asked = 0, once = 0;
+    await p.route('**/parts/*', r => { const f = r.request().url().split('/').pop(); if (down && f.startsWith('art4')) { asked++; return r.abort(); } if (f.startsWith('art7') && !once++) return r.abort(); return r.continue(); });
+    await p.goto(URL_, { waitUntil: 'commit' }); await p.waitForSelector('.waiting button'); need(asked === 3, `a part is tried three times: ${asked}`); need((await p.locator('.nine .lit').count()) === 7 && once === 2, 'the other seven came, one of them at its second try'); need(!(await p.locator('.title').count()), 'the game waits for all its pictures');
+    need(await S(p, () => { const a = document.querySelector('.waiting').getBoundingClientRect(), c = document.querySelector('.waiting button').getBoundingClientRect(); return c.bottom < a.bottom && c.height >= 40 && document.documentElement.scrollWidth <= innerWidth; }), 'the question fits'); down = false; await p.click('.waiting button'); await p.waitForSelector('.title'); need(await S(p, () => !document.querySelector('.waiting') && Object.values(GC_ASSETS).length > 300), 'every picture arrived');
+    await S(p, () => { __GC.S.settings.motion = false; }); return p;
   },
   /** The prologue: four paintings, each whole and in its frame, with its words under it, and then the harbour. */
   async prologue(o) {

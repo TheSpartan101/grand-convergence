@@ -8,7 +8,7 @@ It is one HTML file with no server, no accounts, no purchases and no network req
 
 ```
 npm install            # only esbuild, for bundling
-npm run build          # writes dist/index.html; open it in a browser
+npm run build          # writes dist/; open dist/index.html in a browser
 npm test               # rules, AI, story, map and save tests
 npm run e2e            # browser tests, all suites, desktop and phone (needs Playwright and Chromium)
 npm run e2e -- firstRegion,cairn     # just some suites

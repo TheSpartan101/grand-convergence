@@ -8,8 +8,31 @@
 <style>/*CSS*/</style>
 </head>
 <body>
-<div id="app"><div style="display:grid;place-items:center;height:100%;font-family:Georgia,serif;font-size:28px">The Grand Convergence</div></div>
-<script>/*DATA*/</script>
-<script>/*APP*/</script>
+<div id="app"><div class="waiting">
+<h1>The Grand Convergence</h1>
+<div class="nine" role="progressbar" aria-label="Loading the pictures" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0">
+<!--GRID-->
+</div>
+<p role="status">Unfolding the map</p>
+</div></div>
+<script>
+// Loads the pictures, a part at a time, then the game. A part that fails is tried three times; after that the player is asked.
+(() => {
+  const files = /*FILES*/, game = /*GAME*/, nine = document.querySelector('.nine'), squares = nine.querySelectorAll('i:not(.blank)'), say = document.querySelector('.waiting p');
+  let lit = 0;
+  const load = (src, tries = 3) => new Promise((ok, no) => {
+    const s = document.createElement('script'); s.src = src; s.onload = ok;
+    s.onerror = () => { s.remove(); if (tries > 1) setTimeout(() => load(src, tries - 1).then(ok, no), 700); else no(src); };
+    document.body.append(s);
+  });
+  const all = list => Promise.allSettled(list.map(f => load(f).then(() => { squares[lit++].className = 'lit'; nine.setAttribute('aria-valuenow', lit); }))).then(async r => {
+    const left = list.filter((f, i) => r[i].status === 'rejected');
+    if (!left.length) try { return await load(game); } catch { /* fall through to asking */ }
+    say.innerHTML = 'Part of the map did not arrive. Anything you have saved is safe.<button class="btn">Try again</button>';
+    say.querySelector('button').onclick = () => { say.textContent = 'Unfolding the map'; all(left); };
+  });
+  all(files);
+})();
+</script>
 </body>
 </html>
