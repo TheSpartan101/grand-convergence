@@ -157,6 +157,18 @@ Computer against computer, the climber playing at level 4, always taking the tra
 
 Trading helps a thin collection a little. For a good one these runs show no clear difference, because the weight limit still holds.
 
+## Breeding on the first evening (part 53)
+
+`node tools/early-check.mjs` breeds from the seven starting cards and nothing else, takes the best hand it can find, and plays it against the eight people of Lanternquay (120 matches each, a middling player, margin about 9 points for one person and 3 for all eight).
+
+| Hand | Weight | Wins against the eight |
+|---|---|---|
+| As dealt | 5 | 87% |
+| With children | 11 | 82% |
+| With children of children | 11 | 97% |
+
+First children are no stronger than the cards a beginner has. Children of children are: with a few shards and a few matches, nobody in the first region could stop them. So a line of two generations waits for the third crest, and rare and legendary children for the second and fourth (`src/data/steps.js`).
+
 ## Isaura, over many hands
 
 The last match of each late Keeper, played by a middling player with 271 random hands of weight 9 or 10 and no legendaries (margin 4.5 to 6 points): Osric 41%, Sorrel 38%, Adaeze 51% then 42%, Isaura 33% then **17%**. At level 4 her second stage is **33%**, which is what she now plays. Testing her with a few chosen hands had been misleading: the same change looked better or worse by 40 points depending on the five cards.

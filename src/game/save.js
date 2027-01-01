@@ -9,6 +9,7 @@ import { mendHomes } from './home.js';
 import { mendChoices } from './choices.js';
 import { mendLog } from './chronicle.js';
 import { mendStair } from './stair.js';
+import { mendSteps } from './steps.js';
 export const KEY = 'grand-convergence';
 export const VERSION = 5;
 export const fresh = () => ({
@@ -16,7 +17,7 @@ export const fresh = () => ({
   turned: [], visited: [], sites: {}, feats: [], gauntlets: [], beat: {}, lostTo: {}, met: [], opener: {}, seen: {}, scenes: [], gate: false, ending: null,
   stats: {}, grow: {}, paths: {}, finish: {}, concords: [], ach: [], history: [], puzzles: [], survival: 0, stair: null, cups: 0, tally: { played: 0, won: 0, captures: 0, tens: 0, chains: 0, best: 0, streak: 0 },
   world: { map: 'over', x: 15, y: 91, dir: 2, exit: null, flags: {}, clues: [], quests: {}, seq: {}, seen: [], spoke: {} }, letters: {},
-  level: 1, habits: [], motes: {}, keeps: [], gifts: {}, eggs: [], names: {}, deeds: {}, homes: [], chose: {}, log: [], learnt: [],
+  level: 1, habits: [], motes: {}, keeps: [], gifts: {}, eggs: [], names: {}, deeds: {}, homes: [], chose: {}, log: [], learnt: [], steps: [], taught: {},
   live: null, settings: { sfx: 0.7, music: 0.35, air: 0.5, speed: 1, motion: true, hints: true, skill: 0, flat: false },
 });
 /** Bring any stored document up to the current shape; unknown cards are dropped, missing fields filled in. */
@@ -30,7 +31,7 @@ export function migrate(d) {
   if (!d.motes) { s.motes = {}; for (const [h, H] of Object.entries(HOLDS)) for (const p of H.people) if (s.beat[p]) s.motes[MOTE_OF[h]] = (s.motes[MOTE_OF[h]] || 0) + 1; } // versions 1 and 2 had no motes: past first wins are paid out
   s.hands = (Array.isArray(s.hands) ? s.hands : []).map(h => ({ name: String(h.name || 'Hand').slice(0, 24), cards: (h.cards || []).filter(c => s.owned.includes(c)).slice(0, 5), ...(s.keeps.includes(h.keep) ? { keep: h.keep } : {}) }));
   if (!s.hands.length) s.hands = f.hands;
-  mendChoices(s); mendLog(s); mendStair(s); mendHomes(s); mend(s); mendGrow(s); if (!d.deeds) remember(s); // versions 1 to 4 had no histories: they are read back from the matches still kept
+  mendSteps(s, d); mendChoices(s); mendLog(s); mendStair(s); mendHomes(s); mend(s); mendGrow(s); if (!d.deeds) remember(s); // versions 1 to 4 had no histories: they are read back from the matches still kept
   s.learnt = [...new Set([...(Array.isArray(d.learnt) ? d.learnt : []), ...(Array.isArray(s.history) ? s.history : []).flatMap(h => (h?.cfg?.rules ? rulesIn(h.cfg.rules, h.cfg.board) : []))])].filter(k => RULE_KEYS.includes(k)); // older saves: the rules of the matches still kept
   s.active = Math.min(Math.max(0, s.active | 0), s.hands.length - 1);
   return s;

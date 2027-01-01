@@ -95,8 +95,8 @@ export function scene(lines, last = 'Close') {
 }
 /** The painting of a Hold, or of the whole world when it is somewhere else. */
 export const land = id => (HOLDS[id] ? asset('places', id) : asset('table', 'wide-title'));
-/** The place you last stood, painted softly behind a page of text. */
-export const behind = () => { const w = G.S.world, id = w.map === 'over' ? regionAt(w.x, w.y) : CAVES[w.map]?.region; return `style="--sky:url(${land(id)})"`; };
+/** Every page is a room, and the place you last stood is outside its window. */
+export const behind = room => { const w = G.S.world, id = w.map === 'over' ? regionAt(w.x, w.y) : CAVES[w.map]?.region; return `class="screen roomy r-${room}" style="--sky:url(${land(id)});--room:url(${asset('places', 'in-' + room)})"`; };
 export const faceOf = id => PEOPLE[id]?.face || id.replace(/\d$/, '');
 /** The caption under a card: the name you gave it, with its kind below. */
 export const caption = id => { const n = nick(G.S, id), k = esc(hatch(id).name); return n ? `<span class="nick">${esc(n)}</span><small>${k}</small>` : k; };
@@ -125,12 +125,12 @@ export const medalHTML = of => `<span class="medal" aria-hidden="true"><span><im
 /** The rules of a match. Given the ones already `learnt`, those fold down to their names and only the new ones are spelt out. */
 /** A law's painted seal, or for a kind of ground, the ground itself. */
 export const sealPic = (k, kind = 'seal') => `<img class="law" src="${asset('table', kind + '-' + k)}" alt="">`;
-export const rulesHTML = (rules, board, RULES, TERRAIN, learnt = null) => {
+export const rulesHTML = (rules, board, RULES, TERRAIN, learnt = null, aside = () => '') => {
   const L = [rules.eclipse ? ['eclipse', 'Eclipse', 'Lower numbers win here.'] : ['base', 'Higher wins', 'A placed card captures each rival card it touches where its number is higher.'], ['base', 'A level score goes to the heart', 'If you finish equal, whoever owns the centre cell wins.', 'The heart decides', sealPic('heart')]];
   for (const k in RULES) if (rules[k] && k !== 'eclipse') L.push([k, RULES[k].name, RULES[k].text]);
   for (const t of new Set(board?.cells || [])) if (TERRAIN[t]) L.push([t, TERRAIN[t].name, TERRAIN[t].text, '', sealPic(t, 'tile')]);
   if (board?.walls?.length) L.push(['bramble', 'Bramble', 'Cards do not fight across a hedge.']);
-  const full = l => (l.length ? `<ul class="rules">${l.map(([k, n, t, , pic]) => `<li>${pic || sealPic(k)}<span><b>${n}.</b> ${t}</span></li>`).join('')}</ul>` : ''); if (!learnt) return full(L);
+  const full = l => (l.length ? `<ul class="rules">${l.map(([k, n, t, , pic], i) => `<li>${pic || sealPic(k)}<span><b>${n}.</b> ${t}${l[i + 1]?.[0] === k ? '' : aside(k)}</span></li>`).join('')}</ul>` : ''); if (!learnt) return full(L);
   const old = L.filter(r => learnt.includes(r[0])), now = L.filter(r => !learnt.includes(r[0]));
   return `${now.length && old.length ? '<h3 class="fresh">New to you</h3>' : ''}${full(now)}${old.length ? `<h3>${now.length ? 'And the rules you know' : 'Rules at this table'}</h3><div class="known">${old.map(([k, n, t, short, pic]) => `<details><summary>${pic || sealPic(k)}${short || n}</summary><p>${t}</p></details>`).join('')}</div>` : ''}`;
 };

@@ -47,7 +47,7 @@ test('matches with friends, puzzles and letters leave no mark; real ones do', ()
   let r; for (let k = 0; k < 20 && !r?.won; k++) r = P.settle(s, playOut(P.storyMatch(s, 'pim'), sharp)); assert.ok(r.won); assert.ok(r.deeds.some(([, d]) => d.k === 'first')); for (const id of s.hands[0].cards) assert.ok(s.deeds[id].some(d => d.k === 'first' && d.vs === 'pim' && d.n === s.tally.played));
 });
 test('hatching, growing and letting go', () => {
-  const s = fresh(); s.shards = 500; s.owned.push('crab', 'whelp'); s.tally.played = 7; const [a, b] = s.owned; const e = N.lay(s, a, b, 'right'); e.had = e.need; assert.ok(N.open(s, e.id)); assert.deepEqual(L.deedsOf(s, e.id), ['Hatched after your 7th match.']);
+  const s = fresh(); s.steps = ['nest', 'nest2', 'nest3']; s.shards = 500; s.owned.push('crab', 'whelp'); s.tally.played = 7; const [a, b] = s.owned; const e = N.lay(s, a, b, 'right'); e.had = e.need; assert.ok(N.open(s, e.id)); assert.deepEqual(L.deedsOf(s, e.id), ['Hatched after your 7th match.']);
   L.rename(s, e.id, 'Ember'); assert.ok(N.release(s, e.id)); assert.ok(!s.names[e.id] && !s.deeds[e.id], 'a new child of the same pair is not the same child');
   L.rename(s, 'whelp', 'Spark'); s.stats.whelp = { p: 9, w: 9, c: 30, h: 9 }; assert.ok(P.evolve(s, 'whelp', 'pyredrake')); assert.deepEqual(L.deedsOf(s, 'pyredrake'), ['Grew out of Spark, after your 7th match.']);
 });

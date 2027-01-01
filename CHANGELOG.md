@@ -1,5 +1,16 @@
 # Changelog
 
+## Cycle 3, part 53: one thing at a time
+
+**Added**
+- **Lessons, 28 of them, taught by the Archive Moth,** who has eaten the rulebook. Most are played on the real table: a position, a question, and a try that may be wrong. They cover every law, every kind of ground, weight, ranks, the nest, keepsakes, and the things on the road. They are in the Codex, and nothing you own is at stake.
+- **"Show me" beside any law you have not met,** in the offer of a match. The lesson ends where it began, at the same offer.
+- **A painted room behind every page:** an attic for the journal, a library for the Codex, a gallery for the cards, a card table for the hands, a map tower, a great hall and a workshop. The place you last stood is outside the window.
+
+**Changed**
+- **The nest and most of the Halls open crest by crest in a new game.** The first crest brings the nest with room for one egg, the draft duel and advanced matches. The second brings another nest, rare children and the stair. The third brings children of children, the Chimera Show and the Cup. The fourth brings the last nest and legendary children. Whatever is shut says what will open it.
+- **A game already begun keeps everything it had.**
+
 ## Cycle 3, part 52: a fairer storm
 
 **Changed**

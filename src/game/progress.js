@@ -17,6 +17,8 @@ import { readSigns } from './signs.js';
 import { TRIALS } from '../data/trials.js';
 import { trialWins } from './trials.js';
 import { has, residents, tableFor, winBack, HEARTHS } from './home.js';
+import { unlocked, lines, tooFine } from './steps.js';
+import { taughtAll } from './teach.js';
 
 const EVOLVED = new Set(Object.values(EVOLUTIONS).flatMap(e => e.into));
 export const holdOf = npc => Object.keys(HOLDS).find(h => HOLDS[h].people.includes(npc));
@@ -98,7 +100,7 @@ export function settle(s, m) {
   const d = digest(m), won = d.winner === 0, out = { won, draw: d.winner === -1, score: d.score, heart: d.heart, digest: d, shards: 0, cards: [], notes: [], spoils: [], evolve: [], concords: [], ach: [], turned: null, scenes: [] };
   const mine = m.cfg.hands[0], p = m.npc && PEOPLE[m.npc];
   const friendly = m.kind === 'local' || m.kind === 'puzzle' || m.kind === 'letter';
-  s.live = null; out.eggs = friendly ? [] : warm(s); out.kept = friendly || !won || m.kind === 'show' ? [] : keptPairs(d.state).filter(id => !has(s, id) && !s.eggs.some(e => e.id === id));
+  s.live = null; out.eggs = friendly ? [] : warm(s); out.kept = friendly || !won || m.kind === 'show' ? [] : keptPairs(d.state).filter(id => !has(s, id) && !s.eggs.some(e => e.id === id) && unlocked(s, 'nest') && generation(id) <= lines(s) && !tooFine(s, hatch(id).rarity));
   const rec = { at: Date.now(), kind: m.kind, vs: m.npc || m.vs || null, won: d.winner, score: d.score, cfg: m.cfg, moves: m.moves };
   if (m.kind !== 'puzzle') s.history = [rec, ...s.history].slice(0, 40);
   if (friendly) return out;
@@ -153,7 +155,7 @@ export function settle(s, m) {
 export function sweepAch(s) {
   const got = [], A = (k, ok) => { if (ok && !s.ach.includes(k)) { s.ach.push(k); got.push(k); } };
   A('concord', s.concords.length > 0); A('concordAll', s.concords.length >= Object.keys(CONCORDS).length); A('half', printed(s.known).length >= 50); const kids = s.known.filter(isBred); A('bred', kids.length > 0); A('kin', kids.some(c => hatch(c).born)); A('master', Object.values(s.grow).some(l => l.length >= 4)); A('woken', kids.some(c => hatch(c).ability)); A('line', kids.some(c => generation(c) === 2)); A('blood', kids.some(c => new Set(ancestors(c).map(a => CARD[a].faction)).size >= 4)); A('evolve', Object.keys(s.paths).length > 0);
-  A('puzzle10', s.puzzles.length >= 10); A('cup', s.cups > 0); A('end', !!s.ending); A('named', Object.keys(s.names).length > 0); A('home', s.homes.length > 0); A('rosette', Object.values(s.deeds).some(l => l.some(d => d.k === 'rosette'))); A('chose', Object.keys(s.chose).length > 0); A('hearths', HEARTHS.every(h => residents(s, h).length)); const signs = readSigns(s); A('guardian', Object.keys(TRIALS).some(h => trialWins(s, h))); A('sign', signs.some(x => x.state === 'yours')); A('signs', signs.filter(x => x.state === 'yours').length >= Object.keys(SIGNS).length); A('champion', !!s.beat.wren5);
+  A('taught', taughtAll(s)); A('puzzle10', s.puzzles.length >= 10); A('cup', s.cups > 0); A('end', !!s.ending); A('named', Object.keys(s.names).length > 0); A('home', s.homes.length > 0); A('rosette', Object.values(s.deeds).some(l => l.some(d => d.k === 'rosette'))); A('chose', Object.keys(s.chose).length > 0); A('hearths', HEARTHS.every(h => residents(s, h).length)); const signs = readSigns(s); A('guardian', Object.keys(TRIALS).some(h => trialWins(s, h))); A('sign', signs.some(x => x.state === 'yours')); A('signs', signs.filter(x => x.state === 'yours').length >= Object.keys(SIGNS).length); A('champion', !!s.beat.wren5);
   return got;
 }
 export function evolution(s, id) { const e = EVOLUTIONS[id]; if (!e || !s.owned.includes(id)) return null; const q = s.stats[id] || { p: 0, w: 0, c: 0, h: 0 }, have = { plays: q.p, wins: q.w, captures: q.c, held: q.h }[e.goal]; return { ...e, have: Math.min(have, e.need), ready: have >= e.need && !s.paths[id], chosen: s.paths[id] || null }; }

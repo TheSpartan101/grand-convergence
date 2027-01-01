@@ -2,7 +2,7 @@
 // A legendary's subject is also painted whole, as stand-<card>, for its entrance at the table.
 // Portraits are the plates called who-<person>, boards board-<region>, squares tile-<element>, eggs egg-<faction>, the nest nest-back and nest-front, crests crest-<region>, the laws' seals seal-<rule>, the rooms of the Halls room-<name>, the prologue plate-<name>, the chart's squares wide-atlas-<region>, and what lies over the world hud-<name>.
 // usage: node tools/atelier/make.mjs [ids] [--frames] [--again]   (no ids: every plate there is; --again only saves what was last painted, at a new size)
-import { execFileSync } from 'node:child_process'; import { mkdirSync } from 'node:fs'; import { FACES } from './faces.js'; import { CARDS } from '../../src/data/cards.js';
+import { execFileSync } from 'node:child_process'; import { mkdirSync } from 'node:fs'; import { FACES } from './faces.js'; import { PANES } from './panes.js'; import { CARDS } from '../../src/data/cards.js';
 const root = new URL('../..', import.meta.url).pathname, out = root + '.cache/atelier', frames = process.argv.includes('--frames'), want = process.argv.slice(2).find(a => !a.startsWith('--')); mkdirSync(out, { recursive: true });
 // Everyone looks right once saved, towards their own words; the far seat at a table is turned round by the page.
 const left = Object.keys(FACES).filter(i => /\bf: -1/.test(FACES[i])).map(i => 'who-' + i);
@@ -10,10 +10,15 @@ const grand = new Set(CARDS.filter(c => c.rarity === 'legendary').map(c => c.id)
 const list = want ? want.split(',') : execFileSync('node', [root + 'tools/atelier/pull.mjs', out, '--list'], { encoding: 'utf8' }).trim().split(','), jobs = [...(frames ? ['frame-lantern', 'frame-choir', 'frame-root', 'frame-kiln', 'frame-storm', 'frame-lost', 'frame-none', 'frame-back'] : []), ...(want === 'none' ? [] : list.flatMap(i => (/^(who|board|tile|plate|room|wide)-/.test(i) ? [i] : /^(egg-|nest-|keep-|hud-|crest-|seal-|lamp-|medal$|rosette$|bough$|hand-arms$|forge-rail$)/.test(i) ? ['cut-' + i] : [i, 'cut-' + i, ...(grand.has(i) ? ['stand-' + i] : [])])))];
 if (!process.argv.includes('--again')) console.log(execFileSync('node', [root + 'tools/atelier/pull.mjs', out, jobs.join(',')], { encoding: 'utf8', maxBuffer: 1e8 }).split('\n').filter(l => /FAIL|rror/.test(l)).join('\n') || `${jobs.length} painted`);
 execFileSync('python3', ['-c', `
-import sys,os
-from PIL import Image,ImageOps
+import sys,os,json
+from PIL import Image,ImageOps,ImageDraw
 from concurrent.futures import ProcessPoolExecutor
-r,jobs,left=sys.argv[1],sys.argv[2].split(','),sys.argv[3].split(',')
+r,jobs,left,panes=sys.argv[1],sys.argv[2].split(','),sys.argv[3].split(','),json.loads(sys.argv[4])
+def glaze(im,p): # cut the panes out of a room's window, and leave the bars; a breath of paint stays on the glass
+    m=Image.new('L',im.size,255); d=ImageDraw.Draw(m); k=im.width/640; at=lambda q:((q[0]+170)*k,q[1]*k)
+    for o in p['open']: d.polygon([at(q) for q in o],fill=26)
+    for x0,y0,x1,y1,w in p['bars']: d.line([at((x0,y0)),at((x1,y1))],fill=255,width=max(2,round(w*2*k+2)))
+    im=im.convert('RGBA'); im.putalpha(m); return im
 def go(j):
     im=Image.open(r+'.cache/atelier/%s.png'%j)
     if j.startswith('frame-'): kind,i,size,o='frames',j[6:],(720,864),dict(quality=70,alpha_quality=80)
@@ -33,7 +38,8 @@ def go(j):
     elif j.startswith('board-'): kind,i,size,o='table',j,(900,1080),dict(quality=66)
     elif j.startswith('plate-'): kind,i,size,o='table',j,(900,1080),dict(quality=72)
     elif j.startswith('wide-atlas-'): kind,i,size,o='table',j[5:],(800,582),dict(quality=70); im=im.crop((0,472,2560,2334))
-    elif j.startswith('wide-'): kind,i,size,o=('table',j,(1920,1080),dict(quality=74)) if j in ('wide-title','wide-hollow') else ('places',j[5:],(420,504) if j.startswith('wide-kin-') else (1200,675) if j.startswith('wide-pair-') else (1440,810),dict(quality=72)); im=im.crop((680,680,1880,2120)) if j.startswith('wide-kin-') else im.crop((0,680,2560,2120))
+    elif j.startswith('wide-') and not j.startswith('wide-in-'): kind,i,size,o=('table',j,(1920,1080),dict(quality=74)) if j in ('wide-title','wide-hollow') else ('places',j[5:],(420,504) if j.startswith('wide-kin-') else (1200,675) if j.startswith('wide-pair-') else (1440,810),dict(quality=72)); im=im.crop((680,680,1880,2120)) if j.startswith('wide-kin-') else im.crop((0,680,2560,2120))
+    elif j.startswith('wide-in-'): kind,i,size,o='places',j[5:],(1440,810),dict(quality=72,alpha_quality=80); im=glaze(im.crop((0,680,2560,2120)),panes[j[8:]])
     elif j.startswith('room-'): kind,i,size,o='table',j,(1100,440),dict(quality=72); im=im.crop((0,480,1200,960))
     elif j.startswith('tile-'): kind,i,size,o='table',j,(300,360),dict(quality=66)
     else: kind,i,size,o='cards',j,(600,720),dict(quality=70)
@@ -41,4 +47,4 @@ def go(j):
 with ProcessPoolExecutor() as ex:
     n={}
     for k,s in ex.map(go,jobs): n[k]=n.get(k,0)+s
-print({k:str(v//1024)+' KB' for k,v in n.items()})`, root, jobs.join(','), left.join(',')], { stdio: 'inherit' });
+print({k:str(v//1024)+' KB' for k,v in n.items()})`, root, jobs.join(','), left.join(','), JSON.stringify(PANES)], { stdio: 'inherit' });

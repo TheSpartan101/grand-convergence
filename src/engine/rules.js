@@ -15,7 +15,7 @@ const wallKey = (a, b) => (a < b ? a * 9 + b : b * 9 + a);
  * @param {{hands:[string[],string[]], rules?:object, board?:object, first?:0|1, vows?:[number,number]}} cfg
  * State shape: cells[i] = null | { id, def, owner, from, v:[N,E,S,W], shield, silent, age, late }
  */
-export function createMatch({ hands, rules = {}, board = EMPTY_BOARD, first = 0, vows = null, keep = null, law = null, grown = null }) {
+export function createMatch({ hands, rules = {}, board = EMPTY_BOARD, first = 0, vows = null, keep = null, law = null, grown = null, laid = null }) {
   for (const h of hands) for (const id of h) if (!hatch(id)) throw new Error(`Unknown card: ${id}`);
   const ground = board.cells.slice();
   if (vows) for (const c of vows) if (!vowable(ground, c)) throw new Error('A vow must name an open cell.');
@@ -26,6 +26,7 @@ export function createMatch({ hands, rules = {}, board = EMPTY_BOARD, first = 0,
     turn: first, first, placed: 0, concords: [], vows: rules.vow ? vows : null, keep: keep || NO_KEEP, grown,
     open: ground.filter(g => g !== 'void').length, law,
   };
+  for (const [i, id, owner] of laid || []) { const def = hatch(id); s.cells[i] = { id, def, owner, from: owner, v: def.values.slice(), shield: !!rules.abilities && def.ability === 'bulwark', silent: false, age: 0, late: false, lit: 0, ward: false, mate: -1 }; s.placed++; } // a lesson starts with cards already down
   if (law) LAWS[law].setup(s, (id, i, owner) => { const def = CARD[id]; s.cells[i] = { id, def, owner, from: owner, v: def.values.slice(), shield: false, silent: false, age: 0, late: false, lit: 0, ward: false, mate: -1, giant: true }; s.open--; }); // a guardian already stands on the board
   return s;
 }

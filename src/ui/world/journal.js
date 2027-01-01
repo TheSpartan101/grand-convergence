@@ -27,7 +27,7 @@ import * as snd from '../audio.js';
 import { drawChart, knownAs, RIM } from './chart.js'; import { painted, pics } from './squares.js';
 import { pages, tales, witness } from '../../game/chronicle.js';
 import { isBred } from '../../engine/breed.js';
-const page = (at, html) => { app().innerHTML = `<div class="screen" ${behind()}>${bar(at)}<div class="wrap">${html}</div></div>`; };
+const page = (at, html) => { app().innerHTML = `<div ${behind(at)}>${bar(at)}<div class="wrap">${html}</div></div>`; };
 /** What a rival last had to say: about the two of you if you have played, and the news if not. */
 /** What people say about the three who keep turning up, before you have met them. */
 const RUMOUR = { wren: 'Somebody about your age, who talks fast, plays faster, and kicks walls.', magpie: 'Somebody old, with a notebook full of names, two cards always to hand, and a great many opinions about the year they won.', ansel: 'Somebody in grey, and very polite. Nobody can describe the face. They all remember that the chair was still warm.' };

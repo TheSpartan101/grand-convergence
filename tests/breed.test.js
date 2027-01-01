@@ -8,6 +8,7 @@ import { RARITIES } from '../src/engine/constants.js';
 import { rng } from '../src/engine/rng.js';
 import * as N from '../src/game/nest.js';
 import * as P from '../src/game/progress.js';
+import { STEPS } from '../src/data/steps.js';
 import { PEOPLE } from '../src/data/world.js';
 import { existsSync } from 'node:fs';
 import { fresh, migrate, exportCode, importCode } from '../src/game/save.js';
@@ -33,10 +34,10 @@ test('bred cards play whole matches, count both homes for kinship, and weigh by 
   const R = rng(4), pool = N.litter(R, 60); for (let g = 0; g < 60; g++) { let s = createMatch({ hands: [0, 1].map(() => R.shuffle(pool).slice(0, 5).map(c => c.id)), rules: { converge: true, chain: true, abilities: true, kinship: true, resonance: true, vow: true }, first: g % 2, vows: [0, 8] }); while (!isOver(s)) s = play(s, R.pick(legalMoves(s))); }
   const h = ['x1.crab.heron', 'crab', 'heron', 'toad', 'mosshog']; assert.equal(handWeight(h), h.reduce((n, id) => n + RARITIES[hatch(id).rarity].weight, 0)); assert.deepEqual(validateHand(h), []);
 });
-const rich = () => Object.assign(fresh(), { shards: 5000, owned: CARDS.map(c => c.id) });
+const rich = () => Object.assign(fresh(), { shards: 5000, owned: CARDS.map(c => c.id), steps: Object.keys(STEPS) });
 test('laying costs shards, keeps the parents, and fills at most three nests', () => {
   const s = rich(), have = s.owned.length; const c = N.cost('x1.crab.heron'); assert.ok(N.lay(s, 'crab', 'heron', 'right')); assert.equal(s.shards, 5000 - c); assert.equal(s.owned.length, have); assert.equal(N.lay(s, 'crab', 'heron', 'right'), null);
-  N.lay(s, 'crab', 'heron', 'left'); N.lay(s, 'crab', 'heron', 'above'); assert.match(N.layProblem(s, 'crab', 'heron', 'below'), /full/); const p = fresh(); p.shards = 0; assert.match(N.layProblem(p, p.owned[0], p.owned[1], 'right'), /shards/); assert.match(N.layProblem(p, 'crab', 'blank', 'right'), /need both/);
+  N.lay(s, 'crab', 'heron', 'left'); N.lay(s, 'crab', 'heron', 'above'); assert.match(N.layProblem(s, 'crab', 'heron', 'below'), /full/); const p = fresh(); p.shards = 0; p.steps = Object.keys(STEPS); assert.match(N.layProblem(p, p.owned[0], p.owned[1], 'right'), /shards/); assert.match(N.layProblem(p, 'crab', 'blank', 'right'), /need both/);
 });
 test('eggs warm with every finished match, then hatch once', () => {
   const s = rich(); s.hands[0].cards = ['crab', 'heron', 'toad', 'mosshog', 'kitefox']; N.lay(s, 'crab', 'heron', 'right'); assert.equal(N.open(s, 'x1.crab.heron'), false); const eggs = [];

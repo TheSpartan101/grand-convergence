@@ -19,6 +19,7 @@ import rooms from './rooms.js';
 import stairwell from './stairwell.js';
 import world, { WIDE } from './world.js';
 import hollow from './hollow.js';
+import parlours from './parlours.js';
 import lands from './lands.js'; import atlas from './atlas.js';
 import guardians from './guardians.js';
 import mysteries from './mysteries.js';
@@ -27,7 +28,7 @@ import keeps from './keeps.js';
 import brass from './brass.js';
 import story from './story.js';
 import endings from './endings.js';
-export const PLATES = { ...legends, ...lantern, ...kiln, ...choir, ...root, ...storm, ...lost, ...faces, ...table, ...nursery, ...honours, ...crests, ...seals, ...desk, ...cup, ...rooms, ...stairwell, ...world, ...hollow, ...lands, ...atlas, ...guardians, ...mysteries, ...concords, ...keeps, ...brass, ...story, ...endings };
+export const PLATES = { ...legends, ...lantern, ...kiln, ...choir, ...root, ...storm, ...lost, ...faces, ...table, ...nursery, ...honours, ...crests, ...seals, ...desk, ...cup, ...rooms, ...stairwell, ...world, ...hollow, ...parlours, ...lands, ...atlas, ...guardians, ...mysteries, ...concords, ...keeps, ...brass, ...story, ...endings };
 /** A picture wider than a card, for a whole screen: painted with room to either side. */
 export function wide(id) { margin(WIDE); try { return paint(id); } finally { margin(0); } }
 /** The subject alone and whole, with nothing cut off at the edge of the card: for its entrance at the table. */

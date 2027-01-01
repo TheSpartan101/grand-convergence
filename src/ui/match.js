@@ -18,6 +18,9 @@ import { entrance, leave } from './entrance.js';
 import { meeting } from './bonds.js';
 import { settled } from '../game/rank.js';
 
+/** Matches with nothing at stake: they are never kept half-played, and may be left at any time. */
+const FREE = ['puzzle', 'letter', 'replay', 'lesson'];
+
 /** The words for a guardian's law. */
 const lawOf = id => Object.values(TRIALS).find(t => t.law === id);
 /** Where the guardian will walk next, as the board stands. */
@@ -45,10 +48,10 @@ export function openMatch(m, onEnd) {
   M = { m, st, sel: null, busy: false, token, onEnd, peek: null };
   const hot = m.kind === 'local' || m.kind === 'letter';
   const hold = HOLDS[m.hold] ? m.hold : 'title', sitter = (who, k) => `<div class="sit ${k}" aria-hidden="true"><img src="${asset('people', who)}" alt=""></div>`;
-  const beast = m.trial ? TRIALS[m.trial].card : m.wild || (m.home && !isBred(m.home) ? m.home : null), across = m.npc ? faceOf(m.npc) : hot || beast || m.home || m.kind === 'puzzle' ? null : 'stranger';
-  $('#app').innerHTML = `<div class="match bgd" style="background-image:linear-gradient(#0c061466,#0c0614a6),url(${land(hold)})">
+  const beast = m.trial ? TRIALS[m.trial].card : m.wild || (m.home && !isBred(m.home) ? m.home : null), across = m.npc ? faceOf(m.npc) : hot || beast || m.home || ['puzzle', 'lesson'].includes(m.kind) ? null : 'stranger';
+  $('#app').innerHTML = `<div class="match bgd ${m.kind === 'lesson' ? 'teaching' : ''} ${m.kind === 'lesson' && !m.show ? 'alone' : ''}" style="background-image:linear-gradient(#0c061466,#0c0614a6),url(${land(hold)})">
     <div class="side z">${across ? `<img src="${asset('people', across)}" alt="">` : ''}<div class="grow"><div class="who">${esc(foeName(m))}</div>${m.sub ? `<div class="sub">${esc(m.sub)}</div>` : `<div class="sub inforce">${(l => (l.length ? l : ['base']).map(k => sealPic(k)).join('') + `<span>${l.map(k => RULES[k].name).join(', ') || 'Classic rules'}</span>`)(Object.keys(RULES).filter(k => m.cfg.rules[k]))}</div>`}</div><span class="sc a" id="sa2">5</span><span class="vs dim">to</span><span class="sc z" id="sz">5</span>${keepChip(m, 1)}<button class="btn alt sm" data-do="rules">Rules</button><button class="btn alt sm" data-do="leave">Leave</button></div>
-    ${across ? sitter(across, 'z') : beast ? `<div class="looms ${m.trial ? 'vast' : ''}" aria-hidden="true"><img src="${asset('cuts', beast)}" alt=""></div>` : ''}${hot ? '' : sitter('you', 'a')}<div class="hand theirs" id="hz"></div><div class="board" id="bd" style="background-image:url(${asset('table', 'board-' + hold)})"></div><div class="hand mine" id="hm"></div>
+    ${m.kind === 'lesson' ? '<section class="teach" id="teach" role="status"></section>' : ''}${across ? sitter(across, 'z') : beast ? `<div class="looms ${m.trial ? 'vast' : ''}" aria-hidden="true"><img src="${asset('cuts', beast)}" alt=""></div>` : ''}${hot ? '' : sitter('you', 'a')}<div class="hand theirs" id="hz"></div><div class="board" id="bd" style="background-image:url(${asset('table', 'board-' + hold)})"></div><div class="hand mine" id="hm"></div>
     <div class="aids" id="aids"></div><div class="side a"><span class="grow say" id="s2" style="background:none;padding:0;text-align:left" role="status"></span><span class="sc a" id="sa">5</span></div><div class="say" id="sy" role="status"></div></div>`;
   if (matchMedia('(max-width:899px)').matches) $('#sy').remove(); else $('#s2').id = '';
   M.sy = $('#sy') || $('#s2'); M.hot = hot; snd.music(m.trial || PEOPLE[m.npc]?.keeper || m.kind === 'cup' ? 'duel' : 'match'); draw(); vows();
@@ -92,6 +95,7 @@ const myTurn = () => M && !M.busy && !isOver(M.st) && (M.m.kind === 'local' || M
 async function proceed() {
   const k = M.token; if (M.m.kind === 'replay') { M.busy = true; return draw(); }
   if (isOver(M.st)) return finish();
+  if (M.m.judge && M.st.turn !== 0) { M.busy = true; return draw(); }
   if (M.m.kind === 'letter' && M.st.turn !== 0) { M.onEnd?.(M.m, 'sent'); return; }
   if (M.m.kind === 'local' || M.st.turn === 0) { M.busy = false; draw(); say(M.m.kind === 'local' ? `<b>${M.st.turn ? 'Player two' : 'Player one'}</b>, choose a card.` : M.m.prompt || (M.m.kind === 'story' && !G.S.tally.played ? lesson(M.st) : M.m.moves.length ? 'Your turn. Choose a card.' : 'You open. Choose a card.')); return; }
   M.busy = true; draw(); say(`${esc(foeName(M.m))} is thinking.`);
@@ -101,10 +105,10 @@ async function proceed() {
 /** What a card's ranks have made of it at this table: its numbers before anything happened to them, and how many studs it wears. */
 const brought = (who, id) => { const g = M.st.grown?.[who]?.[id]; return { base: valuesIn(M.st, who, id), rank: g ? (who === 0 ? settled(G.S, id) : 1 + 2 * g.reduce((a, b) => a + b, 0)) : 1 }; };
 async function commit(mv) {
-  const k = M.token, before = M.st, log = [], who = before.turn; const after = play(before, mv, log);
+  const k = M.token, before = M.st, log = [], who = before.turn; const after = play(before, mv, log), judge = M.m.judge;
   M.busy = true; M.sel = null; M.peek = null; M.aim = before.placed; M.m.moves.push({ card: mv.card, cell: mv.cell });
-  if (!['puzzle', 'letter', 'replay'].includes(M.m.kind)) { G.S.live = { ...M.m, onEnd: undefined }; save(); }
-  if (CARD[mv.card]?.rarity === 'legendary' && !['puzzle', 'replay'].includes(M.m.kind) && !(M.came ??= new Set()).has(who + mv.card)) { M.came.add(who + mv.card); /* each player's own: a rival may hold the same card */ const t = await entrance(mv.card, who, yours(mv.card) && who === 0 ? yours(mv.card) : ''); if (M?.token !== k) return leave(); if (t) { await wait(t); if (M?.token !== k) return leave(); } }
+  if (!FREE.includes(M.m.kind)) { G.S.live = { ...M.m, onEnd: undefined }; save(); }
+  if (CARD[mv.card]?.rarity === 'legendary' && !['puzzle', 'replay', 'lesson'].includes(M.m.kind) && !(M.came ??= new Set()).has(who + mv.card)) { M.came.add(who + mv.card); /* each player's own: a rival may hold the same card */ const t = await entrance(mv.card, who, yours(mv.card) && who === 0 ? yours(mv.card) : ''); if (M?.token !== k) return leave(); if (t) { await wait(t); if (M?.token !== k) return leave(); } }
   // Show the card arriving before its battle resolves.
   const tmp = { ...before, cells: before.cells.slice(), hands: after.hands, ground: before.ground }; const mid = ({ v: valuesIn(before, who, mv.card) });
   const now = after.cells[log.reduce((i, e) => (e.t === 'haul' ? onward(i) : e.t === 'walk' && e.from === i ? e.cell : i), mv.cell)]; // wherever the board has moved it to
@@ -152,7 +156,7 @@ async function commit(mv) {
     else if (e.t === 'storm') { snd.play('storm'); M.st.cells = M.st.cells.map(x => x && M.st.keep[x.owner] !== 'vane' ? { ...x, v: [x.v[3], x.v[0], x.v[1], x.v[2]] } : x); draw(); $$('#bd .card').forEach(x => x.classList.add('turnq')); say('<b>The Stormwheel turns.</b>'); await wait(640); }
   }
   if (M?.token !== k) return; M.st = after; M.aim = null; draw(); if (before.law === 'beam' && G.S.settings.motion) $('#bd .rays i')?.animate([{ transform: `rotate(${swing(before.placed)}deg)` }, { transform: `rotate(${swing(after.placed)}deg)` }], { duration: 620 / G.S.settings.speed, easing: 'ease-in-out' });
-  if (words.length) { say(words.join('. ') + '.'); await wait(260); } if (M?.token === k) proceed();
+  if (words.length) { say(words.join('. ') + '.'); await wait(260); } if (M?.token !== k) return; if (judge) { M.busy = true; draw(); return judge(after, log, mv); } proceed();
 }
 function redo(i, cls) { const e = $(`[data-cell="${i}"]`); if (!e) return; const t = document.createElement('div'); t.innerHTML = cellHTML(i); e.replaceWith(t.firstChild); $(`[data-cell="${i}"] .card`)?.classList.add(cls); }
 /** A card with a name is announced by it. */
@@ -193,7 +197,7 @@ on({
   async countOut() { const m = M.m, k = M.token; if (!myTurn() || m.used?.count || M.st.open - M.st.placed > 4) return; m.used = { ...m.used, count: 1 }; G.S.live = { ...m, onEnd: undefined }; save(); aids(); say('Counting.'); const x = await askSolve(M.st); if (M?.token !== k || !myTurn()) return; if (!x) return say('Too tangled to count.'); M.sel = x.card; draw(); const e = $(`[data-cell="${x.cell}"]`); e?.classList.add('win'); say(`${nm(x.card)}, on the lit cell. ${x.v > 0 ? 'That wins it.' : 'It loses all the same, but by the least.'}`); },
   inspectAny(id) { G.seeAll = [id]; inspect(id); },
   rules() { const T = lawOf(M.m.cfg.law); sheet(`<h2>Rules at this table</h2>${T ? `<p><b class="gold">${esc(T.lawName)}.</b> ${esc(T.lawText)}</p>` : ''}${rulesHTML(M.m.cfg.rules, M.m.cfg.board, RULES, TERRAIN)}${[1, 0].map(p => M.m.cfg.keep?.[p]).map((k, i) => (k ? `<div class="kept small">${keepPic(k)}<p><b class="gold">${i ? 'You carry' : 'They carry'} the ${KEEPSAKES[k].name}.</b> ${KEEPSAKES[k].text}</p></div>` : '')).join('')}`, { label: 'Rules' }); },
-  leave() { const free = ['puzzle', 'letter', 'replay', 'local'].includes(M.m.kind); if (free) { const cb = M.onEnd, m = M.m; M = null; return cb?.(m, 'left'); } sheet(`<h2>Leave this match?</h2><p>You can step away and come back to it from the title screen, or give it up, which counts as a loss.</p><div class="row"><button class="btn" data-do="close">Keep playing</button><button class="btn alt" data-do="stepaway">Step away</button><button class="btn hot" data-do="giveup">Give it up</button></div>`, { label: 'Leave match' }); },
+  leave() { const free = M.m.kind === 'local' || FREE.includes(M.m.kind); if (free) { const cb = M.onEnd, m = M.m; M = null; return cb?.(m, 'left'); } sheet(`<h2>Leave this match?</h2><p>You can step away and come back to it from the title screen, or give it up, which counts as a loss.</p><div class="row"><button class="btn" data-do="close">Keep playing</button><button class="btn alt" data-do="stepaway">Step away</button><button class="btn hot" data-do="giveup">Give it up</button></div>`, { label: 'Leave match' }); },
   stepaway() { closeSheet(); const cb = M.onEnd, m = M.m; M = null; cb?.(m, 'away'); },
   giveup() { closeSheet(); const cb = M.onEnd, m = M.m; M = null; cb?.(m, 'forfeit'); },
 });

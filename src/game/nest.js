@@ -4,18 +4,19 @@ import { CARD, CARDS } from '../data/cards.js';
 import { rng } from '../engine/rng.js';
 import { add, forget } from './life.js';
 import { has, homeOf } from './home.js';
-export const NESTS = 3, WARMTH = [0, 2, 4], COST = { common: 20, uncommon: 35, rare: 55, legendary: 90 };
+import { unlocked, lines, opensWith, room, tooFine } from './steps.js';
+export const WARMTH = [0, 2, 4], COST = { common: 20, uncommon: 35, rare: 55, legendary: 90 };
 export const bredOwned = s => s.owned.filter(isBred), printed = l => l.filter(id => !isBred(id));
 export const cost = id => COST[hatch(id).rarity] * generation(id);
 /** Why this egg cannot be laid now, or ''. */
 export function layProblem(s, a, b, dir) {
-  if (!a || !b) return 'Choose two cards.'; if (a === b) return 'A card cannot be paired with itself.'; if (!s.owned.includes(a) || !s.owned.includes(b)) return 'You need both cards.';
-  if (!canPair(a, b)) return `A line ends after ${GENERATIONS} generations.`; const id = childId(a, b, dir);
-  if (s.owned.includes(id)) return 'You already have this child.'; if (homeOf(s, id)) return 'This child is yours already, and has a home of its own.'; if (s.eggs.some(e => e.id === id)) return 'This egg is already in a nest.'; if (s.eggs.length >= NESTS) return 'All three nests are full.';
+  if (!unlocked(s, 'nest')) return `The nest opens with ${opensWith('nest')}.`; if (!a || !b) return 'Choose two cards.'; if (a === b) return 'A card cannot be paired with itself.'; if (!s.owned.includes(a) || !s.owned.includes(b)) return 'You need both cards.';
+  if (!canPair(a, b)) return `A line ends after ${GENERATIONS} generations.`; if (Math.max(generation(a), generation(b)) >= lines(s)) return `A child can have children of its own once you have ${opensWith('kin')}.`; const id = childId(a, b, dir);
+  if (s.owned.includes(id)) return 'You already have this child.'; if (homeOf(s, id)) return 'This child is yours already, and has a home of its own.'; if (s.eggs.some(e => e.id === id)) return 'This egg is already in a nest.'; if (s.eggs.length >= room(s)) return ['', 'There is an egg in the nest already.', 'Both nests are full.', 'All three nests are full.'][room(s)]; const fine = tooFine(s, hatch(id).rarity); if (fine) return fine;
   return s.shards < cost(id) ? `This costs ${cost(id)} shards. You have ${s.shards}.` : '';
 }
 export function lay(s, a, b, dir) { if (layProblem(s, a, b, dir)) return null; const id = childId(a, b, dir); s.shards -= cost(id); return addEgg(s, id); }
-export function addEgg(s, id, need = WARMTH[generation(id)]) { if (s.eggs.length >= NESTS || has(s, id) || s.eggs.some(e => e.id === id) || !cross(id)) return null; const e = { id, need, had: 0 }; s.eggs.push(e); return e; }
+export function addEgg(s, id, need = WARMTH[generation(id)]) { if (s.eggs.length >= room(s) || has(s, id) || s.eggs.some(e => e.id === id) || !cross(id)) return null; const e = { id, need, had: 0 }; s.eggs.push(e); return e; }
 /** Every finished match warms every egg, won or lost. Returns the eggs that have just become ready. */
 export function warm(s) { const out = []; for (const e of s.eggs) if (e.had < e.need && ++e.had === e.need) out.push(e.id); return out; }
 export const readyEggs = s => s.eggs.filter(e => e.had >= e.need);

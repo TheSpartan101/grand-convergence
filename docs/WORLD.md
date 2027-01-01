@@ -25,6 +25,10 @@ Rules are at the top of `src/engine/breed.js`; eggs are in `src/game/nest.js`; p
 
 A grandchild can only show four creatures if its parents were joined the other way from itself. `keeps` in `src/ui/chimera.js` says who would be lost; `scrap` finds anyone who is left with less than 30% of their half; both are set in the mend as cameos, two at most.
 
+## Lessons (cycle 3)
+
+`src/data/lessons.js` has every lesson. One played at the table is a list of positions: who is already down, what is in hand, and a test of what the placement did. `tests/lessons.test.js` finds an answer to each and makes sure at least half the placements are wrong. `node tools/e2e.mjs lessons` takes them all in a browser, wrongly first. A new law or kind of ground needs a lesson, or the tests fail.
+
 ## Homecoming (cycle 3)
 
 `src/game/home.js` holds the rules, `src/data/hearths.js` the words, `src/ui/world/hearth.js` the pages. `homes` in the save lists who lives where. `things(S, region)` in `src/world/index.js` adds them to what is on the map; always ask it, not `area(region).objs`, when the question is what the player can see or touch. They stand only on open ground that has nothing within a step of it (`bedsOf`), so they can never close a path, and `tests/home.test.js` walks every region to prove it. Time is counted in matches played, never in hours.
@@ -36,6 +40,7 @@ A grandchild can only show four creatures if its parents were joined the other w
 | A region | A region beside it has turned. After the first, there is always more than one way to go |
 | A champion | You have beaten three other players in that region |
 | The centre court | Eight crests |
+| The nest, and most of the Halls | Crest by crest, from the first to the fourth. `src/data/steps.js` lists what opens when; `src/game/steps.js` has the rules. Once open it stays open, and saves from before part 53 have all of it |
 | The door | You win the three finals. The dial wants the number no Keeper gave you |
 
 Losing never costs a card or a crest. After two losses to a champion the result screen says what their board rewards. Losing the second stage of a champion's match lets you retry that stage.
