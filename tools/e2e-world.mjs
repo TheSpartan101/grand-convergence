@@ -143,6 +143,14 @@ export const worldSuites = b => ({
     await p.evaluate(() => { const S = __GC.S; S.world.map = 'tidecave'; S.world.x = 11; S.world.y = 13; __GC.go('world'); }); await p.waitForFunction(() => __GC.walk?.lit?.ready); if ((await look())[0] < 12) throw new Error('the cave is blank');
     await p.evaluate(() => __GC.walk.cv.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()); await p.waitForFunction(() => __GC.walk && !__GC.walk.lit && __GC.walk.cam); if (errs.length) throw new Error(errs[0]); return p;
   },
+  /** The hand lies in a tray, its weight is counted out, and a card that cannot join says why. */
+  async tray(o) {
+    const p = await open(b, o), t = q => p.locator(q).first().innerText(); await S(p, () => { const S = __GC.S; S.scenes.push('opening'); S.owned = ['vael', 'hollowstag', 'walkinglight', 'heron', 'crab', 'wickmoth', 'belljelly']; S.known = [...S.owned]; S.hands = [{ name: 'One', cards: ['vael', 'hollowstag', 'heron'] }]; S.active = 0; __GC.go('hands'); });
+    need(await overflow(p) <= 0, 'the hands page scrolls sideways'); const pips = () => S(p, () => [document.querySelectorAll('.pips .on').length, document.querySelectorAll('.pips i').length, document.querySelectorAll('.pips .too').length].join()); need(await pips() === '9,11,0' && /Weight 9 of 11/.test(await t('.scale')) && /3 of 5/.test(await t('.scale')), 'nine of eleven');
+    const why = () => S(p, () => [...document.querySelectorAll('.pick [data-why]')].map(e => e.querySelector('[data-do]').dataset.do.slice(7) + ':' + e.dataset.why).sort().join()); need(await why() === 'heron:In hand,hollowstag:In hand,vael:In hand,walkinglight:Too heavy', 'reasons: ' + await why());
+    await act(p, '[data-do="handIn:crab"]'); await act(p, '[data-do="handIn:wickmoth"]'); need(await pips() === '11,11,0' && !(await why()).includes('heavy'), 'full, and exactly heavy enough'); need((await t('p[role="status"]')).trim() === '', 'nothing wrong with it'); await S(p, () => { __GC.S.hands[0].cards = ['vael', 'hollowstag', 'walkinglight', 'heron', 'crab']; __GC.go('hands'); }); need(await pips() === '13,13,2' && await p.locator('.scale.over').count() === 1, 'two too many');
+    await act(p, '.tray [data-do="handOut:vael"]'); need(await p.locator('.tray .empty').count() === 1, 'taken out by pressing it in the tray'); return p;
+  },
   /** The collection as an album: a chapter for each home, what you have found first and large, the rest as slots, and filters that fold on a phone. */
   async album(o) {
     const p = await open(b, o), heads = () => S(p, () => [...document.querySelectorAll('.chapter')].map(c => [c.querySelector('h2').innerText, c.querySelector('header b').innerText, c.querySelectorAll('.cards:not(.slots) .card').length, c.querySelectorAll('.slots .card').length, c.classList.contains('shut')].join('/')));

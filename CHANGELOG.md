@@ -1,10 +1,11 @@
 # Changelog
 
-## Cycle 3, part 13: the album
+## Cycle 3, part 13: the album and the tray
 
 **Changed**
 - **The collection is an album.** Each home has its own chapter, opened by a painting of it, its creed, and how many of its cards you have found. Found cards come first and large; the ones you are missing are small dark slots beneath. Cards you bred have a chapter of their own, with the nest.
 - On a phone the filters fold behind one button, which says how many are on.
+- **Your hand lies in a carved tray**, large enough to read. Its weight is counted out in brass weights that stay in view while you look through your cards, and a card you cannot add says why: already in the hand, or too heavy. The weight no longer turns red for other reasons.
 
 ## Cycle 3, part 12: the nest, and where you are going
 
