@@ -59,7 +59,7 @@ export function person(look, dir, step, px) {
     if (!back) stroke(g, side ? [[9, -62], [11, -16]] : [[0, -64], [0, -14]], d2, 3.5);
     if (hat === 'satchel') { stroke(g, [[-14, -64], [16, -30]], '#edb748', 5); rr(g, 9, -36, 15, 15, 3, '#a8672f'); }
     if (side) { rr(g, -5 - l, -60, 10, 30, 5, d2); ell(g, -l, -29, 5, 5, skin); } else { rr(g, -bw - 3, -62 + l * 0.6, 10, 32, 5, coat); rr(g, bw - 7, -62 - l * 0.6, 10, 32, 5, d2); ell(g, -bw + 2, -29 + l * 0.6, 5, 5, skin); ell(g, bw - 2, -29 - l * 0.6, 5, 5, shade(skin, -0.15)); }
-    if (hat === 'bun') ball(g, 0, -128, 11, 10, hair); if (hat === 'wild') { ball(g, -18, -104, 13, 13, hair); ball(g, 18, -106, 13, 13, hair); ball(g, 0, -122, 16, 12, hair); }
+    if (hat === 'bun') ball(g, 0, -128, 11, 10, hair); if (hat === 'curls') for (const [x, y] of [[-20, -98], [-15, -112], [0, -118], [15, -112], [20, -98]]) ball(g, x, y, 10, 10, hair); if (hat === 'wild') { ball(g, -18, -104, 13, 13, hair); ball(g, 18, -106, 13, 13, hair); ball(g, 0, -122, 16, 12, hair); }
     ell(g, 0, -92, 25, 26, shade(skin, -0.2)); g.save(); g.beginPath(); g.ellipse(0, -92, 25, 26, 0, 0, 7); g.clip(); ell(g, -5, -95, 25, 26, skin); g.restore();
     g.fillStyle = hair; if (back) ell(g, 0, -95, 26, 25, hair); else if (side) { g.beginPath(); g.arc(-2, -95, 26, Math.PI * 0.62, Math.PI * 1.82); g.quadraticCurveTo(4, -106, -4, -88); g.closePath(); g.fill(); } else { g.beginPath(); g.arc(0, -95, 26, Math.PI * 0.97, Math.PI * 2.03); g.quadraticCurveTo(12, -108, 0, -106); g.quadraticCurveTo(-14, -108, -26, -90); g.closePath(); g.fill(); }
     if (!back) { const e = side ? [14] : [-9, 10]; for (const x of e) ell(g, x, -88, 3.2, 4.4, '#1d1218'); }
