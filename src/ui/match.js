@@ -18,7 +18,7 @@ const myName = m => (m.kind === 'local' ? 'Player one' : 'You');
 
 const keepChip = (m, p) => (m.cfg.keep?.[p] ? `<button class="btn alt sm kc${p}" data-do="keepInfo:${m.cfg.keep[p]}">${KEEPSAKES[m.cfg.keep[p]].name}</button>` : '');
 /** Habits that help at the table: only on the road, once each per match, and only on your turn. */
-const ROAD = ['story', 'stage', 'feat', 'gauntlet', 'wild'], lastMine = m => { let t = m.cfg.first, at = -1; m.moves.forEach((_, i) => { if (t === 0) at = i; t = 1 - t; }); return at; };
+const ROAD = ['story', 'stage', 'feat', 'gauntlet', 'wild', 'home'], lastMine = m => { let t = m.cfg.first, at = -1; m.moves.forEach((_, i) => { if (t === 0) at = i; t = 1 - t; }); return at; };
 function aids() {
   const e = $('#aids'); if (!e) return; const { m, st } = M, on = ROAD.includes(m.kind), H = G.S.habits, used = m.used || {}, mine = on && myTurn(), left = st.open - st.placed;
   e.innerHTML = (on ? keepChip(m, 0) : '') + (on && H.includes('nerves') && !used.back ? `<button class="btn alt sm" data-do="takeBack" ${mine && lastMine(m) >= 0 ? '' : 'disabled'}>Take back</button>` : '') + (on && H.includes('count') && !used.count ? `<button class="btn alt sm" data-do="countOut" ${mine && left <= 4 ? '' : 'disabled'}>Count it out</button>` : '');

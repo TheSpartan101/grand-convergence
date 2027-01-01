@@ -1,5 +1,18 @@
 # Changelog
 
+## Cycle 3, part 5: homecoming
+
+**Added**
+- A card you have played can be sent to live in a region you know, from its own page. It leaves your collection and your hands, and you can see it there, in the open, moving about as you play. Three can live in each region. Cards you bred can go too.
+- The place changes round it. Ordinary tables there gain a square of its element, which helps either side. Champions keep their own table. People nearby talk about it, once each, and those who have lost to you may breed from it.
+- It puts by a mote of its element for every four matches you play, up to three, until you visit.
+- To have it back you must win against it. Losing costs nothing. Going and coming back are both written in its history.
+- "Living in the world" in the card book, who lives where in the journal, and two achievements.
+
+**Changed**
+- Meeting a wild Vestige shows you and the card face to face, as with people.
+- Notices on a phone use the width of the screen.
+
 ## Cycle 3, part 4: the table, the people and the places
 
 **Changed**

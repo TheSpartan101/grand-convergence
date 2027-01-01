@@ -63,6 +63,6 @@ test('names and histories travel in save codes, and nonsense is dropped', () => 
 });
 test('someone can remember a bred card you let go long ago', () => { const s = fresh(); s.seen.pim = { 'x2.roc.toad': 9 }; assert.ok(L.called(s, P.favourite(s, 'pim')).length > 2); });
 test('histories stay small even if every card had done everything', () => {
-  const s = fresh(), one = { born: {}, grew: { from: 'kettleknight' }, first: { vs: 'foreman' }, nine: { vs: 'foreman' }, many: { c: 5, vs: 'foreman' }, close: { sc: [5, 5], vs: 'foreman' }, pair: { with: 'kettleknight', vs: 'foreman' }, turn: { holds: ['lanternquay'] } };
+  const s = fresh(), one = { born: {}, grew: { from: 'kettleknight' }, first: { vs: 'foreman' }, nine: { vs: 'foreman' }, many: { c: 5, vs: 'foreman' }, close: { sc: [5, 5], vs: 'foreman' }, pair: { with: 'kettleknight', vs: 'foreman' }, turn: { holds: ['lanternquay'] }, home: { hold: 'lanternquay' }, back: { hold: 'lanternquay' } };
   for (const c of CARDS) { s.names[c.id] = 'x'.repeat(16); s.deeds[c.id] = L.DEEDS.map(k => ({ k, ...one[k], n: 999 })); for (const t of L.deedsOf(s, c.id)) assert.ok(!/undefined/.test(t)); } const n = JSON.stringify({ a: s.names, b: s.deeds }).length; assert.ok(n < 50000, `${n} bytes`);
 });
