@@ -52,6 +52,12 @@ async function decided(b, o, k, other) {
   return p;
 }
 export const worldSuites = b => ({
+  /** The chronicle writes itself: nothing at first, then the match just won and the place it was won in, and it is still there after a reload. */
+  async chronicle(o) {
+    const p = await open(b, o), text = () => p.locator('.wrap').innerText(), book = async () => { await S(p, () => { __GC.jtab = 'book'; __GC.go('journal'); }); return text(); };
+    need(/Nothing has happened yet/.test(await book()), 'an empty book says so'); await S(p, () => { const S = __GC.S; S.visited.push('lanternquay'); S.beat.pim = 1; S.beat.hesper = 1; S.tally.played = 2; S.turned.push('lanternquay'); S.names[S.owned[0]] = 'Ada'; __GC.go('cards'); }); let t = await book(); for (const w of [/After 2 matches|Before this book/, /You beat Pim Oster and Hesper Vane\./, /Crest of the Kept Light/, /Eight piers, eight lamps/]) need(w.test(t), 'the book says ' + w + ': ' + t.slice(0, 300));
+    need(await overflow(p) <= 0, 'the book scrolls sideways'); need(await S(p, () => [...document.querySelectorAll('.book img')].every(i => i.complete && i.naturalWidth > 0)), 'every picture is there'); need(await S(p, () => [...document.querySelectorAll('.pl img')].every(i => Math.abs(i.offsetWidth - i.parentNode.clientWidth) < 2 && Math.abs(i.offsetHeight - i.parentNode.clientHeight) < 2)), 'every picture fits its frame'); await act(p, '[data-do="jtab:now"]'); await S(p, () => { __GC.S.scenes.push('opening'); __GC.go('world'); }); await p.waitForSelector('#wc'); await S(p, () => __GC.go('settings')); await p.reload(); await p.waitForSelector('.title'); t = await book(); need((t.match(/Crest of the Kept Light/g) || []).length === 1, 'kept, and written once'); return p;
+  },
   /** The chart: bare paper where nothing is known, ink where you have been, colour where a Hold has turned, and each square large when opened. */
   async chart(o) {
     const p = await open(b, o), look = () => S(p, () => { const c = document.querySelector('.chart canvas'), g = c.getContext('2d'), K = c.width / 138.8, out = {}; for (const r of ['lanternquay', 'rootholm', 'cairn', 'unwritten']) { const [x, y] = __GC.world.origin(r), d = g.getImageData((x + 7.4) * K, (y + 7.4) * K, 36 * K, 24 * K).data; let dark = 0, hue = 0; for (let i = 0; i < d.length; i += 4) { dark += d[i] + d[i + 1] + d[i + 2] < 260; hue += Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]); } out[r] = [dark * 400 / d.length, hue * 4 / d.length]; } return out; });

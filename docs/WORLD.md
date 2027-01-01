@@ -108,6 +108,12 @@ Skarnspire is meant to look like that. A mixed hand struggles because the region
 
 `src/world/look.js` lists what is near, which way and how many steps, with no drawing in it; `src/ui/world/around.js` shows it. Any new kind of object needs a line in `nameOf`, and a test fails if one is missing.
 
+## The map and the chronicle (cycle 3)
+
+`src/ui/world/chart.js` draws the map from `WD.area` tiles, at whatever size the screen needs, and keeps the last one until something is found or won. A new kind of house or landmark needs a drawing in `house` or `MARK` there.
+
+`src/game/chronicle.js` is told nothing. Each time the game is saved, `witness` compares what is true with what is already written in `s.log` and adds the difference. To record a new kind of thing, add it to `facts` and to `tell`. The log stops at 220 entries; the small ones go first.
+
 ## Decisions (cycle 3)
 
 One so far, in Rootholm. `src/data/choices.js` holds the scene, the two ways and what each changes; `src/game/choices.js` makes it, once, and stores it as `chose: { rootholm: 'grow' | 'cut' }`. Anything in the world can depend on it: conditions take `chose: [region, way]` and `unless: [region, way]`, and an object's `says` list gives it other words. `tableFor` swaps the brambles on ordinary tables. The pictures are in `src/ui/world/roots.js`.

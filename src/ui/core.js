@@ -9,11 +9,12 @@ import * as snd from './audio.js';
 import { plateURL, isBred, setCuts } from './chimera.js';
 import { CARDS } from '../data/cards.js';
 import { fresh, makeStore } from '../game/save.js';
+import { witness } from '../game/chronicle.js';
 
 let local; try { local = window.localStorage; } catch { local = null; }
 export const store = makeStore(local || { getItem() { throw 0; }, setItem() { throw 0; }, removeItem() {} });
 export const G = { S: store.load() || fresh(), go: () => {}, started: false };
-export const save = () => { const ok = store.write(G.S); if (!ok && !G.warned) { G.warned = true; toast('This browser is not keeping saves. Use Settings to copy a save code.'); } };
+export const save = () => { witness(G.S); const ok = store.write(G.S); if (!ok && !G.warned) { G.warned = true; toast('This browser is not keeping saves. Use Settings to copy a save code.'); } };
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
 export const wait = ms => new Promise(r => setTimeout(r, G.S.settings.motion ? ms / G.S.settings.speed : Math.min(ms, 90)));

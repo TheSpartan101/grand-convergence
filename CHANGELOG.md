@@ -1,5 +1,12 @@
 # Changelog
 
+## Cycle 3, part 10: the map and the book
+
+**Added**
+- **The Ninefold is a real map now.** One sheet of folded paper, drawn by hand from the same ground you walk on: every coast, road, wood, house and landmark. It starts nearly blank. A road that opens is sketched in pencil, a place you have been is inked, and a Hold that turns is coloured in. The middle stays blank for a reason.
+- Open any square to see it large.
+- **The chronicle**, in the journal. It writes itself: where you went, who you beat, what you decided, which creatures hatched, were named, moved away, came back or were let go, and after how many matches. Older saves get a first chapter for everything from before.
+
 ## Cycle 3, part 9: looking
 
 **Added**
