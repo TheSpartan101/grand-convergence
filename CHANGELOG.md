@@ -5,6 +5,7 @@
 **Changed**
 - **Bred cards look joined, not taped.** The line where two creatures meet is now a real crack, broken finely along its length. The gold runs thick and thin through it, pools where cracks meet, and sends small veins off into both creatures. It was a straight-edged zigzag with sticks laid across it.
 - **They are sharper.** The joined creature was put together at a small size and then enlarged, so every bred card was softer than the printed ones beside it. Painting one takes about as long as before (86 thousandths of a second, from 80).
+- **Grandchildren are easier to read.** Where a parent was already mended, the second join is finer and sends out fewer veins, so the four creatures in the picture can be told apart.
 - Eggs are joined the same way as the cards that hatch from them.
 - The game keeps only the last few dozen joined creatures in memory, where it used to keep every one.
 - **The collection, the hand builder and the nest open faster.** They used to unpack the pictures of all your cards before showing anything. Now they unpack the ones near the screen and fetch the rest as you scroll. With 100 cards, at a speed like a slow phone's, the pause on opening fell from about 0.9 to 1.2 seconds to about 0.4 to 0.5.
