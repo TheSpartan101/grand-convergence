@@ -239,7 +239,7 @@ export function play(s0, move, log) {
   }
   if (has(s, me, 'ring') && (s.placed + (me === s.first ? 1 : 0)) >> 1 === 2 && turnEdge(s)) log?.push({ t: 'haul', cell: -1, owner: me }); // The Eighth Ring: as your second card goes down, the edge turns once
   if (has(s, me, 'rivet') && (s.placed + (me === s.first ? 1 : 0)) >> 1 === 3 && me1.mate < 0) { // Hot Rivet: as your third card goes down, it is joined to one of your own beside it
-    const a = s.cells.indexOf(me1); for (let d = 0; d < 4; d++) { const j = NEIGHBOUR[a][d], n = j >= 0 && s.cells[j]; if (!n || n.owner !== me || me1.owner !== me || n.mate >= 0 || s.walls.has(wallKey(a, j))) continue; me1.mate = j; n.mate = a; bump(me1, 1); bump(n, 1); log?.push({ t: 'fuse', cell: a, by: j, dir: d, n: 1, why: 'rivet' }); break; }
+    const a = s.cells.indexOf(me1); for (let d = 0; d < 4; d++) { const j = NEIGHBOUR[a][d], n = j >= 0 && s.cells[j]; if (!n || n.owner !== me || me1.owner !== me || n.mate >= 0 || s.walls.has(wallKey(a, j))) continue; me1.mate = j; n.mate = a; bump(me1, 2); bump(n, 2); log?.push({ t: 'fuse', cell: a, by: j, dir: d, n: 2, why: 'rivet' }); break; }
   }
   if (s.law) LAWS[s.law].after(s, log, k => strike(s, k, log), bump, s.cells.indexOf(me1)); // the card just played, wherever it lies by now
   s.turn = foe;

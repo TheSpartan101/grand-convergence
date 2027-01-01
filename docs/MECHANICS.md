@@ -39,7 +39,7 @@ A Guardian's law is something the board itself does at the end of every turn, th
 * **The Forge welds.** It stands in the middle and, after every card, joins that card to the next one clockwise round the edge, if neither is joined already. Both gain 1 and from then on they fall together; a mixed pair goes to whoever holds the Forge. The question it asks is who you are willing to be tied to.
 * **The Hand gathers.** It lies in the middle and, after every card, draws the whole edge of the board one cell clockwise, cards and gaps alike. Then it strikes whatever has come to rest beside it, for whoever holds it. The question it asks is where a card will be a turn from now, because nothing stays where you put it.
 
-The **Hot Rivet**, the Forge's keepsake, joins your third card to one of your own beside it, if there is one: both gain 1 and fall together from then on.
+The **Hot Rivet**, the Forge's keepsake, joins your third card to one of your own beside it, if there is one: both gain 2 and fall together from then on. It weighs 1.
 
 The **Eighth Ring**, the Hand's keepsake, does the same thing once: as your second card goes down, the edge turns one cell. Nothing is struck by being moved.
 

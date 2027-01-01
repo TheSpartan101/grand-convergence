@@ -7,7 +7,7 @@ import { family } from './family.js';
 import { openMatch, endTable } from './match.js';
 import { bondWon, knows } from './bonds.js';
 import { grownFor, numbers } from '../game/rank.js';
-import { rankHTML, roseHTML } from './ranks.js';
+import { rankHTML, roseHTML, learnHTML } from './ranks.js';
 import { askTurning } from './think.js';
 import * as snd from './audio.js';
 import { CARD, EVOLUTIONS } from '../data/cards.js';
@@ -47,7 +47,7 @@ const miniHand = h => `<div class="five">${h.map(c => cardHTML(c, { el: 'button'
 /** A champion's match has more than one board: the stages in order, and which of them is next. */
 const steps = (npc, n) => `<ol class="steps">${PEOPLE[npc].stages.map((s, i) => `<li class="${i < n ? 'won' : i === n ? 'now' : ''}" ${i === n ? 'aria-current="step"' : ''}>${laid(P.holdOf(npc), s.board || HOLDS[P.holdOf(npc)].board) || '<figure class="laid"></figure>'}<b>${esc(s.name)}</b><small>${i < n ? 'Won' : i === n ? 'Next' : 'After that'}</small></li>`).join('')}</ol>`;
 /** What a match left behind besides its score. */
-const gains = r => `${roseHTML(r.rose)}${r.concords.map(bondWon).join('')}${medalsWon(r.ach)}`;
+const gains = r => `${learnHTML(r.learnt)}${roseHTML(r.rose)}${r.concords.map(bondWon).join('')}${medalsWon(r.ach)}`;
 /** How a match ended, on its ribbon. */
 const ribbon = (t, won) => `<div class="banner ${won ? '' : 'low'}" style="--r:url(${asset('table', won ? 'hud-won' : 'hud-lost')})"><h1>${esc(t)}</h1></div>`;
 const purse = r => `<p class="takings"><span><b>${r.score[0]} to ${r.score[1]}</b>${r.heart ? ', decided by the heart' : ''}</span><span class="gold"><img src="${asset('table', 'hud-shard')}" alt="">+${r.shards} shards</span>${r.mote ? mote(r.mote, '+1') : ''}</p>`;

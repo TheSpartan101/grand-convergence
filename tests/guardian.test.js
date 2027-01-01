@@ -153,7 +153,7 @@ test('a card the Eighth Ring has just moved is welded where it lies now', () => 
 });
 test('the Hot Rivet joins your third card to one of your own beside it, once, and never a rival’s', () => {
   const run = (keep, cell) => { let s = createMatch({ hands: [E, F], keep: [keep, null], rules: {} }); for (const [card, c] of [['mosshog', 0], ['eel', 8], ['toad', 2], ['weaver', 6]].map(([c, i], n) => [n % 2 ? F[n >> 1] : E[n >> 1], i])) s = play(s, { card, cell: c }); const log = []; return [play(s, { card: E[2], cell }, log), log]; };
-  const [a, log] = run('rivet', 1), f = log.filter(e => e.t === 'fuse'); assert.equal(f.length, 1); assert.equal(a.cells[1].mate, f[0].by); assert.equal(a.cells[f[0].by].owner, 0); assert.deepEqual(a.cells[1].v, a.cells[1].def.values.map(x => Math.min(9, x + 1))); assert.equal(run(null, 1)[1].filter(e => e.t === 'fuse').length, 0); const far = run('rivet', 4); assert.equal(far[1].filter(e => e.t === 'fuse').length, 0, 'nobody of yours beside it');
+  const [a, log] = run('rivet', 1), f = log.filter(e => e.t === 'fuse'); assert.equal(f.length, 1); assert.equal(a.cells[1].mate, f[0].by); assert.equal(a.cells[f[0].by].owner, 0); assert.deepEqual(a.cells[1].v, a.cells[1].def.values.map(x => Math.min(9, x + 2))); assert.equal(run(null, 1)[1].filter(e => e.t === 'fuse').length, 0); const far = run('rivet', 4); assert.equal(far[1].filter(e => e.t === 'fuse').length, 0, 'nobody of yours beside it');
 });
 test('every capture is credited to the card that made it, wherever the board has moved it since, and a guardian’s to the guardian', () => {
   for (const law of ['walk', 'beam', 'haul', 'weld']) for (let k = 0; k < 120; k++) {

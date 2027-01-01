@@ -1,5 +1,13 @@
 # Changelog
 
+## Cycle 3, part 49: what they learnt
+
+**Added**
+- After every match, a row of your five cards shows what each has learnt: how much it gained, its rank, and a bar that fills towards the next one.
+
+**Changed**
+- **The Hot Rivet gives 2 to both cards instead of 1, and weighs 1.** Measured properly, with the same hands played with and without it, the first version was worth next to nothing. This one wins 58% where no keepsake wins 51.5%.
+
 ## Cycle 3, part 48: rarity you can see
 
 **Changed**

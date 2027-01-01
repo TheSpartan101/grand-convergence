@@ -117,7 +117,7 @@ The **Eighth Ring** (`keep-check`, 800 matches, margin 3.5 points, against 51.5%
 
 The Forge makes about three joins a match, and about one in four of them is between rivals. At level 4 a middling player won 77%.
 
-The **Hot Rivet** (`keep-check`, 400 matches, margin 4.9 points, against 51.7% with no keepsake): **57.4% anywhere, 43.8% in Cindermarch**, at weight 0. Cindermarch's own rules are the likely reason for the gap; it has not been looked into.
+The **Hot Rivet** (`keep-check`, 800 matches, margin 3.5 points, against 51.5% with no keepsake): **58% anywhere, 53.8% in Cindermarch**, at weight 1 and giving 2 to both cards. The first version gave 1 and weighed nothing. A first look at it, 400 matches with different hands for each line, suggested 57% in general and 44% in Cindermarch; the same hands played with and without it (1,146 matches a line) showed it was worth 0 to 2 points everywhere, which is not much of a reward.
 
 ## Cycle 3: ranks
 

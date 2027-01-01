@@ -107,6 +107,7 @@ export function settle(s, m) {
   for (const v of Object.values(d.caps)) T.captures += v; T.tens += d.tens; T.chains += d.chains;
   const before = Object.fromEntries(mine.map(id => [id, earned(s, id)]));
   for (const id of mine) if (s.owned.includes(id)) { const q = (s.stats[id] ??= { p: 0, w: 0, c: 0, h: 0 }); q.p++; if (won) { q.w++; if (d.held.includes(id) || !m.moves.some(x => x.card === id)) q.h++; } q.c += d.caps[id] || 0; }
+  out.learnt = mine.filter(id => s.owned.includes(id)).map(id => [id, 1 + (won ? 2 : 0) + (d.caps[id] || 0)]);
   out.rose = mine.filter(id => s.owned.includes(id) && earned(s, id) > before[id]);
   for (const k of d.concords) if (!s.concords.includes(k)) { s.concords.push(k); out.concords.push(k); }
   if (m.npc) {

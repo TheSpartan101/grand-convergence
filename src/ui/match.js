@@ -126,8 +126,8 @@ async function commit(mv) {
       if (e.t === 'weld') say('<b>The Forge welds.</b>');
       const other = M.st.cells[e.by], kid = fusedChild(c.id, other.id, e.dir), up = x => ({ ...x, v: x.v.map(q => Math.max(1, Math.min(9, q + e.n))) }); fx.weld(e.cell, e.by); snd.play('fuse'); await wait(430); if (M?.token !== k) return;
       M.st.cells = M.st.cells.map((x, i) => (i === e.cell ? { ...up(x), mate: e.by } : i === e.by ? { ...up(x), mate: e.cell } : x)); draw(); $(`[data-cell="${e.cell}"] .card`)?.classList.add('pulse'); $(`[data-cell="${e.by}"] .card`)?.classList.add('pulse'); fx.thud();
-      if (kid) { const t = document.createElement('div'); t.className = 'risen'; t.innerHTML = `${cardHTML(kid, { plain: true })}<b>${esc(hatch(kid).name)}</b>`; t.setAttribute('aria-hidden', 'true'); $('.match').append(t); setTimeout(() => t.remove(), G.S.settings.motion ? 1700 / G.S.settings.speed : 300); await wait(1100); } else { badge(el(), e.t === 'weld' ? 'Welded, +1' : e.why ? 'Hot Rivet, +1' : 'Fused, +1', true); await wait(600); }
-      words.push(`${nm(c)} and ${nm(other)} ${e.t === 'weld' ? 'are welded' : 'fuse'}${kid ? ` into the ${esc(hatch(kid).name)}` : ''}, ${e.n > 0 ? '+1' : '-1'}`);
+      if (kid) { const t = document.createElement('div'); t.className = 'risen'; t.innerHTML = `${cardHTML(kid, { plain: true })}<b>${esc(hatch(kid).name)}</b>`; t.setAttribute('aria-hidden', 'true'); $('.match').append(t); setTimeout(() => t.remove(), G.S.settings.motion ? 1700 / G.S.settings.speed : 300); await wait(1100); } else { badge(el(), e.t === 'weld' ? 'Welded, +1' : e.why ? `Hot Rivet, +${e.n}` : 'Fused, +1', true); await wait(600); }
+      words.push(`${nm(c)} and ${nm(other)} ${e.t === 'weld' ? 'are welded' : 'fuse'}${kid ? ` into the ${esc(hatch(kid).name)}` : ''}, ${e.n > 0 ? '+' : ''}${e.n}`);
     }
     else if (e.t === 'walk') {
       const was = $(`[data-cell="${e.from}"] .card`)?.getBoundingClientRect(); M.st.cells = M.st.cells.slice(); M.st.cells[e.cell] = M.st.cells[e.from]; M.st.cells[e.from] = null; if (!e.seed) M.st.walls = new Set(M.st.walls).add(Math.min(e.from, e.cell) * 9 + Math.max(e.from, e.cell)); draw();

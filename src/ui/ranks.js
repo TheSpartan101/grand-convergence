@@ -1,5 +1,5 @@
 // How a card's ranks look, and where its owner chooses what each one brings.
-import { G, on, esc, save, inspect, toast } from './core.js';
+import { G, on, esc, save, inspect, toast, cardHTML } from './core.js';
 import { called } from '../game/life.js';
 import * as K from '../game/rank.js';
 import * as P from '../game/progress.js';
@@ -16,6 +16,11 @@ export function rankHTML(id) {
 }
 /** Said on the page a match ends on. */
 export const roseHTML = l => (l?.length ? `<div class="risers">${l.map(id => `<p><b>${esc(called(G.S, id))} has earned rank ${K.earned(G.S, id)}.</b> Open its page to choose what that brings.</p>`).join('')}</div>` : '');
+/** What each of your cards took from the match: what it gained, and how far that brings it towards its next rank. */
+export function learnHTML(l) {
+  if (!l?.length) return ''; const S = G.S;
+  return `<section class="lessons"><h2>What they learnt</h2><div>${l.map(([id, n]) => { const r = K.earned(S, id), has = K.learnt(S, id), lo = K.needs(id, r), hi = r < K.TOP ? K.needs(id, r + 1) : 0, at = x => (hi ? Math.max(0, Math.min(100, (100 * (x - lo)) / (hi - lo))) : 100); return `<button data-do="inspect:${id}" aria-label="${esc(called(S, id))} learnt ${n}. Rank ${r}${hi ? `, ${has} of ${hi} towards the next` : ', nothing left to learn'}">${cardHTML(id)}<b>+${n}</b><span class="learn"><i style="width:${at(has)}%"></i><u style="width:${at(has - n)}%"></u></span><small>Rank ${r}</small></button>`; }).join('')}</div></section>`;
+}
 /** Across the top of the collection: everybody who is waiting. */
 export const readyHTML = S => { const l = K.ready(S); return l.length ? `<section class="risers"><h2>Ready to grow</h2><div class="chips">${l.map(id => `<button data-do="inspect:${id}">${esc(called(S, id))}, rank ${K.earned(S, id)}</button>`).join('')}</div></section>` : ''; };
 on({
