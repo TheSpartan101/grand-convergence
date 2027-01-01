@@ -85,7 +85,7 @@ export function digest(m) {
   let idAt = {}; const giant = createMatch(m.cfg).cells.findIndex(c => c?.giant); if (giant >= 0) idAt[giant] = 'guardian'; // who lies where, as cards come down and the board moves them about
   for (const { who, mv, log } of all) { idAt[mv.cell] = mv.card; for (const e of log) if (e.t === 'haul') idAt = Object.fromEntries(Object.entries(idAt).map(([i, id]) => [onward(+i), id])); else if (e.t === 'walk') idAt[e.cell] = e.seed ? idAt[e.from] : 'guardian'; else if (e.t === 'capture' && e.to === 0) { caps[idAt[e.by]] = (caps[idAt[e.by]] || 0) + 1; if (e.how === 'ten') { tens++; if (e.at === 1 && e.df === 9) one9 = true; } if (e.depth) { chains++; deep = Math.max(deep, e.depth); } } }
   for (const t of perTurn) if (t.length > biggest) { biggest = t.length; chainInBiggest = t.some(e => e.depth); }
-  return { winner: winner(st), score: sc, state: st, caps, tens, chains, deep, one9, biggest, chainInBiggest, concords: st.concords, heart: sc[0] === sc[1], held: st.cells.filter(c => c && c.owner === 0 && !c.giant).map(c => c.id) };
+  return { winner: winner(st), score: sc, state: st, caps, tens, chains, deep, one9, biggest, chainInBiggest, concords: st.concords.filter(k => CONCORDS[k]), heart: sc[0] === sc[1], held: st.cells.filter(c => c && c.owner === 0 && !c.giant).map(c => c.id) };
 }
 const condMet = (c, d) => !(c?.margin && d.score[0] < c.margin) && !(c?.chain && d.chains < c.chain);
 export function grant(s, id) { if (has(s, id)) return false; s.owned.push(id); if (!s.known.includes(id)) s.known.push(id); return true; }

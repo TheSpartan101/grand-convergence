@@ -68,7 +68,9 @@ export function ask(make) { G.lastAsk = make; confirmMatch(make()); }
 on({ opens(a) { const [n, v] = a.split(':'); G.S.opener[n] = +v; save(); G.reask(); }, stageLeave() { closeSheet(); goBack(); }, startMatch() { const f = G.pending; closeSheet(); f(); }, toHands() { closeSheet(); G.go('hands'); } });
 
 /** Play a story-side match and then show its outcome. */
-export function begin(m, after) { save(); openMatch(m, (mm, how) => conclude(mm, how, after)); }
+/** New matches are played by the rules as they stand now. */
+export const modern = m => { if (m.cfg.rules?.concord && !m.moves.length) m.cfg = { ...m.cfg, rules: { ...m.cfg.rules, concord: 2 } }; return m; };
+export function begin(m, after) { modern(m); save(); openMatch(m, (mm, how) => conclude(mm, how, after)); }
 export async function conclude(m, how, after) {
   const S = G.S;
   if (how === 'away') { S.live ??= { ...m, onEnd: undefined }; save(); return goBack(); }

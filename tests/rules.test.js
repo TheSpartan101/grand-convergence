@@ -184,3 +184,7 @@ test('fusion: your own two cards at exactly ten become one, grow by 1, and fall 
   assert.equal(s.cells[0].owner, 1); assert.equal(s.cells[1].owner, 1); assert.ok(l2.some(e => e.how === 'seam')); assert.equal(s.cells[0].mate, 1);
   const off = createMatch({ hands: [[a.id, b.id, ...other.slice(0, 3)], [far.id, ...other.slice(3, 7)]], rules: { converge: true }, first: 0 }); let t = play(off, { card: a.id, cell: 0 }); t = play(t, { card: other[3], cell: 8 }); t = play(t, { card: b.id, cell: 1 }); assert.equal(t.cells[0].mate, -1);
 });
+test('a child of two who share a Concord knows its parents, once a match, and matches begun before that replay as they were', async () => {
+  const { hatch } = await import('../src/engine/breed.js'), { CONCORDS } = await import('../src/data/cards.js'), kid = 'x1.wickmoth.lampling', top = CARD.wickmoth.values[0]; assert.equal(hatch(kid).born, 'flame'); assert.equal(hatch('x1.wickmoth.crab').born, null); for (const c of Object.values(CONCORDS)) assert.ok(hatch(`x2.${c.pair[1]}.${c.pair[0]}`).lore === c.child && c.child);
+  const go = concord => play(scene({ on: { 4: ['wickmoth', 0] }, hand: [kid], rules: { concord } }), { card: kid, cell: 1 }); let s = go(2); assert.equal(s.cells[4].v[0], top + 1); assert.deepEqual(s.concords, ['flame~']); s = go(true); assert.equal(s.cells[4].v[0], top); assert.deepEqual(s.concords, []);
+});

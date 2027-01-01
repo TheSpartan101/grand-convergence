@@ -207,6 +207,9 @@ export function play(s0, move, log) {
       bump(me1, 1); bump(n, 1);
       log?.push({ t: 'concord', cell: i, by: j, key });
     }
+    // A child of such a pair knows both its parents. Matches begun before this was so carry `true` in place of 2, and replay as they were played.
+    const kid = R.concord === 2 && n.owner === me && (def.born && def.bred.includes(n.id) ? def : n.def.born && n.def.bred.includes(def.id) ? n.def : null);
+    if (kid && !s.concords.includes(kid.born + '~')) { s.concords = [...s.concords, kid.born + '~']; bump(me1, 1); bump(n, 1); log?.push({ t: 'kin', cell: i, by: j, key: kid.born }); }
   }
 
   // Fusion: touching one of your own at exactly ten makes the two one creature. The first unfused neighbour, clockwise from north.

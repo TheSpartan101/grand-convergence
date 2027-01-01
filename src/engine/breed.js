@@ -5,7 +5,7 @@
 //   3. The higher of the two touching numbers is dominant: that parent gives the element.
 //   4. If the touching numbers make exactly ten, an ability wakes: the dominant parent's, or the other's if it has none.
 //   5. It belongs to both parents' factions, and its weight follows from its strength.
-import { CARD, CARDS } from '../data/cards.js';
+import { CARD, CARDS, CONCORDS, CONCORD_KEY } from '../data/cards.js';
 import { HALVES } from '../data/names.js';
 export const GENERATIONS = 2; // a child may have children; a grandchild may not
 /** What an ability is worth in printed numbers, from the simulator: a Bulwark card is as strong as a plain one with 6 more. */
@@ -29,9 +29,10 @@ export function cross(id) {
   const p = parents(id); if (!p || p[0] === p[1]) return null; const A = hatch(p[0]), B = hatch(p[1]); if (!A || !B || generation(id) > GENERATIONS) return null;
   const side = id[1] === '1', near = side ? [A.values[1], B.values[3]] : [A.values[2], B.values[0]], mid = k => Math.floor((A.values[k] + B.values[k]) / 2);
   const v = side ? [mid(0), B.values[1], mid(2), A.values[3]] : [A.values[0], mid(1), B.values[2], mid(3)], lead = near[1] > near[0] ? B : A, other = lead === A ? B : A, ten = near[0] + near[1] === 10, ability = ten ? lead.ability || other.ability : null;
+  const born = CONCORD_KEY[A.id + '+' + B.id] || null; // the Concord its parents share, if they do
   let trimmed = 0; const power = () => v.reduce((a, b) => a + b, 0) + (ability ? WORTH[ability] : 0); while (power() > LIMIT[3]) { v[v.indexOf(Math.max(...v))]--; trimmed++; }
   const rarity = RARE[LIMIT.findIndex(x => power() <= x)], fs = [...new Set([lead.faction, lead.faction2, other.faction, other.faction2])].filter(f => f && f !== 'none');
-  return { near, ten, lead, trimmed, card: { id, name: `${half(A, 0)} ${half(B, 1)}`, halves: [half(A, 0), half(B, 1)], faction: fs[0] || 'none', faction2: fs[1] || null, element: lead.element, rarity, kind: 'Chimera', values: v, ability, role: ability ? 'Woken child' : 'Child', lore: tale(A, B, id), bred: p, homes: [A.faction, B.faction] } };
+  return { near, ten, lead, trimmed, card: { id, name: `${half(A, 0)} ${half(B, 1)}`, halves: [half(A, 0), half(B, 1)], faction: fs[0] || 'none', faction2: fs[1] || null, element: lead.element, rarity, kind: 'Chimera', values: v, ability, role: ability ? 'Woken child' : 'Child', lore: born ? CONCORDS[born].child : tale(A, B, id), bred: p, born, homes: [A.faction, B.faction] } };
 }
 const TALES = [(a, b) => `Half of it wants to go home to the ${a}. The other half is the ${b}, and is already there.`, (a, b) => `It has the ${a}’s manners and the ${b}’s appetite. Meals are brief.`, (a, b) => `Ask it what it is and it says “${a}”. Ask again and it says “${b}”. It has stopped finding this funny.`, (a, b) => `The seam still shines. On cold nights the ${a} side warms the ${b} side.`, (a, b) => `It dreams the ${a}’s dreams and wakes up hungry for whatever a ${b} eats.`, (a, b) => `The ${b} does the thinking. The ${a} does the worrying.`, (a, b) => `Neither the ${a} nor the ${b} will admit whose idea this was.`];
 const tale = (A, B, id) => { let h = 7; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return TALES[h % TALES.length](half(A, 0) + ' ' + half(A, 1), half(B, 0) + ' ' + half(B, 1)); };

@@ -128,17 +128,17 @@ export const EVOLUTIONS = {
 
 /** Concords: hidden pairs. Hints surface through lore and conversation. */
 export const CONCORDS = {
-  passage: { pair: ['ferryman', 'drownedbell'], name: 'The Last Passage', text: 'The bell he rings is the smaller of a pair.' },
-  flame: { pair: ['wickmoth', 'lampling'], name: 'A Very Small Sun', text: 'At last, something that circles back.' },
-  coast: { pair: ['walkinglight', 'ysmere'], name: 'Why the Coast Moved', text: 'It was following her all along.' },
-  oath: { pair: ['acorn', 'yew'], name: 'The Oath Before the Tree', text: 'She was the tree.' },
-  morning: { pair: ['whelp', 'vael'], name: 'Bread and Morning', text: 'The oven it hatched in was lit by the first dawn.' },
-  page: { pair: ['papercrow', 'cartographer'], name: 'The Missing Page', text: 'She tore it out herself and folded it so it could get away.' },
-  lock: { pair: ['key', 'ashkerah'], name: 'It Fits', text: 'It was never the key that was missing. It was the door.' },
-  vane: { pair: ['weathercock', 'stormwheel'], name: 'True Bearing', text: 'Two instruments, one direction: the middle.' },
-  hour: { pair: ['idol', 'sandclerk'], name: 'The Missing Hour', text: 'The offerings are always left at the same time, and it is never on the books.' },
-  truce: { pair: ['ledgercat', 'tollgull'], name: 'The Harbour Truce', text: 'They have an understanding. The fish do not.' },
-  name: { pair: ['blank', 'redacted'], name: 'Room to Write', text: 'Under the ink there was a name. There is space for it now.' },
+  passage: { pair: ['ferryman', 'drownedbell'], name: 'The Last Passage', text: 'The bell he rings is the smaller of a pair.', child: 'It rings twice: once for whoever is leaving, and once for whoever is already down there.' },
+  flame: { pair: ['wickmoth', 'lampling'], name: 'A Very Small Sun', text: 'At last, something that circles back.', child: 'It does not circle the light. It carries it, and the light does the circling.' },
+  coast: { pair: ['walkinglight', 'ysmere'], name: 'Why the Coast Moved', text: 'It was following her all along.', child: 'It walks along the shore at night, and the shore comes too.' },
+  oath: { pair: ['acorn', 'yew'], name: 'The Oath Before the Tree', text: 'She was the tree.', child: 'It has sworn to protect the tree. It is also the tree. It takes this very seriously.' },
+  morning: { pair: ['whelp', 'vael'], name: 'Bread and Morning', text: 'The oven it hatched in was lit by the first dawn.', child: 'Up before everybody, and back by breakfast smelling of bread.' },
+  page: { pair: ['papercrow', 'cartographer'], name: 'The Missing Page', text: 'She tore it out herself and folded it so it could get away.', child: 'Hold it up to the window and you can see where the road goes.' },
+  lock: { pair: ['key', 'ashkerah'], name: 'It Fits', text: 'It was never the key that was missing. It was the door.', child: 'It opens. Nobody has found out what.' },
+  vane: { pair: ['weathercock', 'stormwheel'], name: 'True Bearing', text: 'Two instruments, one direction: the middle.', child: 'It has been told there is nothing in the middle, and goes on pointing.' },
+  hour: { pair: ['idol', 'sandclerk'], name: 'The Missing Hour', text: 'The offerings are always left at the same time, and it is never on the books.', child: 'It is exactly one hour old, every day, at the same time.' },
+  truce: { pair: ['ledgercat', 'tollgull'], name: 'The Harbour Truce', text: 'They have an understanding. The fish do not.', child: 'It does not eat fish. It keeps an account of who does.' },
+  name: { pair: ['blank', 'redacted'], name: 'Room to Write', text: 'Under the ink there was a name. There is space for it now.', child: 'It came with a space for a name, and will not have ink near it.' },
 };
 export const CONCORD_KEY = {};
 for (const [k, { pair: [a, b] }] of Object.entries(CONCORDS)) CONCORD_KEY[a + '+' + b] = CONCORD_KEY[b + '+' + a] = k;

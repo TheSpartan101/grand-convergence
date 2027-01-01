@@ -60,7 +60,7 @@ export const RULES = {
   resonance: { name: 'Resonance', text: 'Some cells carry an element. A matching card there has +1 on every side; its opposite has -1.' },
   abilities: { name: 'Abilities', text: 'Card abilities are in force.' },
   kinship: { name: 'Kinship', text: 'A card beside one of your other cards of the same faction has +1 on every side.' },
-  concord: { name: 'Concords', text: 'Certain pairs share a history. Bring them together under one owner and both gain +1. Nobody will tell you which.' },
+  concord: { name: 'Concords', text: 'Certain pairs share a history. Bring them together under one owner and both gain +1. Nobody will tell you which. A child of such a pair knows both its parents in the same way.' },
   eclipse: { name: 'Eclipse', text: 'Lower numbers beat higher ones. The Law of Ten still holds.' },
   storm: { name: 'Stormwheel', text: 'After the third and sixth cards are played, every card on the board turns a quarter clockwise.' },
   dusk: { name: 'Long Dusk', text: 'The last four cards played have +1 on every side.' },
