@@ -1,5 +1,20 @@
 # Changelog
 
+## Cycle 3, part 57: the horn
+
+**Added**
+- **One button for all the sound.** A painted horn is on every page, in the world, at the table and over the story. Press once for no music, again for no sound at all, and again for everything, just as loud as it was. The N key does the same. Settings shows the same three choices.
+- **Choose your music.** The Music page in the codex and Settings both let you keep one piece wherever you go, instead of each place playing its own. It carries on from page to page, and from the road to the table, without starting again. The waves and birds still belong to wherever you are.
+- **Four ways to hear it.** Every piece can be played as written, quiet (slower, soft strings, no drums), lively (quicker, with a band behind it) or as a music box. They are arrangements of the same notes, not a filter, so each Hold's missing note is still missing until you earn it.
+
+**Changed**
+- The Furnace Colossus is a new painting: weathered bronze, a beard of curled iron, a furnace behind bars, and a town at his knees. Somebody lives in his leg.
+- The four pieces on the Music page that belong to no Hold have a picture each. They used to share one.
+- Turning music off or on fades it instead of cutting it, so it never clicks.
+
+**Measured**
+- All 39 new arrangements are within a decibel of each other for their kind, and none is ever too loud. Nobody has listened to them yet and said whether they are good.
+
 ## Cycle 3, part 56: faces
 
 **Changed**

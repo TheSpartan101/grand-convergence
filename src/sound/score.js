@@ -24,7 +24,28 @@ const P = {
 };
 /** How much to turn each one down so that none is louder than its neighbours: measured with tools/listen.mjs. */
 export const PLACES = P, LOUD = { title: 0.72, lanternquay: 0.58, rootholm: 0.51, ossuary: 0.68, hollowmere: 0.68, gloamgate: 0.57, cairn: 0.70, cindermarch: 0.50, skarnspire: 0.48, unwritten: 0.86, cup: 0.62, match: 0.66, duel: 0.51 };
+/** The same for the other ways of playing it, on top of that. */
+const LIFT = {
+  quiet: { title: 1.02, lanternquay: 0.95, rootholm: 1.14, ossuary: 1.10, hollowmere: 1.00, gloamgate: 1.30, cairn: 1.11, cindermarch: 1.41, skarnspire: 1.12, unwritten: 1.17, cup: 1.16, match: 1.26, duel: 1.12 },
+  lively: { title: 0.81, lanternquay: 0.90, rootholm: 0.93, ossuary: 0.97, hollowmere: 0.77, gloamgate: 0.93, cairn: 0.85, cindermarch: 1.00, skarnspire: 0.93, unwritten: 0.83, cup: 0.82, match: 0.91, duel: 0.88 },
+  box: { title: 1.32, lanternquay: 1.17, rootholm: 1.78, ossuary: 1.48, hollowmere: 1.43, gloamgate: 1.51, cairn: 1.60, cindermarch: 1.57, skarnspire: 1.27, unwritten: 1.36, cup: 1.24, match: 1.19, duel: 1.51 },
+};
+export const loudness = (name, manner) => (LOUD[name] || 1) * (LIFT[manner]?.[name] ?? 1);
 const NIGHT = { reed: ['harp', 0.5], flute: ['vibe', 0.4], lute: ['flute', 0.24], glass: ['box', 0.4], vibe: ['glass', 0.36], horn: ['strings', 0.2], box: ['box', 0.36] }; // after dark each place plays its tune on something softer
+/** The ways any piece can be played, for the player to choose from. The notes of the tune never change; who plays them, how fast, and what is under them does. */
+export const MANNERS = {
+  written: { name: 'As written', text: 'Every place in its own voice' }, quiet: { name: 'Quiet', text: 'Slower, soft strings, and no drums' },
+  lively: { name: 'Lively', text: 'Quicker, with a band behind it' }, box: { name: 'Music box', text: 'The whole world, wound up with a key' },
+};
+const SOFT = { horn: 'vibe', hammer: 'harp', lute: 'harp', reed: 'flute', anvil: 'glass' }, dressed = new Map();
+/** A piece as it is played in one of those ways. */
+function dress(name, manner) {
+  const day = P[name]; if (!manner || manner === 'written' || !MANNERS[manner]) return day; const k = name + manner; if (dressed.has(k)) return dressed.get(k); const on = (part, v, g) => part && [v ?? part[0], part[1] * g, ...part.slice(2)], half = Math.floor(day.per / 2); let p;
+  if (manner === 'quiet') p = { ...day, step: day.step * 1.2, lead: on(day.lead, SOFT[day.lead[0]], SOFT[day.lead[0]] ? 1.15 : 0.9), echo: on(day.echo, SOFT[day.echo[0]] || null, 0.75), pad: [day.pad[0], day.pad[1] * 1.15], low: ['bass', 0.34, [0]], walk: undefined, arp: (day.arp || []).slice(0, 1).map(([v, g, o, ...h]) => [SOFT[v] || v, g * 0.7, o, ...h]), beat: undefined, swing: 0 };
+  else if (manner === 'lively') p = { ...day, step: Math.max(0.15, day.step * (day.step > 0.3 ? 0.66 : 0.85)), low: day.walk ? undefined : ['bass', Math.max(0.55, day.low[1]), [0, half]], arp: [...(day.arp || []), ['lute', 0.17, 1, ...Array.from({ length: half }, (_, i) => [i * 2 + 1, 1 + (i % 3)])]], beat: [...(day.beat || []).filter(b => b[0] !== 'bell'), ['drum', 0.34, 43, [0, half], 0], ['shaker', 0.1, 60, Array.from({ length: half }, (_, i) => i * 2 + 1), 0], ['tick', 0.06, 86, [half], 0]] };
+  else p = { ...day, step: day.step * 1.05, lead: on(day.lead, 'box', 1), echo: on(day.echo, 'glass', 1), pad: undefined, low: ['harp', 0.3, [0]], walk: undefined, arp: (day.arp || []).map(([v, g, o, ...h]) => ['box', 0.1, Math.max(1, o), ...h]), beat: undefined, swing: 0 };
+  if (manner === 'box') { p.lead[1] = 0.4; if (p.echo) p.echo[1] = 0.16; } dressed.set(k, p); return p;
+}
 const parse = t => t.split('|').map(b => b.split(' ').map(n => { const [d, l] = n.split('.'); return [d === '-' ? null : +d, +l]; }));
 for (const p of Object.values(P)) { p.bars = p.bars.split(' ').map(Number); p.own = parse(p.own); p.turn = parse(p.turn); }
 /** The pitch of a step of a place's scale: 0 is its root, 7 the octave. */
@@ -32,9 +53,9 @@ export const pitch = (p, d, oct = 0) => p.root + 12 * (Math.floor(d / 7) + oct) 
 /** The four bars of the tune, as [which note of the nine, step of the scale, where, how long]. */
 export function tune(p) { let at = 0; return TUNE.map((d, i) => { const l = GAIT[p.per][i], n = [i + 1, d, at, l]; at += l; return n; }); }
 const stir = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
-/** Everything played in one bar: [{ at, len, voice, midi, g, pan }], times in seconds. `known` is which of the nine notes are awake, `heat` how full the board is (0 to 2). */
-export function bar(name, n, { known = [], heat = 2, night = false } = {}) {
-  const day = P[name], p = night && day.air ? { ...day, lead: NIGHT[day.lead[0]], beat: day.beat?.map(b => [b[0], b[1] * 0.45, ...b.slice(2)]) } : day, s = p.step, out = [], b = n % 16, round = Math.floor(n / 16), part = Math.floor(b / 4), c = p.bars[b], chord = [0, 2, 4, 7, 9, 11].map(k => c + k), lower = d => (d > 9 ? d - 7 : d), all = [1, 2, 3, 4, 5, 6, 7, 8, 9].every(k => known.includes(k));
+/** Everything played in one bar: [{ at, len, voice, midi, g, pan }], times in seconds. `known` is which of the nine notes are awake, `heat` how full the board is (0 to 2), `manner` one of the ways above. */
+export function bar(name, n, { known = [], heat = 2, night = false, manner = 'written' } = {}) {
+  const day = dress(name, manner), p = night && day.air && manner === 'written' ? { ...day, lead: NIGHT[day.lead[0]], beat: day.beat?.map(b => [b[0], b[1] * 0.45, ...b.slice(2)]) } : day, s = p.step, out = [], b = n % 16, round = Math.floor(n / 16), part = Math.floor(b / 4), c = p.bars[b], chord = [0, 2, 4, 7, 9, 11].map(k => c + k), lower = d => (d > 9 ? d - 7 : d), all = [1, 2, 3, 4, 5, 6, 7, 8, 9].every(k => known.includes(k));
   const at = k => s * (k + (p.swing && k % 2 ? p.swing : 0)), put = (voice, g, m, k, len, pan = 0, loose = 1) => { const midi = voice === 'bass' ? 36 + ((m % 12) + 12) % 12 + (m > 47 ? 12 : 0) : m < 40 && !['drum', 'bell'].includes(voice) ? m + 12 : m; /* any lower and a phone cannot play it */ out.push({ at: at(k) + loose * 0.012 * stir(n * 9 + k, midi), len: len * s, voice, midi, g: g * (0.88 + 0.24 * stir(n + k * 3, midi + 1)), pan }); };
   if (p.pad) chord.slice(0, 3).forEach((d, i) => put(p.pad[0], p.pad[1], pitch(p, lower(d)), 0, p.per * 1.06, [-0.4, 0, 0.4][i], 0));
   if (p.low) p.low[2].forEach((k, i) => put(p.low[0], p.low[1] * (i ? 0.72 : 1), pitch(p, i % 2 ? c + 4 : c, c > 3 ? -2 : -1), k, 3));
@@ -48,6 +69,6 @@ export function bar(name, n, { known = [], heat = 2, night = false } = {}) {
   } else { let k = 0; for (const [d, l] of p[part === 1 ? 'own' : 'turn'][b % 4]) { sing(part === 3 && round % 2 ? p.echo : p.lead, d, k, l); if (part === 3 && all && d !== null) sing(p.echo, under(d), k, l, 0.7); k += l; } }
   return out;
 }
-export const length = name => P[name].per * P[name].step;
+export const length = (name, manner) => P[name].per * dress(name, manner).step;
 /** Which of the nine notes a player has woken. */
 export const awake = (s, holds) => [...s.turned.map(h => holds[h]?.number).filter(Boolean), ...(s.ending ? [MISSING] : [])];

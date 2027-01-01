@@ -11,7 +11,7 @@
 | 17 | Low | How quickly cards gain ranks is a guess | The advantage of a grown hand has been measured, but nobody has yet played long enough to say whether the ranks come too fast or too slowly |
 | 20 | Low | Looking somebody up in the Book of Kin is a search by chance | It thinks of 2,500 cards and shows the twelve strongest that fit. A rare kind may take a few tries, and it does not promise the strongest there is |
 | 19 | Medium | No beginner has tried the lessons | Each was checked by the engine and taken in a browser. Whether the words are clear to somebody who has never played is not known |
-| 18 | Medium | No one has listened to the music and said whether it is any good | It was written and checked by measurement: every note is in its scale, in tune and free of long clashes with its chord, and every piece is about as loud as its neighbours. Whether it is pleasant is for ears. Not tried through a real phone's speaker |
+| 18 | Medium | No one has listened to the music and said whether it is any good | It was written and checked by measurement: every note is in its scale, in tune and free of long clashes with its chord, and every piece is about as loud as its neighbours. That goes for the quiet, lively and music-box versions too. Whether it is pleasant is for ears. Not tried through a real phone's speaker |
 | 5 | Medium | No online play | One device, or match codes |
 | 6 | Low | Opponents do not weigh Reach threats when judging a position | They see them once they search far enough ahead |
 | 12 | Low | Fused pairs favour whoever makes one | In simulation, the only side to fuse wins about 60% of matches, and 26 to 47% of pairs are taken whole |

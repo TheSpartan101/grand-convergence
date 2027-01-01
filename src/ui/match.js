@@ -9,7 +9,7 @@ import { TRIALS } from '../data/trials.js';
 import { LAWS, RING, turnEdge, onward } from '../engine/laws.js';
 import { glyph, ELEMENT } from './glyphs.js';
 import { askMove, askVow, askSolve } from './think.js';
-import * as snd from './audio.js';
+import * as snd from './audio.js'; import { horn } from './horn.js';
 import * as fx from './fx.js';
 import { fusedChild, hatch, isBred } from '../engine/breed.js';
 import { nick } from '../game/life.js';
@@ -51,9 +51,9 @@ export function openMatch(m, onEnd) {
   const hold = HOLDS[m.hold] ? m.hold : 'title', sitter = (who, k) => `<div class="sit ${k}" aria-hidden="true"><img src="${asset('people', who)}" alt=""></div>`;
   const beast = m.trial ? TRIALS[m.trial].card : m.wild || (m.home && !isBred(m.home) ? m.home : null), across = m.npc ? faceOf(m.npc) : hot || beast || m.home || ['puzzle', 'lesson'].includes(m.kind) ? null : 'stranger';
   $('#app').innerHTML = `<div class="match bgd ${m.kind === 'lesson' ? 'teaching' : ''} ${m.kind === 'lesson' && !m.show ? 'alone' : ''}" style="background-image:linear-gradient(#0c061466,#0c0614a6),url(${land(hold)})">
-    <div class="side z">${across ? `<img src="${asset('people', across)}" alt="">` : ''}<div class="grow"><div class="who">${esc(foeName(m))}</div>${m.sub ? `<div class="sub">${esc(m.sub)}</div>` : `<div class="sub inforce">${(l => (l.length ? l : ['base']).map(k => sealPic(k)).join('') + `<span>${l.map(k => RULES[k].name).join(', ') || 'Classic rules'}</span>`)(Object.keys(RULES).filter(k => m.cfg.rules[k]))}</div>`}</div><span class="sc a" id="sa2">5</span><span class="vs dim">to</span><span class="sc z" id="sz">5</span>${keepChip(m, 1)}<button class="btn alt sm" data-do="rules">Rules</button><button class="btn alt sm" data-do="leave">Leave</button></div>
+    <div class="side z">${across ? `<img src="${asset('people', across)}" alt="">` : ''}<div class="grow"><div class="who">${esc(foeName(m))}</div>${m.sub ? `<div class="sub">${esc(m.sub)}</div>` : `<div class="sub inforce">${(l => (l.length ? l : ['base']).map(k => sealPic(k)).join('') + `<span>${l.map(k => RULES[k].name).join(', ') || 'Classic rules'}</span>`)(Object.keys(RULES).filter(k => m.cfg.rules[k]))}</div>`}</div><span class="sc a" id="sa2">5</span><span class="vs dim">to</span><span class="sc z" id="sz">5</span>${keepChip(m, 1)}${horn('far')}<button class="btn alt sm" data-do="rules">Rules</button><button class="btn alt sm" data-do="leave">Leave</button></div>
     ${m.kind === 'lesson' ? '<section class="teach" id="teach" role="status"></section>' : ''}${across ? sitter(across, 'z') : beast ? `<div class="looms ${m.trial ? 'vast' : ''}" aria-hidden="true"><img src="${asset('cuts', beast)}" alt=""></div>` : ''}${hot ? '' : sitter('you', 'a')}<div class="hand theirs" id="hz"></div><div class="board" id="bd" style="background-image:url(${asset('table', 'board-' + hold)})"></div><div class="hand mine" id="hm"></div>
-    <div class="aids" id="aids"></div><div class="side a"><span class="grow say" id="s2" style="background:none;padding:0;text-align:left" role="status"></span><span class="sc a" id="sa">5</span></div><div class="say" id="sy" role="status"></div></div>`;
+    <div class="aids" id="aids"></div><div class="side a">${horn('near')}<span class="grow say" id="s2" style="background:none;padding:0;text-align:left" role="status"></span><span class="sc a" id="sa">5</span></div><div class="say" id="sy" role="status"></div></div>`;
   if (matchMedia('(max-width:899px)').matches) $('#sy').remove(); else $('#s2').id = '';
   M.sy = $('#sy') || $('#s2'); M.hot = hot; snd.music(m.trial || PEOPLE[m.npc]?.keeper || m.kind === 'cup' ? 'duel' : 'match'); draw(); vows();
 }

@@ -78,12 +78,12 @@ export function toast(t) { $$('.toast').forEach(x => x.remove()); const d = docu
 /** Dialogue. lines: [personId|null, text, plate?][]. Resolves when the last line is dismissed; `last` is what its button says. */
 export function scene(lines, last = 'Close') {
   return new Promise(done => {
-    let i = -1, timer = 0; const el = document.createElement('button'); el.className = 'scene'; el.innerHTML = '<span class="hear" aria-live="polite"></span>'; document.body.append(el); // read aloud a line at a time, not a letter at a time
+    let i = -1, timer = 0; const el = document.createElement('button'); el.className = 'scene'; el.innerHTML = '<span class="hear" aria-live="polite"></span>'; document.body.append(el); if (G.horn) { el.insertAdjacentHTML('afterend', G.horn('over')); el.nextSibling.addEventListener('click', () => el.focus()); } // read aloud a line at a time, not a letter at a time
     /** The whole line takes up its room from the start, so the page does not grow while it is being said. */
     const write = k => { $('p', el).innerHTML = `${esc(lines[i][1].slice(0, k))}<span>${esc(lines[i][1].slice(k))}</span>`; };
     const next = () => {
       if (timer) { clearInterval(timer); timer = 0; write(lines[i][1].length); return; }
-      if (++i >= lines.length) { document.removeEventListener('keydown', key, true); el.remove(); return done(); }
+      if (++i >= lines.length) { document.removeEventListener('keydown', key, true); if (el.nextSibling?.matches?.('.horn.over')) el.nextSibling.remove(); el.remove(); return done(); }
       const [who, text, pic] = lines[i], P = PEOPLE[who]; if (pic) { el.classList.add('plated'); const old = $('.folio:not(.gone)', el); old?.classList.add('gone'); const wide = Array.isArray(pic), src = wide ? asset(...pic) : asset('table', 'plate-' + pic), n = document.createElement('span'); n.className = wide ? 'folio broad' : 'folio'; n.innerHTML = `<img class="far" src="${src}" alt=""><span><img src="${src}" alt=""></span>`; el.append(n); setTimeout(() => old?.remove(), 900); }
       $('.box', el)?.remove(); el.insertAdjacentHTML('beforeend', `<span class="box ${P ? '' : 'aside'}" style="border-image-source:url(${asset('table', 'hud-page')})">${P ? `<img src="${asset('people', faceOf(who))}" alt="">` : ''}<span>${P ? `<span class="sp" style="border-image-source:url(${asset('table', 'hud-plank')})">${esc(P.name)}</span>` : ''}<p aria-hidden="true"></p><span class="nx">${i < lines.length - 1 ? 'Continue' : last}</span></span></span>`); el.focus(); $('.hear', el).textContent = (P ? P.name + ': ' : '') + text;
       if (!G.S.settings.motion) return write(text.length); write(0);

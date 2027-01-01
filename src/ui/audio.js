@@ -1,8 +1,9 @@
 // Plays the music, the places and the effects. What is played is in `sound/score.js`; what it is played on, in `sound/voices.js`. No recordings.
 import { RATE, HELD, voice, near, hiss } from '../sound/voices.js';
-import { PLACES, bar, length, pitch, tune, LOUD, MISSING } from '../sound/score.js';
+import { PLACES, MANNERS, bar, length, pitch, tune, loudness, MISSING } from '../sound/score.js';
 
-let ctx, rig, vol = { sfx: 0.7, music: 0.35, air: 0.5 }, mood = null, stage = null, air = null, timer = 0, hears = () => ({}), heat = 2, trouble = 0;
+let ctx, rig, vol = { sfx: 0.7, music: 0.35, air: 0.5 }, mood = null, stage = null, air = null, timer = 0, hears = () => ({}), heat = 2, trouble = 0, keep = { piece: null, manner: 'written' };
+const piece = () => keep.piece || mood; // what is played: the place's own music, unless the player has chosen some
 const bank = new Map(), todo = []; let busy = 0; // notes already worked out, and those still to do
 
 /** The desk: music and effects share one room, and nothing may come out louder than full. `c` is the real thing, or one that only writes the result down. */
@@ -16,7 +17,7 @@ function boot() {
   if (ctx) return true; try { ctx = new (window.AudioContext || window.webkitAudioContext)(); rig = build(ctx); } catch { ctx = null; return false; }
   setVolume(vol.sfx, vol.music, vol.air); return true;
 }
-export function setVolume(s, m, a = vol.air) { vol = { sfx: s, music: m, air: a }; if (rig) { rig.sfx.gain.value = s * 1.15; rig.mus.gain.value = m * 1.3; rig.weather.gain.value = a * 0.5; } }
+export function setVolume(s, m, a = vol.air) { vol = { sfx: s, music: m, air: a }; if (rig) for (const [g, v] of [[rig.sfx, s * 1.15], [rig.mus, m * 1.3], [rig.weather, a * 0.5]]) { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setTargetAtTime(v, ctx.currentTime, 0.04); } } // eased, so that it never clicks
 /** Who to ask which notes of the tune are awake, and whether it is night. */
 export const listen = f => { hears = f; };
 
@@ -36,19 +37,23 @@ function sound(r, to, { voice: v, midi, g, len = 1, pan = 0 }, t) {
 
 // --- music
 const now = () => { try { return hears() || {}; } catch { return {}; } };
-function enter(name) { const g = ctx.createGain(); g.gain.value = LOUD[name] || 1; g.connect(rig.duck); stage = { name, g, n: 0, next: 0 }; const o = now(); for (let b = 0; b < 16; b++) prepare(bar(name, b, o).map(e => [e.voice, e.midi])); prepare(warm()); }
+function enter(name) { const g = ctx.createGain(), manner = keep.manner; g.gain.value = loudness(name, manner); g.connect(rig.duck); stage = { name, manner, g, n: 0, next: 0 }; const o = { ...now(), manner }; for (let b = 0; b < 16; b++) prepare(bar(name, b, o).map(e => [e.voice, e.midi])); prepare(warm()); }
 function exit(st, secs = 1.3) { if (!st) return; const t = ctx.currentTime; st.g.gain.cancelScheduledValues(t); st.g.gain.setTargetAtTime(0, t, secs / 3); setTimeout(() => st.g.disconnect(), 9000); }
 function tick() {
   timer = setTimeout(tick, 110); if (!ctx || ctx.state !== 'running' || document.hidden) return; const t = ctx.currentTime;
   try {
     if (mood && vol.music > 0) {
-      if (!stage) enter(mood); const o = { ...now(), heat }, first = stage.next === 0; if (first && bar(stage.name, 0, o).some(e => !bank.has(key(e.voice, e.midi)))) return weather(t); // the first bar waits until its notes are ready
-      if (stage.next < t) stage.next = t + (first ? 0.12 : 0.06); if (stage.next < t + 0.4) { for (const e of bar(stage.name, stage.n, o)) sound(rig, stage.g, e, Math.max(t, stage.next + e.at)); stage.next += length(stage.name); stage.n++; }
+      if (!stage) enter(piece()); const o = { ...now(), heat: stage.name === mood ? heat : 2, manner: stage.manner }, first = stage.next === 0; if (first && bar(stage.name, 0, o).some(e => !bank.has(key(e.voice, e.midi)))) return weather(t); // the first bar waits until its notes are ready
+      if (stage.next < t) stage.next = t + (first ? 0.12 : 0.06); if (stage.next < t + 0.4) { for (const e of bar(stage.name, stage.n, o)) sound(rig, stage.g, e, Math.max(t, stage.next + e.at)); stage.next += length(stage.name, stage.manner); stage.n++; }
     }
     weather(t);
   } catch (e) { if (!trouble++) console.warn('The music stopped: ' + e.message); stage = null; if (trouble > 3) mood = null; } // never let sound break play
 }
-export function music(m) { if (m === mood) return; mood = m; if (ctx) { exit(stage); stage = null; todo.length = 0; if (bank.size > 220) bank.clear(); settle(); } }
+const restart = () => { exit(stage); stage = null; todo.length = 0; if (bank.size > 220) bank.clear(); };
+/** Where we are. The music changes with it, unless one piece has been chosen to play everywhere: then only the waves and the wind do. */
+export function music(m) { if (m === mood) return; const was = mood && piece(); mood = m; if (ctx) { if (piece() !== was) restart(); settle(); } }
+/** What the player would like to hear: a piece to keep wherever they go (null: each place's own), and how to play it. */
+export function prefer(name, manner) { const p = PLACES[name] ? name : null, m = MANNERS[manner] ? manner : 'written'; if (p === keep.piece && m === keep.manner) return; const was = piece() + keep.manner; keep = { piece: p, manner: m }; if (ctx && piece() + m !== was) restart(); }
 /** How full the board is, from 0 to 2: the music at the table grows with it. */
 export const warmth = n => { heat = n; };
 export function unlock() { if (!boot()) return; if (ctx.state !== 'running' && !document.hidden) ctx.resume?.()?.catch?.(() => {}); if (!timer) { settle(); tick(); } }
@@ -105,12 +110,12 @@ export function play(name, k) { if (!ctx || ctx.state !== 'running' || !vol.sfx)
 /** The tune as far as someone knows it: the sleeping notes are left out. */
 export function hum(known, onNote = () => {}) { if (!ctx || ctx.state !== 'running') return; duck(5.5); const p = PLACES.title, s = 0.17; for (const [i, d, t, l] of tune(p)) setTimeout(() => { onNote(i, known.includes(i)); if (known.includes(i)) try { hit('harp', 0.6, pitch(p, d)); hit(i === MISSING ? 'bell' : 'box', 0.34, pitch(p, d, 1)); } catch { /* as above */ } void l; }, t * s * 1000); }
 /** What is going on, for the tests. */
-export const state = () => ({ on: ctx?.state || 'off', mood, playing: stage?.name || null, bars: stage?.n || 0, air: air?.kind || null, heat, bank: bank.size, todo: todo.length, trouble, vol });
+export const state = () => ({ on: ctx?.state || 'off', mood, playing: stage?.name || null, manner: stage?.manner || null, keep: { ...keep }, bars: stage?.n || 0, air: air?.kind || null, heat, bank: bank.size, todo: todo.length, trouble, vol });
 /** Play a place, or an effect, into a file instead of a speaker. Used by tools/listen.mjs. */
 export async function rehearse({ place, effect, arg, secs = 20, rate = 44100, music: m = 0.35, sfx = 0.7, air: w = 0, ...o }) {
   const c = new OfflineAudioContext(2, Math.floor(secs * rate), rate), r = build(c), old = [ctx, rig, mood]; bank.clear(); r.mus.gain.value = m * 1.3; r.sfx.gain.value = sfx * 1.15; r.weather.gain.value = w * 0.5; ctx = c; rig = r; mood = place || 'match';
   try {
-    trim = GRAND[effect] || 1; if (effect) FX[effect](arg); else { const g = c.createGain(); g.gain.value = LOUD[place] || 1; g.connect(r.duck); if (m) for (let n = o.from || 0, t = 0.05; t < secs; n++, t += length(place)) for (const e of bar(place, n, o)) sound(r, g, e, t + e.at); if (w && PLACES[place].air) { const a = breeze(r, PLACES[place].air, 0); for (let t = 0; t < secs; t += 0.2) weather(t, r, a); } }
+    trim = GRAND[effect] || 1; if (effect) FX[effect](arg); else { const g = c.createGain(); g.gain.value = loudness(place, o.manner); g.connect(r.duck); if (m) for (let n = o.from || 0, t = 0.05; t < secs; n++, t += length(place, o.manner)) for (const e of bar(place, n, o)) sound(r, g, e, t + e.at); if (w && PLACES[place].air) { const a = breeze(r, PLACES[place].air, 0); for (let t = 0; t < secs; t += 0.2) weather(t, r, a); } }
     const b = await c.startRendering(); return [b.getChannelData(0), b.getChannelData(1)];
   } finally { [ctx, rig, mood] = old; bank.clear(); }
 }

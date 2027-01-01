@@ -1,6 +1,6 @@
 // The music, played without a speaker: every bar adds up, every note can be heard, and the tune keeps its gap until the end.
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { PLACES, TUNE, MISSING, LOUD, bar, length, tune, pitch, awake } from '../src/sound/score.js';
+import { PLACES, TUNE, MISSING, LOUD, MANNERS, bar, length, loudness, tune, pitch, awake } from '../src/sound/score.js';
 import { VOICES, HELD, RATE, voice, near, hz, hiss } from '../src/sound/voices.js';
 import { HOLDS, HOLD_ORDER } from '../src/data/world.js';
 const ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9], names = Object.keys(PLACES), DRUMS = ['drum', 'shaker', 'tick', 'anvil'];
@@ -26,4 +26,17 @@ test('every instrument is in tune, as loud as the rest, and ends without a click
   for (const v of VOICES) { const x = voice(v, 60); let top = 0; for (const y of x) { assert.ok(Number.isFinite(y), v); top = Math.max(top, Math.abs(y)); } assert.ok(Math.abs(top - 0.9) < 0.01, v + top); if (HELD.has(v)) { let step = 0; for (let i = 1; i < x.length; i++) step = Math.max(step, Math.abs(x[i] - x[i - 1])); assert.ok(Math.abs(x[0] - x.at(-1)) <= step * 1.01, v + ' has a seam'); } else assert.ok(Math.abs(x.at(-1)) < 0.01, v + ' stops dead'); }
   for (const v of ['harp', 'lute', 'bass', 'box', 'bell', 'vibe', 'glass', 'hammer', 'reed', 'flute', 'horn', 'choir', 'strings']) for (const m of v === 'bass' ? [36, 48] : [54, 66]) { const x = voice(v, m), at = c => strength(x, hz(m) * 2 ** (c / 1200)); let best = 0, where = 0; if (HELD.has(v)) { let sum = 0, by = 0; for (let k = Math.ceil(hz(m) * 2 * 0.977); k <= hz(m) * 2 * 1.023; k++) { let c = 0, s = 0; for (let i = 0; i < x.length; i++) { c += x[i] * Math.cos((2 * Math.PI * k * i) / x.length); s += x[i] * Math.sin((2 * Math.PI * k * i) / x.length); } const e = c * c + s * s; sum += e; by += e * 1200 * Math.log2(k / 2 / hz(m)); } where = by / sum; /* several players, a little apart: where they are together */ } else for (let c = -40; c <= 40; c += 4) if (at(c) > best) { best = at(c); where = c; } assert.ok(Math.abs(where) <= 12, `${v} ${m} is ${where} cents out`); }
   for (let m = 36; m < 98; m++) assert.ok(Math.abs(near('harp', m) - m) <= 1); const w = hiss(3, 0.3); assert.ok(Math.abs(w[0] - w.at(-1)) < 0.4);
+});
+test('however a piece is played it is the same tune, in the same scale, and it still keeps its gap', () => {
+  const on = (n, manner, known, b) => bar(n, b, { known, manner }); assert.deepEqual(Object.keys(MANNERS), ['written', 'quiet', 'lively', 'box']);
+  for (const n of names) for (const m of Object.keys(MANNERS)) {
+    const p = PLACES[n], step = length(n, m) / p.per, lead = ['lively', 'written'].includes(m) ? p.lead[0] : null, sung = known => [0, 1, 2, 3].flatMap(b => on(n, m, known, b).map(e => [e.midi, Math.round((b * p.per + e.at / step) * 4) / 4, e.voice, e.len / step]));
+    for (let b = 0; b < 16; b++) for (const e of on(n, m, ALL, b)) { assert.ok(VOICES.includes(e.voice) && e.at >= 0 && e.at < length(n, m) && e.g > 0 && e.g < 1, `${n} ${m} ${JSON.stringify(e)}`); if (!DRUMS.includes(e.voice) && e.voice !== 'bell') assert.ok(e.midi >= 36 && e.midi <= 98 && p.mode.includes((((e.midi - p.root) % 12) + 12) % 12), `${n} ${m}: ${e.voice} ${e.midi} is not in its scale`); }
+    const L = sung(ALL), [, d, t] = tune(p)[MISSING - 1]; for (const [, e, at] of tune(p)) assert.ok(L.some(x => x[0] === pitch(p, e, 1) && Math.abs(x[1] - at) < 0.6 && (!lead || [lead, 'bell', 'box'].includes(x[2]))), `${n} ${m} loses a note of the tune`);
+    assert.ok(!sung(ALL.filter(x => x !== MISSING)).some(x => x[0] === pitch(p, d, 1) && Math.abs(x[1] - t) < 0.5 && ['bell', 'box'].includes(x[2]) && x[3] > 3 && m !== 'box'), `${n} ${m} gives the missing note away`); assert.ok(loudness(n, m) > 0.4 && loudness(n, m) < 3);
+  }
+});
+test('quiet has no drums and takes its time, lively is quicker and fuller, and the music box needs no one', () => {
+  for (const n of names) { const count = m => Array.from({ length: 16 }, (_, b) => bar(n, b, { known: ALL, manner: m })).flat(), of = m => [length(n, m), count(m).length], [w, q, l, x] = ['written', 'quiet', 'lively', 'box'].map(of); assert.ok(q[0] > w[0] && l[0] < w[0] && l[1] > w[1], n); for (const m of ['quiet', 'box']) assert.ok(!count(m).some(e => DRUMS.includes(e.voice)), n + m); assert.ok(count('box').every(e => ['box', 'glass', 'harp', 'bell'].includes(e.voice)), n + [...new Set(count('box').map(e => e.voice))]); void x; }
+  assert.deepEqual(bar('cairn', 7, { known: [1], manner: 'nonsense' }), bar('cairn', 7, { known: [1] }));
 });

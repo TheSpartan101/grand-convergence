@@ -11,9 +11,9 @@ import './kinbook.js';
 import { setRules } from './world/journal.js';
 import { motion } from './screens.js';
 import { setBack, rulesOf } from './encounters.js';
-import * as snd from './audio.js';
+import * as snd from './audio.js'; import { sound, horn } from './horn.js';
 import { awake } from '../sound/score.js'; import { HOLDS } from '../data/world.js'; import { hour, light } from '../world/hours.js';
-snd.setVolume(G.S.settings.sfx, G.S.settings.music, G.S.settings.air); snd.listen(() => ({ known: awake(G.S, HOLDS), night: G.at === 'world' && light(hour(G.S)).night > 0.6 })); motion(); setBack(() => G.go('world')); setRules(rulesOf);
+G.horn = horn; sound(); snd.listen(() => ({ known: awake(G.S, HOLDS), night: G.at === 'world' && light(hour(G.S)).night > 0.6 })); motion(); setBack(() => G.go('world')); setRules(rulesOf);
 fill(); addEventListener('gc-part', fill); addEventListener('gc-slow', () => toast('Some of the pictures have not arrived yet. You can play on while the game keeps asking for them.'), { once: true });
 G.go('title');
 G.cardHTML = cardHTML; G.painted = painted; G.entrance = entrance; G.toast = toast; G.scene = scene; G.comeAlive = comeAlive; G.snd = snd; window.__GC = G; // read by the end-to-end tests
