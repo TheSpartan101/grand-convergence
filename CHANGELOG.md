@@ -1,11 +1,12 @@
 # Changelog
 
-## Cycle 3, part 12: the nest
+## Cycle 3, part 12: the nest, and where you are going
 
 **Changed**
 - **The nest is a nest.** The two cards you pair lie in a woven nest, painted in two halves so that things sit inside it.
 - **Every home has its own egg**: lamps over a night sea, pearled scales, a vine with berries, cracked lava, a thunderhead, watching eyes, and a plain speckled one for cards of no Hold. An egg you lay wears the shells of both parents, joined with a gold seam the way you laid the cards.
 - A hatching egg now rocks in its nest before it opens.
+- **The journal opens on where you are going**: a painting of the place, a portrait of whoever is waiting there (hidden until you have met), and a lamp for each win that brings them to the table. Errands show their place too.
 
 ## Cycle 3, part 11: entrances
 

@@ -141,6 +141,12 @@ export const worldSuites = b => ({
     await p.evaluate(() => { const S = __GC.S; S.world.map = 'tidecave'; S.world.x = 11; S.world.y = 13; __GC.go('world'); }); await p.waitForFunction(() => __GC.walk?.lit?.ready); if ((await look())[0] < 12) throw new Error('the cave is blank');
     await p.evaluate(() => __GC.walk.cv.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()); await p.waitForFunction(() => __GC.walk && !__GC.walk.lit && __GC.walk.cam); if (errs.length) throw new Error(errs[0]); return p;
   },
+  /** The journal opens on where you are going: the place, whoever waits there, and a lamp for each win so far. */
+  async aim(o) {
+    const p = await open(b, o), see = () => S(p, () => { const a = document.querySelector('.aim'); return { text: a.innerText, lit: a.querySelectorAll('.lamps .lit').length, lamps: a.querySelectorAll('.lamps i').length, unmet: !!a.querySelector('.unmet'), pics: [...a.querySelectorAll('img')].every(i => i.complete && i.naturalWidth > 0), ready: a.classList.contains('ready') }; });
+    const at = async f => { await S(p, f); await S(p, () => { __GC.S.scenes.push('opening', 'afterThree'); __GC.go('journal'); }); await p.waitForFunction(() => [...document.querySelectorAll('.aim img')].every(i => i.complete)); need(await overflow(p) <= 0, 'the journal scrolls sideways'); const r = await see(); need(r.pics, 'its pictures are there'); return r; };
+    let r = await at(() => {}); need(/Lanternquay/.test(r.text) && r.unmet && r.lamps === 0, 'a stranger on the docks, in shadow'); r = await at(() => { const S = __GC.S; S.beat.pim = 1; S.met.push('pim', 'corvane'); }); need(r.lamps === 3 && r.lit === 1 && !r.unmet && !r.ready, 'one lamp lit'); r = await at(() => Object.assign(__GC.S.beat, { hesper: 1, dorrit: 1 })); need(r.lit === 3 && r.ready && /ready to play/.test(r.text), 'all lit'); return p;
+  },
   /** A legendary steps out of its painting the first time it is played: once a match, not with motion off, and gone if you leave. */
   async entrance(o) {
     const p = await open(b, { ...o, save: seed({ at: ['lanternquay', 24, 17], beat: { pim: 1 }, owned: ['vael', 'crab', 'wickmoth', 'heron', 'ferryman'] }) });

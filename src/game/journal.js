@@ -20,12 +20,14 @@ export const unbeaten = (s, h) => HOLDS[h].people.filter(p => !PEOPLE[p].keeper 
 /** Rumours at an inn: true, and about things you have not done. */
 export function gossipFor(s) { const o = {}; for (const h of HOLD_ORDER) { if (h === 'unwritten' || !P.isOpen(s, h)) continue; const r = REGIONS[h]; if (r?.puzzle && !s.world.flags['seq:' + r.puzzle.id]) o['p' + h] = `Someone is talking about ${r.puzzle.name.toLowerCase()} in ${HOLDS[h].name}, and how there used to be an order to it.`; for (const [c, v] of Object.entries(r?.caves || {})) if (!s.world.flags['cave:' + c]) o['c' + c] = `Two travellers are arguing about whether ${v.name.toLowerCase()} is worth the walk. Neither has been in.`; } return o; }
 /** One line telling the player what would move the story on. */
-export function nextGoal(s) {
-  if (s.ending) { const h = HEARTHS.find(h => !residents(s, h).length); return h ? `The story is told. There is room in ${HOLDS[h].name} for someone who would like to live there.` : 'The story is told. Someone of yours is at home in every region.'; }
-  if (s.turned.length >= 8) return s.gate ? (s.beat.redactor ? 'Sit down with the First Dealer.' : 'Someone is waiting at the table in the middle of the map.') : P.champ(s) >= 3 ? 'The door in the middle of the map wants a number.' : 'All eight crests are yours. The Grand Championship is held where the paper ends.';
-  const open = HOLD_ORDER.filter(h => h !== 'unwritten' && P.isOpen(s, h) && !s.turned.includes(h)), here = open.find(h => P.beatenIn(s, h) > 0) || open[0], n = P.beatenIn(s, here), k = PEOPLE[HOLDS[here].keeper];
-  if (!s.beat.pim && !s.turned.length) return 'Find someone to play. There is always a child on the docks with a hand of cards.';
-  return n < P.KNOWN ? `${HOLDS[here].name}: win against ${P.KNOWN - n} more ${P.KNOWN - n === 1 ? 'player' : 'players'}, then ${k.name} will sit down with you.` : `${HOLDS[here].name}: ${k.name} is ready to play for the ${CRESTS[here]}.`;
+export const nextGoal = s => aim(s).text;
+/** The same, with the place it is about, who is waiting there, and how far along you are: { text, hold, who, have, of }. */
+export function aim(s) {
+  if (s.ending) { const h = HEARTHS.find(h => !residents(s, h).length); return h ? { hold: h, text: `The story is told. There is room in ${HOLDS[h].name} for someone who would like to live there.` } : { hold: 'unwritten', text: 'The story is told. Someone of yours is at home in every region.' }; }
+  if (s.turned.length >= 8) { const on = (text, who) => ({ hold: 'unwritten', who, text }); return s.gate ? (s.beat.redactor ? on('Sit down with the First Dealer.', 'dealer') : on('Someone is waiting at the table in the middle of the map.')) : P.champ(s) >= 3 ? on('The door in the middle of the map wants a number.') : on('All eight crests are yours. The Grand Championship is held where the paper ends.'); }
+  const open = HOLD_ORDER.filter(h => h !== 'unwritten' && P.isOpen(s, h) && !s.turned.includes(h)), here = open.find(h => P.beatenIn(s, h) > 0) || open[0], n = P.beatenIn(s, here), who = HOLDS[here].keeper, k = PEOPLE[who];
+  if (!s.beat.pim && !s.turned.length) return { hold: 'lanternquay', who: 'pim', text: 'Find someone to play. There is always a child on the docks with a hand of cards.' };
+  return { hold: here, who, have: Math.min(n, P.KNOWN), of: P.KNOWN, text: n < P.KNOWN ? `${HOLDS[here].name}: win against ${P.KNOWN - n} more ${P.KNOWN - n === 1 ? 'player' : 'players'}, then ${k.name} will sit down with you.` : `${HOLDS[here].name}: ${k.name} is ready to play for the ${CRESTS[here]}.` };
 }
 /** Everything the journal page shows. */
 const PIECE = {}; // clue id -> how the journal names it
