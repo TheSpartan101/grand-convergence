@@ -1,5 +1,19 @@
 # Changelog
 
+## Cycle 3, part 62: a way back, and a longer view
+
+**Fixed**
+- **There is always a way back from a card.** Its page now keeps two buttons at the foot of the screen however far you read: one back to where you were, and one straight to the world. The cross in the corner no longer scrolls out of sight either, on this page or any other.
+- **Opening a card no longer throws away the page under it.** Pressing the card you had just won took the page after the match with it, and left you at a finished table with nothing to press. The same happened with an offer of a match, the Cup's last page and a new hatchling. A card now lies on top, and shutting it leaves everything as it was.
+
+**Added**
+- **Zoom.** The world can be seen from further away, or nearer: the two buttons on the left, two fingers, the wheel of a mouse, or the + and − keys. Your choice is remembered.
+- The phone's own back button now steps back through the game: it shuts a page, asks before leaving a table, and then leads to the world. It used to close the game.
+
+**Changed**
+- On a phone the world starts a step further back, so that whoever is just ahead of you is not hidden behind the signs.
+- At the southern edge of the land the view leans back over the land, where it used to fill with dark table.
+
 ## Cycle 3, part 61: the board is open
 
 **Added**
