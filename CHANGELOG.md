@@ -1,5 +1,14 @@
 # Changelog
 
+## Cycle 3, part 23: mended with gold
+
+**Changed**
+- **Bred cards look joined, not taped.** The line where two creatures meet is now a real crack, broken finely along its length. The gold runs thick and thin through it, pools where cracks meet, and sends small veins off into both creatures. It was a straight-edged zigzag with sticks laid across it.
+- **They are sharper.** The joined creature was put together at a small size and then enlarged, so every bred card was softer than the printed ones beside it. Painting one takes about as long as before (86 thousandths of a second, from 80).
+- The game keeps only the last few dozen joined creatures in memory, where it used to keep every one.
+
+Cards you have already bred keep their numbers, names and histories; only the pictures change.
+
 ## Cycle 3, part 22: the seals of the laws
 
 The rules are the heart of the game and had only ever been lines of text.

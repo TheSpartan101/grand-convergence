@@ -1,4 +1,4 @@
-// Paints bred cards. Each parent gives the half it kept: the two creatures are cut along the same line, matched in size
+// Paints bred cards. Each parent gives the half it kept: the two creatures are broken along the same crack, matched in size
 // where they meet, and mended with gold. Works for grandchildren too, because a child can be cut again like any other.
 import { hatch, isBred, parents } from '../engine/breed.js';
 const W = 300, H = 360, LW = 420, LH = 504, cv = (w = W, h = H) => Object.assign(document.createElement('canvas'), { width: w, height: h });
@@ -26,21 +26,35 @@ function measure(c) {
 }
 /** The corners of whatever is painted on a canvas. */
 function box(c) { const s = 5, w = W / s, h = H / s, t = cv(w, h), g = t.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; let a = w, b = h, e = 0, f = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 90) { a = Math.min(a, x); e = Math.max(e, x + 1); b = Math.min(b, y); f = Math.max(f, y + 1); } return e ? [a * s, b * s, e * s, f * s] : [0, 0, W, H]; }
-/** The creature alone, on nothing. */
+/** A crack from one point to another: the way between is broken in half, and each half in half again, a little further off the line each time. */
+const crack = (R, a, b, wild, deep) => { let P = [a, b]; for (let k = 0, o = wild; k < deep; k++, o *= 0.56) P = P.flatMap((q, i) => { if (!i) return [q]; const u = P[i - 1], n = (R() - 0.5) * 2 * o, l = Math.hypot(q[0] - u[0], q[1] - u[1]) || 1; return [[(u[0] + q[0]) / 2 - ((q[1] - u[1]) / l) * n, (u[1] + q[1]) / 2 + ((q[0] - u[0]) / l) * n], q]; }); return P; };
+/** Gold that has run into a crack: a strip as wide at each point as it is told to be. */
+const strip = (g, P, wide) => { const E = P.map((q, i) => { const u = P[Math.max(0, i - 1)], v = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1, w = wide(i / (P.length - 1)) / 2; return [(-(v[1] - u[1]) / l) * w, ((v[0] - u[0]) / l) * w]; }); g.beginPath(); P.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](q[0] + E[i][0], q[1] + E[i][1])); for (let i = P.length; i--;) g.lineTo(P[i][0] - E[i][0], P[i][1] - E[i][1]); g.closePath(); g.fill(); };
+/** The mend: shadow under it, its dark edge, the gold, and the light along one side. Small cracks run off into both creatures, and the gold has pooled where they meet. */
+function mend(g, seam, side, R) {
+  const n = seam.length - 1, knots = [], veins = [[seam, t => 5.4 + 2.6 * Math.sin(t * 19 + knots.length) + 1.6 * Math.sin(t * 47)]];
+  for (let i = 3; i < n - 1; i += 3 + Math.floor(R() * 4)) { const [x, y] = seam[i], d = R() < 0.5 ? 1 : -1, a = (side ? 0 : Math.PI / 2) + (d < 0 ? Math.PI : 0) + (R() - 0.5) * 1.7, L = 20 + R() ** 1.6 * 52, to = [x + Math.cos(a) * L, y + Math.sin(a) * L], P = crack(R, [x, y], to, L * 0.17, 3); knots.push([x, y, 3.4 + R() * 2.6]); veins.push([P, t => 3.6 * (1 - t) ** 0.8 + 0.4]); if (L > 34) { const [u, v] = P[3 + Math.floor(R() * 3)], b = a + (R() < 0.5 ? 0.9 : -0.9), l = L * (0.34 + R() * 0.3); veins.push([crack(R, [u, v], [u + Math.cos(b) * l, v + Math.sin(b) * l], l * 0.16, 2), t => 2.5 * (1 - t) + 0.4]); knots.push([u, v, 2.3]); } }
+  const all = (more, c, dx = 0, dy = 0, part = 1) => { g.fillStyle = c; g.save(); g.translate(dx, dy); for (const [P, w] of veins) strip(g, P, t => Math.max(0.3, w(t) * part + more)); for (const [x, y, r] of knots) { g.beginPath(); g.ellipse(x, y, r * part + more / 2, (r * part + more / 2) * 0.86, 0.6, 0, 7); g.fill(); } g.restore(); };
+  g.save(); g.globalCompositeOperation = 'source-atop'; g.lineJoin = 'round'; for (const [w, a] of [[44, 0.1], [26, 0.14], [14, 0.2]]) { g.strokeStyle = `rgba(255,196,96,${a})`; g.lineWidth = w; g.beginPath(); seam.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](...q)); g.stroke(); }
+  all(7, 'rgba(36,10,18,.34)', 1.6, 2.4); all(2.6, '#4e260c'); const G = side ? g.createLinearGradient(0, 0, W * 0.3, H) : g.createLinearGradient(0, 0, W, H * 0.3); for (let i = 0; i <= 10; i++) G.addColorStop(i / 10, ['#e09c26', '#ffd764', '#c9821c', '#f4bc40'][i % 4]); all(0, G); all(0, '#fff0b0', -0.7, -0.8, 0.36);
+  g.fillStyle = '#fffdf0'; for (const [x, y, r] of knots) if (r > 3.6) { g.beginPath(); g.arc(x - r * 0.3, y - r * 0.34, r * 0.24, 0, 7); g.fill(); } g.restore();
+}
+/** The creature alone, on nothing. Kept at a size that stands being shown large; only the last few dozen are held on to. */
+const S = 1.6, HOLD = 36;
 export function body(id) {
+  const old = Object.keys(bodies); if (!bodies[id] && old.length >= HOLD) delete bodies[old[0]];
   return (bodies[id] ??= (async () => {
-    const p = parents(id), c = cv(), g = c.getContext('2d'); if (!p) { g.drawImage(await pic(id), 0, 0, W, H); return c; }
+    const p = parents(id), c = cv(W * S, H * S), g = c.getContext('2d'); g.scale(S, S); g.imageSmoothingQuality = 'high'; if (!p) { g.drawImage(await pic(id), 0, 0, W, H); return c; }
     const [A, B] = await Promise.all(p.map(body)), side = id[1] === '1', R = rnd(hash(id)), a = measure(A), b = measure(B), sa = side ? a.col : a.row, sb = side ? b.col : b.row, la = sa[1] - sa[0], lb = sb[1] - sb[0], want = Math.max(110, Math.min(200, (la + lb) / 2)), fit = l => Math.max(0.72, Math.min(1.35, want / l));
-    const amp = 7, seam = Array.from({ length: 9 }, (_, i) => (i % 2 ? 1 : -1) * amp * (0.4 + R())), M = side ? W / 2 : H / 2 + 8, L = side ? H : W;
-    const cut = q => { q.beginPath(); seam.forEach((o, i) => { const t = -10 + i * (L + 20) / 8; side ? q[i ? 'lineTo' : 'moveTo'](M + o, t) : q[i ? 'lineTo' : 'moveTo'](t, M + o); }); };
-    const put = (img, m, s, l, first) => { const k = fit(l), mid = (s[0] + s[1]) / 2; g.save(); cut(g); if (side) { g.lineTo(first ? -20 : W + 20, H + 20); g.lineTo(first ? -20 : W + 20, -20); } else { g.lineTo(W + 20, first ? -20 : H + 20); g.lineTo(-20, first ? -20 : H + 20); } g.closePath(); g.clip(); side ? g.translate(M, H / 2) : g.translate(W / 2, M); g.scale(k, k); side ? g.translate(-m.cx, -mid) : g.translate(-mid, -m.cy); g.drawImage(img, 0, 0); g.restore(); };
+    const M = side ? W / 2 : H / 2 + 8, L = side ? H : W, seam = Array.from({ length: 6 }, (_, i) => { const t = -10 + i * (L + 20) / 5, o = M + (i % 2 ? 1 : -1) * 9 * (0.35 + R()); return side ? [o, t] : [t, o]; }).flatMap((q, i, all) => (i ? crack(R, all[i - 1], q, 7, 3).slice(1) : [q]));
+    const cut = q => { q.beginPath(); seam.forEach((o, i) => q[i ? 'lineTo' : 'moveTo'](...o)); };
+    const put = (img, m, s, l, first) => { const k = fit(l), mid = (s[0] + s[1]) / 2; g.save(); cut(g); if (side) { g.lineTo(first ? -20 : W + 20, H + 20); g.lineTo(first ? -20 : W + 20, -20); } else { g.lineTo(W + 20, first ? -20 : H + 20); g.lineTo(-20, first ? -20 : H + 20); } g.closePath(); g.clip(); side ? g.translate(M, H / 2) : g.translate(W / 2, M); g.scale(k, k); side ? g.translate(-m.cx, -mid) : g.translate(-mid, -m.cy); g.drawImage(img, 0, 0, W, H); g.restore(); };
     put(A, a, sa, la, true); put(B, b, sb, lb, false);
-    g.save(); g.globalCompositeOperation = 'source-atop'; g.lineJoin = 'round'; for (const [w, q] of [[15, 'rgba(40,14,20,.45)'], [8, '#8a5a14'], [5.5, '#f2b93a'], [2, '#fff3bd']]) { cut(g); g.lineWidth = w; g.strokeStyle = q; g.stroke(); }
-    for (let i = 1; i < 8; i++) { const t = -10 + i * (L + 20) / 8, len = 16 + R() * 26, dir = i % 2 ? 1 : -1, x = side ? M + seam[i] : t, y = side ? t : M + seam[i], e = side ? [x + dir * len, y + (R() - 0.5) * 26] : [x + (R() - 0.5) * 26, y + dir * len]; for (const [w, q] of [[5, '#8a5a14'], [3, '#f2b93a']]) { g.beginPath(); g.moveTo(x, y); g.lineTo(...e); g.lineWidth = w; g.strokeStyle = q; g.stroke(); } } g.restore(); return c;
+    mend(g, seam, side, R); return c;
   })());
 }
 let grain; const paper = () => { if (grain) return grain; const c = (grain = cv(128, 128)), g = c.getContext('2d'), d = g.createImageData(128, 128), R = rnd(99); for (let i = 0; i < d.data.length; i += 4) { const v = R() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 9; } g.putImageData(d, 0, 0); return c; };
-const shadow = b => { const c = cv(), g = c.getContext('2d'); g.drawImage(b, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#1b0f20'; g.fillRect(0, 0, W, H); return c; };
+const shadow = b => { const c = cv(b.width, b.height), g = c.getContext('2d'); g.drawImage(b, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#1b0f20'; g.fillRect(0, 0, c.width, c.height); return c; };
 /** The finished plate as a canvas: a sky mixed from both homes, then the creature. */
 export async function plate(key) {
   const veil = key[0] === '?', id = veil ? key.slice(1) : key;
