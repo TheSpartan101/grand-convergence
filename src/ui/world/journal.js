@@ -24,7 +24,7 @@ import { ELEMENTS } from '../../engine/constants.js';
 import { mote } from '../encounters.js';
 import { save } from '../core.js';
 import * as snd from '../audio.js';
-import { drawChart, knownAs, RIM } from './chart.js';
+import { drawChart, knownAs, RIM } from './chart.js'; import { painted, pics } from './squares.js';
 import { pages, tales, witness } from '../../game/chronicle.js';
 import { isBred } from '../../engine/breed.js';
 const page = (at, html) => { app().innerHTML = `<div class="screen" ${behind()}>${bar(at)}<div class="wrap">${html}</div></div>`; };
@@ -63,8 +63,6 @@ register({
     chart(S);
   },
 });
-const pics = {}; /** The painted squares of the Holds that have turned, ready to draw. One that will not load is left to the ink. */
-const painted = async S => { await Promise.all(S.turned.filter(id => HOLDS[id] && !(id in pics)).map(async id => { const i = new Image(); i.src = asset('table', 'atlas-' + id); pics[id] = await i.decode().then(() => i, () => null); })); return pics; };
 let last = { key: '', cv: null }; /** Draw the chart for what is known now, or show the last one if nothing has changed. */
 async function chart(S) {
   const at = () => document.querySelector('.chart .sheetm'), mine = at(); await painted(S); const box = at(); if (!box || box !== mine) return;

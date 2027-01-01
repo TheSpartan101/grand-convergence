@@ -1,5 +1,10 @@
 # Changelog
 
+## Cycle 3, part 35: the land comes back into colour
+
+**Added**
+- **When you beat a Keeper, you watch their Hold come into colour.** The victory page shows its square of the map as you left it, in ink. Then the paint runs out from the landmark until the whole square is alive, with the crest pinned over its corner. With animation off, it is simply painted.
+
 ## Cycle 3, part 34: the map is painted
 
 **Changed**

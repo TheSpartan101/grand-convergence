@@ -1,5 +1,6 @@
 import { painted } from './chimera.js';
 import { entrance } from './entrance.js';
+import { comeAlive } from './world/squares.js';
 import { cardHTML, toast, scene } from './core.js';
 import { G } from './core.js';
 import './screens.js';
@@ -11,5 +12,5 @@ import { setBack, rulesOf } from './encounters.js';
 import * as snd from './audio.js';
 snd.setVolume(G.S.settings.sfx, G.S.settings.music); motion(); setBack(() => G.go('world')); setRules(rulesOf);
 G.go('title');
-G.cardHTML = cardHTML; G.painted = painted; G.entrance = entrance; G.toast = toast; G.scene = scene; window.__GC = G; // read by the end-to-end tests
+G.cardHTML = cardHTML; G.painted = painted; G.entrance = entrance; G.toast = toast; G.scene = scene; G.comeAlive = comeAlive; window.__GC = G; // read by the end-to-end tests
 

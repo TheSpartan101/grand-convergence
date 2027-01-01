@@ -41,6 +41,17 @@ function contour(f, level, [ox, oy]) {
   } return p;
 }
 
+/** Paint running over ink: `at(0)` is the ink square, `at(1)` the painted one, and between them the colour has come part of the way from the landmark, unevenly, with a bright wet edge. */
+export function bleed(ink, paint, id) {
+  const M = 4, mw = W * M, mh = H * M, far = new Float32Array(mw * mh), q = WD.area(id).objs.find(o => o.k === 'land'), cx = q.x + q.w / 2, cy = q.y + q.h / 2; let top = 0; for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) { const u = x / M, v = y / M, d = Math.hypot(u - cx, v - cy) + (nz(u * 5 + 11, v * 5) - 0.5) * 22 + (nz(u * 17, v * 17 + 90) - 0.5) * 7; top = Math.max(top, (far[y * mw + x] = Math.max(0, d))); }
+  const make = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }, [cv, g] = make(ink.width, ink.height), [mask, m] = make(mw, mh), [lay, l] = make(ink.width, ink.height), img = m.createImageData(mw, mh), D = img.data; l.imageSmoothingQuality = 'high';
+  const part = (t, f) => { for (let i = 0; i < far.length; i++) D[i * 4 + 3] = 255 * f(t * (top + 4) - far[i]); m.putImageData(img, 0, 0); };
+  return { cv, at(t) {
+    g.globalCompositeOperation = 'source-over'; g.drawImage(t >= 1 ? paint : ink, 0, 0); if (t <= 0 || t >= 1) return; const over = (pic, f, mode) => { part(t, f); l.globalCompositeOperation = 'source-over'; l.clearRect(0, 0, lay.width, lay.height); if (pic) l.drawImage(pic, 0, 0); else { l.fillStyle = '#ffd98a'; l.fillRect(0, 0, lay.width, lay.height); } l.globalCompositeOperation = 'destination-in'; l.drawImage(mask, 0, 0, lay.width, lay.height); g.globalCompositeOperation = mode; g.drawImage(lay, 0, 0); };
+    over(paint, d => smooth(0, 1.6, d), 'source-over'); over(null, d => 0.85 * smooth(-0.6, 0.5, d) * (1 - smooth(0.5, 3.2, d)), 'soft-light');
+  } };
+}
+
 /** Draw the chart, or only the square for one region. `css`: screen pixels a tile gets; `dpr`: the screen's density; `pics`: the painted squares, by region. Returns a canvas. */
 export function drawChart(S, open, css, dpr, only = null, pics = {}) {
   const [vx, vy, vw, vh] = only ? [...WD.origin(only), W, H] : [-RIM, -RIM, GW + RIM * 2, GH + RIM * 2];
