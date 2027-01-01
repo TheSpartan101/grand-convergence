@@ -13,6 +13,7 @@
 - **Places in the journal are postcards**: a painting of the Hold, its crest, and the face of everyone there, bright if you have beaten them, dimmed if you have only met, and a question mark if you have not.
 - **Keepsakes have pictures.** All nine are painted, and show in the journal, on the Hands page, before a match and at the table. The ones you have not found are shadows.
 - **Your own page** opens on you, and each path of habits has its own heading.
+- **Bred cards stand in a real place.** Behind each child is where its parents' two paintings meet, scenery and all, instead of a plain sunburst, and the creature fills its card.
 - **People remember you in their own words.** All 56 used to share the same few lines about the score, your favourite card or a close finish. Each now has their own, and somebody you meet in several places, such as Wren, remembers every meeting. They only mention a card if you have brought it before and have it with you.
 - **Rivals** show the trail of places you have met them, and how each meeting went.
 - **Signs** are notes taped into the journal. **Mysteries** are boards with the pieces you have pinned up and joined by thread, and gaps for those you have not.
