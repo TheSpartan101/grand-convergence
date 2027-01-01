@@ -32,9 +32,11 @@ function spread() {
   const rest = l.map(i => [i, i.parentElement.getBoundingClientRect()]).filter(([, r]) => r.top > root.clientHeight + NEAR || r.bottom < -NEAR).map(([i]) => i); for (const i of l) if (!rest.includes(i)) fetchPic(i);
   near = new IntersectionObserver((es, o) => { for (const e of es) if (e.isIntersecting) { const i = e.target.querySelector('img[data-later]'); if (i) fetchPic(i); o.unobserve(e.target); } }, { root, rootMargin: NEAR + 'px 0px' }); for (const i of rest) near.observe(i.parentElement);
 }
+/** Say that the page being written has pictures marked data-later on it. */
+export const inTime = () => { if (!asked) { asked = true; queueMicrotask(spread); } };
 /** The one card renderer. `vals` are live numbers; without them the printed ones are shown. `later` is for long lists: the picture waits until the card is near the screen. */
 export function cardHTML(id, { owner = null, vals, base, spent, silent, el = 'div', attrs = '', lock, cls = '', plain, veil, later } = {}) {
-  if (later && !asked) { asked = true; queueMicrotask(spread); }
+  if (later) inTime();
   const c = hatch(id), v = vals || c.values, b = base || c.values, w = RARITIES[c.rarity].weight, fin = plain ? 'plain' : G.S.finish[id] || 'plain';
   const ros = c.bred && owner === null && !veil && !lock && rosettes(G.S, id), own = owner === null && !veil && nick(G.S, id), label = lock ? 'Undiscovered card' : `${own ? own + ', ' : ''}${c.name}. North ${v[0]}, east ${v[1]}, south ${v[2]}, west ${v[3]}. ${ELEMENTS[c.element].name}, ${FACTIONS[c.faction].name}${c.ability ? ', ' + ABILITIES[c.ability].name : ''}${ros ? ', best in show' : ''}`;
   const num = (k, i) => `<b class="${k} ${v[i] > b[i] ? 'up' : v[i] < b[i] ? 'dn' : ''} ${v[i] > 9 ? 'ten' : ''}">${v[i]}</b>`, frame = f => `<img class="fr" src="${asset('frames', f)}" alt="" draggable="false">`;

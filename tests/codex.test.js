@@ -17,3 +17,8 @@ test('every achievement has a figure for its medal, all different, and every ele
   assert.ok(at('table/medal.webp')); for (const k of [...Object.keys(ELEMENTS), ...Object.keys(TERRAIN)]) assert.ok(at(`table/tile-${k}.webp`), k);
 });
 test('every keepsake has been painted', () => { for (const k of Object.keys(KEEPSAKES)) assert.ok(at(`table/keep-${k}.webp`), k); });
+test('a kept match is read back as it ended, with its biggest move in words, and one this version cannot read is left alone', async () => {
+  const { finish, moment } = await import('../src/game/kept.js'), { chooseMove } = await import('../src/engine/ai.js'), { createMatch, play, isOver, score } = await import('../src/engine/table.js'), cfg = { hands: [['wickmoth', 'crab', 'heron', 'mosshog', 'lampling'], ['tollgull', 'ledgercat', 'whelp', 'acorn', 'key']], rules: { converge: true, chain: true }, first: 0 };
+  let s = createMatch(cfg); const moves = []; while (!isOver(s)) { const m = chooseMove(s, { level: 2, seed: 4 }); moves.push({ card: m.card, cell: m.cell }); s = play(s, m); }
+  const f = finish({ cfg, moves }); assert.equal(f.cells.filter(Boolean).length, 9); assert.deepEqual(f.cells.map(c => c.owner), s.cells.map(c => c.owner)); assert.ok(score(s)); assert.match(moment({}, f, id => id), /^(You|They) took (one|two|three|four|five|six)|^Nobody/); assert.equal(finish({ cfg, moves: [{ card: 'nobody', cell: 0 }] }), null);
+});

@@ -1,5 +1,14 @@
 # Changelog
 
+## Cycle 3, part 45: the tables you kept
+
+**Changed**
+- **The codex keeps each match as its finished table.** It was a list of names and scores. Now every one of the last forty is its board as it stood at the end, in the wood of the Hold it was played in, with who won which card, your rival's face, the score, and the biggest move in words. Press a table to watch the match again.
+- Before your first match the page shows an empty table and the way to the Halls.
+
+**Added**
+- An achievement for hatching a child of two who share a Concord.
+
 ## Cycle 3, part 44: children of a Concord
 
 **Added**
