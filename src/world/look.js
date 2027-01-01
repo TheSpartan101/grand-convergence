@@ -6,6 +6,7 @@ import { FOLK } from '../data/folk.js';
 import { ELEMENTS } from '../engine/constants.js';
 import { called } from '../game/life.js';
 import { mood } from '../game/trials.js';
+import { TRIALS } from '../data/trials.js';
 import { isRead } from '../game/signs.js';
 
 export const SEE = [12, 9]; // as far as the picture shows on a wide screen
@@ -30,7 +31,7 @@ export function nameOf(S, o) {
     case 'site': return [HOLDS[o.h].site.name, ''];
     case 'wild': return ['A wild creature', 'keeping still'];
     case 'trace': return [o.name, isRead(S, o.card) ? 'you have read it' : 'something left it'];
-    case 'hill': return ['A green hill', mood(S, o.hold) === 'asleep' ? 'quiet' : 'awake'];
+    case 'hill': return [TRIALS[o.hold].look, mood(S, o.hold) === 'asleep' ? 'quiet' : 'awake'];
     case 'bench': return ['A binder’s bench', 'for making cards'];
     case 'bloom': return [`Flowers of ${ELEMENTS[o.el].name.toLowerCase()}`, f['bloom:' + o.id] ? 'picked' : 'ready to pick'];
     case 'cave': return [o.to === 'out' ? 'The way out' : WD.CAVES[o.to].name, o.to === 'out' ? '' : 'a way in'];

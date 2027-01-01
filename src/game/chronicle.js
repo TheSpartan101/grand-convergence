@@ -49,7 +49,7 @@ export function tell(s, [k, n, name]) {
     if (t === 'turn') return e(`${HOLDS[a].name} turned`, `${PEOPLE[HOLDS[a].keeper].name} gave you the ${CRESTS[a]}.`, ['crest', a]);
     if (t === 'beat') return e('', `You beat ${PEOPLE[a].name}.`, ['people', a]);
     if (t === 'chose') { const [h, w] = a.split('.'), c = CHOICES[h]; return e(c.name, c.ways[w].mark, ['cards', c.ways[w].gift]); }
-    if (t === 'trial') return e(TRIALS[a].name, 'You played the hill, and the hill lay down again. It left you something.', ['cards', TRIALS[a].card]);
+    if (t === 'trial') return e(TRIALS[a].name, TRIALS[a].entry, ['cards', TRIALS[a].card]);
     if (t === 'found') return e('', `${SIGNS[a].name}. You found out who had left that: ${hatch(a).name}, who came with you.`, ['cards', a]);
     if (t === 'seq') { const z = puzzleOf(a); return e(z.name, z.done, ['places', Object.keys(REGIONS).find(r => REGIONS[r].puzzle?.id === a)]); }
     if (t === 'myst') return e(MYSTERIES[a].name, 'Three people each knew a third of it. Now one person knows all of it.', null);

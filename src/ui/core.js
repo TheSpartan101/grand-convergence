@@ -1,7 +1,7 @@
 // UI foundation: assets, card rendering, overlays, dialogue and the shared save handle.
 import { hatch } from '../engine/breed.js';
 import { nick, called, NAME_MAX } from '../game/life.js';
-import { PEOPLE, HOLDS } from '../data/world.js';
+import { PEOPLE, HOLDS, ACHIEVEMENTS } from '../data/world.js';
 import { regionAt, CAVES } from '../world/index.js';
 import { ELEMENTS, FACTIONS, RARITIES, ABILITIES } from '../engine/constants.js';
 import { glyph, ELEMENT, ABILITY } from './glyphs.js';

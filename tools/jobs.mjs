@@ -28,7 +28,7 @@ export function story(npc, hand, level, games, seed) {
 export function trial(id, hand, level, games, seed, over = {}) {
   const R = rng(seed), T = { ...TRIALS[id], ...over }, t = { n: 0, w: 0, f: 0, fw: 0, steps: 0, hits: 0, turned: 0, held: 0 };
   for (let g = 0; g < games; g++) { const first = T.first ?? g % 2, r = run({ hands: [Array.isArray(hand) ? (Array.isArray(hand[0]) ? hand[g % hand.length] : hand) : randomHand(R, undefined, hand), T.hand], rules: T.rules, board: T.board, first, law: T.law }, [{ level }, { level: T.level }], R); t.n++; if (r.w === 0) t.w++; if (!first) { t.f++; if (r.w === 0) t.fw++; }
-    let at = -1; for (const l of r.logs) for (const e of l.log) { if (e.t === 'walk') { t.steps++; at = e.cell; } else if (e.t === 'capture' && e.by === at && at >= 0) t.hits++; else if (e.t === 'capture' && e.cell === at) t.turned++; } const c = r.s.cells.find(c => c?.giant); if (c.owner === 0) t.held++; }
+    let at = T.law === 'beam' ? 4 : -1, lit = -1; if (T.law === 'beam') for (const l of r.logs) { lit = -1; for (const e of l.log) { if (e.t === 'beam') { t.steps += e.on.length; lit = e.cell; } else if (e.t === 'capture' && lit >= 0) t.hits++; if (e.t === 'capture' && e.cell === 4) t.turned++; } } else for (const l of r.logs) for (const e of l.log) { if (e.t === 'walk') { t.steps++; at = e.cell; } else if (e.t === 'capture' && e.by === at && at >= 0) t.hits++; else if (e.t === 'capture' && e.cell === at) t.turned++; } const c = r.s.cells.find(c => c?.giant); if (c.owner === 0) t.held++; }
   return t;
 }
 void CARDS; void HOLDS; void START_HAND;

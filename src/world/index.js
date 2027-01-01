@@ -90,8 +90,8 @@ export function steps(S, map, x, y) {
   const out = []; [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([a, b], d) => { let [X, Y] = [x + a, y + b]; if (!walkable(S, map, X, Y)) return; const via = [[X, Y]]; while (tileAt(map, X, Y) === T.ice && walkable(S, map, X + a, Y + b)) { X += a; Y += b; via.push([X, Y]); } out.push([X, Y, d, via]); }); return out;
 }
 /** Shortest walk to a tile (or beside it, with `near`), as single tiles, sliding on ice where there is ice. */
-export function path(S, map, from, to, { near = false, limit = 20000 } = {}) {
-  const key = (x, y) => x * 4096 + y, seen = new Map([[key(...from), null]]), q = [from], hit = (x, y) => (near ? Math.abs(x - to[0]) + Math.abs(y - to[1]) === 1 : x === to[0] && y === to[1]);
+export function path(S, map, from, to, { near = false, limit = 20000, size: [w, h] = [1, 1] } = {}) {
+  const key = (x, y) => x * 4096 + y, seen = new Map([[key(...from), null]]), q = [from], hit = (x, y) => (near ? Math.max(to[0] - x, 0, x - to[0] - w + 1) + Math.max(to[1] - y, 0, y - to[1] - h + 1) === 1 : x === to[0] && y === to[1]);
   for (let i = 0; i < q.length && i < limit; i++) { const [x, y] = q[i]; if (hit(x, y)) { const out = []; let k = key(x, y); while (seen.get(k)) { const [p, via] = seen.get(k); out.unshift(...via); k = p; } return out; } for (const [X, Y, , via] of steps(S, map, x, y)) { const k = key(X, Y); if (!seen.has(k)) { seen.set(k, [key(x, y), via]); q.push([X, Y]); } } }
   return null;
 }

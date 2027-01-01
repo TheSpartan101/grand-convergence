@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+
+// The screens only run in a browser, so a table used there but never imported would not be noticed until somebody opened that screen.
+const root = new URL('../src', import.meta.url).pathname, files = readdirSync(root, { recursive: true }).filter(f => f.endsWith('.js')), KNOWN = new Set(['JSON', 'CSS', 'URL', 'NaN']);
+/** Every NAME[...] or NAME.something in a file that the file neither imports nor makes. */
+export const strangers = s => {
+  const code = s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/ \/\/ .*$/gm, ''), used = new Set([...code.matchAll(/(?<![\w$.'"#-])([A-Z][A-Z0-9_]{2,})(?=\[|\.[a-zA-Z])/g)].map(m => m[1]));
+  return [...used].filter(n => !KNOWN.has(n) && !new RegExp(`import[^;]*\\b${n}\\b[^;]*from|\\b${n}\\s*=(?!=)|(?:function|class)\\s+${n}\\b|[{,]\\s*(?:\\w+:\\s*)?${n}\\s*[,}][^;]*=|\\b${n}\\s*=>|\\([^()]*\\b${n}\\b[^()]*\\)\\s*(?:=>|\\{)`).test(code));
+};
+test('the check itself notices a table that was never imported', () => { assert.deepEqual(strangers("import { A } from './a.js'; export const f = a => `${THINGS[a].name}`;"), ['THINGS']); assert.deepEqual(strangers("import { THINGS } from './a.js'; const OTHER = {}; THINGS[1]; OTHER.x;"), []); });
+test('every table a file uses, it imports or makes', () => { const bad = files.flatMap(f => strangers(readFileSync(`${root}/${f}`, 'utf8')).map(n => `${f}: ${n}`)); assert.deepEqual(bad, []); });

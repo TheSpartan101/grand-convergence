@@ -18,7 +18,10 @@ import { entrance, leave } from './entrance.js';
 /** The words for a guardian's law. */
 const lawOf = id => Object.values(TRIALS).find(t => t.law === id);
 /** Where the guardian will walk next, as the board stands. */
-const treads = (sure = '') => `<span class="treads ${sure}" aria-hidden="true"></span>`, nextStep = () => (M.st.law && !isOver(M.st) ? LAWS[M.st.law].next(M.st)[1] : -1);
+const treads = (sure = '') => `<span class="treads ${sure}" aria-hidden="true"></span>`, nextStep = () => (M.st.law === 'walk' && !isOver(M.st) ? LAWS.walk.next(M.st)[1] : -1);
+/** The turning light: how far round its beam has come (M.aim holds it back while a turn is being shown), the cells it will fall on next, and how it is drawn. */
+const aim = () => M.aim ?? M.st.placed, due = () => (M.st.law === 'beam' && aim() < 8 ? LAWS.beam.next({ placed: aim() }).slice(1) : []), swing = n => [-130, -90, -50, 0, 50, 90, 130, 180][n % 8] + 360 * Math.floor(n / 8);
+const rays = () => (M.st.law === 'beam' && aim() < 8 ? `<span class="rays o${M.st.cells[4].owner}" aria-hidden="true"><i style="transform:rotate(${swing(aim())}deg)"><b></b><b></b></i></span>` : '');
 let M = null; // { m, st, shown, sel, busy, done, token }
 const foeName = m => m.vsName || PEOPLE[m.npc]?.name || (m.kind === 'local' ? 'Player two' : 'Rival');
 const myName = m => (m.kind === 'local' ? 'Player one' : 'You');
@@ -66,13 +69,13 @@ function cellHTML(i) {
   const c = M.st.cells[i], g = M.st.ground[i], el = ELEMENTS[g];
   const chip = c && g ? `<span class="chip el ${g}" title="${el?.name || TERRAIN[g].name}">${el ? glyph(ELEMENT, g) : g === 'ice' ? '❄' : '▲'}</span>` : '';
   const can = !c && g !== 'void' && ((M.sel !== null && !M.busy) || (M.vowing !== null && M.vowing !== undefined));
-  return `<button class="cell ${i === 4 ? 'heart' : ''} ${TERRAIN[g] ? g : ''} ${can ? 'can' : ''}" data-cell="${i}" data-do="cell:${i}" data-quiet="1" ${flagged(i) ? 'data-vow="1"' : ''} aria-label="${c ? '' : `Empty cell ${i + 1}${i === 4 ? ', the heart' : ''}${g ? ', ' + (el?.name || TERRAIN[g].name) : ''}`}">${c ? cardHTML(c.id, { owner: c.owner, vals: sideValues(M.st, i), spent: c.def.ability === 'bulwark' && !c.shield, silent: c.silent, cls: c.giant ? 'giant' : '' }) : g ? `<span class="tl" style="background-image:url(${asset('table', 'tile-' + g)})"></span><span class="gt">${el ? `<i class="el ${g}">${glyph(ELEMENT, g)}</i>` : ''}${el?.name || TERRAIN[g].name}</span>` : ''}${chip}${flagged(i)}${nextStep() === i ? treads() : ''}</button>`;
+  return `<button class="cell ${due().includes(i) ? 'due' : ''} ${i === 4 ? 'heart' : ''} ${TERRAIN[g] ? g : ''} ${can ? 'can' : ''}" data-cell="${i}" data-do="cell:${i}" data-quiet="1" ${flagged(i) ? 'data-vow="1"' : ''} aria-label="${c ? '' : `Empty cell ${i + 1}${i === 4 ? ', the heart' : ''}${g ? ', ' + (el?.name || TERRAIN[g].name) : ''}${due().includes(i) ? ', lit next' : ''}`}">${c ? cardHTML(c.id, { owner: c.owner, vals: sideValues(M.st, i), spent: c.def.ability === 'bulwark' && !c.shield, silent: c.silent, cls: c.giant ? `giant g-${M.st.law}` : '' }) : g ? `<span class="tl" style="background-image:url(${asset('table', 'tile-' + g)})"></span><span class="gt">${el ? `<i class="el ${g}">${glyph(ELEMENT, g)}</i>` : ''}${el?.name || TERRAIN[g].name}</span>` : ''}${chip}${flagged(i)}${nextStep() === i ? treads() : ''}</button>`;
 }
 /** Small flags showing who vowed which cell. */
 function flagged(i) { const v = M.st.vows || M.vow; if (!v) return ''; const b = bottom(); return [0, 1].filter(p => v[p] === i).map(p => `<span class="vow v${p} ${M.st.cells[i]?.owner === p ? 'kept' : ''}" title="${p === b ? 'Your vow' : 'Their vow'}"></span>`).join(''); }
 function draw() {
   const { st, m } = M, b = bottom(), shown = view(st, m.kind === 'local' ? b : 0), my = m.kind === 'local' ? st.hands[b] : st.hands[0], th = m.kind === 'local' ? shown.hands[1 - b] : shown.hands[1];
-  $('#bd').innerHTML = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(cellHTML).join('') + [...st.walls].map(k => [(k / 9) | 0, k % 9]).map(([a, c]) => { const grown = st.law && !(m.cfg.board?.walls || []).some(w => Math.min(...w) === a && Math.max(...w) === c), v = c - a === 3, r = (a / 3) | 0, k = a % 3; return `<span class="${grown ? 'briar' : 'wall'} ${v ? 'flat' : ''}" style="${v ? `left:calc(var(--pad) + ${k}*(var(--c) + var(--gap)) + 6%);width:calc(var(--c) - 8%);top:calc(var(--pad) + ${r + 1}*(var(--c)*1.2 + var(--gap)) - 9px);height:12px` : `top:calc(var(--pad) + ${r}*(var(--c)*1.2 + var(--gap)) + 5%);height:calc(var(--c)*1.2 - 10%);left:calc(var(--pad) + ${k + 1}*(var(--c) + var(--gap)) - 9px);width:12px`}"></span>`; }).join('');
+  $('#bd').innerHTML = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(cellHTML).join('') + [...st.walls].map(k => [(k / 9) | 0, k % 9]).map(([a, c]) => { const grown = st.law === 'walk' && !(m.cfg.board?.walls || []).some(w => Math.min(...w) === a && Math.max(...w) === c), v = c - a === 3, r = (a / 3) | 0, k = a % 3; return `<span class="${grown ? 'briar' : 'wall'} ${v ? 'flat' : ''}" style="${v ? `left:calc(var(--pad) + ${k}*(var(--c) + var(--gap)) + 6%);width:calc(var(--c) - 8%);top:calc(var(--pad) + ${r + 1}*(var(--c)*1.2 + var(--gap)) - 9px);height:12px` : `top:calc(var(--pad) + ${r}*(var(--c)*1.2 + var(--gap)) + 5%);height:calc(var(--c)*1.2 - 10%);left:calc(var(--pad) + ${k + 1}*(var(--c) + var(--gap)) - 9px);width:12px`}"></span>`; }).join('') + rays();
   welds();
   const slot = (id, o, mine) => `<div class="slot ${mine && M.sel === id ? 'sel' : ''}">${id ? cardHTML(id, { owner: o, el: 'button', attrs: mine ? `data-do="pick:${id}" data-quiet="1"` : `data-do="inspectAny:${id}"` }) : backHTML()}</div>`;
   $('#hm').innerHTML = my.map(id => slot(id, b, true)).join(''); $('#hm').classList.toggle('wait', !myTurn());
@@ -91,7 +94,7 @@ async function proceed() {
 }
 async function commit(mv) {
   const k = M.token, before = M.st, log = [], who = before.turn; const after = play(before, mv, log);
-  M.busy = true; M.sel = null; M.peek = null; M.m.moves.push({ card: mv.card, cell: mv.cell });
+  M.busy = true; M.sel = null; M.peek = null; M.aim = before.placed; M.m.moves.push({ card: mv.card, cell: mv.cell });
   if (!['puzzle', 'letter', 'replay'].includes(M.m.kind)) { G.S.live = { ...M.m, onEnd: undefined }; save(); }
   if (CARD[mv.card]?.rarity === 'legendary' && !['puzzle', 'replay'].includes(M.m.kind) && !(M.came ??= new Set()).has(mv.card)) { M.came.add(mv.card); const t = await entrance(mv.card, who, yours(mv.card) && who === 0 ? yours(mv.card) : ''); if (M?.token !== k) return leave(); if (t) { await wait(t); if (M?.token !== k) return leave(); } }
   // Show the card arriving before its battle resolves.
@@ -124,12 +127,17 @@ async function commit(mv) {
         on.animate([{ transform: at(0) }, { transform: at(0.25) + ' translateY(-9%) rotate(-3deg)' }, { transform: at(0.5) }, { transform: at(0.75) + ' translateY(-9%) rotate(3deg)' }, { transform: 'none' }], { duration: 560 / G.S.settings.speed, easing: 'ease-in-out' }); await wait(580); fx.thud();
       } else await wait(200);
     }
+    else if (e.t === 'beam') { // the two cells it is pointing at are lit
+      $('#bd .rays')?.classList.add('on'); for (const i of e.on) $(`[data-cell="${i}"]`)?.classList.add('lit'); snd.play('beam'); say(e.on.length ? `The light falls on ${e.on.map(i => nm(M.st.cells[i])).join(' and ')}.` : 'The light passes over.'); await wait(e.on.length ? 520 : 340);
+    }
+    else if (e.t === 'flare') { redo(e.cell, 'pulse'); badge(el(), 'Pilot Flame'); snd.play('beam'); words.push(`${nm(c)} flares up`); await wait(460); }
     else if (e.t === 'attune') { M.st.ground = M.st.ground.slice(); M.st.ground[e.cell] = e.element; redo(e.cell, 'pulse'); badge(el(), 'Attuned'); snd.play('boost'); await wait(360); }
     else if (e.t === 'concord') { M.st.cells = M.st.cells.map((x, i) => (x && (i === e.cell || i === e.by) ? { ...x, v: x.v.map(q => Math.min(9, q + 1)) } : x)); redo(e.cell, 'pulse'); redo(e.by, 'pulse'); badge(el(), 'Concord: ' + CONCORDS[e.key].name, true); snd.play('concord'); words.push(`<b>Concord: ${esc(CONCORDS[e.key].name)}</b>`); await wait(1150); }
     else if (e.t === 'drift') { M.st.ground = after.ground; draw(); say('The ground drifts.'); snd.play('hush'); await wait(320); }
     else if (e.t === 'storm') { snd.play('storm'); M.st.cells = M.st.cells.map(x => x && M.st.keep[x.owner] !== 'vane' ? { ...x, v: [x.v[3], x.v[0], x.v[1], x.v[2]] } : x); draw(); $$('#bd .card').forEach(x => x.classList.add('turnq')); say('<b>The Stormwheel turns.</b>'); await wait(640); }
   }
-  if (M?.token !== k) return; M.st = after; draw(); if (words.length) { say(words.join('. ') + '.'); await wait(260); } if (M?.token === k) proceed();
+  if (M?.token !== k) return; M.st = after; M.aim = null; draw(); if (before.law === 'beam' && G.S.settings.motion) $('#bd .rays i')?.animate([{ transform: `rotate(${swing(before.placed)}deg)` }, { transform: `rotate(${swing(after.placed)}deg)` }], { duration: 620 / G.S.settings.speed, easing: 'ease-in-out' });
+  if (words.length) { say(words.join('. ') + '.'); await wait(260); } if (M?.token === k) proceed();
 }
 function redo(i, cls) { const e = $(`[data-cell="${i}"]`); if (!e) return; const t = document.createElement('div'); t.innerHTML = cellHTML(i); e.replaceWith(t.firstChild); $(`[data-cell="${i}"] .card`)?.classList.add(cls); }
 /** A card with a name is announced by it. */
@@ -144,12 +152,14 @@ function peek(i) {
   clearPeek(); if (!myTurn() || M.sel === null || !isLegal(M.st, { card: M.sel, cell: i })) return; M.peek = i; const e = $(`[data-cell="${i}"]`), log = []; play(M.st, { card: M.sel, cell: i }, log); const me = M.st.turn;
   if (!G.S.settings.hints) return;
   e.insertAdjacentHTML('beforeend', cardHTML(M.sel, { owner: me, vals: undefined, cls: 'ghost' })); let g = 0, lost = false;
-  for (const ev of log) if (ev.t === 'capture') { if (ev.to === me) { g++; $(`[data-cell="${ev.cell}"]`)?.classList.add('win'); } else { if (ev.cell === i) lost = true; else $(`[data-cell="${ev.cell}"]`)?.classList.add('lose'); } }
+  const shone = log.findIndex(x => x.t === 'beam'), glow = shone < 0 ? [] : log.slice(shone).filter(x => x.t === 'capture');
+  for (const ev of log) if (ev.t === 'capture') { if (ev.to === me) { if (!glow.includes(ev)) g++; $(`[data-cell="${ev.cell}"]`)?.classList.add('win'); } else { if (ev.cell === i) lost = true; else $(`[data-cell="${ev.cell}"]`)?.classList.add('lose'); } }
   const steps = log.filter(x => x.t === 'walk'), by = log.filter(x => x.t === 'capture' && steps.some(w => w.cell === x.by)); if (steps.length) { $$('#bd .treads').forEach(x => x.classList.add('no')); for (const w of steps) $(`[data-cell="${w.cell}"]`)?.insertAdjacentHTML('beforeend', treads('sure')); } const who = steps.some(w => !w.seed) ? 'the Grove' : 'your first card';
+  if (shone >= 0) { $('#bd .rays')?.classList.add('sure'); for (const i of log[shone].on) $(`[data-cell="${i}"]`)?.classList.add('lit'); } const mine = glow.filter(x => x.to === me).length, theirs = glow.length - mine;
   e.classList.add(lost ? 'lose' : 'win'); const tens = log.filter(x => x.t === 'capture' && x.how === 'ten').length, fu = log.find(x => x.t === 'fuse'); if (fu) $(`[data-cell="${fu.by}"]`)?.classList.add('fusing');
-  say(`${nm(M.sel)}: ${fu ? `fuses with ${nm(M.st.cells[fu.by])}, ` : ''}${g ? `takes ${g}${tens ? ', by ten' : ''}` : 'takes nothing now'}${lost ? (by.some(x => x.cell === i) ? `, but ${who} walks and takes it` : ', but is answered and lost') : ''}. ${steps.length && !lost && by.length ? `Then ${who} walks and takes ${by.length}. ` : ''}${matchMedia('(hover:none)').matches ? 'Tap again to place.' : ''}`);
+  say(`${nm(M.sel)}: ${fu ? `fuses with ${nm(M.st.cells[fu.by])}, ` : ''}${g ? `takes ${g}${tens ? ', by ten' : ''}` : 'takes nothing now'}${lost ? (glow.some(x => x.cell === i) ? ', but the light falls and takes it' : by.some(x => x.cell === i) ? `, but ${who} walks and takes it` : ', but is answered and lost') : ''}. ${steps.length && !lost && by.length ? `Then ${who} walks and takes ${by.length}. ` : ''}${mine || (theirs && !lost) ? `Then the light takes ${[mine && `${mine} for you`, theirs && `${theirs} for them`].filter(Boolean).join(' and ')}. ` : ''}${matchMedia('(hover:none)').matches ? 'Tap again to place.' : ''}`);
 }
-function clearPeek() { if (M) M.peek = null; $$('#bd .treads').forEach(x => (x.classList.contains('sure') ? x.replaceWith() : x.classList.toggle('no', false))); $$('.ghost').forEach(x => x.remove()); $$('.cell.win,.cell.lose,.cell.fusing').forEach(x => x.classList.remove('win', 'lose', 'fusing')); }
+function clearPeek() { if (M) M.peek = null; $$('#bd .treads').forEach(x => (x.classList.contains('sure') ? x.replaceWith() : x.classList.toggle('no', false))); $$('.ghost').forEach(x => x.remove()); $('#bd .rays')?.classList.remove('sure'); $$('.cell.win,.cell.lose,.cell.fusing,.cell.lit').forEach(x => x.classList.remove('win', 'lose', 'fusing', 'lit')); }
 // Browsers repeat pointerover for a mouse that has not moved whenever the page changes under it; only a real move may preview.
 let spot = ''; document.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') spot = 'touch'; }, true);
 document.addEventListener('pointermove', e => { if (!M || e.pointerType !== 'mouse') return; const at = e.clientX + ',' + e.clientY; if (at === spot) return; spot = at; const c = e.target.closest?.('.cell'); if (c && M.sel !== null && M.peek !== +c.dataset.cell) peek(+c.dataset.cell); });
@@ -163,7 +173,7 @@ on({
     commit({ card: M.sel, cell: i });
   },
   keepInfo(k) { sheet(`<div class="kept">${keepPic(k)}<div><h2>${KEEPSAKES[k].name}</h2><p>${KEEPSAKES[k].text}</p><p class="dim"><em>${KEEPSAKES[k].lore}</em></p></div></div>`, { label: KEEPSAKES[k].name }); },
-  takeBack() { const m = M.m, at = lastMine(m); if (!myTurn() || at < 0 || m.used?.back) return; m.used = { ...m.used, back: 1 }; m.moves.length = at; let st = createMatch(m.cfg); for (const mv of m.moves) st = play(st, mv); M.st = st; M.sel = M.peek = null; M.token = {}; G.S.live = { ...m, onEnd: undefined }; save(); snd.play('hush'); proceed(); say('You take it back. Nobody says anything.'); },
+  takeBack() { const m = M.m, at = lastMine(m); if (!myTurn() || at < 0 || m.used?.back) return; m.used = { ...m.used, back: 1 }; m.moves.length = at; let st = createMatch(m.cfg); for (const mv of m.moves) st = play(st, mv); M.st = st; M.sel = M.peek = M.aim = null; M.token = {}; G.S.live = { ...m, onEnd: undefined }; save(); snd.play('hush'); proceed(); say('You take it back. Nobody says anything.'); },
   async countOut() { const m = M.m, k = M.token; if (!myTurn() || m.used?.count || M.st.open - M.st.placed > 4) return; m.used = { ...m.used, count: 1 }; G.S.live = { ...m, onEnd: undefined }; save(); aids(); say('Counting.'); const x = await askSolve(M.st); if (M?.token !== k || !myTurn()) return; if (!x) return say('Too tangled to count.'); M.sel = x.card; draw(); const e = $(`[data-cell="${x.cell}"]`); e?.classList.add('win'); say(`${nm(x.card)}, on the lit cell. ${x.v > 0 ? 'That wins it.' : 'It loses all the same, but by the least.'}`); },
   inspectAny(id) { G.seeAll = [id]; inspect(id); },
   rules() { const T = lawOf(M.m.cfg.law); sheet(`<h2>Rules at this table</h2>${T ? `<p><b class="gold">${esc(T.lawName)}.</b> ${esc(T.lawText)}</p>` : ''}${rulesHTML(M.m.cfg.rules, M.m.cfg.board, RULES, TERRAIN)}${[1, 0].map(p => M.m.cfg.keep?.[p]).map((k, i) => (k ? `<div class="kept small">${keepPic(k)}<p><b class="gold">${i ? 'You carry' : 'They carry'} the ${KEEPSAKES[k].name}.</b> ${KEEPSAKES[k].text}</p></div>` : '')).join('')}`, { label: 'Rules' }); },

@@ -15,4 +15,16 @@ export const LAWS = {
       s.cells[at] = null; s.cells[to] = c; s.walls = new Set(s.walls).add(Math.min(at, to) * 9 + Math.max(at, to)); log?.push({ t: 'walk', cell: to, from: at, owner: c.owner }); strike(to);
     },
   },
+  /** The Light That Turns. It stands in the middle from the start. Its beam shines both ways. After every card it lights two opposite
+   *  cells of the edge, from the top left and bottom right, and turns one cell clockwise. A lit card that belongs to whoever holds the Light grows by 1
+   *  and strikes again. Eight cards are played, so each cell is lit twice. */
+  beam: {
+    setup(s, stand) { stand('walkinglight', 4, 1); },
+    /** Where it stands, and the two cells it will light after the next card. */
+    next(s) { return [4, RING[s.placed % 8], RING[(s.placed + 4) % 8]]; },
+    after(s, log, strike, bump) {
+      const k = s.placed - 1, ends = [RING[k % 8], RING[(k + 4) % 8]], owner = s.cells[4].owner, lit = i => s.cells[i]?.owner === owner; log?.push({ t: 'beam', cell: ends[0], far: ends[1], owner, on: ends.filter(lit) });
+      for (const i of ends) if (lit(i)) { bump(s.cells[i], 1); log?.push({ t: 'boost', cell: i, by: i, why: 'The light' }); strike(i); }
+    },
+  },
 };

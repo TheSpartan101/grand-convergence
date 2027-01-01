@@ -12,6 +12,7 @@ import { fresh } from '../src/game/save.js';
 import { CARDS } from '../src/data/cards.js';
 import { WEIGHT_LIMIT } from '../src/engine/constants.js';
 import * as WD from '../src/world/index.js';
+import * as CH from '../src/game/chronicle.js';
 
 const T = TRIALS.rootholm, E = ['wickmoth', 'tollgull', 'mosshog', 'kitefox', 'toad'], F = ['ferryman', 'crab', 'idol', 'eel', 'slag'];
 const start = (o = {}) => createMatch({ hands: [E, F], rules: {}, law: 'walk', ...o }), at = s => s.cells.findIndex(c => c?.giant), cards = R => R.shuffle(CARDS).slice(0, 5).map(c => c.id);
@@ -53,6 +54,35 @@ test('600 random trials finish, replay exactly, keep every card and never lose t
 test('the footprint shown on the board is where it goes, unless you stand there', () => {
   for (let k = 0; k < 200; k++) wild(k + 7, { hands: [cards(rng(k)), cards(rng(k + 500))], law: 'walk', rules: T.rules, first: 1 }, (was, now, log, m) => { const [, to] = LAWS.walk.next(was), w = log.find(e => e.t === 'walk'); if (to >= 0 && m.cell !== to) assert.equal(w?.cell, to); });
 });
+const L = TRIALS.lanternquay, lamp = (o = {}) => createMatch({ hands: [E, F], rules: {}, law: 'beam', ...o });
+test('the Light stands in the middle, and its two ends go once round the edge together', () => {
+  let s = lamp({ first: 1 }); assert.equal(s.cells[4].id, 'walkinglight'); assert.equal(s.cells[4].owner, 1); assert.equal(s.open, 8); const seen = [], order = [1, 0, 3, 2, 5, 6, 7, 8]; let n = 0;
+  while (!isOver(s)) { const log = [], due = LAWS.beam.next(s); s = play(s, { card: s.hands[s.turn][0], cell: order[n++] }, log); const e = log.find(x => x.t === 'beam'); assert.deepEqual([4, e.cell, e.far], due, 'it falls where it said it would'); seen.push(e.cell, e.far); }
+  assert.deepEqual(seen.slice(0, 4), [0, 8, 1, 7]); for (const c of RING) assert.equal(seen.filter(x => x === c).length, 2, 'every cell of the edge is lit twice');
+});
+test('a lit card grows and strikes again, but only for whoever holds the Light', () => {
+  const s = lamp(), put = (s, id, cell, owner) => { const def = CARDS.find(c => c.id === id); s.cells[cell] = { id, def, owner, from: owner, v: def.values.slice(), shield: false, silent: false, age: 0, late: false, lit: 0, ward: false, mate: -1 }; };
+  put(s, 'mosshog', 0, 1); put(s, 'toad', 8, 0); const log = [], was = s.cells[0].v.slice(), other = s.cells[8].v.slice(), t = play(s, { card: 'wickmoth', cell: 6 }, log), e = log.find(x => x.t === 'beam'); assert.deepEqual([e.cell, e.far, e.on], [0, 8, [0]]);
+  assert.deepEqual(t.cells[0].v, was.map(v => Math.min(9, v + 1))); assert.deepEqual(t.cells[8].v, other, 'yours is passed over while the Light is theirs');
+  const u = lamp(); u.cells[4].owner = 0; put(u, 'mosshog', 0, 0); u.cells[0].v = [9, 9, 9, 9]; put(u, 'eel', 1, 1); const l2 = [], w = play(u, { card: 'wickmoth', cell: 6 }, l2); assert.equal(w.cells[1].owner, 0, 'and for you when it is yours'); assert.ok(l2.findIndex(x => x.t === 'beam') < l2.findIndex(x => x.t === 'capture' && x.cell === 1 && x.by === 0));
+});
+test('600 random nights under the Light finish, replay exactly, and never draw', () => {
+  for (let k = 0; k < 600; k++) {
+    const R = rng(k + 5), keeps = [null, ...Object.keys(KEEPSAKES)], cfg = { hands: [cards(R), cards(R)], law: 'beam', first: k % 2, board: L.board, rules: k % 2 ? L.rules : { converge: true, chain: true, abilities: true, resonance: true, kinship: true, concord: true, fuse: true, storm: true, drift: true, dusk: true }, keep: [R.pick(keeps), R.pick(keeps)] };
+    const [s, moves] = wild(k + 11, cfg, (was, now, log) => { assert.equal(now.cells[4].id, 'walkinglight'); const e = log.filter(x => x.t === 'beam'); assert.equal(e.length, 1); assert.ok(e[0].on.every(c => [e[0].cell, e[0].far].includes(c))); });
+    const [a, b] = score(s); assert.equal(a + b, 11); assert.ok([0, 1].includes(winner(s))); const again = replay(cfg, moves); assert.deepEqual(again.cells.map(c => c && [c.id, c.owner, c.v]), s.cells.map(c => c && [c.id, c.owner, c.v]));
+  }
+});
+test('the Pilot Flame: as your third card goes down, your first strikes again, if it is still yours', () => {
+  const run = (keep, take) => { const logs = []; let s = createMatch({ hands: [E, F], keep: [keep, null] }); const go = (card, cell) => { const log = []; s = play(s, { card, cell }, log); logs.push(log); }; go('mosshog', 0); go('eel', 8); go('toad', 6); go('crab', take ? 1 : 5); if (take) s.cells[0].owner = 1; s.cells[0].v = [9, 9, 9, 9]; if (!s.cells[1]) { s.cells[1] = { ...s.cells[8] }; s.cells[1].owner = 1; } go('kitefox', 2); return [s, logs]; };
+  const [s, logs] = run('pilot'); const f = logs[4].find(e => e.t === 'flare'); assert.deepEqual(f, { t: 'flare', cell: 0, owner: 0 }); assert.equal(s.cells[1].owner, 0); assert.ok(logs.slice(0, 4).every(l => !l.some(e => e.t === 'flare')), 'only then');
+  assert.ok(!run(null)[1][4].some(e => e.t === 'flare')); assert.ok(!run('pilot', true)[1][4].some(e => e.t === 'flare'), 'not if it has been taken');
+});
+test('the lighthouse wakes, is played, and leaves its flame', () => {
+  const s = fresh(); s.hands[0].cards = s.owned.slice(0, 5); assert.equal(mood(s, 'lanternquay'), 'asleep'); s.turned = ['lanternquay']; s.world.flags['seq:lq'] = 1; assert.equal(mood(s, 'lanternquay'), 'up'); assert.equal(mood(s, 'rootholm'), 'asleep', 'each keeps its own hours');
+  let m = null; for (let k = 0; k < 900 && !m; k++) { const x = trialMatch(s, 'lanternquay'), [, moves] = wild(k, x.cfg); x.moves = moves; if (digest(x).winner === 0) m = x; } const a = settle(s, m); assert.equal(a.keepsake, 'pilot'); assert.ok(s.keeps.includes('pilot') && s.owned.includes('walkinglight')); assert.equal(mood(s, 'lanternquay'), 'rests'); assert.equal(CH.tell(s, ['trial:lanternquay', 1]).text, L.entry);
+});
+for (const [h, t] of Object.entries(TRIALS)) test(`${h}: everything that is said about its guardian is there to be said`, () => { for (const k of ['look', 'near', 'entry', 'name', 'lawName', 'lawText', 'hill', 'needStones', 'needCrest']) assert.ok(t[k]?.length > 4, k); for (const k of ['asleep', 'stirs', 'again', 'won', 'wonAgain', 'lost']) assert.ok(t[k]?.length, k); assert.ok(KEEPSAKES[t.keep].trial && KEEPSAKES[t.keep].hold === h); assert.ok(WD.area(h).objs.some(o => o.k === 'hill' && o.hold === h)); });
 test('the guardian plays a legal hand, and gives a keepsake that exists', () => { for (const t of Object.values(TRIALS)) { assert.ok(handWeight(t.hand) <= WEIGHT_LIMIT); assert.ok(KEEPSAKES[t.keep] && LAWS[t.law] && t.lawText); } });
 test('the Grove Seed walks your first card one cell on when your second goes down, and it strikes on arrival', () => {
   const run = (keep, second = { card: 'toad', cell: 8 }, o = {}) => { const log = []; let s = createMatch({ hands: [E, F], keep: [keep, null], ...o }); s = play(s, { card: 'mosshog', cell: 0 }); s = play(s, { card: 'eel', cell: 4 }); s = play(s, second, log); return [s, log]; };

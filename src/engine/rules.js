@@ -187,7 +187,7 @@ export function play(s0, move, log) {
   s.hands[me].splice(s.hands[me].indexOf(move.card), 1);
   const def = CARD[move.card];
   const me1 = s.cells[i] = { id: def.id, def, owner: me, from: me, v: def.values.slice(), shield: !!R.abilities && def.ability === 'bulwark', silent: false, age: 0, late: !!R.dusk && s.placed >= s.open - 4,
-    lit: has(s, me, 'wick') && s.placed < 2 ? 1 : has(s, me, 'candle') && s.placed >= s.open - 2 ? 2 : 0, ward: has(s, me, 'buckle') && s.placed < 2, mate: -1, seed: has(s, me, 'seed') && s.placed < 2 };
+    lit: has(s, me, 'wick') && s.placed < 2 ? 1 : has(s, me, 'candle') && s.placed >= s.open - 2 ? 2 : 0, ward: has(s, me, 'buckle') && s.placed < 2, mate: -1, seed: (has(s, me, 'seed') || has(s, me, 'pilot')) && s.placed < 2 };
   s.placed++;
   log?.push({ t: 'place', cell: i, card: def.id, owner: me });
   const near = [];
@@ -229,7 +229,10 @@ export function play(s0, move, log) {
     const a = s.cells.findIndex(c => c && c.seed && c.owner === me && c.from === me && c.mate < 0), r = RING.indexOf(a), b = r < 0 ? -1 : RING[(r + 1) % 8];
     if (b >= 0 && !s.cells[b] && s.ground[b] !== 'void' && !s.walls.has(wallKey(a, b))) { s.cells[b] = s.cells[a]; s.cells[a] = null; log?.push({ t: 'walk', cell: b, from: a, owner: me, seed: true }); bump(s.cells[b], 1); log?.push({ t: 'boost', cell: b, by: b, why: 'Grove Seed' }); strike(s, b, log); }
   }
-  if (s.law) LAWS[s.law].after(s, log, k => strike(s, k, log));
+  if (has(s, me, 'pilot') && (s.placed + (me === s.first ? 1 : 0)) >> 1 === 3) { // Pilot Flame: as your third card goes down, your first strikes again, if it is still yours
+    const a = s.cells.findIndex(c => c && c.seed && c.owner === me && c.from === me); if (a >= 0) { log?.push({ t: 'flare', cell: a, owner: me }); strike(s, a, log); }
+  }
+  if (s.law) LAWS[s.law].after(s, log, k => strike(s, k, log), bump);
   s.turn = foe;
   if (R.abilities) for (let k = 0; k < 9; k++) {
     const c = s.cells[k];
