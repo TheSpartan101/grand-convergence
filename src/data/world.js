@@ -63,7 +63,7 @@ export const PEOPLE = {
     intro: 'I have read every match you have played. That is my job. So we will play with our hands veiled, which is only fair: I know your habits, and you do not know mine.', again: 'I have updated your file.',
     lose: 'Then I will tell you what I was told not to. Someone has been through my shelves with a very sharp pen. The cuts are three hundred years old, and last week there was a fresh one.', win: 'You led with the card you always lead with.', gossip: 'I remember the cards you have shown me. Bring something I have not seen.' },
   // --- Cindermarch
-  jonna: { name: 'Jonna Flint', title: 'Journeyman smith', style: 'aggressive', level: 4, hands: [['slag', 'toad', 'kettleknight', 'anvilsaint', 'whelp']],
+  jonna: { name: 'Jonna Flint', title: 'Journeyman smith', style: 'aggressive', level: 4, hands: [['slag', 'colossus', 'kettleknight', 'anvilsaint', 'whelp']],
     intro: 'See the middle of the board? That’s a caldera. Anything you set there cooks down, one off every side, every turn. But hold the middle at five-all and you’ve won. So. How brave are you?', again: 'Pull up an anvil.',
     lose: 'Good clean strike. I felt that in my teeth.', win: 'Hot, wasn’t it?', gossip: 'In the mould store there’s racks for the colossi. Eight colossi. Go and count the racks.' },
   adaeze: { name: 'Forgemistress Adaeze Kohl', title: 'Keeper of Cindermarch', style: 'aggressive', level: 4, keeper: true, hands: [['colossus', 'anvilsaint', 'cinderhare', 'mantis', 'kilnwarden'], ['colossus', 'pyredrake', 'toad', 'slag', 'anvilsaint']],
@@ -142,7 +142,7 @@ export const HOLDS = {
   cindermarch: { name: 'Cindermarch', cell: 5, number: 7, faction: 'kiln', people: ['jonna', 'adaeze', 'wren3'], keeper: 'adaeze', near: ['gloamgate'],
     blurb: 'Seven furnaces, one volcano, and no working definition of “too hot”.', turned: 'The night shift has been humming. Nobody will say what the tune is. It smells, faintly, of oranges.',
     tip: 'Ember cards love the warm corners. In the second stage the middle burns down whatever sits in it, so take it late.',
-    rules: { ...CH, abilities: true, resonance: true, vow: true }, board: ground({ 4: 'caldera', 0: 'ember', 8: 'ember' }),
+    rules: { ...CH, abilities: true, resonance: true, vow: true, fuse: true }, board: ground({ 4: 'caldera', 0: 'ember', 8: 'ember' }),
     testimony: 'Seven furnaces. But the great flue was cut to draw for more than seven, and it draws from the middle of the map. We cast nine colossi. I have the bill. We were paid for nine.',
     shop: { name: 'Seconds and Offcuts', keeper: 'jonna', stock: ['slag', 'kettleknight', 'whelp', 'toad', 'anvilsaint', 'mantis', 'colossus'] },
     site: { id: 'moulds', name: 'The mould store', text: 'Nine great racks. Eight are empty. In the ninth, asleep in the curve where a colossus’s hand should be, is something small that smells of bread.', choices: [{ label: 'Let it sleep', then: 'You sit with it a while. Eventually it wakes, sneezes a spark, and gets into your pocket as though that had been agreed.', card: 'whelp' }, { label: 'Wake it', then: 'It wakes, is outraged, and disappears up a flue. It leaves a small scorch in the shape of an opinion.' }] },
@@ -155,7 +155,7 @@ export const HOLDS = {
     site: { id: 'rail', name: 'The launching rail', text: 'A Spark Fledgling stands on the rail, looking down, making a noise like a kettle deciding.', choices: [{ label: 'Stand beside it', then: 'You both look at the drop. After a time it leans on your shoulder, and then it is asleep there, crackling faintly.', card: 'fledgling' }, { label: 'Give it a push', then: 'It flaps, falls, swears, and climbs all the way back up the tower to give you a look.' }] },
     feat: { name: 'Travelling light', text: 'Beat Isaura with a hand weighing 7 or less.', vs: 'isaura', level: 5, cond: { weight: 7 }, card: 'caelith' } },
   unwritten: { name: 'The Unwritten', cell: 4, number: 5, faction: 'none', people: [], keeper: null, near: [],
-    blurb: 'The middle of the map. The paper goes quiet here.', rules: { ...CH, abilities: true, resonance: true, kinship: true, vow: true }, board: ground({ 4: 'lumen', 0: 'tide', 2: 'gale', 6: 'lumen', 8: 'umbra' }) },
+    blurb: 'The middle of the map. The paper goes quiet here.', rules: { ...CH, abilities: true, resonance: true, kinship: true, vow: true, fuse: true }, board: ground({ 4: 'lumen', 0: 'tide', 2: 'gale', 6: 'lumen', 8: 'umbra' }) },
 };
 for (const [id, p] of Object.entries(PLAYERS)) { PEOPLE[id] = p; if (p.hold !== 'unwritten') HOLDS[p.hold].people.push(id); }
 export const HOLD_ORDER = ['hollowmere', 'cairn', 'skarnspire', 'rootholm', 'unwritten', 'cindermarch', 'lanternquay', 'ossuary', 'gloamgate'];

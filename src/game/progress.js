@@ -1,6 +1,6 @@
 // Progression rules. Pure functions over the save document: no DOM, no timers, fully testable.
 import { warm, printed, ancestors, theirChildren } from './nest.js';
-import { hatch, isBred, parents, generation } from '../engine/breed.js';
+import { fusedChild, hatch, isBred, parents, generation } from '../engine/breed.js';
 import { CARD, EVOLUTIONS, CONCORDS } from '../data/cards.js';
 import { PEOPLE, HOLDS, SPOILS_BLOCK, ACHIEVEMENTS } from '../data/world.js';
 import { CARRIED } from '../data/keepsakes.js';
@@ -81,12 +81,14 @@ export function digest(m) {
 const condMet = (c, d) => !(c?.margin && d.score[0] < c.margin) && !(c?.chain && d.chains < c.chain);
 export function grant(s, id) { if (s.owned.includes(id)) return false; s.owned.push(id); if (!s.known.includes(id)) s.known.push(id); return true; }
 
+/** Children of the fused pairs you brought and still hold whole. */
+const keptPairs = st => st.cells.flatMap((c, i) => { if (!c || !(c.mate > i)) return []; const o = st.cells[c.mate]; return c.owner === 0 && o.owner === 0 && c.from === 0 && o.from === 0 ? [fusedChild(c.id, o.id, c.mate - i === 1 ? 1 : 2)].filter(Boolean) : []; });
 /** Apply a finished match to the save. Returns what to show on the result screen. */
 export function settle(s, m) {
   const d = digest(m), won = d.winner === 0, out = { won, draw: d.winner === -1, score: d.score, heart: d.heart, digest: d, shards: 0, cards: [], notes: [], spoils: [], evolve: [], concords: [], ach: [], turned: null, scenes: [] };
   const mine = m.cfg.hands[0], p = m.npc && PEOPLE[m.npc];
   const friendly = m.kind === 'local' || m.kind === 'puzzle' || m.kind === 'letter';
-  s.live = null; out.eggs = friendly ? [] : warm(s);
+  s.live = null; out.eggs = friendly ? [] : warm(s); out.kept = friendly || !won || m.kind === 'show' ? [] : keptPairs(d.state).filter(id => !s.owned.includes(id) && !s.eggs.some(e => e.id === id));
   const rec = { at: Date.now(), kind: m.kind, vs: m.npc || m.vs || null, won: d.winner, score: d.score, cfg: m.cfg, moves: m.moves };
   if (m.kind !== 'puzzle') s.history = [rec, ...s.history].slice(0, 40);
   if (friendly) return out;

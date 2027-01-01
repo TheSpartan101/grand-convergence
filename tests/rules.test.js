@@ -175,3 +175,12 @@ test('card data is complete and consistent', () => {
   for (const [k, e] of Object.entries(EVOLUTIONS)) for (const i of [k, ...e.into]) assert.ok(CARD[i]);
   for (const c of Object.values(CONCORDS)) for (const i of c.pair) assert.ok(CARD[i]);
 });
+
+test('fusion: your own two cards at exactly ten become one, grow by 1, and fall together', () => {
+  const rules = { converge: true, fuse: true }, pair = []; for (const a of CARDS) for (const b of CARDS) if (a !== b && a.values[1] + b.values[3] === 10 && Math.max(...a.values, ...b.values) < 9) pair.push([a, b]);
+  const [a, b] = pair[0], rest = CARDS.filter(c => c !== a && c !== b && c.values[3] > b.values[1] + 1 && c.values[3] + b.values[1] + 1 !== 10), far = rest[0], other = CARDS.filter(c => ![a, b, far].includes(c)).slice(0, 7).map(c => c.id);
+  let s = createMatch({ hands: [[a.id, b.id, ...other.slice(0, 3)], [far.id, ...other.slice(3, 7)]], rules, first: 0 }); s = play(s, { card: a.id, cell: 0 }); s = play(s, { card: other[3], cell: 8 }); const log = []; s = play(s, { card: b.id, cell: 1 }, log);
+  assert.ok(log.some(e => e.t === 'fuse')); assert.equal(s.cells[0].mate, 1); assert.equal(s.cells[1].mate, 0); assert.deepEqual(s.cells[0].v, a.values.map(x => x + 1)); const l2 = []; s = play(s, { card: far.id, cell: 2 }, l2);
+  assert.equal(s.cells[0].owner, 1); assert.equal(s.cells[1].owner, 1); assert.ok(l2.some(e => e.how === 'seam')); assert.equal(s.cells[0].mate, 1);
+  const off = createMatch({ hands: [[a.id, b.id, ...other.slice(0, 3)], [far.id, ...other.slice(3, 7)]], rules: { converge: true }, first: 0 }); let t = play(off, { card: a.id, cell: 0 }); t = play(t, { card: other[3], cell: 8 }); t = play(t, { card: b.id, cell: 1 }); assert.equal(t.cells[0].mate, -1);
+});

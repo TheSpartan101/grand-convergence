@@ -38,7 +38,7 @@ document.addEventListener('keydown', e => { if (!R || !holding()) return; if (e.
 document.addEventListener('keyup', e => { if (R && e.key in KEY) delete R.keys[KEY[e.key]]; });
 addEventListener('blur', () => { if (R) R.keys = {}; });
 function tap(e) {
-  if (!holding()) return; R.cv.focus({ preventScroll: true }); const b = R.cv.getBoundingClientRect(), gx = Math.floor((e.clientX - b.left) / R.ts + R.cam[0]), gy = Math.floor((e.clientY - b.top) / R.ts + R.cam[1]); goTo(gx, gy);
+  if (!holding() || !R.cam) return; R.cv.focus({ preventScroll: true }); const b = R.cv.getBoundingClientRect(), gx = Math.floor((e.clientX - b.left) / R.ts + R.cam[0]), gy = Math.floor((e.clientY - b.top) / R.ts + R.cam[1]); goTo(gx, gy);
 }
 /** Walk to a tile; if something stands there, walk up to it and use it. Tall things are also picked by their upper half. */
 export function goTo(gx, gy) {

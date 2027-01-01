@@ -53,3 +53,8 @@ test('people bring children of their own to a rematch, at the same weight, and t
   const s = rich(); s.beat.pim = 1; assert.equal(P.bringing(s, 'pim').filter(isBred).length, 1); s.beat.pim = 3; assert.equal(P.bringing(s, 'pim').filter(isBred).length, 2);
 });
 test('only printed cards count towards the collection', () => { const s = fresh(); s.known = N.litter(rng(2), 60).map(c => c.id); assert.ok(!P.sweepAch(s).includes('half')); });
+test('a fused pair still yours after a win leaves an egg; one of theirs does not', () => {
+  const R = rng(31); let seen = 0, tries = 0; while (seen < 5 && tries++ < 1500) { const s = rich(), h = R.shuffle(CARDS).slice(0, 10).map(c => c.id), cfg = { hands: [h.slice(0, 5), h.slice(5)], rules: { converge: true, fuse: true }, first: tries % 2 }, m = { cfg, moves: [], kind: 'duel', ai: { level: 1 } }; let st = createMatch(cfg); while (!isOver(st)) { const v = R.pick(legalMoves(st)); m.moves.push(v); st = play(st, v); }
+    const r = P.settle(s, m); if (!r.won) { assert.deepEqual(r.kept, []); continue; } for (const id of r.kept) { seen++; const [a, b] = parents(id); assert.ok(h.slice(0, 5).includes(a) && h.slice(0, 5).includes(b)); const x = st.cells.find(c => c.id === a), y = st.cells.find(c => c.id === b); assert.ok(x.owner === 0 && y.owner === 0 && st.cells[x.mate] === y); assert.ok(N.addEgg(s, id)); } }
+  assert.ok(seen >= 5);
+});

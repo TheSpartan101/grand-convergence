@@ -54,6 +54,7 @@ export const ABILITIES = {
 
 /** Optional rules. Each can be switched on independently; Classic uses none of them. */
 export const RULES = {
+  fuse: { name: 'Fusion', text: 'Place a card beside one of your own so that the touching numbers make exactly 10, and the two fuse. Both gain +1 on every side, but whoever captures one half takes both.' },
   converge: { name: 'Law of Ten', text: 'If two touching numbers make exactly 10, the placed card captures, whichever is higher. A 1 topples a 9.' },
   chain: { name: 'Chain', text: 'A card captured by the Law of Ten strikes its own neighbours for its new owner, and so does every card taken in that chain.' },
   resonance: { name: 'Resonance', text: 'Some cells carry an element. A matching card there has +1 on every side; its opposite has -1.' },

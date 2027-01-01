@@ -2,6 +2,7 @@
 // Screens and the overworld both call these; none of them know where they were opened from.
 import { G, $, on, esc, asset, cardHTML, sheet, closeSheet, save, toast, scene, setInspectExtra, inspect, faceOf, rulesHTML } from './core.js';
 import { isBred } from '../engine/breed.js';
+import { addEgg, NESTS } from '../game/nest.js';
 import { family } from './family.js';
 import { openMatch, endTable } from './match.js';
 import { askTurning } from './think.js';
@@ -68,12 +69,14 @@ const tip = m => { const t = m.npc && PEOPLE[m.npc]?.keeper && (G.S.lostTo[m.npc
 const levelNote = () => { const t = Gr.traveller(G.S); return `<p><b class="gold">Renown ${t.level}: ${esc(t.rank)}.</b> You have ${t.points} ${t.points === 1 ? 'habit' : 'habits'} to choose. Open the journal and look under You.</p>`; };
 /** Say so when renown rises away from the table. */
 export function announce() { if (Gr.risen(G.S)) { const t = Gr.traveller(G.S); save(); setTimeout(() => toast(`Renown ${t.level}: ${t.rank}. A new habit is waiting in your journal, under You.`), 900); } }
+const S_room = () => G.S.eggs.length < NESTS;
+on({ keepEgg(id, t) { const r = G.result?.r; if (!r?.kept?.includes(id)) return; r.kept = r.kept.filter(x => x !== id); if (!addEgg(G.S, id)) return toast('There is no room in the nest.'); save(); snd.play('concord'); t.disabled = true; t.textContent = 'In the nest'; } });
 function showResult(m, r, after) {
   G.result = { m, r, after }; const again = m.again;
   sheet(`<h1>${r.won ? 'The board is yours' : r.draw ? 'No one holds it' : 'The board turns away'}</h1><p style="font-size:22px"><b>${r.score[0]} to ${r.score[1]}</b>${r.heart ? `, decided by the heart` : ''}. <span class="gold">+${r.shards} shards</span>${r.mote ? ` ${mote(r.mote, '+1')}` : ''}</p>${r.level ? levelNote() : ''}
     ${r.turned ? `<p class="tag done" style="font-size:18px;padding:5px 12px">${esc(CRESTS[r.turned] || HOLDS[r.turned].name)}</p><p>${esc(HOLDS[r.turned].turned || '')} <b>The roads beyond ${esc(HOLDS[r.turned].name)} are open.</b></p>` : ''}${r.notes.map(n => `<p>${esc(n)}</p>`).join('')}${r.concords.map(k => `<p class="gold"><b>Concord discovered: ${esc(CONCORDS[k].name)}.</b> ${esc(CONCORDS[k].text)}</p>`).join('')}
     ${r.cards.length ? `<h3>A new Vestige</h3><div class="cards big">${r.cards.map(c => `<div>${cardHTML(c, { el: 'button', attrs: `data-do="inspect:${c}"` })}<div class="nm">${esc(CARD[c].name)}</div></div>`).join('')}</div>` : ''}
-    ${r.eggs?.length ? `<p class="gold"><b>${r.eggs.length > 1 ? 'Two or more eggs are' : 'An egg is'} ready to hatch.</b> <button class="btn sm" data-do="go:nest">Go to the nest</button></p>` : ''}${r.won ? '' : tip(m)}<div id="spoil">${r.spoils.length ? `<h3>Choose one to keep</h3><p class="dim">${esc(PEOPLE[m.npc].name)} slides their hand across the table.</p><div class="cards">${r.spoils.map(c => `<div>${cardHTML(c, { el: 'button', attrs: `data-do="spoil:${c}"` })}<div class="nm">${esc(CARD[c].name)}</div></div>`).join('')}</div>` : ''}</div>
+    ${r.kept?.length ? `<div id="kept"><h3>${r.kept.length > 1 ? 'Your fused pairs held' : 'Your fused pair held'}</h3>${S_room() ? `<p class="dim">${r.kept.length > 1 ? 'Each has' : 'It has'} left an egg, free of charge. It hatches after two more matches, or four for a second generation.</p><div class="kin">${r.kept.map(c => `<div>${cardHTML(c, { veil: true, plain: true })}<button class="btn sm" style="width:100%;margin-top:6px" data-do="keepEgg:${c}">Keep it</button></div>`).join('')}</div>` : '<p class="dim">There is an egg here, but all three of your nests are full.</p>'}</div>` : ''}${r.eggs?.length ? `<p class="gold"><b>${r.eggs.length > 1 ? 'Two or more eggs are' : 'An egg is'} ready to hatch.</b> <button class="btn sm" data-do="go:nest">Go to the nest</button></p>` : ''}${r.won ? '' : tip(m)}<div id="spoil">${r.spoils.length ? `<h3>Choose one to keep</h3><p class="dim">${esc(PEOPLE[m.npc].name)} slides their hand across the table.</p><div class="cards">${r.spoils.map(c => `<div>${cardHTML(c, { el: 'button', attrs: `data-do="spoil:${c}"` })}<div class="nm">${esc(CARD[c].name)}</div></div>`).join('')}</div>` : ''}</div>
     <div id="turnp"></div><div class="row" style="margin-top:18px"><button class="btn" data-do="resultDone" ${r.spoils.length ? 'disabled id="rd"' : ''}>Continue</button>${again ? `<button class="btn alt" data-do="again" ${r.spoils.length ? 'disabled id="ra"' : ''}>Play again</button>` : ''}<button class="btn alt" data-do="turning">Where did it turn?</button></div>`, { hold: true, label: 'Result' });
 }
 on({

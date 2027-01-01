@@ -33,7 +33,7 @@ export function clone(s) {
   const cells = new Array(9);
   for (let i = 0; i < 9; i++) {
     const c = s.cells[i];
-    cells[i] = c && { id: c.id, def: c.def, owner: c.owner, from: c.from, v: [c.v[0], c.v[1], c.v[2], c.v[3]], shield: c.shield, silent: c.silent, age: c.age, late: c.late, lit: c.lit, ward: c.ward };
+    cells[i] = c && { id: c.id, def: c.def, owner: c.owner, from: c.from, v: [c.v[0], c.v[1], c.v[2], c.v[3]], shield: c.shield, silent: c.silent, age: c.age, late: c.late, lit: c.lit, ward: c.ward, mate: c.mate };
   }
   return { rules: s.rules, ground: s.ground, walls: s.walls, cells, hands: [s.hands[0].slice(), s.hands[1].slice()], turn: s.turn, first: s.first, placed: s.placed, concords: s.concords, open: s.open, vows: s.vows, keep: s.keep };
 }
@@ -124,6 +124,7 @@ function take(s, j, to, info, log) {
   const from = c.owner;
   c.owner = to;
   log?.push({ t: 'capture', cell: j, to, ...info });
+  if (c.mate >= 0 && s.cells[c.mate].owner === from) { s.cells[c.mate].owner = to; log?.push({ t: 'capture', cell: c.mate, to, by: info.by, how: 'seam', at: 0, df: 0, depth: info.depth }); } // a fused pair falls together
   if (active(s, c, 'martyr')) {
     for (let d = 0; d < 4; d++) {
       const k = NEIGHBOUR[j][d], n = k >= 0 && s.cells[k];
@@ -135,7 +136,7 @@ function take(s, j, to, info, log) {
 
 /**
  * Resolve one placement. Returns a NEW state; the input is never mutated.
- * Order: place > silence > attune > gyre > rally > concord > battle > riposte > chain > end of turn.
+ * Order: place > silence > attune > gyre > rally > concord > fusion > battle > riposte > chain > end of turn.
  */
 export function play(s0, move, log) {
   if (!isLegal(s0, move)) throw new Error(`Illegal move: ${move.card} to cell ${move.cell}`);
@@ -143,7 +144,7 @@ export function play(s0, move, log) {
   s.hands[me].splice(s.hands[me].indexOf(move.card), 1);
   const def = CARD[move.card];
   const me1 = s.cells[i] = { id: def.id, def, owner: me, from: me, v: def.values.slice(), shield: !!R.abilities && def.ability === 'bulwark', silent: false, age: 0, late: !!R.dusk && s.placed >= s.open - 4,
-    lit: has(s, me, 'wick') && s.placed < 2 ? 1 : has(s, me, 'candle') && s.placed >= s.open - 2 ? 2 : 0, ward: has(s, me, 'buckle') && s.placed < 2 };
+    lit: has(s, me, 'wick') && s.placed < 2 ? 1 : has(s, me, 'candle') && s.placed >= s.open - 2 ? 2 : 0, ward: has(s, me, 'buckle') && s.placed < 2, mate: -1 };
   s.placed++;
   log?.push({ t: 'place', cell: i, card: def.id, owner: me });
   const near = [];
@@ -165,6 +166,12 @@ export function play(s0, move, log) {
     }
   }
 
+  // Fusion: touching one of your own at exactly ten makes the two one creature. The first unfused neighbour, clockwise from north.
+  if (R.fuse) for (const [d, j] of near) {
+    const n = s.cells[j]; if (n.owner !== me || n.mate >= 0 || s.walls.has(wallKey(i, j)) || sideValue(s, i, d) + sideValue(s, j, opposite(d)) !== 10) continue;
+    me1.mate = j; n.mate = i; const up = R.eclipse ? -1 : 1; bump(me1, up); bump(n, up); log?.push({ t: 'fuse', cell: i, by: j, dir: d, n: up }); break;
+  }
+
   // Battle: all four comparisons use the same snapshot, then resolve together.
   const strikers = [];
   if (s.ground[i] !== 'ice' || has(s, me, 'nails')) {
@@ -180,7 +187,7 @@ export function play(s0, move, log) {
       if (how) hits.push([j, how, at, df, d]);
       else if (active(s, n, 'riposte') && (R.eclipse ? df < at : df > at)) NEIGHBOUR[i][d] === j && (answered ??= { j, at: df, df: at });
     }
-    let won = 0; for (const [j, how, at, df, d] of hits) if (take(s, j, me, { by: i, how, at, df, dir: d, depth: 0 }, log)) { won++; if (how === 'ten') strikers.push([j, 1]); }
+    let won = 0; for (const [j, how, at, df, d] of hits) if (s.cells[j].owner === foe && take(s, j, me, { by: i, how, at, df, dir: d, depth: 0 }, log)) { won++; if (how === 'ten') strikers.push([j, 1]); }
     if (won && active(s, me1, 'tithe')) { bump(me1, won); log?.push({ t: 'boost', cell: i, by: i, why: 'Tithe', n: won }); }
     if (answered) take(s, i, foe, { by: answered.j, how: 'riposte', at: answered.at, df: answered.df, depth: 0 }, log);
   }

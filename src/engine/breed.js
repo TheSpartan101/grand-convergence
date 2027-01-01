@@ -21,6 +21,8 @@ export function parents(id) {
 export const generation = id => { const p = parents(id); return p ? 1 + Math.max(generation(p[0]), generation(p[1])) : 0; };
 export const childId = (a, b, dir) => (dir === 'right' ? `x1.${a}.${b}` : dir === 'left' ? `x1.${b}.${a}` : dir === 'below' ? `x2.${a}.${b}` : `x2.${b}.${a}`);
 export const canPair = (a, b) => a !== b && !!hatch(a) && !!hatch(b) && Math.max(generation(a), generation(b)) < GENERATIONS;
+/** The child two fused cards would have: `dir` is where the second lies from the first. Null if their line has ended. */
+export const fusedChild = (a, b, dir) => (canPair(a, b) ? childId(a, b, ['above', 'right', 'below', 'left'][dir]) : null);
 const half = (c, k) => (HALVES[c.id] || c.halves)[k];
 /** Everything about a pairing before it happens. Pure. */
 export function cross(id) {

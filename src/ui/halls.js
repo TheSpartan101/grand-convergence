@@ -15,7 +15,7 @@ import * as P from '../game/progress.js';
 import { addEgg, litter, NESTS } from '../game/nest.js';
 
 const EMPTY = { cells: Array(9).fill(null), walls: [] };
-const FULL = { converge: true, chain: true, abilities: true, resonance: true, kinship: true, concord: true, vow: true };
+const FULL = { converge: true, chain: true, abilities: true, resonance: true, kinship: true, concord: true, vow: true, fuse: true };
 const page = html => { app().innerHTML = `<div class="screen">${bar('halls')}<div class="wrap">${html}</div></div>`; };
 const seed = () => (Date.now() % 1e9) | 0;
 export function randomHand(R, limit = WEIGHT_LIMIT, pool = CARDS) { for (;;) { const h = R.shuffle(pool).slice(0, 5).map(c => c.id), w = handWeight(h); if (w <= limit && w >= limit - 1) return h; } }
@@ -26,7 +26,7 @@ register({
   halls() {
     const S = G.S; snd.music('cup'); E.setBack(() => G.go('halls'));
     const it = (d, n, t, tag = '') => `<button class="item" data-do="${d}"><div class="grow"><h3>${n}</h3><p class="dim">${t}</p></div>${tag ? `<span class="tag">${tag}</span>` : ''}</button>`;
-    page(`<h1>The Halls</h1><p class="dim">Matches with nothing riding on them but shards and pride.</p><div class="cols" style="margin-top:16px"><div class="list">${it('duelClassic', 'Classic', 'Higher wins, nothing else. The game as it was first dealt.')}${it('duelFull', 'Advanced', 'The Law of Ten, chains, abilities, resonance, kinship and the Vow.')}${it('go:puzzles', 'Fine print', 'Positions with exactly one winning move.', `${S.puzzles.length} of ${PUZZLES.length}`)}${it('draft', 'Draft duel', 'Fifteen cards face up. Take turns choosing five each, then play.')}${it('show', 'The Chimera Show', 'Nothing but bred cards on either side. Win, and take home an egg from the other table.')}</div><div class="list">${it('survival', 'Survival', 'One hand, one life, harder every time.', `Best ${S.survival}`)}${it('cup', 'The Nine Lamps Cup', 'Eight players, three rounds.', S.cups ? `Won ${S.cups}` : '')}${it('go:custom', 'Your own table', 'Choose the rules, build the board, play a rival or a friend beside you.')}${it('go:letters', 'By letter', 'Play a friend anywhere by sending codes back and forth.')}</div></div>`);
+    page(`<h1>The Halls</h1><p class="dim">Matches with nothing riding on them but shards and pride.</p><div class="cols" style="margin-top:16px"><div class="list">${it('duelClassic', 'Classic', 'Higher wins, nothing else. The game as it was first dealt.')}${it('duelFull', 'Advanced', 'The Law of Ten, chains, abilities, resonance, kinship, the Vow and Fusion.')}${it('go:puzzles', 'Fine print', 'Positions with exactly one winning move.', `${S.puzzles.length} of ${PUZZLES.length}`)}${it('draft', 'Draft duel', 'Fifteen cards face up. Take turns choosing five each, then play.')}${it('show', 'The Chimera Show', 'Nothing but bred cards on either side. Win, and take home an egg from the other table.')}</div><div class="list">${it('survival', 'Survival', 'One hand, one life, harder every time.', `Best ${S.survival}`)}${it('cup', 'The Nine Lamps Cup', 'Eight players, three rounds.', S.cups ? `Won ${S.cups}` : '')}${it('go:custom', 'Your own table', 'Choose the rules, build the board, play a rival or a friend beside you.')}${it('go:letters', 'By letter', 'Play a friend anywhere by sending codes back and forth.')}</div></div>`);
   },
   puzzles() {
     const S = G.S; E.setBack(() => G.go('puzzles'));

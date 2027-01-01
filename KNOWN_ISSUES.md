@@ -10,6 +10,7 @@
 | 11 | Low | Rematches have not been measured for difficulty | The children people bring weigh the same as the cards they replace |
 | 5 | Medium | No online play | One device, or match codes |
 | 6 | Low | Opponents do not weigh Reach threats when judging a position | They see them once they search far enough ahead |
-| 7 | Low | The page is about 7 MB | Everything is in one file, by design |
+| 12 | Low | Fused pairs favour whoever makes one | In simulation, the only side to fuse wins about 60% of matches, and 26 to 47% of pairs are taken whole |
+| 7 | Low | The page is about 8 MB | Everything is in one file, by design |
 | 8 | Low | Take back lets you see an opponent's reply before choosing again | Deliberate, once a match, on the road only |
 | 9 | Low | A buckled first card has no mark on it | The keepsake is named at the table and in Rules |

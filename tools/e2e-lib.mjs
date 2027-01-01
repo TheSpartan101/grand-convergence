@@ -10,7 +10,9 @@ export async function open(browser, { w = 1280, h = 800, touch = false, save = n
   if (save) { await p.goto(URL_); await p.evaluate(s => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, save); } // not an init script: on a file:// reload those can run before storage is ready, and put the old save back
   await p.goto(URL_); await p.waitForSelector('.title'); await p.evaluate(() => { const s = __GC.S.settings; s.motion = false; s.speed = 2.5; document.documentElement.classList.add('still'); }); p.touch = touch; p.setDefaultTimeout(9000); return p;
 }
-export const act = (p, sel, o = {}) => p.locator(sel).first()[p.touch ? 'tap' : 'click']({ timeout: 5000, ...o });
+/** Press something as a person would. On a phone some tabs live under More. */
+export const act = async (p, sel, o = {}) => { const k = /^\[data-do="go:(map|halls|codex|settings)"\]$/.exec(sel)?.[1]; if (k && await p.locator('.bar .more').isVisible().catch(() => false)) { await press(p, '.bar .more'); return press(p, `[data-do="tabGo:${k}"]`); } return press(p, sel, o); };
+const press = (p, sel, o = {}) => p.locator(sel).first()[p.touch ? 'tap' : 'click']({ timeout: 5000, ...o });
 export const talkThrough = async p => { for (let i = 0; i < 80; i++) { if (!(await p.locator('.scene').count())) { await p.waitForTimeout(40); if (!(await p.locator('.scene').count())) return; } await p.keyboard.press('Enter'); await p.waitForTimeout(8); } throw new Error('dialogue never ended'); };
 /** Choose a card and put it down, waiting for the page to register each tap. On touch the first tap previews. */
 export async function place(p, mv, n) {

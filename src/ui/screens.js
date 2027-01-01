@@ -15,8 +15,9 @@ import { KEEPSAKES } from '../data/keepsakes.js';
 import { fresh, exportCode, importCode } from '../game/save.js';
 
 export const app = () => $('#app');
-const TABS = [['world', 'World'], ['journal', 'Journal'], ['map', 'Map'], ['cards', 'Cards'], ['hands', 'Hands'], ['nest', 'Breed'], ['halls', 'Halls'], ['codex', 'Codex'], ['settings', 'Settings']];
-export const bar = at => `<nav class="bar" aria-label="Main">${TABS.map(([k, n]) => `<button data-do="go:${k}" class="${k === at ? 'on' : ''}" ${k === at ? 'aria-current="page"' : ''}>${n}</button>`).join('')}<span class="purse">${G.S.shards}<i style="font-style:normal"> shards</i></span></nav>`;
+const TABS = [['world', 'World'], ['journal', 'Journal'], ['map', 'Map', 1], ['cards', 'Cards'], ['hands', 'Hands'], ['nest', 'Breed'], ['halls', 'Halls', 1], ['codex', 'Codex', 1], ['settings', 'Settings', 1]];
+export const bar = at => `<nav class="bar" aria-label="Main">${TABS.map(([k, n, x]) => `<button data-do="go:${k}" class="${k === at ? 'on' : ''} ${x ? 'x' : ''}" ${k === at ? 'aria-current="page"' : ''}>${n}</button>`).join('')}<button class="more ${TABS.some(t => t[2] && t[0] === at) ? 'on' : ''}" data-do="tabs" aria-haspopup="dialog">More</button><span class="purse">${G.S.shards}<i style="font-style:normal"> shards</i></span></nav>`;
+on({ tabs() { sheet(`<h2>Go to</h2><div class="list">${TABS.filter(t => t[2]).map(([k, n]) => `<button class="btn alt" data-do="tabGo:${k}">${n}</button>`).join('')}</div>`, { label: 'More places' }); }, tabGo(k) { closeSheet(); G.go(k); } });
 const page = (at, html, hero = '') => { app().innerHTML = `<div class="screen">${bar(at)}${hero}<div class="wrap">${html}</div></div>`; };
 const F = { faction: '', element: '', rarity: '', show: 'all', sort: 'set' };
 

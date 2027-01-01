@@ -24,6 +24,7 @@ const FX = {
   shield: t => { tone(880, t, 0.35, { type: 'square', g: 0.05 }); tone(1320, t, 0.4, { g: 0.12 }); noise(t, 0.1, 3800, 0.3, 4); },
   boost: t => { tone(523, t, 0.12, { g: 0.1 }); tone(784, t + 0.07, 0.16, { g: 0.1 }); }, hush: t => tone(300, t, 0.3, { type: 'sine', g: 0.16, to: 120 }),
   concord: t => [0, 4, 7, 11, 14].forEach((n, i) => tone(392 * 2 ** (n / 12), t + i * 0.09, 1.1, { type: 'sine', g: 0.14 })),
+  fuse: t => { tone(110, t, 0.5, { type: 'sine', g: 0.35, to: 440 }); [0, 7, 12, 16, 19].forEach((n, i) => tone(329.6 * 2 ** (n / 12), t + 0.42 + i * 0.05, 1.2, { type: 'sine', g: 0.15 })); noise(t + 0.4, 0.4, 4200, 0.3, 2, 900); },
   storm: t => { noise(t, 0.7, 260, 1.2, 0.6, 90); tone(70, t, 0.6, { type: 'sawtooth', g: 0.12, to: 40 }); }, step: t => noise(t, 0.03, 500, 0.18, 1),
   win: t => [0, 4, 7, 12, 16, 19].forEach((n, i) => { tone(293.7 * 2 ** (n / 12), t + i * 0.11, 0.9, { g: 0.17 }); tone(146.8 * 2 ** (n / 12), t + i * 0.11, 0.9, { type: 'sine', g: 0.12 }); }),
   lose: t => [7, 3, 0, -5].forEach((n, i) => tone(220 * 2 ** (n / 12), t + i * 0.19, 0.9, { type: 'sine', g: 0.2 })), coin: t => { tone(988, t, 0.08, { g: 0.12 }); tone(1319, t + 0.07, 0.25, { g: 0.12 }); },

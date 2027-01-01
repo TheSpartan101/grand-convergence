@@ -1,5 +1,18 @@
 # Changelog
 
+## Cycle 3, part 0: fusion and repairs
+
+**Added**
+- Fusion, at the tables of Cindermarch, the Unwritten and the Halls. Lay a card beside one of your own so the touching numbers make ten and the two fuse: each gains 1 on every side, and whoever takes one takes both. Win with a pair still whole and it leaves you an egg.
+- Sparks, rings and lightning on the board when cards are taken, fused or chained.
+
+**Changed**
+- On a phone the menu shows World, Journal, Cards, Hands and Breed, with the rest under More. It used to run off the edge.
+- Jonna Flint carries the Kiln Colossus instead of a toad, because fusion had made them too easy to beat.
+
+**Fixed**
+- Tapping the world in the instant before its first picture was drawn caused an error.
+
 ## Cycle 2: breeding
 
 **Added**

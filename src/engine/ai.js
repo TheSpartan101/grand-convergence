@@ -59,6 +59,7 @@ export function evaluate(s, me, st) {
       if (h.length) { risk = Math.max(risk, k / h.length); wide += k / h.length; }
     }
     risk = risk * 0.7 + wide * 0.2; if (st.keen && c.shield && !c.silent) risk *= 0.4;
+    if (c.mate >= 0) risk *= 1.5; // losing one half loses both
     if (st.tempo) risk *= s.turn === c.owner ? 1 - st.tempo : 1 + st.tempo; // danger matters most when its owner cannot move first
     v -= sign * risk * (sign > 0 ? st.exposure : st.exposure * 0.6 + st.sting);
     if (st.ground && s.ground[i] === c.def.element) v += sign * st.ground;

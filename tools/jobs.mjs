@@ -37,3 +37,13 @@ export function bred(rarity, pick, games, seed) {
   for (let g = 0; g < games; g++) { const base = randomHand(R), k = rarity === 'woken' ? R.int(5) : base.findIndex(id => CARD[id].rarity === rarity); if (k < 0) { g--; continue; } let c = child(); if (rarity === 'woken') { for (let i = 0; i < 60 && c.rarity !== CARD[base[k]].rarity; i++) c = child(); if (c.rarity !== CARD[base[k]].rarity) { g--; continue; } } const mine = base.map((x, i) => (i === k ? c.id : x)); const r = run({ hands: [mine, randomHand(R)], rules: FULL, board: board(R), first: g % 2 }, [{ level: 3 }, { level: 3 }], R); t.n++; if (r.w === 0) t.w++; }
   return t;
 }
+/** Fusion: how often it happens, who it helps, and how often a fused pair is lost. */
+export function fused(level, games, seed) {
+  const R = rng(seed), t = { n: 0, first: 0, heart: 0, any: 0, pairs: 0, one: 0, oneWon: 0, lost: 0, blow: 0 };
+  for (let g = 0; g < games; g++) {
+    const first = g % 2, cfg = { hands: [randomHand(R), randomHand(R)], rules: { ...FULL, fuse: true }, board: board(R), first }, r = run(cfg, [{ level }, { level }], R), by = [0, 0]; t.n++; if (r.w === first) t.first++; if (r.sc[0] === r.sc[1]) t.heart++; if (Math.abs(r.sc[0] - r.sc[1]) >= 6) t.blow++;
+    for (const l of r.logs) for (const e of l.log) { if (e.t === 'fuse') { by[l.who]++; t.pairs++; } if (e.how === 'seam') t.lost++; }
+    if (by[0] + by[1]) t.any++; if (!!by[0] !== !!by[1]) { t.one++; if (r.w === (by[0] ? 0 : 1)) t.oneWon++; }
+  }
+  return t;
+}
