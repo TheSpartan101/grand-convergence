@@ -1,5 +1,17 @@
 # Changelog
 
+## Cycle 3, part 30: the buttons belong to the world
+
+**Changed**
+- **Everything that lies over the world is painted now.** The flat purple buttons are gold-ringed medallions: a journal, a folded map, a card, a fan of five, an egg in its nest, a satchel and an eye. The place's name hangs from them on a board with two chains, and what to do next is on a board of its own. Names, order and keys are the same.
+- News comes on a scroll, here and on every other screen.
+
+**Fixed**
+- **News covered the place's name and the hint on a phone.** It now appears lower down, clear of both. On a wide screen it is at the top right, clear of the buttons.
+- On a phone held sideways, the name and the hint were stacked over a third of the view. The hint has moved to the foot of the screen.
+- In a window about 1000 pixels wide, the hint ran under the main button.
+- The main button broke its words over two lines on a phone with room to spare.
+
 ## Cycle 3, part 29: nobody is lost in the joining
 
 **Fixed**

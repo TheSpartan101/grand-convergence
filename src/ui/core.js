@@ -69,7 +69,7 @@ export function sheet(html, { wide, hold, label = 'Dialog' } = {}) {
 }
 export function closeSheet() { const o = $('.ov'); if (!o) return; o.remove(); (prior?.isConnected ? prior : $('#wc'))?.focus({ preventScroll: true }); G.onClose?.(); }
 on({ close: closeSheet, inspect: id => inspect(id), plate: id => plate(id) });
-export function toast(t) { $$('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 3600); }
+export function toast(t) { $$('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.style.borderImageSource = `url(${asset('table', 'hud-scroll')})`; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 3600); }
 
 /** Dialogue. lines: [personId|null, text, plate?][]. Resolves when the last line is dismissed; `last` is what its button says. */
 export function scene(lines, last = 'Close') {
