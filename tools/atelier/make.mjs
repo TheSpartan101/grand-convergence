@@ -1,13 +1,13 @@
 // Paints the cards and writes them into assets: cards, cut-out subjects for bred cards and the world's beasts, frames and the card back.
 // A legendary's subject is also painted whole, as stand-<card>, for its entrance at the table.
-// Portraits are the plates called who-<person>, boards board-<region>, squares tile-<element>.
+// Portraits are the plates called who-<person>, boards board-<region>, squares tile-<element>, eggs egg-<faction>, and the nest nest-back and nest-front.
 // usage: node tools/atelier/make.mjs [ids] [--frames] [--again]   (no ids: every plate there is; --again only saves what was last painted, at a new size)
 import { execFileSync } from 'node:child_process'; import { mkdirSync } from 'node:fs'; import { FACES } from './faces.js'; import { CARDS } from '../../src/data/cards.js';
 const root = new URL('../..', import.meta.url).pathname, out = root + '.cache/atelier', frames = process.argv.includes('--frames'), want = process.argv.slice(2).find(a => !a.startsWith('--')); mkdirSync(out, { recursive: true });
 // Everyone looks right once saved, towards their own words; the far seat at a table is turned round by the page.
 const left = Object.keys(FACES).filter(i => /\bf: -1/.test(FACES[i])).map(i => 'who-' + i);
 const grand = new Set(CARDS.filter(c => c.rarity === 'legendary').map(c => c.id));
-const list = want ? want.split(',') : execFileSync('node', [root + 'tools/atelier/pull.mjs', out, '--list'], { encoding: 'utf8' }).trim().split(','), jobs = [...(frames ? ['frame-lantern', 'frame-choir', 'frame-root', 'frame-kiln', 'frame-storm', 'frame-lost', 'frame-none', 'frame-back'] : []), ...(want === 'none' ? [] : list.flatMap(i => (/^(who|board|tile)-/.test(i) ? [i] : [i, 'cut-' + i, ...(grand.has(i) ? ['stand-' + i] : [])])))];
+const list = want ? want.split(',') : execFileSync('node', [root + 'tools/atelier/pull.mjs', out, '--list'], { encoding: 'utf8' }).trim().split(','), jobs = [...(frames ? ['frame-lantern', 'frame-choir', 'frame-root', 'frame-kiln', 'frame-storm', 'frame-lost', 'frame-none', 'frame-back'] : []), ...(want === 'none' ? [] : list.flatMap(i => (/^(who|board|tile)-/.test(i) ? [i] : /^(egg|nest)-/.test(i) ? ['cut-' + i] : [i, 'cut-' + i, ...(grand.has(i) ? ['stand-' + i] : [])])))];
 if (!process.argv.includes('--again')) console.log(execFileSync('node', [root + 'tools/atelier/pull.mjs', out, jobs.join(',')], { encoding: 'utf8', maxBuffer: 1e8 }).split('\n').filter(l => /FAIL|rror/.test(l)).join('\n') || `${jobs.length} painted`);
 execFileSync('python3', ['-c', `
 import sys,os
@@ -17,13 +17,15 @@ r,jobs,left=sys.argv[1],sys.argv[2].split(','),sys.argv[3].split(',')
 def go(j):
     im=Image.open(r+'.cache/atelier/%s.png'%j)
     if j.startswith('frame-'): kind,i,size,o='frames',j[6:],(720,864),dict(quality=70,alpha_quality=80)
+    elif j.startswith('cut-egg-'): kind,i,size,o='table',j[4:],(360,432),dict(quality=74,alpha_quality=86)
+    elif j.startswith('cut-nest-'): kind,i,size,o='table',j[4:],(720,456),dict(quality=70,alpha_quality=80); im=im.crop((0,520,1200,1280))
     elif j.startswith('cut-'): kind,i,size,o='cuts',j[4:],(300,360),dict(quality=74,alpha_quality=84)
     elif j.startswith('stand-'): im=im.crop(im.getchannel('A').point(lambda a:255*(a>10)).getbbox()); k=min(760/im.width,760/im.height); kind,i,size,o='stand',j[6:],(round(im.width*k),round(im.height*k)),dict(quality=72,alpha_quality=80)
     elif j.startswith('who-'): kind,i,size,o='people',j[4:],(360,360),dict(quality=76); im=im.crop((0,0,im.width,im.width)); im=ImageOps.mirror(im) if j in left else im
     elif j.startswith('board-'): kind,i,size,o='table',j,(900,1080),dict(quality=66)
     elif j.startswith('tile-'): kind,i,size,o='table',j,(300,360),dict(quality=66)
     else: kind,i,size,o='cards',j,(600,720),dict(quality=70)
-    im=im.convert('RGBA' if kind not in ('cards','people','table') and j!='frame-back' else 'RGB').resize(size,Image.LANCZOS); os.makedirs(r+'assets/'+kind,exist_ok=True); p=r+'assets/%s/%s.webp'%(kind,i); im.save(p,'WEBP',method=6,**o); return kind,os.path.getsize(p)
+    im=im.convert('RGBA' if (kind not in ('cards','people','table') or j.startswith('cut-')) and j!='frame-back' else 'RGB').resize(size,Image.LANCZOS); os.makedirs(r+'assets/'+kind,exist_ok=True); p=r+'assets/%s/%s.webp'%(kind,i); im.save(p,'WEBP',method=6,**o); return kind,os.path.getsize(p)
 with ProcessPoolExecutor() as ex:
     n={}
     for k,s in ex.map(go,jobs): n[k]=n.get(k,0)+s
