@@ -52,7 +52,7 @@ export function tell(s, [k, n, name]) {
     if (t === 'trial') return e(TRIALS[a].name, TRIALS[a].entry, ['cards', TRIALS[a].card]);
     if (t === 'found') return e('', `${SIGNS[a].name}. You found out who had left that: ${hatch(a).name}, who came with you.`, ['cards', a]);
     if (t === 'seq') { const z = puzzleOf(a); return e(z.name, z.done, ['places', Object.keys(REGIONS).find(r => REGIONS[r].puzzle?.id === a)]); }
-    if (t === 'myst') return e(MYSTERIES[a].name, 'Three people each knew a third of it. Now one person knows all of it.', null);
+    if (t === 'myst') return e(MYSTERIES[a].name, 'It was in pieces, and nobody had all of them. Now one person does.', ['places', 'myst-' + a]);
     if (t === 'cave') return e('', `You went in under the ground. ${CAVES[a].name}, it is called.`, ['places', CAVES[a].region]);
     if (t === 'bred') { const first = s.log.find(x => x[0].startsWith('bred:'))?.[0] === k; return e(first ? 'The first egg' : '', `${hatch(a).name} hatched.${first ? ' There had never been one before.' : ''}`, ['cards', a]); }
     if (t === 'name') return e('', `You gave ${hatch(a).name} a name: ${name}.`, ['cards', a]);

@@ -1,5 +1,16 @@
 # Changelog
 
+## Cycle 3, part 41: torn pictures
+
+**Added**
+- **Four new wide paintings, one for each mystery in the journal.** Each is torn into as many strips as the mystery has pieces. Find a piece and its strip comes back in colour. Understand it, and the joins are mended with gold, as a bred card's are.
+- **The moment you work one out, you see it whole**, behind the words.
+- Each piece you have not found says which Hold it is in, once you have been there.
+
+**Changed**
+- The Mysteries page shows all four from the start, dark and unnamed. It used to be empty until you found something.
+- The chronicle's line about a mystery no longer says "three people" when there were five.
+
 ## Cycle 3, part 40: how a match ends
 
 **Changed**

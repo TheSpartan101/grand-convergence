@@ -32,6 +32,12 @@ test('every picture the screens ask for by name has been painted', () => {
 test('every Guardian has its own painting, and a word for walking up to it', async () => {
   const { TRIALS } = await import('../src/data/trials.js'), { REGIONS } = await import('../src/world/index.js'); for (const [h, T] of Object.entries(TRIALS)) { assert.ok(existsSync(new URL(`../assets/places/guard-${h}.webp`, import.meta.url)), h); assert.ok(REGIONS[h].puzzle.name && T.wake === 'seq:' + REGIONS[h].puzzle.id, 'what wakes it is the puzzle the journal names'); }
 });
+test('every mystery has its picture, and the journal knows where each piece of it is', async () => {
+  const { MYSTERIES } = await import('../src/data/folk.js'), J = await import('../src/game/journal.js'), { fresh } = await import('../src/game/save.js'), { HOLDS } = await import('../src/data/world.js'), s = fresh(); s.visited = [];
+  assert.ok(J.puzzles(s).every(m => m.have === 0 && !m.solved && m.parts.every(x => !x.got && !x.name && !x.hold)), 'nothing is given away before you have been there'); s.visited = Object.keys(HOLDS);
+  for (const m of J.puzzles(s)) { assert.ok(existsSync(new URL(`../assets/places/myst-${m.id}.webp`, import.meta.url)), m.id); assert.equal(m.parts.length, MYSTERIES[m.id].clues.length); for (const x of m.parts) assert.ok(HOLDS[x.hold], `${m.id}: every piece is somewhere`); }
+  s.world.clues.push(...MYSTERIES.hand.clues); const [m] = J.answered(s); assert.equal(m.id, 'hand'); const now = J.puzzles(s).find(x => x.id === 'hand'); assert.ok(now.solved && now.parts.every(x => x.got && x.name)); assert.equal(J.answered(s).length, 0, 'understood once');
+});
 test('every Hold has a painting to stand behind its pages', async () => {
   const { HOLDS } = await import('../src/data/world.js'); assert.equal(Object.keys(HOLDS).length, 9); for (const h of Object.keys(HOLDS)) assert.ok(existsSync(new URL(`../assets/places/${h}.webp`, import.meta.url)), h);
 });
