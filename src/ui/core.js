@@ -55,7 +55,7 @@ document.addEventListener('click', e => {
   const [n, ...a] = t.dataset.do.split(':'); if (!acts[n]) return console.error('No handler for', n);
   if (!t.dataset.quiet) snd.play('tap'); acts[n](a.join(':'), t, e);
 });
-document.addEventListener('keydown', e => { snd.unlock(); if (e.key === 'Escape' && $('.ov') && !$('.ov').dataset.hold) closeSheet(); });
+document.addEventListener('keydown', e => { snd.unlock(); if (e.key === 'Escape' && $('.ov') && !$('.ov').dataset.hold) stepBack(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) return snd.sleep(); snd.unlock(); lookUp(); });
 /** Two tabs, one save: when the other one keeps something, this one stops. */
 const lookUp = () => { if (store.behind()) G.halt?.(); }; addEventListener('storage', lookUp); addEventListener('pageshow', lookUp);
@@ -65,15 +65,36 @@ const lookUp = () => { if (store.behind()) G.halt?.(); }; addEventListener('stor
 let pressedIn = null; document.addEventListener('pointerdown', e => { pressedIn = e.target.closest?.('.ov,.scene') || null; }, true);
 document.addEventListener('click', e => { const on = e.detail && e.target.closest?.('.ov,.scene'); if (on && on !== pressedIn) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 let prior = null;
-export function sheet(html, { wide, hold, label = 'Dialog' } = {}) {
-  $('.ov') ? $('.ov').remove() : (prior = document.activeElement); const o = document.createElement('div'); o.className = 'ov'; if (hold) o.dataset.hold = 1;
-  o.innerHTML = `<div class="sheet ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-label="${esc(label)}" tabindex="-1">${hold ? '' : '<button class="x" data-do="close" aria-label="Close">×</button>'}${html}</div>`;
-  const since = performance.now(); o.addEventListener('pointerdown', e => { if (e.target === o && !hold && performance.now() - since > 400) closeSheet(); }); // a tap already on its way when the window opened was meant for something else
-  document.body.append(o); $('.sheet', o).focus({ preventScroll: true }); return o;
+/** Pages waiting underneath, the nearest last. A card opened from another page lies on top of it, so closing the card leads back there. */
+const under = []; const clear = () => { $$('.ov').forEach(x => x.remove()); under.length = 0; };
+/** True when a page below is waiting for an answer, such as the one after a match. Nothing above it may lead anywhere but back. */
+const owed = () => under.some(u => u.o.dataset.hold);
+const BACK = { world: 'Back to the world', cards: 'Back to your cards', hands: 'Back to your hands', nest: 'Back to the nest', journal: 'Back to your journal', codex: 'Back to the codex' };
+/** The way out of a page: back to what was there before and, unless something is waiting, straight to the world. It stays at the foot however long the page is. */
+const wayOut = () => `<nav class="wayout" aria-label="Leave this page"><button class="btn" data-do="close"><b aria-hidden="true">‹</b>${under.length ? 'Back' : $('.match') ? 'Back to the table' : BACK[G.at] || 'Back'}</button>${(G.at === 'world' && !under.length) || G.at === 'title' || $('.match') || owed() ? '' : `<button class="btn alt" data-do="go:world"><img src="${asset('table', 'hud-world')}" alt="">World</button>`}</nav>`;
+/** `hold` has no way out but its own buttons, `over` lies on top of whatever is open, and `bare` brings its own way back. */
+export function sheet(html, { wide, hold, over, bare, label = 'Dialog' } = {}) {
+  const was = $('.ov'); if (!was) prior = document.activeElement; else if (!over) clear(); else if (was.dataset.over) was.remove(); else { under.push({ o: was, at: document.activeElement }); was.inert = true; was.classList.add('under'); }
+  const o = document.createElement('div'); o.className = 'ov'; if (hold) o.dataset.hold = 1; if (over) o.dataset.over = 1;
+  o.innerHTML = `<div class="sheet ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-label="${esc(label)}" tabindex="-1">${hold ? '' : '<div class="xs"><button class="x" data-do="close" aria-label="Close">×</button></div>'}${html}${hold || bare || html.includes('data-do="close"') ? '' : wayOut()}</div>`;
+  const since = performance.now(); o.addEventListener('pointerdown', e => { if (e.target === o && !hold && performance.now() - since > 400) stepBack(); }); // a tap already on its way when the window opened was meant for something else
+  const first = $('.ov'); first ? first.before(o) : document.body.append(o); $('.sheet', o).focus({ preventScroll: true }); return o;
 }
-export function closeSheet() { const o = $('.ov'); if (!o) return; o.remove(); (prior?.isConnected ? prior : $('#wc'))?.focus({ preventScroll: true }); G.onClose?.(); }
-on({ close: closeSheet, inspect: id => inspect(id), plate: id => plate(id) });
+/** Everything that is open shuts. */
+export function closeSheet() { if (!$('.ov')) return; clear(); (prior?.isConnected ? prior : $('#wc'))?.focus({ preventScroll: true }); G.onClose?.(); }
+/** Only the page on top shuts, and the one below is there again exactly as it was. */
+export function stepBack() { const u = under.pop(); if (!u) return closeSheet(); $('.ov').remove(); u.o.inert = false; u.o.classList.remove('under'); (u.at?.isConnected ? u.at : $('.sheet', u.o)).focus({ preventScroll: true }); }
+on({ close: () => stepBack(), inspect: id => inspect(id), plate: id => plate(id) });
 export function toast(t) { $$('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.style.borderImageSource = `url(${asset('table', 'hud-scroll')})`; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 3600); }
+
+/** One step back, as the phone's own back button means it: a page shuts, a table asks before you leave it, and anywhere else leads to the world. */
+function retreat() {
+  const talk = $('.scene'), o = $('.ov'); if (talk) talk.click(); else if (o) o.dataset.hold ? $('[data-do="resultDone"]:not(:disabled)', o)?.click() : stepBack();
+  else if ($('.match')) $('.match [data-do="leave"],.match [data-do="leaveLesson"]')?.click(); else if (G.at && !['world', 'title'].includes(G.at)) G.go(G.S.scenes.includes('opening') ? 'world' : 'title'); else return false; return true;
+}
+/** That button belongs to the browser, and would close the game. One spare step is kept in the browser's history for it to use up instead. */
+let spare = !!history.state?.spare; const keepSpare = () => { if (spare) return; try { history.pushState({ spare: 1 }, ''); spare = true; } catch { /* some frames do not allow it, and the button does what it always did */ } };
+document.addEventListener('click', keepSpare, true); addEventListener('popstate', () => { spare = false; if (retreat()) keepSpare(); else toast('Press back once more to leave. Your game is saved.'); });
 
 /** Dialogue. lines: [personId|null, text, plate?][]. Resolves when the last line is dismissed; `last` is what its button says. */
 export function scene(lines, last = 'Close') {
@@ -106,13 +127,14 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.cl
 let extra = () => ''; export const setInspectExtra = f => (extra = f);
 export function inspect(id) {
   const c = hatch(id), own = G.S.known.includes(id);
-  if (!own && !G.seeAll?.includes(id)) return sheet(`<h2>Undiscovered</h2><p>${esc(extra(id, true))}</p>`, { label: 'Undiscovered card' });
-  sheet(`<div class="insp"><div>${cardHTML(id, { attrs: `data-do="plate:${id}"` })}<p class="seeall"><button class="btn alt sm" data-do="plate:${id}">See the painting</button></p><div id="fins"></div></div><div><h2>${esc(called(G.S, id))}</h2><p class="dim">${nick(G.S, id) ? `<b>${esc(c.name)}.</b> ` : ''}${gradeHTML(c.rarity)}Weight ${RARITIES[c.rarity].weight}. ${ELEMENTS[c.element].name} ${c.kind.toLowerCase()} ${c.faction === 'none' ? 'of no Hold' : 'of the ' + FACTIONS[c.faction].name + (c.faction2 ? ' and the ' + FACTIONS[c.faction2].name : '')}. ${esc(c.role)}.</p>${c.ability ? `<p><b class="gold">${glyph(ABILITY, c.ability)} ${ABILITIES[c.ability].name}.</b> ${ABILITIES[c.ability].text}</p>` : ''}<p><em>${esc(c.lore)}</em></p>${extra(id)}</div></div>`, { wide: true, label: called(G.S, id) });
+  if (!own && !G.seeAll?.includes(id)) return sheet(`<h2>Undiscovered</h2><p>${esc(extra(id, true))}</p>`, { over: true, label: 'Undiscovered card' });
+  sheet(`<div class="insp"><div>${cardHTML(id, { attrs: `data-do="plate:${id}"` })}<p class="seeall"><button class="btn alt sm" data-do="plate:${id}">See the painting</button></p><div id="fins"></div></div><div><h2>${esc(called(G.S, id))}</h2><p class="dim">${nick(G.S, id) ? `<b>${esc(c.name)}.</b> ` : ''}${gradeHTML(c.rarity)}Weight ${RARITIES[c.rarity].weight}. ${ELEMENTS[c.element].name} ${c.kind.toLowerCase()} ${c.faction === 'none' ? 'of no Hold' : 'of the ' + FACTIONS[c.faction].name + (c.faction2 ? ' and the ' + FACTIONS[c.faction2].name : '')}. ${esc(c.role)}.</p>${c.ability ? `<p><b class="gold">${glyph(ABILITY, c.ability)} ${ABILITIES[c.ability].name}.</b> ${ABILITIES[c.ability].text}</p>` : ''}<p><em>${esc(c.lore)}</em></p>${extra(id)}</div></div>`, { wide: true, over: true, label: called(G.S, id) });
+  if (owed() || $('.match')) for (const k of ['homeFor', 'pairWith', 'askFree', 'evoOpen']) $$(`.insp [data-do^="${k}:"]`).forEach(b => (b.closest('.row') || b).remove()); // these lead away, and something here is not finished
 }
 /** The painting by itself, as large as the screen allows, and on to the next one you know. */
 export function plate(id) {
   const all = [...CARDS.map(c => c.id), ...G.S.known.filter(isBred)].filter(x => x === id || G.S.known.includes(x) || G.seeAll?.includes(x)), i = all.indexOf(id), c = hatch(id), turn = (d, t) => `<button class="btn alt turnp" data-do="plate:${all[(i + d + all.length) % all.length]}" data-turn="${d}" aria-label="${t}">${d < 0 ? '‹' : '›'}</button>`;
-  const o = sheet(`<img class="haze" src="${asset('cards', id)}" ${c.bred ? `data-bred="${id}"` : ''} alt="" aria-hidden="true"><figure><div class="canvas"><img src="${asset('cards', id)}" ${c.bred ? `data-bred="${id}"` : ''} alt="The painting of ${esc(c.name)}" draggable="false"></div><figcaption><h2>${esc(called(G.S, id))}</h2><p>${esc(c.lore)}</p><div class="row">${all.length > 1 ? turn(-1, 'The painting before') : ''}<button class="btn" data-do="inspect:${id}">Back to the card</button>${all.length > 1 ? turn(1, 'The next painting') : ''}</div></figcaption></figure>`, { wide: true, label: `The painting of ${c.name}` });
+  const o = sheet(`<img class="haze" src="${asset('cards', id)}" ${c.bred ? `data-bred="${id}"` : ''} alt="" aria-hidden="true"><figure><div class="canvas"><img src="${asset('cards', id)}" ${c.bred ? `data-bred="${id}"` : ''} alt="The painting of ${esc(c.name)}" draggable="false"></div><figcaption><h2>${esc(called(G.S, id))}</h2><p>${esc(c.lore)}</p><div class="row">${all.length > 1 ? turn(-1, 'The painting before') : ''}<button class="btn" data-do="inspect:${id}">Back to the card</button>${all.length > 1 ? turn(1, 'The next painting') : ''}</div></figcaption></figure>`, { wide: true, over: true, bare: true, label: `The painting of ${c.name}` });
   o.classList.add('plate'); if (!G.S.settings.motion) return; const f = $('.canvas', o); o.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; f.style.transform = `perspective(1400px) rotateY(${(e.clientX / innerWidth - 0.5) * 7}deg) rotateX(${(0.5 - e.clientY / innerHeight) * 5}deg)`; });
 }
 document.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], b = d && $(`.plate [data-turn="${d}"]`); if (b) { e.preventDefault(); e.stopPropagation(); b.click(); } }, true);
