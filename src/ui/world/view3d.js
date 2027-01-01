@@ -15,6 +15,8 @@ import { Mesh, house, landmark, wheel } from './build3d.js';
 import { prop } from './sprites.js';
 import { palette } from './ground.js';
 import { lookOf } from './things.js';
+import { trace } from './traces.js';
+import { isRead } from '../../game/signs.js';
 
 const { W, H, size } = WD, GLOW = { ember: '#f0673a', tide: '#3fb8e0', stone: '#e0b04a', gale: '#8fe0b8', lumen: '#ffe07a', umbra: '#b07ae0' };
 const sunAt = (x, y, z) => { const l = Math.hypot(x, y, z); return [x / l, y / l, z / l]; };
@@ -99,6 +101,7 @@ export function open3d(cv) {
     const cx = gx + 0.5, [ow, oh] = size(o), bob = still ? 0 : Math.sin(now / 300 + n) * 0.05, mark = (k, h) => { if (bare) return; const look = k === 'look'; D.stand(cx, h + bob, gy + 0.76, look ? 0.5 : 0.62, look ? 0.5 : 0.78, markArt(k), { flat: true }); }, touch = (ww, h, z = gy + 0.72) => hot.push({ x: cx, z, w: ww, h, gx, gy });
     if (o.k === 'house') return hot.push({ x: gx + ow / 2, z: gy + oh, w: ow, h: 2, gx: gx + (ow >> 1), gy: gy + oh - 1 }); if (o.k === 'land') return;
     if (o.k === 'npc' || o.k === 'folk') { const npc = o.k === 'npc', dx = w.x - gx, dy = w.y - gy, d = Math.abs(dx) + Math.abs(dy) < 3 ? (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy < 0 ? 0 : 2) : o.dir ?? 2, k = lookOf(o), br = still ? 0 : 0.02 * Math.sin(now / 520 + n * 1.7); D.stand(cx, 0, gy + 0.72, 1.24, 1.92 + br, art(`p-${k.join()}-${d}`, () => person(k, d)), { ghost: true }); touch(0.95, 1.8); if (npc ? !S.beat[o.id] : J.folkWants(S, o.id)) mark(npc ? (PEOPLE[o.id].keeper ? 'keeper' : 'play') : 'want', 2.05); return; }
+    if (o.k === 'trace') { const g = 0.035, z = gy + 0.5; D.quad([cx - 0.84, g, z - 0.6], [cx + 0.84, g, z - 0.6], [cx + 0.84, g, z + 0.6], [cx - 0.84, g, z + 0.6], art('trace-' + o.look, () => trace(o.look)), { n: [0, 1, 0] }); touch(1.3, 0.5); if (!isRead(S, o.card)) mark('look', 0.75); return; }
     if (o.k === 'home') { const q = beast(o.id), hop = still ? 0 : Math.max(0, Math.sin(now / 620 + n * 2.1)) * 0.09; L(cx, 0.9, gy + 1.3, 2.8, '#ffd98a', 1.1); if (q) D.stand(cx, hop, gy + 0.72, 1.5, 1.84, q, { ghost: true }); touch(1.2, 1.7); return; }
     if (o.k === 'wild') { const q = beast(o.card), f = still ? 0.1 : 0.12 + 0.1 * Math.sin(now / 700); L(cx, 1, gy + 1.4, 3.6, '#ffe9a0', 1.6 / Math.max(0.5, mood.lamp)); if (q) D.stand(cx, f, gy + 0.72, 1.9, 2.35, q, { ghost: true }); touch(1.4, 2); return; }
     let k = o.k, st = 0, c, W1 = 1.3, H1 = 1.8; const glow = (h, r, col = '#ffb45e', g = 1) => L(cx, h, gy + 1.1, r, col, g);

@@ -104,3 +104,6 @@ unwritten    wren5                level 5  won 21%
 
 Skarnspire is meant to look like that. A mixed hand struggles because the region rewards five cards of one faction. With a Storm hand (Thunder Roc, Voltsteed, Kite Fox, Cliff Swift, Tempest Drummer), over 24 matches each: Isaura stage one 58%, stage two 88%; Rook 63%; Zephyrine 58%; Ambrose 54%; Wren 38%.
 
+## Signs (cycle 3)
+
+`src/data/signs.js` holds the sixteen signs: where, what it looks like, the words, the hint and one condition. `src/game/signs.js` reads them: `shows(S, card)` is the only test of whether a creature is out. `withSigns` in `src/world/index.js` places each pair when a region is built, on open ground that can be walked to and seen from the camera, three to eight steps apart. The marks are drawn in `src/ui/world/traces.js`. To add one, add an entry, a drawing and, if the condition is a new kind, one line in `TEST`; `tests/signs.test.js` then covers it.

@@ -13,6 +13,10 @@ import { FOLK, QUESTS, LOOKS } from '../../data/folk.js';
 import { handWeight } from '../../engine/rules.js';
 import { WEIGHT_LIMIT } from '../../engine/constants.js';
 import { rng } from '../../engine/rng.js';
+import * as Si from '../../game/signs.js';
+import { SIGNS } from '../../data/signs.js';
+import { has } from '../../game/home.js';
+import { called } from '../../game/life.js';
 
 const PLAIN = [['#c98f66', '#2a1a14', '#5a7a8a', 'none'], ['#8a5a3c', '#1c1210', '#8c5a3a', 'cap'], ['#e2b592', '#8c5a2c', '#5a6a4a', 'scarf']];
 export const lookOf = o => (o.k === 'folk' ? FOLK[o.id].look : LOOKS[o.id] || LOOKS[PEOPLE[o.id].face] || LOOKS[o.id.replace(/\d$/, '')] || PLAIN[o.id.length % 3]);
@@ -42,6 +46,11 @@ export function inn(o) { const S = G.S, live = Object.entries(J.gossipFor(S)).sl
 export function meetWild(o) {
   const S = G.S, c = CARD[o.card], R = rng(c.name.length * 77 + S.tally.played), kin = CARDS.filter(x => x.faction === c.faction && x.id !== o.card && x.rarity !== 'legendary'); let hand; for (let k = 0; k < 400; k++) { hand = [o.card, ...R.shuffle(kin).slice(0, 4).map(x => x.id)]; const w = handWeight(hand); if (w <= WEIGHT_LIMIT && w >= 7) break; }
   const level = Math.max(1, Math.min(5, 1 + Math.floor(S.turned.length / 2) + (S.settings.skill || 0))); E.ask(() => ({ road: true, beast: o.card, hold: o.h, title: `A wild Vestige: ${c.name}`, rules: { ...HOLDS[o.h].rules, abilities: true }, board: HOLDS[o.h].board, level, note: `<br>${esc(c.lore)}`, start: () => E.begin({ cfg: { hands: [E.activeHand().slice(), hand], rules: { ...HOLDS[o.h].rules, abilities: true }, board: HOLDS[o.h].board, first: S.tally.played % 2, keep: [S.hands[S.active].keep || null, null] }, moves: [], kind: 'wild', wild: o.card, hold: o.h, resume: 'world', vsName: c.name, vs: 'Wild ' + c.name, ai: { level, style: 'opportunist' } }) }));
+}
+/** A mark left by something. Reading it once puts it in the journal; if you already carry what it likes, it is close by. */
+export async function readSign(o) {
+  const S = G.S, x = SIGNS[o.card], first = Si.read(S, o.card); await scene([[null, x.text], ...(has(S, o.card) ? [[null, `You know who left this. ${called(S, o.card)} does not look sorry.`]] : Si.shows(S, o.card) ? [[null, 'Something is standing very still, a little way off, watching you read.']] : [[null, x.hint]])]);
+  if (first) { save(); snd.play('boost'); toast(`Noted in your journal, under Signs: ${x.name}`); }
 }
 /** A bloom of motes beside the road, gathered once. */
 export function gatherBloom(o) { const n = Gr.gather(G.S, o); save(); snd.play('boost'); toast(`${n} ${ELEMENTS[o.el].name.toLowerCase()} motes`); }

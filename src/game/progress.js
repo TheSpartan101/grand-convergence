@@ -10,6 +10,8 @@ import { createMatch, play, winner, score, handWeight, validateHand } from '../e
 import { chooseMove } from '../engine/ai.js';
 import { rng } from '../engine/rng.js';
 import { record, add, called } from './life.js';
+import { SIGNS } from '../data/signs.js';
+import { readSigns } from './signs.js';
 import { has, residents, tableFor, winBack, HEARTHS } from './home.js';
 
 const EVOLVED = new Set(Object.values(EVOLUTIONS).flatMap(e => e.into));
@@ -139,7 +141,7 @@ export function settle(s, m) {
 export function sweepAch(s) {
   const got = [], A = (k, ok) => { if (ok && !s.ach.includes(k)) { s.ach.push(k); got.push(k); } };
   A('concord', s.concords.length > 0); A('concordAll', s.concords.length >= Object.keys(CONCORDS).length); A('half', printed(s.known).length >= 50); const kids = s.known.filter(isBred); A('bred', kids.length > 0); A('woken', kids.some(c => hatch(c).ability)); A('line', kids.some(c => generation(c) === 2)); A('blood', kids.some(c => new Set(ancestors(c).map(a => CARD[a].faction)).size >= 4)); A('evolve', Object.keys(s.paths).length > 0);
-  A('puzzle10', s.puzzles.length >= 10); A('cup', s.cups > 0); A('end', !!s.ending); A('named', Object.keys(s.names).length > 0); A('home', s.homes.length > 0); A('hearths', HEARTHS.every(h => residents(s, h).length)); A('champion', !!s.beat.wren5);
+  A('puzzle10', s.puzzles.length >= 10); A('cup', s.cups > 0); A('end', !!s.ending); A('named', Object.keys(s.names).length > 0); A('home', s.homes.length > 0); A('hearths', HEARTHS.every(h => residents(s, h).length)); const signs = readSigns(s); A('sign', signs.some(x => x.state === 'yours')); A('signs', signs.filter(x => x.state === 'yours').length >= Object.keys(SIGNS).length); A('champion', !!s.beat.wren5);
   return got;
 }
 export function evolution(s, id) { const e = EVOLUTIONS[id]; if (!e || !s.owned.includes(id)) return null; const q = s.stats[id] || { p: 0, w: 0, c: 0, h: 0 }, have = { plays: q.p, wins: q.w, captures: q.c, held: q.h }[e.goal]; return { ...e, have: Math.min(have, e.need), ready: have >= e.need && !s.paths[id], chosen: s.paths[id] || null }; }
@@ -172,7 +174,7 @@ export function whereFrom(id) {
   if (RECIPES[id]) return `Bound at the binder’s bench in ${HOLDS[RECIPES[id].hold].name}, from ${RECIPES[id].from.map(c => CARD[c].name).join(' and ')}.`;
   if (id === LAST_GIFT.card) return 'Given to someone all eight regions call their own.';
   const gift = Object.keys(GIFTS).find(h => GIFTS[h].card === id); if (gift) return `Given by ${PEOPLE[HOLDS[gift].keeper].name} to someone ${HOLDS[gift].name} calls its own.`;
-  const out = [];
+  const out = []; if (SIGNS[id]) out.push(`Leaves a sign in ${HOLDS[SIGNS[id].hold].name}`);
   for (const h of Object.values(HOLDS)) {
     if (h.feat?.card === id) out.push(`Feat in ${h.name}`); if (h.gauntlet?.card === id) out.push(`${h.gauntlet.name}, ${h.name}`);
     if (h.site?.card === id || h.site?.choices?.some(c => c.card === id)) out.push(`Something to find in ${h.name}`);

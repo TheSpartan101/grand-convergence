@@ -1,5 +1,7 @@
 // Assembles regions into one continuous map and answers questions about it. No drawing, no DOM.
 import { buildMap, W, H, T, solidTile, size, doorOf } from './build.js';
+import { SIGNS } from '../data/signs.js';
+import { shows } from '../game/signs.js';
 import { HOLDS } from '../data/world.js';
 import * as P from '../game/progress.js';
 import { has, residents } from '../game/home.js';
@@ -20,7 +22,31 @@ const cellOf = id => HOLDS[id].cell, byCell = Object.fromEntries(Object.keys(HOL
 export const origin = id => [(cellOf(id) % 3) * W, ((cellOf(id) / 3) | 0) * H];
 export const regionAt = (gx, gy) => (gx < 0 || gy < 0 || gx >= W * 3 || gy >= H * 3 ? null : byCell[((gy / H) | 0) * 3 + ((gx / W) | 0)]);
 const built = {};
-export const area = id => (built[id] ??= REGIONS[id] ? buildMap(REGIONS[id].spec) : CAVES[id] ? buildMap(CAVES[id].spec) : null);
+export const area = id => (built[id] ??= REGIONS[id] ? withSigns(id, buildMap(REGIONS[id].spec)) : CAVES[id] ? buildMap(CAVES[id].spec) : null);
+/** Open ground in a region: walkable, with nothing within a step of it, so whatever stands there can never close a path. */
+function openGround(id, a) {
+  const taken = new Uint8Array(W * H), [sx, sy] = REGIONS[id].start || [12, 22], out = [], mark = (x, y) => { if (x >= 0 && y >= 0 && x < W && y < H) taken[y * W + x] = 1; };
+  for (const o of a.objs) { const [w, h] = size(o); for (const [ox, oy] of o.spots || [[o.x, o.y]]) for (let j = 0; j <= h; j++) for (let i = 0; i < w; i++) mark(ox + i, oy + j); if (o.sight) for (let k = 1; k <= o.sight; k++) mark(o.x + [0, 1, 0, -1][o.dir ?? 2] * k, o.y + [-1, 0, 1, 0][o.dir ?? 2] * k); } mark(sx, sy);
+  const free = (x, y) => { const t = a.t[y * W + x]; return !solidTile(t) && t !== T.ice && t !== T.plank && !taken[y * W + x]; };
+  for (let y = 3; y < H - 3; y++) for (let x = 3; x < W - 3; x++) { let ok = true; for (let j = -1; j <= 1 && ok; j++) for (let i = -1; i <= 1 && ok; i++) ok = free(x + i, y + j); if (ok) out.push([x, y]); } return out;
+}
+/** Can a small thing here be seen? The view is from the south, so nothing tall may stand in front of it. */
+function inView(a, [x, y]) {
+  for (let j = 1; j <= 4; j++) for (let i = -1; i <= 1; i++) { const t = a.t[(y + j) * W + x + i]; if (y + j < H && (t === T.tree || (t === T.rock && j < 3))) return false; }
+  return !a.objs.some(o => { const [w, h] = size(o); return ['house', 'land'].includes(o.k) && x >= o.x - 2 && x < o.x + w + 2 && o.y + h - 1 > y && o.y < y + 8; });
+}
+/** Put each region's signs, and the creatures that left them, on open ground: the sign somewhere out of the way, the creature a few steps from it. */
+function withSigns(id, a) {
+  const L = Object.entries(SIGNS).filter(([, x]) => x.hold === id); if (!L.length) return a; const start = REGIONS[id].start || [12, 22], walk = new Set([start.join()]), q = [start], solid = new Set(); for (const o of a.objs) { const [w, h] = size(o); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) solid.add(`${o.x + i},${o.y + j}`); }
+  for (const [x, y] of q) for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + i, Y = y + j, k = `${X},${Y}`; if (X < 0 || Y < 0 || X >= W || Y >= H || walk.has(k) || solid.has(k) || solidTile(a.t[Y * W + X]) || a.t[Y * W + X] === T.ice) continue; walk.add(k); q.push([X, Y]); }
+  const spots = openGround(id, a).filter(p => walk.has(p.join()) && inView(a, p)), far = [start, ...a.objs.filter(o => ['wild', 'npc', 'folk', 'chest', 'lore'].includes(o.k)).map(o => [o.x, o.y])], gap = (p, l) => Math.min(...l.map(c => Math.hypot(p[0] - c[0], p[1] - c[1])));
+  for (const [card, x] of L) { // the two are chosen together, so that whatever left the sign is always within a short walk of it
+    const from = p => spots.filter(q => { const d = gap(q, [p]); return d >= 3 && d <= 8 && gap(q, far) >= 2; }), at = spots.filter(p => from(p).length).reduce((m, p) => (gap(p, far) > gap(m, far) ? p : m)); far.push(at);
+    const by = from(at).reduce((m, p) => (Math.abs(gap(p, [at]) - 4) < Math.abs(gap(m, [at]) - 4) ? p : m)); far.push(by);
+    a.objs.push({ k: 'trace', card, look: x.look, name: x.name, x: at[0], y: at[1] }, { k: 'wild', h: id, card, sign: card, x: by[0], y: by[1] });
+  }
+  return a;
+}
 /** Map names: 'over' for the continuous world, otherwise a cave id. Returns { a, x, y, id } in local tiles. */
 export function locate(map, gx, gy) { if (map !== 'over') return { a: area(map), x: gx, y: gy, id: map }; const id = regionAt(gx, gy); if (!id) return null; const [ox, oy] = origin(id); return { a: area(id), x: gx - ox, y: gy - oy, id }; }
 export const tileAt = (map, gx, gy) => { const l = locate(map, gx, gy); return l && !l.a ? 7 : !l || l.x < 0 || l.y < 0 || l.x >= l.a.w || l.y >= l.a.h ? 3 : l.a.t[l.y * l.a.w + l.x]; };
@@ -30,16 +56,14 @@ export const spotOf = (S, o) => (o.spots ? o.spots[S.tally.played % o.spots.leng
 /** Is this object part of the world for this player right now? */
 export function present(S, o) {
   if (o.k === 'npc') return P.available(S, o.id) && P.met(S, o.when);
+  if (o.k === 'wild' && o.sign) return shows(S, o.sign);
   if (o.k === 'wild') return S.turned.length >= (o.holds || 0) && !has(S, o.card) && !!S.beat.pim;
   if (o.when && !P.met(S, o.when)) return false;
   return true;
 }
 const beds = {}; /** Open ground where a creature can live: nothing within a step of it, so it can never close a path. Nearest the settlement first. */
 export function bedsOf(id) {
-  if (beds[id]) return beds[id]; const a = area(id), taken = new Uint8Array(W * H), [sx, sy] = REGIONS[id].start || [12, 22], out = [], all = []; const mark = (x, y) => { if (x >= 0 && y >= 0 && x < W && y < H) taken[y * W + x] = 1; };
-  for (const o of a.objs) { const [w, h] = size(o); for (const [ox, oy] of o.spots || [[o.x, o.y]]) for (let j = 0; j <= h; j++) for (let i = 0; i < w; i++) mark(ox + i, oy + j); if (o.sight) for (let k = 1; k <= o.sight; k++) mark(o.x + [0, 1, 0, -1][o.dir ?? 2] * k, o.y + [-1, 0, 1, 0][o.dir ?? 2] * k); } mark(sx, sy);
-  const free = (x, y) => { const t = a.t[y * W + x]; return !solidTile(t) && t !== T.ice && t !== T.plank && !taken[y * W + x]; };
-  for (let y = 3; y < H - 3; y++) for (let x = 3; x < W - 3; x++) { let ok = true; for (let j = -1; j <= 1 && ok; j++) for (let i = -1; i <= 1 && ok; i++) ok = free(x + i, y + j); if (ok) all.push([x, y]); }
+  if (beds[id]) return beds[id]; const ground = openGround(id, area(id)), clear = ground.filter(p => inView(area(id), p)), all = clear.length > 40 ? clear : ground, [sx, sy] = REGIONS[id].start || [12, 22], out = [];
   all.sort((p, q) => Math.hypot(p[0] - sx, p[1] - sy) - Math.hypot(q[0] - sx, q[1] - sy) || p[1] - q[1] || p[0] - q[0]); for (const p of all) if (out.length < 9 && out.every(q => Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1])) >= 3)) out.push(p);
   return (beds[id] = out);
 }

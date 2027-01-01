@@ -1,5 +1,16 @@
 # Changelog
 
+## Cycle 3, part 6: signs
+
+Sixteen more creatures to meet in the world, two in each region, all found by noticing something.
+
+- **Signs.** Creatures leave marks: inky paw prints, a keyhole in a bone, a footprint still warm. A glint shows where one has not been read.
+- **No luck in it.** Reading a sign tells you plainly what its maker likes: a card you have named, a hand of a certain weight, three wins in a row, somebody of yours living nearby. Meet that and it is there to be played. Nothing is rolled.
+- **Journal.** A Signs page keeps every mark you have read, its hint, and whether its maker is out now. The world mentions it once when one comes out.
+- **Collection.** Cards say where they leave a sign. Two achievements: Good eyes, and Sixteen strangers.
+- **Clear ground.** Signs, their makers and creatures you have sent to live somewhere are only put where nothing tall hides them from view.
+- Tests: each of the sixteen is checked before reading, after reading and after its condition is met, and walked to from the edge of its region. A browser suite plays one from first sight to winning it.
+
 ## Cycle 3, part 5: homecoming
 
 **Added**
