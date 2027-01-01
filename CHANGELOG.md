@@ -12,6 +12,10 @@ The rules are the heart of the game and had only ever been lines of text.
 - **Your own table** is built by lighting seals, not by ticking boxes. What is in force is spelt out below as you go, including what the ground you have laid does.
 - **By letter** shows each match as its real board, from your side, with whose move it is and the score. It used to show a code and a count.
 - On a phone your own table now starts with the laws; they were under the Deal button.
+- **The journal's pages are no longer bare before you have found anything.** Rivals shows three people you have not met, and what is said about them; Signs shows where there are marks still to read; Mysteries has its picture.
+
+**Fixed**
+- **The Rivals page and the codex's Testimonies were badly laid out** in the last two releases, with portraits the size of the screen. A new row in the Chronicle had been given a style name they already used. A test now refuses any style name that is defined twice.
 
 ## Cycle 3, part 21: the newcomer
 
