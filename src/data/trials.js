@@ -36,4 +36,16 @@ export const TRIALS = {
     won: ['The Hand turns the last card over, and back again. Then it lets go of the town, one arm at a time, and the whole boardwalk comes up by about an inch.', 'Something has been left on the planks: a ring, cold and very heavy. It is not the ninth. It is one of the eight. It would like you to hold on to it while it looks.'], wonAgain: ['It lets go of the town, one arm at a time. On the way down it straightens somebody’s boat.'],
     lost: ['It gathers up the cards, all of them, yours as well, squares the edges, and hands you back exactly your five. Then it goes back to looking.'],
   },
+  cindermarch: {
+    look: 'A furnace with its door shut', near: 'the furnace', entry: 'You played the furnace, and the furnace was satisfied. It gave you a rivet, still warm.',
+    name: 'The Hungry Forge', card: 'hungryforge', law: 'weld', level: 5, first: 1, hand: ['vael', 'kilnwarden', 'anvilsaint', 'toad', 'mantis'],
+    rules: { converge: true, chain: true, abilities: true, kinship: true }, board: ground({}), wake: 'seq:cm', keep: 'rivet', hill: 'The furnace with its back to the lava',
+    lawName: 'The Forge welds', lawText: 'The Forge stands in the middle of the board, and its own side always opens. After every card, yours or theirs, it welds that card to the next one clockwise round the edge, if there is one there and neither is welded already. Both gain 1 on every side, and from then on they fall together. If one was yours and one was theirs, whoever holds the Forge has both. Take the Forge, and it welds for you.',
+    asleep: ['There is a furnace out here with no foundry round it. It sits with its back to the lava, like anybody with a bad back. The door is shut. So are the eyes. Something inside is still just about alight.'],
+    needStones: 'It is asleep. It looks like somebody waiting for the end of a shift, and nobody here has rung the shift bells in order for three hundred years.', needCrest: 'The shift bells have been rung, and behind the door something has sat up. But it does not open for strangers. Somebody would have to speak for you, and in this town that means Adaeze.',
+    stirs: ['You knock on the furnace door. “Is it finished?” says a voice inside.', 'You say you do not think so.', 'The furnace opens its eyes, and then its mouth, and the evening gets a good deal warmer. It was built to finish the work. Nobody has ever told it what the work was. So it has been joining things together, one to the next, in case that was it.', 'It holds out both hands for the cards. It would like to try something.'],
+    again: ['The door is already open. It has been keeping the place in front of it warm for you.'],
+    won: ['The Forge looks at what the two of you have made. It looks for a long time. “That will do,” it says. You have the feeling it has waited three hundred years for somebody else to say so.', 'It coughs, politely, behind its hand. Something small and red rolls out and cools against your boot. It is a rivet.'], wonAgain: ['“That will do,” says the Forge. It has begun to enjoy saying it.'],
+    lost: ['The Forge holds the finished board up to its own light, turns it round once, and takes it gently apart again. “Not yet,” it says, and gives you back your five. They are warm.'],
+  },
 };

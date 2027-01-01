@@ -3,7 +3,7 @@ export default {
   settlement: 'Cindermarch', village: 'Ashby', road: 'The Clinker Road', start: [32, 18],
   places: [['Cindermarch', 24, 8, 17, 13], ['Ashby', 3, 20, 14, 9], ['The cooling pond', 3, 3, 15, 10]],
   pal: { ground: '#7d5a52', ground2: '#704e48', road: '#b8917a', road2: '#5a3a38', water: '#f07a2c', water2: '#a8321f', rock: '#45303a', plaza: '#a07f76', tree: '#4b2f33', tree2: '#2f2026', roof: ['#8a3a2c', '#5a4a52', '#a8622a'], wall: '#c08a6e', kind: 'brick' },
-  spec: { seed: 61, trees: 0.24, rim: { n: 'rock', e: 'rock', s: 'rock', w: 'rock' }, exits: 'snw',
+  spec: { seed: 61, trees: 0.24, rim: { n: 'rock', e: 'rock', s: 'rock', w: 'rock' }, exits: 'snw', clear: [[24, 24, 11, 7]], flood: [[28, 23, 5, 3]], later: [{ k: 'hill', hold: 'cindermarch', x: 27, y: 26, w: 6, h: 3 }],
     ops: [['water', 41, 28, 4, 2.4], ['water', 9, 7, 3.4, 1.8], ['water', 29, 26, 2.4, 1.4], ['rock', 12, 13, 5, 2], ['rock', 30, 3, 9, 2], ['road', 1, 16, 26, 16], ['road', 22, 1, 22, 30], ['plaza', 25, 12, 15, 8], ['lane', 10, 17, 10, 22], ['plaza', 5, 21, 10, 5], ['trail', 21, 6, 13, 6, 13, 11, 5, 11, 5, 7], ['trail', 33, 20, 33, 24, 36, 24], ['lane', 18, 17, 18, 27, 12, 27]],
     objs: [
       { k: 'bench', h: 'cindermarch', x: 30, y: 16 }, { k: 'bloom', id: 'cindermarch0', el: 'ember', x: 3, y: 22 }, { k: 'bloom', id: 'cindermarch1', el: 'stone', x: 17, y: 5 }, { k: 'bloom', id: 'cindermarch2', el: 'umbra', x: 18, y: 28 }, { k: 'bloom', id: 'cindermarch3', el: 'gale', x: 3, y: 9 }, { k: 'bloom', id: 'cindermarch4', el: 'ember', x: 35, y: 28 },

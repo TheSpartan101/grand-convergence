@@ -137,8 +137,26 @@ test('the Eighth Ring turns the edge once, as your second card goes down; a gap 
   let t = play(a, { card: 'crab', cell: 3 }); t = play(t, { card: 'wickmoth', cell: 6 }); assert.equal(t.cells[1].id, 'mosshog', 'once only');
   const s = createMatch({ hands: [E, F], keep: ['ring', null] }); const u = play(play(s, { card: 'mosshog', cell: 0 }), { card: 'eel', cell: 4 }); u.cells[0].mate = 4; u.cells[4].mate = 0; assert.equal(play(u, { card: 'toad', cell: 8 }).cells[0].id, 'mosshog', 'a fused pair');
 });
+const H4 = TRIALS.cindermarch;
+test('the Forge welds each card to the next one clockwise, both grow, and whoever holds it has both halves of a mixed pair', () => {
+  let n = 0, mixed = [0, 0], alone = 0; for (let k = 0; k < 400; k++) {
+    const R = rng(k + 9), cfg = { hands: [cards(R), cards(R)], law: 'weld', first: k % 2, rules: H4.rules }, [s, moves] = wild(k + 17, cfg, (was, now, log, m) => {
+      const w = log.filter(e => e.t === 'weld'), j = onward(m.cell), held = now.cells[4].owner, free = was.cells[j] && was.cells[j].mate < 0; assert.equal(w.length, free ? 1 : 0, 'whenever there is somebody to weld it to'); if (!free) { alone++; return; }
+      n++; assert.deepEqual([w[0].cell, w[0].by, w[0].card, w[0].to], [m.cell, j, m.card, was.cells[j].id]); assert.equal(now.cells[m.cell].mate, j); assert.equal(now.cells[j].mate, m.cell); assert.equal(now.cells[j].owner, now.cells[m.cell].owner, 'one owner'); if (w[0].mixed) { mixed[held]++; assert.equal(now.cells[j].owner, held); assert.ok(log.some(e => e.how === 'weld' && e.to === held && e.by === 4)); }
+    });
+    for (const [i, c] of s.cells.entries()) if (c.mate >= 0) { assert.equal(s.cells[c.mate].mate, i); assert.equal(s.cells[c.mate].owner, c.owner, 'and they stay together'); } assert.equal(s.cells[4].mate, -1, 'never itself'); assert.deepEqual(replay(cfg, moves).cells.map(c => [c.id, c.owner, c.v]), s.cells.map(c => [c.id, c.owner, c.v]));
+  }
+  assert.ok(n > 600 && alone > 600 && mixed[0] > 40 && mixed[1] > 40, `${n} ${alone} ${mixed}`);
+});
+test('a card the Eighth Ring has just moved is welded where it lies now', () => {
+  let s = createMatch({ hands: [E, F], keep: ['ring', null], law: 'weld', rules: {} }); s = play(s, { card: 'mosshog', cell: 2 }); s = play(s, { card: 'eel', cell: 7 }); const log = []; s = play(s, { card: 'toad', cell: 0 }, log); assert.deepEqual([s.cells[1].id, s.cells[5].id, s.cells[6].id], ['toad', 'mosshog', 'eel']); assert.ok(!log.some(e => e.t === 'weld'), 'nothing beside it now');
+});
+test('the Hot Rivet joins your third card to one of your own beside it, once, and never a rival’s', () => {
+  const run = (keep, cell) => { let s = createMatch({ hands: [E, F], keep: [keep, null], rules: {} }); for (const [card, c] of [['mosshog', 0], ['eel', 8], ['toad', 2], ['weaver', 6]].map(([c, i], n) => [n % 2 ? F[n >> 1] : E[n >> 1], i])) s = play(s, { card, cell: c }); const log = []; return [play(s, { card: E[2], cell }, log), log]; };
+  const [a, log] = run('rivet', 1), f = log.filter(e => e.t === 'fuse'); assert.equal(f.length, 1); assert.equal(a.cells[1].mate, f[0].by); assert.equal(a.cells[f[0].by].owner, 0); assert.deepEqual(a.cells[1].v, a.cells[1].def.values.map(x => Math.min(9, x + 1))); assert.equal(run(null, 1)[1].filter(e => e.t === 'fuse').length, 0); const far = run('rivet', 4); assert.equal(far[1].filter(e => e.t === 'fuse').length, 0, 'nobody of yours beside it');
+});
 test('every capture is credited to the card that made it, wherever the board has moved it since, and a guardian’s to the guardian', () => {
-  for (const law of ['walk', 'beam', 'haul']) for (let k = 0; k < 120; k++) {
+  for (const law of ['walk', 'beam', 'haul', 'weld']) for (let k = 0; k < 120; k++) {
     const keep = [k % 4 ? null : 'ring', null], cfg = { hands: [cards(rng(k)), cards(rng(k + 50))], law, rules: H3.rules, first: k % 2, keep }, want = {}; let sure = true;
     const [, moves] = wild(k, cfg, (was, now, log, m) => { const turns = log.filter(e => e.t === 'haul' || e.t === 'walk').length, last = log.findLastIndex(e => e.t === 'haul' || e.t === 'walk'); log.forEach((e, n) => { if (e.t !== 'capture' || e.to !== 0) return; if (turns > 1 && n > log.findIndex(x => x.t === 'haul' || x.t === 'walk') && n < last) { sure = false; return; } const c = n > last && last >= 0 ? now.cells[e.by] : e.by === m.cell ? { id: m.card } : was.cells[e.by], id = c.giant ? 'guardian' : c.id; want[id] = (want[id] || 0) + 1; }); });
     if (sure) assert.deepEqual(digest({ cfg, moves }).caps, want, `${law} ${k}`);

@@ -3,7 +3,7 @@ export default {
   settlement: 'Gloamgate', village: 'Candle Row', road: 'The Dusk Road', start: [17, 20],
   places: [['Gloamgate', 7, 9, 19, 14], ['Candle Row', 29, 20, 12, 9], ['Under the wall', 4, 24, 20, 6]],
   pal: { ground: '#6a5a7e', ground2: '#5e4f72', road: '#a08aa0', road2: '#5a4766', water: '#3a4a86', water2: '#2b3768', rock: '#3b2d4a', plaza: '#8d7c98', tree: '#3a2f55', tree2: '#2a2140', roof: ['#4a3668', '#7a2f4a', '#2f3f6a'], wall: '#b8a6b8', kind: 'gate' },
-  spec: { seed: 41, trees: 0.34, rim: { n: 'tree', e: 'rock', s: 'rock', w: 'tree' }, exits: 'wn',
+  spec: { seed: 41, trees: 0.34, rim: { n: 'tree', e: 'rock', s: 'rock', w: 'tree' }, exits: 'wn', clear: [[24, 0, 13, 3]],
     ops: [['plaza', 9, 12, 16, 11], ['road', 1, 16, 24, 16], ['road', 22, 1, 22, 14], ['rock', 8, 9, 13, 2], ['rock', 6, 9, 2, 6], ['rock', 6, 18, 2, 6], ['rock', 26, 9, 2, 12], ['rock', 24, 9, 3, 2], ['rock', 8, 23, 11, 1], ['road', 21, 22, 21, 26, 34, 26], ['plaza', 30, 22, 10, 6], ['water', 36, 12, 4, 3], ['trail', 20, 26, 6, 26], ['trail', 24, 5, 40, 5, 40, 18, 35, 21]],
     objs: [
       { k: 'bench', h: 'gloamgate', x: 21, y: 23 }, { k: 'bloom', id: 'gloamgate0', el: 'umbra', x: 4, y: 18 }, { k: 'bloom', id: 'gloamgate1', el: 'stone', x: 14, y: 4 }, { k: 'bloom', id: 'gloamgate2', el: 'lumen', x: 40, y: 27 }, { k: 'bloom', id: 'gloamgate3', el: 'gale', x: 32, y: 9 }, { k: 'bloom', id: 'gloamgate4', el: 'umbra', x: 3, y: 7 },

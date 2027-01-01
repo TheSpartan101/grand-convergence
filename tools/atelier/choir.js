@@ -128,6 +128,15 @@ export default {
     // The eighth arm, and the ninth ring, and somebody very small being asked.
     arm(C, '162,182,18 178,222,14 190,252,10 176,276,7 158,276,4.4 150,264,2.2', A, 1); ring(187, 244, 9, 0.1); gold(C, [oval(150, 286, 15, 12)], { R: 3, hole: oval(150, 286, 11, 8.4), amb: 0.5 }); C.light(150, 286, 46, '#fff0a0', 0.9); C.to('front'); small(C, 94, 338, 30, 'wave', 1); small(C, 206, 338, 26, 'hat', -1); bubbles(C, 34, 33); return END;
   },
+  /** What lies under the cards at the Hungry Forge's table: one channel of hot metal round the whole edge, riveted down, fed from the middle. */
+  'forge-rail'(C) {
+    C.L = [150, 180]; C.ink = '#12060a'; C.glow = '#ffd8a0'; C.to('body'); const IRON = ['#14080c', '#3c1c1c', '#744034', '#b87850', '#ffd8a0'], LAVA = ['#b02404', '#ff6410', '#ffa42c', '#ffe880', '#ffffff'], U = [[50, 60], [250, 60], [250, 300], [50, 300]];
+    const way = (w, pad = 0) => [`${40 - pad},${60},${w} ${150},${60},${w} ${250},${60},${w}`, `${250},${50 - pad},${w} ${250},${180},${w} ${250},${300},${w}`, `${260 + pad},${300},${w} ${150},${300},${w} ${50},${300},${w}`, `${50},${310 + pad},${w} ${50},${180},${w} ${50},${60},${w}`];
+    for (const q of ['150,180,13 150,60,13', '150,180,13 150,300,13', '150,180,13 50,180,13', '150,180,13 250,180,13']) solid(C, [limb(q)], IRON, { R: 9, lw: 1.3 }); for (const q of way(20)) solid(C, [limb(q)], IRON, { R: 13, lw: 1.5 });
+    for (const q of ['150,180,5 150,60,5', '150,180,5 150,300,5', '150,180,5 50,180,5', '150,180,5 250,180,5']) solid(C, [limb(q)], LAVA, { R: 4, lw: 0.9, hatch: 0 }); for (const q of way(9, -2)) solid(C, [limb(q)], LAVA, { R: 7, lw: 1, hatch: 0 });
+    for (const [x, y] of [...U, [150, 60], [250, 180], [150, 300], [50, 180]]) { gold(C, [oval(x, y, 27)], { R: 6, lw: 1.3, hole: oval(x, y, 18) }); for (let k = 0; k < 6; k++) C.fill(oval(x + Math.cos(k * 1.047) * 22.5, y + Math.sin(k * 1.047) * 22.5, 2.3), '#5a2c10'); C.light(x, y, 24, '#ffb040', 0.5); }
+    return { bloom: 0.24, vig: 0, con: 0.3, sat: 1.1 };
+  },
   /** What lies under the cards at the Slow Hand's table: an arm into each of the eight cells round it, every tip already curling the way it will pull. */
   'hand-arms'(C) {
     C.L = [150, 180]; C.ink = '#12061c'; C.glow = '#ffd8b0'; C.to('body'); const A = ['#1c0a2e', '#4a1a5a', '#98406a', '#f0806a', '#ffe0b0'], AT = [[50, 60], [150, 60], [250, 60], [250, 180], [250, 300], [150, 300], [50, 300], [50, 180]], f = (...p) => p.map(v => v.toFixed(1)).join(',');
