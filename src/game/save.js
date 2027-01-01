@@ -38,25 +38,30 @@ const b64 = s => btoa(unescape(encodeURIComponent(s))), un64 = s => decodeURICom
 const LAST = KEY + '.last', ASIDE = KEY + '.bad', coded = raw => { try { return 'GC1.' + b64(raw); } catch { return raw; } };
 /** The save in this browser. One that will not open is never written over: it stays where it is, and nothing is kept, until the player has chosen what to do. */
 export function makeStore(storage) {
-  let ok = true;
+  let ok = true, mine = null; // `mine` is the save as this tab last read or wrote it
   const read = k => { try { return storage.getItem(k); } catch { ok = false; return null; } }, put = (k, v) => { try { storage.setItem(k, v); return true; } catch { return false; } }, open = t => { try { return t ? migrate(JSON.parse(t)) : null; } catch { return null; } };
   const st = {
     /** Set when the save would not open: { raw, code, newer, spare }. `spare` is the save as it was the last time it did open. */
     trouble: null,
+    /** True once another tab has kept something this one has not seen. This one then keeps nothing until it loads again, so it cannot write over what was done there. */
+    elsewhere: false,
+    behind() { const now = read(KEY); if (now !== null && now !== mine) st.elsewhere = true; return st.elsewhere; },
+    /** What is kept now, whoever kept it, without taking it up. */
+    peek() { return open(read(KEY)); },
     get persistent() { return ok; },
     load() {
-      const t = read(KEY); st.trouble = null; if (!t) return null; const s = open(t); if (s) { put(LAST, t); return s; }
+      const t = read(KEY); mine = t; st.trouble = null; st.elsewhere = false; if (!t) return null; const s = open(t); if (s) { put(LAST, t); return s; }
       let newer = false; try { newer = JSON.parse(t).v > VERSION; } catch { /* not even a document */ }
       st.trouble = { raw: t, code: coded(t), newer, spare: open(read(LAST)) }; return null;
     },
-    write(s) { if (st.trouble) return true; ok = put(KEY, JSON.stringify(s)); return ok; },
+    write(s) { if (st.trouble || st.behind()) return true; const t = JSON.stringify(s); ok = put(KEY, t); if (ok) mine = t; return ok; },
     /** Put the save that would not open to one side and start keeping again. False, and nothing changes, if there is no room for both. */
     setAside(sure = false) { if (st.trouble && !put(ASIDE, st.trouble.raw) && !sure) return false; st.trouble = null; return true; },
     /** The save set aside, if there is one: { code, save }, where save is null if it still will not open. */
     aside() { const t = read(ASIDE); return t ? { code: coded(t), save: open(t) } : null; },
     /** Change places with the save set aside. */
-    swap() { const t = read(ASIDE), s = open(t), now = read(KEY); if (!s || (now && !put(ASIDE, now))) return null; return s; },
-    clear() { for (const k of [KEY, LAST, ASIDE]) try { storage.removeItem(k); } catch { /* nothing stored */ } },
+    swap() { if (st.behind()) return null; const t = read(ASIDE), s = open(t), now = read(KEY); if (!s || (now && !put(ASIDE, now))) return null; return s; },
+    clear() { for (const k of [KEY, LAST, ASIDE]) try { storage.removeItem(k); } catch { /* nothing stored */ } mine = null; st.elsewhere = false; },
   };
   return st;
 }

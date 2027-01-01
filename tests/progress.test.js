@@ -69,3 +69,13 @@ test('staged champions: only the last stage turns the Hold, and losing it starts
   const s = fresh(); s.turned = ['lanternquay', 'ossuary', 'gloamgate']; const one = storyMatch(s, 'adaeze'); assert.equal(one.kind, 'stage'); let r; for (let k = 0; k < 40 && !r?.won; k++) r = settle(s, playOut(storyMatch(s, 'adaeze'))); assert.equal(r.stage, 0); assert.equal(r.turned, null); assert.ok(!s.beat.adaeze); assert.equal(r.spoils.length, 0);
   const two = storyMatch(s, 'adaeze', { step: 1 }); assert.equal(two.kind, 'story'); assert.notDeepEqual(two.cfg.hands[1], one.cfg.hands[1]); assert.equal(two.cfg.board.cells[4], 'caldera'); r = null; for (let k = 0; k < 40 && !r?.won; k++) r = settle(s, playOut(storyMatch(s, 'adaeze', { step: 1 }))); assert.equal(r.turned, 'cindermarch'); assert.ok(s.beat.adaeze);
 });
+test('two tabs share one save: the one left behind keeps nothing until it loads again', () => {
+  const box = new Map(), tab = () => makeStore({ getItem: k => box.get(k) ?? null, setItem: (k, v) => box.set(k, v), removeItem: k => box.delete(k) }), kept = () => JSON.parse(box.get('grand-convergence')).shards, at = n => ({ ...fresh(), shards: n });
+  const a = tab(), b = tab(); assert.equal(a.load(), null); assert.equal(b.load(), null);
+  a.write(at(100)); a.write(at(500)); assert.equal(a.elsewhere, false, 'its own saves are not a surprise'); assert.equal(b.write(at(65)), true); assert.equal(b.elsewhere, true); assert.equal(kept(), 500, 'a tab opened before the first save cannot write over it');
+  assert.equal(b.peek().shards, 500); assert.equal(b.swap(), null); b.write(at(65)); assert.equal(kept(), 500, 'and goes on keeping nothing');
+  assert.equal(b.load().shards, 500); assert.equal(b.elsewhere, false); b.write(at(510)); assert.equal(kept(), 510, 'once it has caught up it keeps again'); assert.equal(a.behind(), true, 'and the first is the one behind');
+  a.load(); a.write(at(510)); assert.equal(b.behind(), false, 'the same save twice is no quarrel');
+  b.clear(); b.write(at(60)); assert.equal(kept(), 60, 'starting over works'); assert.equal(a.behind(), true); a.write(at(510)); assert.equal(kept(), 60);
+  box.clear(); const c = tab(); c.load(); c.write(at(7)); box.clear(); c.write(at(8)); assert.equal(kept(), 8, 'storage emptied by hand: the game in front of you is kept');
+});

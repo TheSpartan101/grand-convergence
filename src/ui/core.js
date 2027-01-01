@@ -14,7 +14,7 @@ import { witness } from '../game/chronicle.js';
 let local; try { local = window.localStorage; } catch { local = null; }
 export const store = makeStore(local || { getItem() { throw 0; }, setItem() { throw 0; }, removeItem() {} });
 export const G = { S: store.load() || fresh(), go: () => {}, started: false };
-export const save = () => { witness(G.S); const ok = store.write(G.S); if (!ok && !G.warned) { G.warned = true; toast('This browser is not keeping saves. Use Settings to copy a save code.'); } };
+export const save = () => { witness(G.S); const ok = store.write(G.S); if (store.elsewhere) return G.halt?.(); if (!ok && !G.warned) { G.warned = true; toast('This browser is not keeping saves. Use Settings to copy a save code.'); } };
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
 export const wait = ms => new Promise(r => setTimeout(r, G.S.settings.motion ? ms / G.S.settings.speed : Math.min(ms, 90)));
@@ -54,7 +54,9 @@ document.addEventListener('click', e => {
   if (!t.dataset.quiet) snd.play('tap'); acts[n](a.join(':'), t, e);
 });
 document.addEventListener('keydown', e => { snd.unlock(); if (e.key === 'Escape' && $('.ov') && !$('.ov').dataset.hold) closeSheet(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) snd.unlock(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { snd.unlock(); lookUp(); } });
+/** Two tabs, one save: when the other one keeps something, this one stops. */
+const lookUp = () => { if (store.behind()) G.halt?.(); }; addEventListener('storage', lookUp); addEventListener('pageshow', lookUp);
 
 /** A press that began on the ground must not finish on whatever opened under it: on a touch screen it would skip the first line of a
  *  conversation, or press a button in a shop that had only just appeared. Clicks made by keyboard or by code carry no press and are let through. */
@@ -85,7 +87,7 @@ export function scene(lines, last = 'Close') {
       if (!G.S.settings.motion) return write(text.length); write(0);
       let k = 0; timer = setInterval(() => { k += 2; write(k); if (P && k % 6 === 0) snd.play('talk'); if (k >= text.length) { clearInterval(timer); timer = 0; } }, 22 / G.S.settings.speed);
     };
-    const key = e => { if (['Enter', ' ', 'Escape', 'z', 'e'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); next(); } };
+    const key = e => { if (!el.isConnected) return document.removeEventListener('keydown', key, true); if (['Enter', ' ', 'Escape', 'z', 'e'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); next(); } };
     document.addEventListener('keydown', key, true); el.addEventListener('click', e => { e.stopPropagation(); snd.unlock(); next(); }); next();
   });
 }

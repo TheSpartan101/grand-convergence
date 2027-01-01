@@ -1,5 +1,10 @@
 # Changelog
 
+## Cycle 3, part 36: two tabs, one story
+
+**Fixed**
+- **An old tab can no longer wipe your progress.** With the game open in two tabs, whichever saved last used to write over the other, so a forgotten tab could undo an evening's play. Now, as soon as one tab keeps something, the other stops and says so. One button carries on there with the latest save.
+
 ## Cycle 3, part 35: the land comes back into colour
 
 **Added**
