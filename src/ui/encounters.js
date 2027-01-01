@@ -47,7 +47,7 @@ const steps = (npc, n) => `<ol class="steps">${PEOPLE[npc].stages.map((s, i) => 
 const gains = r => `${r.concords.map(k => `<p class="gold"><b>Concord discovered: ${esc(CONCORDS[k].name)}.</b> ${esc(CONCORDS[k].text)}</p>`).join('')}${medalsWon(r.ach)}`;
 /** How a match ended, on its ribbon. */
 const ribbon = (t, won) => `<div class="banner ${won ? '' : 'low'}" style="--r:url(${asset('table', won ? 'hud-won' : 'hud-lost')})"><h1>${esc(t)}</h1></div>`;
-const purse = r => `<p class="purse"><span><b>${r.score[0]} to ${r.score[1]}</b>${r.heart ? ', decided by the heart' : ''}</span><span class="gold"><img src="${asset('table', 'hud-shard')}" alt="">+${r.shards} shards</span>${r.mote ? mote(r.mote, '+1') : ''}</p>`;
+const purse = r => `<p class="takings"><span><b>${r.score[0]} to ${r.score[1]}</b>${r.heart ? ', decided by the heart' : ''}</span><span class="gold"><img src="${asset('table', 'hud-shard')}" alt="">+${r.shards} shards</span>${r.mote ? mote(r.mote, '+1') : ''}</p>`;
 const tally = r => `<span class="tally"><b class="${r.won ? 'up' : ''}">${r.score[0]}</b><b class="foe ${r.won || r.draw ? '' : 'up'}">${r.score[1]}</b></span>`;
 
 /** What a champion is playing you for. */

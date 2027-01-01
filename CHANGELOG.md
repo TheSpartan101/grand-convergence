@@ -11,6 +11,9 @@
 - The Mysteries page shows all four from the start, dark and unnamed. It used to be empty until you found something.
 - The chronicle's line about a mystery no longer says "three people" when there were five.
 
+**Fixed**
+- The codex's lists of house rules and abilities had picked up stray dots in part 39: two things shared a style name. A test now refuses that.
+
 ## Cycle 3, part 40: how a match ends
 
 **Changed**
