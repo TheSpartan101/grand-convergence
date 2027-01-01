@@ -1,5 +1,10 @@
 # Changelog
 
+## Cycle 3, part 64: in progress
+
+**Painted again**
+- **The Second Echo**: a canyon with a face, one hand behind its ear and somebody very small shouting from the palm of the other. A short word goes up. A long answer comes back.
+
 ## Cycle 3, part 63: people who talk like people
 
 **Changed**
