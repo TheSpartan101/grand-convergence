@@ -77,7 +77,7 @@ export async function knock(o) {
 /** A mark left by something. Reading it once puts it in the journal; if you already carry what it likes, it is close by. */
 export async function readSign(o) {
   const S = G.S, x = SIGNS[o.card], first = Si.read(S, o.card); await scene([[null, x.text], ...(has(S, o.card) ? [[null, `You know who left this. ${called(S, o.card)} does not look sorry.`]] : Si.shows(S, o.card) ? [[null, 'Something is standing very still, a little way off, watching you read.']] : [[null, x.hint]])]);
-  if (first) { save(); snd.play('boost'); toast(`Noted in your journal, under Signs: ${x.name}`); }
+  if (first) { save(); snd.play('boost'); toast(`Noted in your journal: ${x.name}. If you get stuck, there’s more in Hints.`); }
 }
 /** A bloom of motes beside the road, gathered once. */
 export function gatherBloom(o) { const n = Gr.gather(G.S, o); save(); snd.play('boost'); toast(`${n} ${ELEMENTS[o.el].name.toLowerCase()} motes`); }

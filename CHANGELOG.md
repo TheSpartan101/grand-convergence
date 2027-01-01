@@ -1,9 +1,26 @@
 # Changelog
 
-## Cycle 3, part 64: in progress
+## Cycle 3, part 64: for when you are stuck
+
+**Added**
+- **A Hints page, kept by Pim.** There is a "Stuck?" button beside your next goal, and a Hints page in the menu. It lists what you have come across and not finished: the signs, the stones and lamps, the riddles, the sleeping Guardians, the people hidden underground, errands, half-solved mysteries, Keepers, cards with a history together, and where to go next.
+- **It doesn't spoil anything you didn't ask about.** Each one starts shut. Ask once for a nudge, again for a bit more, and a third time for the plain answer. Asking is free, and it remembers what you have been told.
+- **It only knows what you know.** A place you have never been to and a sign you have never read are not on it.
+- Once you have been told, it keeps count for you: two more matches to go, one Ember card in your hand now, and so on.
+- **Show me where** puts a ring round the place on that Hold's map, with the coach beside it if you are somewhere else.
+- Nineteen short tips about the table, your cards and the road.
+- A room for the page: under an upturned boat, with a hammock, a lantern and a good deal of red string.
+
+**Changed**
+- The sixteen signs no longer give themselves away as soon as you read them. Each says its one odd thing, and the rest is on the Hints page if you want it.
+
+**Fixed**
+- The words on a sign's note in the journal were nearly the colour of the paper.
+- People in Rootholm could forget to mention what you had just decided about the root, because they had something older to say first.
 
 **Painted again**
 - **The Second Echo**: a canyon with a face, one hand behind its ear and somebody very small shouting from the palm of the other. A short word goes up. A long answer comes back.
+- **The Clock Without Hands**: a worried grandfather clock, shrugging with empty lace cuffs. The weather behind its glass is tomorrow's. All the other clocks in the room are guessing.
 
 ## Cycle 3, part 63: people who talk like people
 

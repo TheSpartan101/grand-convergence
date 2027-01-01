@@ -89,6 +89,13 @@ export default {
     solid(C, [q('-60,-76! 56,-76! 60,-72 60,58 56,62! -60,62!')], BLUE, { R: 18, lw: 2.8, hatch: 0.15 }); solid(C, [q('-60,-76! -40,-76! -40,62! -60,62!')], ['#0a0620', '#201a5c', '#4c48a8', '#a0a4f0', '#ffffff'], { R: 9, lw: 2.4, hatch: 0 });
     for (const s of ['36,-76! 60,-76! 60,-50!', '60,36! 60,62! 36,62!']) gold(C, [q(s)], { R: 6, lw: 2 }); const star = []; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 - 0.157, r = i % 2 ? 15 : i % 4 ? 27 : 42; star.push([X + 9 + Math.sin(a) * r, Y - 9 - Math.cos(a) * r]); } gold(C, [star], { R: 9, lw: 2.4, gloss: 1.3 }); ball(C, X + 9, Y - 9, 9, RED, { hatch: 0, gloss: 1.6, lw: 1.8 });
   }),
+  'hud-hints': medallion(['#06302c', '#187868', '#8ce8b8'], C => {
+    // A lantern on a hook, held up to see by.
+    C.g.save(); C.g.globalCompositeOperation = 'lighter'; const G = C.g.createRadialGradient(X, Y + 8, 6, X, Y + 8, 104); G.addColorStop(0, '#ffd070cc'); G.addColorStop(1, '#ffb04000'); C.g.fillStyle = G; C.g.fillRect(0, 0, 300, 360); C.g.restore();
+    gold(C, [limb(K.curve(`${X - 30},${Y - 46},5 ${X - 26},${Y - 82},6 ${X},${Y - 94},6 ${X + 26},${Y - 82},6 ${X + 30},${Y - 46},5`, false, 14))], { R: 5, lw: 2.4 }); solid(C, [shape(`${X - 40},${Y - 32}! ${X + 40},${Y - 32}! ${X + 52},${Y + 16} ${X + 38},${Y + 56}! ${X - 38},${Y + 56}! ${X - 52},${Y + 16}`)], ['#d86010', '#ffac30', '#ffe488', '#ffffff', '#ffffff'], { R: 36, lw: 2.8, hatch: 0 });
+    solid(C, [shape(`${X},${Y - 24}! ${X + 15},${Y + 8} ${X + 13},${Y + 34} ${X},${Y + 42} ${X - 13},${Y + 34} ${X - 15},${Y + 8}`)], ['#d03c10', '#f87820', '#ffc040', '#fff0a0', '#ffffff'], { R: 12, lw: 2, hatch: 0 }); for (const s of [-1, 1]) gold(C, [limb(`${X + s * 22},${Y - 32},3.6 ${X + s * 29},${Y + 14},3.6 ${X + s * 21},${Y + 56},3.6`)], { R: 3, lw: 1.8 });
+    gold(C, [shape(`${X - 50},${Y - 30}! ${X - 20},${Y - 56} ${X},${Y - 60} ${X + 20},${Y - 56} ${X + 50},${Y - 30}!`), shape(`${X - 48},${Y + 54}! ${X + 48},${Y + 54}! ${X + 38},${Y + 76}! ${X - 38},${Y + 76}!`)], { R: 11, lw: 2.8, gloss: 1.3 });
+  }),
   'hud-settings': medallion(['#0c1c30', '#2c5478', '#90c8e8'], C => {
     const cog = []; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.2, at = (d, r) => cog.push([X + Math.cos(a + d) * r, Y + Math.sin(a + d) * r]); at(-0.26, 60); at(-0.18, 84); at(0.18, 84); at(0.26, 60); }
     gold(C, [cog], { R: 17, lw: 2.8, gloss: 1.2, hole: oval(X, Y, 30) }); ball(C, X, Y, 20, RED, { hatch: 0, gloss: 1.6, lw: 2.2 });

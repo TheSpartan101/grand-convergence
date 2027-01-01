@@ -1,5 +1,5 @@
 // Browser tests of the walkable world. Every step is a real tap on the canvas or a real key press; the page is only asked where things are.
-import { ACHIEVEMENTS, PEOPLE } from '../src/data/world.js'; import { CHOICES } from '../src/data/choices.js';
+import { ACHIEVEMENTS, PEOPLE } from '../src/data/world.js'; import { CHOICES } from '../src/data/choices.js'; import { SIGNS } from '../src/data/signs.js';
 import { URL_, open, act, place, talkThrough, playMatch, closeResult, overflow, covered, wide } from './e2e-lib.mjs';
 import { play, replay } from '../src/engine/rules.js';
 import { KEEPSAKES } from '../src/data/keepsakes.js';
@@ -396,7 +396,7 @@ export const worldSuites = b => ({
     const thing = k => p.evaluate(k => { const W = __GC.world, o = W.things(__GC.S, 'lanternquay').find(q => (k === 'trace' ? q.k === 'trace' && q.card === 'ledgercat' : q.sign === 'ledgercat')), [x, y] = W.origin('lanternquay'); return [x + o.x, y + o.y]; }, k), there = () => S(p, () => { const W = __GC.world, o = W.area('lanternquay').objs.find(q => q.sign === 'ledgercat'); return W.present(__GC.S, o); });
     const go = async (k, done) => { const [x, y] = await thing(k); for (let i = 0; i < 10; i++) { const r = await walk(p, x, y, { use: true }); if (await done()) return; if (r === 'stopped') await settle(p); } throw new Error('never reached the ' + k); };
     need(!(await there()), 'nothing is there before the sign is read'); await go('trace', async () => /in ink/.test(await p.locator('.scene').innerText().catch(() => ''))); await talkThrough(p); need(await S(p, () => __GC.S.world.flags['sign:ledgercat'] > 0), 'the sign is read'); need(!(await there()), 'and it wants something');
-    await S(p, () => __GC.go('journal')); await act(p, '[data-do="jtab:signs"]'); need(/1 of 16 read/.test(await text('.wrap')) && /Have 200 shards/.test(await text('.wrap')), 'the journal gives the hint'); need(await overflow(p) <= 0, 'the signs page scrolls sideways');
+    await S(p, () => __GC.go('journal')); await act(p, '[data-do="jtab:signs"]'); need(/1 of 16 read/.test(await text('.wrap')) && (await text('.wrap')).includes(SIGNS.ledgercat.hint) && !/200 shards/.test(await text('.wrap')), 'the journal gives the first hint, and not the answer'); need(await overflow(p) <= 0, 'the signs page scrolls sideways');
     await S(p, () => { __GC.S.shards = 250; __GC.go('world'); }); need(await there(), 'it has come out'); await p.waitForFunction(() => /inky paw prints/.test(document.querySelector('.toast')?.textContent || '')); for (let n = 0; n < 9 && !(await S(p, () => __GC.S.owned.includes('ledgercat'))); n++) { await go('wild', () => p.locator('[data-do="startMatch"]').count()); await act(p, '[data-do="startMatch"]'); await playMatch(p, 5); await closeResult(p); }
     need(await S(p, () => __GC.S.owned.includes('ledgercat') && __GC.S.ach.includes('sign')), 'it came with you'); need(!(await there()), 'and is gone from the road'); await S(p, () => __GC.go('journal')); await act(p, '[data-do="jtab:signs"]'); need(/It was Ledger Cat/.test(await text('.wrap')), 'the journal remembers who it was'); return p;
   },

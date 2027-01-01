@@ -154,7 +154,7 @@ Past the last tile of the Ninefold, `beyond` in `src/ui/world/tiles.js` paints t
 
 ## Signs (cycle 3)
 
-`src/data/signs.js` holds the sixteen signs: where, what it looks like, the words, the hint and one condition. `src/game/signs.js` reads them: `shows(S, card)` is the only test of whether a creature is out. `withSigns` in `src/world/index.js` places each pair when a region is built, on open ground that can be walked to and seen from the camera, three to eight steps apart. The marks are drawn in `src/ui/world/traces.js`. To add one, add an entry, a drawing and, if the condition is a new kind, one line in `TEST`; `tests/signs.test.js` then covers it.
+`src/data/signs.js` holds the sixteen signs: where, what it looks like, the words, three steps of hint (`hint`, `more`, `tell`) and one condition. `src/game/signs.js` reads them: `shows(S, card)` is the only test of whether a creature is out. `withSigns` in `src/world/index.js` places each pair when a region is built, on open ground that can be walked to and seen from the camera, three to eight steps apart. The marks are drawn in `src/ui/world/traces.js`. To add one, add an entry, a drawing and, if the condition is a new kind, one line in `TEST`; `tests/signs.test.js` then covers it.
 
 ## The story and its plates
 

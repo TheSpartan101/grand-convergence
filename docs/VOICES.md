@@ -34,6 +34,15 @@ The first version gave everybody the same voice. Nearly every line closed on a c
 
 Nobody says the same thing twice running after a match. If there is nothing new to say, they say nothing. On a visit they bring up one thing at most.
 
+## Hints
+
+`src/data/hints.js` and the `hint`, `more` and `tell` of each sign. Pim is the one talking, so the words are short, and he says what he thinks.
+
+- The first step is a nudge. It says what sort of thing this is, never what to do about it.
+- The second narrows it down: who to ask, or where to look. No numbers.
+- The third is the plain answer, with nothing clever in it. Somebody who has asked three times wants to get on.
+- A hint is only ever about something the player has already come across. `src/game/hints.js` decides that from the save, and `tests/hints.test.js` checks it.
+
 ## Who they are
 
 | Who | What they want | How they talk |
