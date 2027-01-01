@@ -5,7 +5,7 @@ export const T = { ground: 0, road: 1, water: 2, rock: 3, plank: 4, plaza: 5, tr
 const SOLID = new Set([T.water, T.rock, T.tree, T.paper]);
 export const solidTile = t => SOLID.has(t);
 /** Object footprints that block walking: [w, h]. The object's x,y is its top-left tile. */
-export const size = o => (o.k === 'house' || o.k === 'land' ? [o.w, o.h] : [1, 1]);
+export const size = o => (o.k === 'house' || o.k === 'land' || o.k === 'hill' ? [o.w, o.h] : [1, 1]);
 export const doorOf = o => [o.x + (o.w >> 1), o.y + o.h]; // the tile you stand on to use a house
 
 /**

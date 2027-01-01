@@ -1,0 +1,83 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createMatch, play, isOver, legalMoves, score, winner, replay, handWeight, sideValues } from '../src/engine/rules.js';
+import { LAWS, RING } from '../src/engine/laws.js';
+import { TRIALS } from '../src/data/trials.js';
+import { trialMatch, mood, trialWins } from '../src/game/trials.js';
+import { settle, digest } from '../src/game/progress.js';
+import { KEEPSAKES } from '../src/data/keepsakes.js';
+import { chooseMove } from '../src/engine/ai.js';
+import { rng } from '../src/engine/rng.js';
+import { fresh } from '../src/game/save.js';
+import { CARDS } from '../src/data/cards.js';
+import { WEIGHT_LIMIT } from '../src/engine/constants.js';
+import * as WD from '../src/world/index.js';
+
+const T = TRIALS.rootholm, E = ['wickmoth', 'tollgull', 'mosshog', 'kitefox', 'toad'], F = ['ferryman', 'crab', 'idol', 'eel', 'slag'];
+const start = (o = {}) => createMatch({ hands: [E, F], rules: {}, law: 'walk', ...o }), at = s => s.cells.findIndex(c => c?.giant), cards = R => R.shuffle(CARDS).slice(0, 5).map(c => c.id);
+/** Play a whole random match, calling back after every card. */
+function wild(seed, cfg, each) { const R = rng(seed), moves = []; let s = createMatch(cfg); while (!isOver(s)) { const m = R.pick(legalMoves(s)), log = [], was = s; s = play(s, m, log); moves.push(m); each?.(was, s, log, m); } return [s, moves]; }
+
+test('the Grove stands on the board from the start and takes a cell of its own', () => {
+  const s = start(); assert.equal(at(s), 0); assert.equal(s.cells[0].owner, 1); assert.equal(s.open, 8); assert.deepEqual(score(s), [5, 6]); assert.ok(!legalMoves(s).some(m => m.cell === 0));
+});
+test('after every card it walks one cell clockwise, and briars close behind it', () => {
+  const log = [], s = play(start(), { card: 'mosshog', cell: 4 }, log); assert.equal(at(s), 1); assert.equal(s.cells[0], null); assert.ok(s.walls.has(1)); assert.deepEqual(log.filter(e => e.t === 'walk'), [{ t: 'walk', cell: 1, from: 0, owner: 1 }]);
+  const t = play(s, { card: 'eel', cell: 6 }); assert.equal(at(t), 2); assert.ok(t.walls.has(1) && t.walls.has(1 * 9 + 2)); assert.equal(s.walls.size, 1, 'the earlier position is untouched');
+});
+test('if the way is taken it turns back, and if both ways are taken it stays', () => {
+  let s = play(start(), { card: 'mosshog', cell: 1 }); assert.equal(at(s), 3, 'back the other way'); s = play(s, { card: 'eel', cell: 6 }); assert.equal(at(s), 0); const log = []; s = play(s, { card: 'toad', cell: 3 }, log); assert.equal(at(s), 0); assert.ok(!log.some(e => e.t === 'walk'));
+});
+test('it strikes what it arrives beside, for whoever holds it', () => {
+  const log = [], s = play(start(), { card: 'toad', cell: 4 }, log), hit = log.filter(e => e.t === 'capture'); // from the top middle its south 8 meets the toad's north
+  assert.equal(at(s), 1); assert.deepEqual(hit.map(e => [e.cell, e.by, e.to]), [[4, 1, 1]]); assert.equal(s.cells[4].owner, 1);
+  const mine = start(); mine.cells[0].owner = 0; const t = play({ ...mine, turn: 1 }, { card: 'eel', cell: 4 }); assert.equal(t.cells[4].owner, 0, 'and for you when it is yours');
+});
+test('a wall it would reach across stops its blow, like any other', () => {
+  const s = play(start({ board: { cells: Array(9).fill(null), walls: [[1, 4]] } }), { card: 'toad', cell: 4 }); assert.equal(at(s), 1); assert.equal(s.cells[4].owner, 0);
+});
+test('a match without a law is untouched by any of this', () => {
+  const s = createMatch({ hands: [E, F] }); assert.equal(s.law, null); assert.equal(s.open, 9); assert.ok(s.cells.every(c => !c)); assert.throws(() => createMatch({ hands: [E, F], law: 'nothing' }), /Unknown law/);
+});
+test('600 random trials finish, replay exactly, keep every card and never lose the Grove', () => {
+  for (let k = 0; k < 600; k++) {
+    const R = rng(k + 1), ground = ['ember', 'tide', 'stone', 'gale', 'ice', 'caldera', 'void', null, null, null], cells = Array.from({ length: 9 }, (_, i) => (i === 0 ? null : R.pick(ground))), b = k % 3 ? T.board : { cells, walls: [[3, 4]] };
+    const cfg = { hands: [cards(R), cards(R)], law: 'walk', first: k % 2, board: b, rules: k % 2 ? T.rules : { converge: true, chain: true, abilities: true, resonance: true, kinship: true, concord: true, fuse: true, storm: true, drift: true, dusk: true }, keep: [R.pick([null, ...Object.keys(KEEPSAKES)]), R.pick([null, ...Object.keys(KEEPSAKES)])] };
+    const [s, moves] = wild(k + 99, cfg, (was, now, log, m) => {
+      assert.equal(now.cells.filter(c => c?.giant).length, 1); const w = log.filter(e => e.t === 'walk' && !e.seed); assert.ok(w.length <= 1); const due = w[0]; if (due) { const d = (RING.indexOf(due.cell) - RING.indexOf(due.from) + 8) % 8; assert.ok(d === 1 || d === 7); assert.ok((!was.cells[due.cell] || log.some(e => e.seed && e.from === due.cell)) && due.cell !== m.cell); }
+      assert.equal(now.cells.filter(Boolean).length, now.placed + 1); now.cells.forEach((c, i) => { if (c && c.mate >= 0) assert.equal(now.cells[c.mate].mate, i, 'a fused pair points at each other'); });
+    });
+    assert.ok([0, 1, -1].includes(winner(s))); assert.equal(score(s)[0] + score(s)[1], s.cells.filter(Boolean).length + s.hands[0].length + s.hands[1].length); const again = replay(cfg, moves); assert.deepEqual(again.cells.map(c => c && [c.id, c.owner, c.v]), s.cells.map(c => c && [c.id, c.owner, c.v]));
+  }
+});
+test('the footprint shown on the board is where it goes, unless you stand there', () => {
+  for (let k = 0; k < 200; k++) wild(k + 7, { hands: [cards(rng(k)), cards(rng(k + 500))], law: 'walk', rules: T.rules, first: 1 }, (was, now, log, m) => { const [, to] = LAWS.walk.next(was), w = log.find(e => e.t === 'walk'); if (to >= 0 && m.cell !== to) assert.equal(w?.cell, to); });
+});
+test('the guardian plays a legal hand, and gives a keepsake that exists', () => { for (const t of Object.values(TRIALS)) { assert.ok(handWeight(t.hand) <= WEIGHT_LIMIT); assert.ok(KEEPSAKES[t.keep] && LAWS[t.law] && t.lawText); } });
+test('the Grove Seed walks your first card one cell on when your second goes down, and it strikes on arrival', () => {
+  const run = (keep, second = { card: 'toad', cell: 8 }, o = {}) => { const log = []; let s = createMatch({ hands: [E, F], keep: [keep, null], ...o }); s = play(s, { card: 'mosshog', cell: 0 }); s = play(s, { card: 'eel', cell: 4 }); s = play(s, second, log); return [s, log]; };
+  const [a, log] = run('seed'); assert.equal(a.cells[0], null); assert.equal(a.cells[1].id, 'mosshog'); assert.deepEqual(log.find(e => e.t === 'walk'), { t: 'walk', cell: 1, from: 0, owner: 0, seed: true }); assert.equal(a.cells[4].owner, sideValues(a, 1)[2] > 0 && CARDS.find(c => c.id === 'mosshog').values[2] > CARDS.find(c => c.id === 'eel').values[0] ? 0 : 1, 'it strikes south as any card would');
+  assert.equal(run(null)[0].cells[0].id, 'mosshog', 'without it nothing walks'); assert.equal(run('seed', { card: 'toad', cell: 1 })[0].cells[0].id, 'mosshog', 'the way is taken'); assert.equal(run('seed', undefined, { board: { cells: Array(9).fill(null), walls: [[0, 1]] } })[0].cells[0].id, 'mosshog', 'a wall is in the way');
+  let t = play(a, { card: 'crab', cell: 7 }); const at2 = t.cells.findIndex(c => c?.id === 'mosshog'); t = play(t, { card: 'wickmoth', cell: 6 }); assert.equal(t.cells.findIndex(c => c?.id === 'mosshog'), at2, 'once only');
+  const d = digest({ cfg: { hands: [E, F], keep: ['seed', null] }, moves: [{ card: 'mosshog', cell: 0 }, { card: 'eel', cell: 4 }, { card: 'toad', cell: 8 }] }); if (log.some(e => e.t === 'capture' && e.by === 1)) assert.equal(d.caps.mosshog, 1, 'what it takes is its own doing');
+});
+test('asleep, then up, then resting; a first win gives the keepsake and the card, later ones a choice of its hand', () => {
+  const s = fresh(); s.hands[0].cards = s.owned.slice(0, 5); assert.equal(mood(s, 'rootholm'), 'asleep'); s.turned = ['rootholm']; assert.equal(mood(s, 'rootholm'), 'asleep'); s.world.flags['seq:rh'] = 1; assert.equal(mood(s, 'rootholm'), 'up');
+  const win = seed => { for (let k = 0; k < 400; k++) { const m = trialMatch(s, 'rootholm'); const [, moves] = wild(seed + k, m.cfg); m.moves = moves; if (digest(m).winner === 0) return m; } throw new Error('no win found'); };
+  const a = settle(s, win(1)); assert.equal(a.trial, 1); assert.equal(a.keepsake, 'seed'); assert.ok(a.cards.includes('grove') && s.owned.includes('grove') && s.keeps.includes('seed') && s.ach.includes('guardian')); assert.equal(mood(s, 'rootholm'), 'rests'); assert.deepEqual(a.spoils, []);
+  const b = settle(s, win(900)); assert.equal(b.trial, 2); assert.equal(b.keepsake, undefined); assert.ok(b.spoils.length && b.spoils.every(c => T.hand.includes(c))); assert.equal(trialWins(s, 'rootholm'), 2);
+});
+test('what the Grove takes is never counted as one of your cards’ deeds', () => {
+  for (let k = 0; k < 120; k++) { const cfg = { hands: [cards(rng(k)), cards(rng(k + 50))], law: 'walk', rules: T.rules, first: k % 2 }, [, moves] = wild(k, cfg), d = digest({ cfg, moves }); for (const id of Object.keys(d.caps)) assert.ok(id === 'guardian' || cfg.hands[0].includes(id) || cfg.hands[1].includes(id), id); assert.equal(d.held.filter(x => x === 'grove').length <= cfg.hands.flat().filter(x => x === 'grove').length, true); }
+});
+test('an opponent knows about the law without being told: it takes a win only the Grove can give', () => {
+  let found = 0; for (let k = 0; k < 300 && found < 12; k++) { const cfg = { hands: [cards(rng(k)), cards(rng(k + 900))], law: 'walk', rules: T.rules, first: 1 }, R = rng(k); let s = createMatch(cfg); while (s.open - s.placed > 2) s = play(s, R.pick(legalMoves(s))); const me = s.turn, ends = legalMoves(s).map(m => { const n = play(s, m); return [m, Math.min(...legalMoves(n).map(x => { const e = play(n, x); return winner(e) === me ? 1 : -1; }))]; }), good = ends.filter(e => e[1] === 1); if (!good.length || good.length === ends.length) continue; found++; const mv = chooseMove(s, { level: 5, seed: 1 }); assert.ok(good.some(([m]) => m.card === mv.card && m.cell === mv.cell)); } assert.ok(found >= 12);
+});
+test('a turn under the law, second battle and all, takes at most about twice as long', () => {
+  const time = law => { const s = play(createMatch({ hands: [E, F], rules: T.rules, law }), { card: 'mosshog', cell: 4 }), mv = { card: 'eel', cell: 7 }; for (let i = 0; i < 20000; i++) play(s, mv); let best = 1e9; for (let r = 0; r < 7; r++) { const t = performance.now(); for (let i = 0; i < 8000; i++) play(s, mv); best = Math.min(best, performance.now() - t); } return best; };
+  const plain = time(null), walk = time('walk'); assert.ok(walk < plain * 2.2, `${(walk / plain).toFixed(2)} times`); console.log(`# a turn under the law takes ${(walk / plain).toFixed(2)} times a plain one`);
+});
+test('the hill can be reached and looked at, and hides nobody in its own region', () => {
+  const s = fresh(); s.turned = ['lanternquay']; s.visited = ['lanternquay', 'rootholm']; const a = WD.area('rootholm'), h = a.objs.find(o => o.k === 'hill'), [ox, oy] = WD.origin('rootholm'); assert.ok(WD.path(s, 'over', WD.arrival('rootholm'), [ox + h.x + (h.w >> 1), oy + h.y + h.h - 1], { near: true }));
+  for (const o of a.objs) if (!['hill', 'land', 'house'].includes(o.k)) assert.ok(!(o.x >= h.x - 1 && o.x <= h.x + h.w && o.y < h.y + h.h), `${o.k} ${o.id || ''} stands behind the hill`);
+});

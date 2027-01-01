@@ -12,6 +12,8 @@ import { rng } from '../engine/rng.js';
 import { record, add, called } from './life.js';
 import { SIGNS } from '../data/signs.js';
 import { readSigns } from './signs.js';
+import { TRIALS } from '../data/trials.js';
+import { trialWins } from './trials.js';
 import { has, residents, tableFor, winBack, HEARTHS } from './home.js';
 
 const EVOLVED = new Set(Object.values(EVOLUTIONS).flatMap(e => e.into));
@@ -80,9 +82,9 @@ export function digest(m) {
   for (const mv of m.moves) { const log = [], who = st.turn; st = play(st, mv, log); all.push({ who, mv, log }); if (who === 0) perTurn.push(log.filter(e => e.t === 'capture' && e.to === 0)); }
   const sc = score(st), caps = {}; let tens = 0, chains = 0, deep = 0, one9 = false, biggest = 0, chainInBiggest = false;
   const idAt = {};
-  for (const { who, mv, log } of all) { idAt[mv.cell] = mv.card; for (const e of log) if (e.t === 'capture' && e.to === 0) { caps[idAt[e.by]] = (caps[idAt[e.by]] || 0) + 1; if (e.how === 'ten') { tens++; if (e.at === 1 && e.df === 9) one9 = true; } if (e.depth) { chains++; deep = Math.max(deep, e.depth); } } }
+  for (const { who, mv, log } of all) { idAt[mv.cell] = mv.card; for (const e of log) if (e.t === 'walk') idAt[e.cell] = e.seed ? idAt[e.from] : 'guardian'; else if (e.t === 'capture' && e.to === 0) { caps[idAt[e.by]] = (caps[idAt[e.by]] || 0) + 1; if (e.how === 'ten') { tens++; if (e.at === 1 && e.df === 9) one9 = true; } if (e.depth) { chains++; deep = Math.max(deep, e.depth); } } }
   for (const t of perTurn) if (t.length > biggest) { biggest = t.length; chainInBiggest = t.some(e => e.depth); }
-  return { winner: winner(st), score: sc, state: st, caps, tens, chains, deep, one9, biggest, chainInBiggest, concords: st.concords, heart: sc[0] === sc[1], held: st.cells.filter(c => c && c.owner === 0).map(c => c.id) };
+  return { winner: winner(st), score: sc, state: st, caps, tens, chains, deep, one9, biggest, chainInBiggest, concords: st.concords, heart: sc[0] === sc[1], held: st.cells.filter(c => c && c.owner === 0 && !c.giant).map(c => c.id) };
 }
 const condMet = (c, d) => !(c?.margin && d.score[0] < c.margin) && !(c?.chain && d.chains < c.chain);
 export function grant(s, id) { if (has(s, id)) return false; s.owned.push(id); if (!s.known.includes(id)) s.known.push(id); return true; }
@@ -125,6 +127,10 @@ export function settle(s, m) {
   }
   if (m.kind === 'gauntlet' && won && m.step === 2) { const G = HOLDS[m.hold].gauntlet; if (!s.gauntlets.includes(G.id)) { s.gauntlets.push(G.id); if (grant(s, G.card)) out.cards.push(G.card); out.shards += 80; } out.notes.push(`${G.name} cleared`); }
   if (m.kind === 'wild' && won && m.wild) { if (grant(s, m.wild)) out.cards.push(m.wild); }
+  if (m.kind === 'trial' && won && TRIALS[m.trial]) { // the first time, a guardian leaves you its keepsake and its card; after that, your choice of whoever played for it
+    const T = TRIALS[m.trial], n = trialWins(s, m.trial); s.world.flags['trial:' + m.trial] = n + 1; out.trial = n + 1;
+    if (!n) { out.shards += 60; if (!s.keeps.includes(T.keep)) { s.keeps.push(T.keep); out.keepsake = T.keep; } if (grant(s, T.card)) out.cards.push(T.card); } else out.spoils = T.hand.filter(c => !has(s, c) && !EVOLVED.has(c));
+  }
   if (m.kind === 'home' && m.home) { const who = called(s, m.home); out.notes.push(won && winBack(s, m.home) ? `${who} is coming with you.` : `${who} stays where it is. It does not seem to hold it against you.`); }
   if (m.kind === 'survival') { if (won) s.survival = Math.max(s.survival, m.step + 1); }
   s.shards += out.shards;
@@ -141,7 +147,7 @@ export function settle(s, m) {
 export function sweepAch(s) {
   const got = [], A = (k, ok) => { if (ok && !s.ach.includes(k)) { s.ach.push(k); got.push(k); } };
   A('concord', s.concords.length > 0); A('concordAll', s.concords.length >= Object.keys(CONCORDS).length); A('half', printed(s.known).length >= 50); const kids = s.known.filter(isBred); A('bred', kids.length > 0); A('woken', kids.some(c => hatch(c).ability)); A('line', kids.some(c => generation(c) === 2)); A('blood', kids.some(c => new Set(ancestors(c).map(a => CARD[a].faction)).size >= 4)); A('evolve', Object.keys(s.paths).length > 0);
-  A('puzzle10', s.puzzles.length >= 10); A('cup', s.cups > 0); A('end', !!s.ending); A('named', Object.keys(s.names).length > 0); A('home', s.homes.length > 0); A('hearths', HEARTHS.every(h => residents(s, h).length)); const signs = readSigns(s); A('sign', signs.some(x => x.state === 'yours')); A('signs', signs.filter(x => x.state === 'yours').length >= Object.keys(SIGNS).length); A('champion', !!s.beat.wren5);
+  A('puzzle10', s.puzzles.length >= 10); A('cup', s.cups > 0); A('end', !!s.ending); A('named', Object.keys(s.names).length > 0); A('home', s.homes.length > 0); A('hearths', HEARTHS.every(h => residents(s, h).length)); const signs = readSigns(s); A('guardian', Object.keys(TRIALS).some(h => trialWins(s, h))); A('sign', signs.some(x => x.state === 'yours')); A('signs', signs.filter(x => x.state === 'yours').length >= Object.keys(SIGNS).length); A('champion', !!s.beat.wren5);
   return got;
 }
 export function evolution(s, id) { const e = EVOLUTIONS[id]; if (!e || !s.owned.includes(id)) return null; const q = s.stats[id] || { p: 0, w: 0, c: 0, h: 0 }, have = { plays: q.p, wins: q.w, captures: q.c, held: q.h }[e.goal]; return { ...e, have: Math.min(have, e.need), ready: have >= e.need && !s.paths[id], chosen: s.paths[id] || null }; }

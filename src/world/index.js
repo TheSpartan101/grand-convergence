@@ -33,7 +33,7 @@ function openGround(id, a) {
 /** Can a small thing here be seen? The view is from the south, so nothing tall may stand in front of it. */
 function inView(a, [x, y]) {
   for (let j = 1; j <= 4; j++) for (let i = -1; i <= 1; i++) { const t = a.t[(y + j) * W + x + i]; if (y + j < H && (t === T.tree || (t === T.rock && j < 3))) return false; }
-  return !a.objs.some(o => { const [w, h] = size(o); return ['house', 'land'].includes(o.k) && x >= o.x - 2 && x < o.x + w + 2 && o.y + h - 1 > y && o.y < y + 8; });
+  return !a.objs.some(o => { const [w, h] = size(o); return ['house', 'land', 'hill'].includes(o.k) && x >= o.x - 2 && x < o.x + w + 2 && o.y + h - 1 > y && o.y < y + 8; });
 }
 /** Put each region's signs, and the creatures that left them, on open ground: the sign somewhere out of the way, the creature a few steps from it. */
 function withSigns(id, a) {

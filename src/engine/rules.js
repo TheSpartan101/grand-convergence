@@ -3,6 +3,7 @@
 import { NEIGHBOUR, ELEMENTS, HAND_SIZE, WEIGHT_LIMIT, RARITIES, opposite } from './constants.js';
 import { CARD, CONCORD_KEY } from '../data/cards.js';
 import { hatch } from './breed.js';
+import { LAWS, RING } from './laws.js';
 
 const clamp = v => (v < 1 ? 1 : v > 9 ? 9 : v);
 export const EMPTY_BOARD = { cells: Array(9).fill(null), walls: [] };
@@ -14,16 +15,19 @@ const wallKey = (a, b) => (a < b ? a * 9 + b : b * 9 + a);
  * @param {{hands:[string[],string[]], rules?:object, board?:object, first?:0|1, vows?:[number,number]}} cfg
  * State shape: cells[i] = null | { id, def, owner, from, v:[N,E,S,W], shield, silent, age, late }
  */
-export function createMatch({ hands, rules = {}, board = EMPTY_BOARD, first = 0, vows = null, keep = null }) {
+export function createMatch({ hands, rules = {}, board = EMPTY_BOARD, first = 0, vows = null, keep = null, law = null }) {
   for (const h of hands) for (const id of h) if (!hatch(id)) throw new Error(`Unknown card: ${id}`);
   const ground = board.cells.slice();
   if (vows) for (const c of vows) if (!vowable(ground, c)) throw new Error('A vow must name an open cell.');
-  return {
+  if (law && !LAWS[law]) throw new Error(`Unknown law: ${law}`);
+  const s = {
     rules, ground, walls: new Set((board.walls || []).map(([a, b]) => wallKey(a, b))),
     cells: Array(9).fill(null), hands: [hands[0].slice(), hands[1].slice()],
     turn: first, first, placed: 0, concords: [], vows: rules.vow ? vows : null, keep: keep || NO_KEEP,
-    open: ground.filter(g => g !== 'void').length,
+    open: ground.filter(g => g !== 'void').length, law,
   };
+  if (law) LAWS[law].setup(s, (id, i, owner) => { const def = CARD[id]; s.cells[i] = { id, def, owner, from: owner, v: def.values.slice(), shield: false, silent: false, age: 0, late: false, lit: 0, ward: false, mate: -1, giant: true }; s.open--; }); // a guardian already stands on the board
+  return s;
 }
 
 export const vowable = (ground, c) => Number.isInteger(c) && c >= 0 && c < 9 && ground[c] !== 'void';
@@ -33,9 +37,9 @@ export function clone(s) {
   const cells = new Array(9);
   for (let i = 0; i < 9; i++) {
     const c = s.cells[i];
-    cells[i] = c && { id: c.id, def: c.def, owner: c.owner, from: c.from, v: [c.v[0], c.v[1], c.v[2], c.v[3]], shield: c.shield, silent: c.silent, age: c.age, late: c.late, lit: c.lit, ward: c.ward, mate: c.mate };
+    cells[i] = c && { id: c.id, def: c.def, owner: c.owner, from: c.from, v: [c.v[0], c.v[1], c.v[2], c.v[3]], shield: c.shield, silent: c.silent, age: c.age, late: c.late, lit: c.lit, ward: c.ward, mate: c.mate, giant: c.giant, seed: c.seed };
   }
-  return { rules: s.rules, ground: s.ground, walls: s.walls, cells, hands: [s.hands[0].slice(), s.hands[1].slice()], turn: s.turn, first: s.first, placed: s.placed, concords: s.concords, open: s.open, vows: s.vows, keep: s.keep };
+  return { rules: s.rules, ground: s.ground, walls: s.walls, cells, hands: [s.hands[0].slice(), s.hands[1].slice()], turn: s.turn, first: s.first, placed: s.placed, concords: s.concords, open: s.open, vows: s.vows, keep: s.keep, law: s.law };
 }
 
 /** Same faction, where a bred card counts as both of its parents' factions. */
@@ -108,7 +112,7 @@ export function winner(s) {
   return s.cells[4] ? s.cells[4].owner : -1;
 }
 
-const RING = [0, 1, 2, 5, 8, 7, 6, 3], loose = g => !g || !!ELEMENTS[g]; // elements drift; ice, void and caldera stay put
+const loose = g => !g || !!ELEMENTS[g]; // elements drift; ice, void and caldera stay put
 const bump = (c, n) => { for (let d = 0; d < 4; d++) c.v[d] = clamp(c.v[d] + n); };
 const rotate = c => { c.v = [c.v[3], c.v[0], c.v[1], c.v[2]]; };
 
@@ -134,46 +138,10 @@ function take(s, j, to, info, log) {
   return true;
 }
 
-/**
- * Resolve one placement. Returns a NEW state; the input is never mutated.
- * Order: place > silence > attune > gyre > rally > concord > fusion > battle > riposte > chain > end of turn.
- */
-export function play(s0, move, log) {
-  if (!isLegal(s0, move)) throw new Error(`Illegal move: ${move.card} to cell ${move.cell}`);
-  const s = clone(s0), me = s.turn, foe = 1 - me, i = move.cell, R = s.rules;
-  s.hands[me].splice(s.hands[me].indexOf(move.card), 1);
-  const def = CARD[move.card];
-  const me1 = s.cells[i] = { id: def.id, def, owner: me, from: me, v: def.values.slice(), shield: !!R.abilities && def.ability === 'bulwark', silent: false, age: 0, late: !!R.dusk && s.placed >= s.open - 4,
-    lit: has(s, me, 'wick') && s.placed < 2 ? 1 : has(s, me, 'candle') && s.placed >= s.open - 2 ? 2 : 0, ward: has(s, me, 'buckle') && s.placed < 2, mate: -1 };
-  s.placed++;
-  log?.push({ t: 'place', cell: i, card: def.id, owner: me });
-  const near = [];
-  for (let d = 0; d < 4; d++) { const j = NEIGHBOUR[i][d]; if (j >= 0 && s.cells[j]) near.push([d, j]); }
-
-  if (R.abilities) {
-    const a = def.ability;
-    if (a === 'silence') for (const [, j] of near) { const n = s.cells[j]; if (n.owner === foe && n.def.ability && !n.silent && !has(s, foe, 'nails')) { n.silent = true; log?.push({ t: 'silence', cell: j, by: i }); } }
-    if (a === 'attune') { s.ground = s.ground.slice(); s.ground[i] = def.element; log?.push({ t: 'attune', cell: i, element: def.element }); }
-    if (a === 'gyre') for (const [, j] of near) if (s.cells[j].owner === foe && !has(s, foe, 'vane')) { rotate(s.cells[j]); log?.push({ t: 'turn', cell: j, by: i }); }
-    if (a === 'rally') for (const [, j] of near) if (s.cells[j].owner === me) { bump(s.cells[j], 1); log?.push({ t: 'boost', cell: j, by: i, why: 'Rally' }); }
-  }
-  if (R.concord) for (const [, j] of near) {
-    const n = s.cells[j], key = n.owner === me && CONCORD_KEY[def.id + '+' + n.id];
-    if (key && !s.concords.includes(key)) {
-      s.concords = [...s.concords, key];
-      bump(me1, 1); bump(n, 1);
-      log?.push({ t: 'concord', cell: i, by: j, key });
-    }
-  }
-
-  // Fusion: touching one of your own at exactly ten makes the two one creature. The first unfused neighbour, clockwise from north.
-  if (R.fuse) for (const [d, j] of near) {
-    const n = s.cells[j]; if (n.owner !== me || n.mate >= 0 || s.walls.has(wallKey(i, j)) || sideValue(s, i, d) + sideValue(s, j, opposite(d)) !== 10) continue;
-    me1.mate = j; n.mate = i; const up = R.eclipse ? -1 : 1; bump(me1, up); bump(n, up); log?.push({ t: 'fuse', cell: i, by: j, dir: d, n: up }); break;
-  }
-
+/** The card on cell i attacks everything it touches. Used by a card as it is placed, and by a guardian as it arrives. */
+function strike(s, i, log) {
   // Battle: all four comparisons use the same snapshot, then resolve together.
-  const strikers = [];
+  const me1 = s.cells[i], me = me1.owner, foe = 1 - me, def = me1.def, R = s.rules, strikers = [], near = []; for (let d = 0; d < 4; d++) { const j = NEIGHBOUR[i][d]; if (j >= 0 && s.cells[j]) near.push([d, j]); }
   if (s.ground[i] !== 'ice' || has(s, me, 'nails')) {
     const surge = active(s, me1, 'surge') ? (R.eclipse ? -1 : 1) : 0;
     const mine = sideValues(s, i), hits = [];
@@ -207,6 +175,47 @@ export function play(s0, move, log) {
       }
     }
   }
+}
+
+/**
+ * Resolve one placement. Returns a NEW state; the input is never mutated.
+ * Order: place > silence > attune > gyre > rally > concord > fusion > battle > riposte > chain > end of turn > a guardian’s law, if there is one.
+ */
+export function play(s0, move, log) {
+  if (!isLegal(s0, move)) throw new Error(`Illegal move: ${move.card} to cell ${move.cell}`);
+  const s = clone(s0), me = s.turn, foe = 1 - me, i = move.cell, R = s.rules;
+  s.hands[me].splice(s.hands[me].indexOf(move.card), 1);
+  const def = CARD[move.card];
+  const me1 = s.cells[i] = { id: def.id, def, owner: me, from: me, v: def.values.slice(), shield: !!R.abilities && def.ability === 'bulwark', silent: false, age: 0, late: !!R.dusk && s.placed >= s.open - 4,
+    lit: has(s, me, 'wick') && s.placed < 2 ? 1 : has(s, me, 'candle') && s.placed >= s.open - 2 ? 2 : 0, ward: has(s, me, 'buckle') && s.placed < 2, mate: -1, seed: has(s, me, 'seed') && s.placed < 2 };
+  s.placed++;
+  log?.push({ t: 'place', cell: i, card: def.id, owner: me });
+  const near = [];
+  for (let d = 0; d < 4; d++) { const j = NEIGHBOUR[i][d]; if (j >= 0 && s.cells[j]) near.push([d, j]); }
+
+  if (R.abilities) {
+    const a = def.ability;
+    if (a === 'silence') for (const [, j] of near) { const n = s.cells[j]; if (n.owner === foe && n.def.ability && !n.silent && !has(s, foe, 'nails')) { n.silent = true; log?.push({ t: 'silence', cell: j, by: i }); } }
+    if (a === 'attune') { s.ground = s.ground.slice(); s.ground[i] = def.element; log?.push({ t: 'attune', cell: i, element: def.element }); }
+    if (a === 'gyre') for (const [, j] of near) if (s.cells[j].owner === foe && !has(s, foe, 'vane')) { rotate(s.cells[j]); log?.push({ t: 'turn', cell: j, by: i }); }
+    if (a === 'rally') for (const [, j] of near) if (s.cells[j].owner === me) { bump(s.cells[j], 1); log?.push({ t: 'boost', cell: j, by: i, why: 'Rally' }); }
+  }
+  if (R.concord) for (const [, j] of near) {
+    const n = s.cells[j], key = n.owner === me && CONCORD_KEY[def.id + '+' + n.id];
+    if (key && !s.concords.includes(key)) {
+      s.concords = [...s.concords, key];
+      bump(me1, 1); bump(n, 1);
+      log?.push({ t: 'concord', cell: i, by: j, key });
+    }
+  }
+
+  // Fusion: touching one of your own at exactly ten makes the two one creature. The first unfused neighbour, clockwise from north.
+  if (R.fuse) for (const [d, j] of near) {
+    const n = s.cells[j]; if (n.owner !== me || n.mate >= 0 || s.walls.has(wallKey(i, j)) || sideValue(s, i, d) + sideValue(s, j, opposite(d)) !== 10) continue;
+    me1.mate = j; n.mate = i; const up = R.eclipse ? -1 : 1; bump(me1, up); bump(n, up); log?.push({ t: 'fuse', cell: i, by: j, dir: d, n: up }); break;
+  }
+
+  strike(s, i, log);
 
   // End of turn.
   for (let k = 0; k < 9; k++) if (s.ground[k] === 'caldera' && s.cells[k] && !has(s, s.cells[k].owner, 'glove')) { bump(s.cells[k], -1); log?.push({ t: 'burn', cell: k }); }
@@ -216,6 +225,11 @@ export function play(s0, move, log) {
     ring.forEach((c, k) => { g[ring[(k + 1) % ring.length]] = s.ground[c]; });
     s.ground = g; log?.push({ t: 'drift' });
   }
+  if (has(s, me, 'seed') && (s.placed + (me === s.first ? 1 : 0)) >> 1 === 2) { // Grove Seed: as your second card goes down, your first gets up and walks one cell on
+    const a = s.cells.findIndex(c => c && c.seed && c.owner === me && c.from === me && c.mate < 0), r = RING.indexOf(a), b = r < 0 ? -1 : RING[(r + 1) % 8];
+    if (b >= 0 && !s.cells[b] && s.ground[b] !== 'void' && !s.walls.has(wallKey(a, b))) { s.cells[b] = s.cells[a]; s.cells[a] = null; log?.push({ t: 'walk', cell: b, from: a, owner: me, seed: true }); bump(s.cells[b], 1); log?.push({ t: 'boost', cell: b, by: b, why: 'Grove Seed' }); strike(s, b, log); }
+  }
+  if (s.law) LAWS[s.law].after(s, log, k => strike(s, k, log));
   s.turn = foe;
   if (R.abilities) for (let k = 0; k < 9; k++) {
     const c = s.cells[k];

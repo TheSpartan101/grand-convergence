@@ -5,20 +5,26 @@ import { CARD, CONCORDS } from '../data/cards.js';
 import { PEOPLE, HOLDS } from '../data/world.js';
 import { RULES, TERRAIN, ELEMENTS } from '../engine/constants.js';
 import { KEEPSAKES } from '../data/keepsakes.js';
+import { TRIALS } from '../data/trials.js';
+import { LAWS } from '../engine/laws.js';
 import { glyph, ELEMENT } from './glyphs.js';
 import { askMove, askVow, askSolve } from './think.js';
 import * as snd from './audio.js';
 import * as fx from './fx.js';
-import { fusedChild, hatch } from '../engine/breed.js';
+import { fusedChild, hatch, isBred } from '../engine/breed.js';
 import { nick } from '../game/life.js';
 
+/** The words for a guardian's law. */
+const lawOf = id => Object.values(TRIALS).find(t => t.law === id);
+/** Where the guardian will walk next, as the board stands. */
+const treads = (sure = '') => `<span class="treads ${sure}" aria-hidden="true"></span>`, nextStep = () => (M.st.law && !isOver(M.st) ? LAWS[M.st.law].next(M.st)[1] : -1);
 let M = null; // { m, st, shown, sel, busy, done, token }
 const foeName = m => m.vsName || PEOPLE[m.npc]?.name || (m.kind === 'local' ? 'Player two' : 'Rival');
 const myName = m => (m.kind === 'local' ? 'Player one' : 'You');
 
 const keepChip = (m, p) => (m.cfg.keep?.[p] ? `<button class="btn alt sm kc${p}" data-do="keepInfo:${m.cfg.keep[p]}">${KEEPSAKES[m.cfg.keep[p]].name}</button>` : '');
 /** Habits that help at the table: only on the road, once each per match, and only on your turn. */
-const ROAD = ['story', 'stage', 'feat', 'gauntlet', 'wild', 'home'], lastMine = m => { let t = m.cfg.first, at = -1; m.moves.forEach((_, i) => { if (t === 0) at = i; t = 1 - t; }); return at; };
+const ROAD = ['story', 'stage', 'feat', 'gauntlet', 'wild', 'home', 'trial'], lastMine = m => { let t = m.cfg.first, at = -1; m.moves.forEach((_, i) => { if (t === 0) at = i; t = 1 - t; }); return at; };
 function aids() {
   const e = $('#aids'); if (!e) return; const { m, st } = M, on = ROAD.includes(m.kind), H = G.S.habits, used = m.used || {}, mine = on && myTurn(), left = st.open - st.placed;
   e.innerHTML = (on ? keepChip(m, 0) : '') + (on && H.includes('nerves') && !used.back ? `<button class="btn alt sm" data-do="takeBack" ${mine && lastMine(m) >= 0 ? '' : 'disabled'}>Take back</button>` : '') + (on && H.includes('count') && !used.count ? `<button class="btn alt sm" data-do="countOut" ${mine && left <= 4 ? '' : 'disabled'}>Count it out</button>` : '');
@@ -29,9 +35,10 @@ export function openMatch(m, onEnd) {
   M = { m, st, sel: null, busy: false, token, onEnd, peek: null };
   const hot = m.kind === 'local' || m.kind === 'letter';
   const hold = HOLDS[m.hold] ? m.hold : 'title', sitter = (who, k) => `<div class="sit ${k}" aria-hidden="true"><img src="${asset('people', who)}" alt=""></div>`;
+  const beast = m.trial ? TRIALS[m.trial].card : m.wild || (m.home && !isBred(m.home) ? m.home : null);
   $('#app').innerHTML = `<div class="match bgd" style="background-image:linear-gradient(#0c061400,#0c061470),url(${asset('places', hold)})">
     <div class="side z">${m.npc ? `<img src="${asset('people', faceOf(m.npc))}" alt="">` : ''}<div class="grow"><div class="who">${esc(foeName(m))}</div><div class="sub">${esc(m.sub || Object.keys(RULES).filter(k => m.cfg.rules[k]).map(k => RULES[k].name).join(', ') || 'Classic rules')}</div></div><span class="sc a" id="sa2">5</span><span class="vs dim">to</span><span class="sc z" id="sz">5</span>${keepChip(m, 1)}<button class="btn alt sm" data-do="rules">Rules</button><button class="btn alt sm" data-do="leave">Leave</button></div>
-    ${m.npc ? sitter(faceOf(m.npc), 'z') : ''}${hot ? '' : sitter('you', 'a')}<div class="hand theirs" id="hz"></div><div class="board" id="bd" style="background-image:url(${asset('table', 'board-' + hold)})"></div><div class="hand mine" id="hm"></div>
+    ${m.npc ? sitter(faceOf(m.npc), 'z') : beast ? `<div class="looms ${m.trial ? 'vast' : ''}" aria-hidden="true"><img src="${asset('cuts', beast)}" alt=""></div>` : ''}${hot ? '' : sitter('you', 'a')}<div class="hand theirs" id="hz"></div><div class="board" id="bd" style="background-image:url(${asset('table', 'board-' + hold)})"></div><div class="hand mine" id="hm"></div>
     <div class="aids" id="aids"></div><div class="side a"><span class="grow say" id="s2" style="background:none;padding:0;text-align:left" role="status"></span><span class="sc a" id="sa">5</span></div><div class="say" id="sy" role="status"></div></div>`;
   if (matchMedia('(max-width:899px)').matches) $('#sy').remove(); else $('#s2').id = '';
   M.sy = $('#sy') || $('#s2'); M.hot = hot; snd.music('match'); draw(); vows();
@@ -58,13 +65,13 @@ function cellHTML(i) {
   const c = M.st.cells[i], g = M.st.ground[i], el = ELEMENTS[g];
   const chip = c && g ? `<span class="chip el ${g}" title="${el?.name || TERRAIN[g].name}">${el ? glyph(ELEMENT, g) : g === 'ice' ? '❄' : '▲'}</span>` : '';
   const can = !c && g !== 'void' && ((M.sel !== null && !M.busy) || (M.vowing !== null && M.vowing !== undefined));
-  return `<button class="cell ${i === 4 ? 'heart' : ''} ${TERRAIN[g] ? g : ''} ${can ? 'can' : ''}" data-cell="${i}" data-do="cell:${i}" data-quiet="1" ${flagged(i) ? 'data-vow="1"' : ''} aria-label="${c ? '' : `Empty cell ${i + 1}${i === 4 ? ', the heart' : ''}${g ? ', ' + (el?.name || TERRAIN[g].name) : ''}`}">${c ? cardHTML(c.id, { owner: c.owner, vals: sideValues(M.st, i), spent: c.def.ability === 'bulwark' && !c.shield, silent: c.silent }) : g ? `<span class="tl" style="background-image:url(${asset('table', 'tile-' + g)})"></span><span class="gt">${el ? `<i class="el ${g}">${glyph(ELEMENT, g)}</i>` : ''}${el?.name || TERRAIN[g].name}</span>` : ''}${chip}${flagged(i)}</button>`;
+  return `<button class="cell ${i === 4 ? 'heart' : ''} ${TERRAIN[g] ? g : ''} ${can ? 'can' : ''}" data-cell="${i}" data-do="cell:${i}" data-quiet="1" ${flagged(i) ? 'data-vow="1"' : ''} aria-label="${c ? '' : `Empty cell ${i + 1}${i === 4 ? ', the heart' : ''}${g ? ', ' + (el?.name || TERRAIN[g].name) : ''}`}">${c ? cardHTML(c.id, { owner: c.owner, vals: sideValues(M.st, i), spent: c.def.ability === 'bulwark' && !c.shield, silent: c.silent, cls: c.giant ? 'giant' : '' }) : g ? `<span class="tl" style="background-image:url(${asset('table', 'tile-' + g)})"></span><span class="gt">${el ? `<i class="el ${g}">${glyph(ELEMENT, g)}</i>` : ''}${el?.name || TERRAIN[g].name}</span>` : ''}${chip}${flagged(i)}${nextStep() === i ? treads() : ''}</button>`;
 }
 /** Small flags showing who vowed which cell. */
 function flagged(i) { const v = M.st.vows || M.vow; if (!v) return ''; const b = bottom(); return [0, 1].filter(p => v[p] === i).map(p => `<span class="vow v${p} ${M.st.cells[i]?.owner === p ? 'kept' : ''}" title="${p === b ? 'Your vow' : 'Their vow'}"></span>`).join(''); }
 function draw() {
   const { st, m } = M, b = bottom(), shown = view(st, m.kind === 'local' ? b : 0), my = m.kind === 'local' ? st.hands[b] : st.hands[0], th = m.kind === 'local' ? shown.hands[1 - b] : shown.hands[1];
-  $('#bd').innerHTML = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(cellHTML).join('') + (m.cfg.board?.walls || []).map(([a, c]) => { const v = c - a === 3, r = (a / 3) | 0, k = a % 3; return `<span class="wall ${v ? 'flat' : ''}" style="${v ? `left:calc(var(--pad) + ${k}*(var(--c) + var(--gap)) + 6%);width:calc(var(--c) - 8%);top:calc(var(--pad) + ${r + 1}*(var(--c)*1.2 + var(--gap)) - 9px);height:12px` : `top:calc(var(--pad) + ${r}*(var(--c)*1.2 + var(--gap)) + 5%);height:calc(var(--c)*1.2 - 10%);left:calc(var(--pad) + ${k + 1}*(var(--c) + var(--gap)) - 9px);width:12px`}"></span>`; }).join('');
+  $('#bd').innerHTML = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(cellHTML).join('') + [...st.walls].map(k => [(k / 9) | 0, k % 9]).map(([a, c]) => { const grown = st.law && !(m.cfg.board?.walls || []).some(w => Math.min(...w) === a && Math.max(...w) === c), v = c - a === 3, r = (a / 3) | 0, k = a % 3; return `<span class="${grown ? 'briar' : 'wall'} ${v ? 'flat' : ''}" style="${v ? `left:calc(var(--pad) + ${k}*(var(--c) + var(--gap)) + 6%);width:calc(var(--c) - 8%);top:calc(var(--pad) + ${r + 1}*(var(--c)*1.2 + var(--gap)) - 9px);height:12px` : `top:calc(var(--pad) + ${r}*(var(--c)*1.2 + var(--gap)) + 5%);height:calc(var(--c)*1.2 - 10%);left:calc(var(--pad) + ${k + 1}*(var(--c) + var(--gap)) - 9px);width:12px`}"></span>`; }).join('');
   welds();
   const slot = (id, o, mine) => `<div class="slot ${mine && M.sel === id ? 'sel' : ''}">${id ? cardHTML(id, { owner: o, el: 'button', attrs: mine ? `data-do="pick:${id}" data-quiet="1"` : `data-do="inspectAny:${id}"` }) : backHTML()}</div>`;
   $('#hm').innerHTML = my.map(id => slot(id, b, true)).join(''); $('#hm').classList.toggle('wait', !myTurn());
@@ -107,6 +114,14 @@ async function commit(mv) {
       if (kid) { const t = document.createElement('div'); t.className = 'risen'; t.innerHTML = `${cardHTML(kid, { plain: true })}<b>${esc(hatch(kid).name)}</b>`; t.setAttribute('aria-hidden', 'true'); $('.match').append(t); setTimeout(() => t.remove(), G.S.settings.motion ? 1700 / G.S.settings.speed : 300); await wait(1100); } else { badge(el(), 'Fused, +1', true); await wait(600); }
       words.push(`${nm(c)} and ${nm(other)} fuse${kid ? ` into the ${esc(hatch(kid).name)}` : ''}, ${e.n > 0 ? '+1' : '-1'}`);
     }
+    else if (e.t === 'walk') {
+      const was = $(`[data-cell="${e.from}"] .card`)?.getBoundingClientRect(); M.st.cells = M.st.cells.slice(); M.st.cells[e.cell] = M.st.cells[e.from]; M.st.cells[e.from] = null; if (!e.seed) M.st.walls = new Set(M.st.walls).add(Math.min(e.from, e.cell) * 9 + Math.max(e.from, e.cell)); draw();
+      const on = $(`[data-cell="${e.cell}"] .card`), now = on?.getBoundingClientRect(); say(`<b>${esc(hatch(M.st.cells[e.cell].id).name)} walks.</b>`); snd.play('storm');
+      if (on && was && G.S.settings.motion) {
+        const dx = was.left - now.left, dy = was.top - now.top, at = k => `translate(${dx * (1 - k)}px,${dy * (1 - k)}px)`; on.parentNode.style.zIndex = 6;
+        on.animate([{ transform: at(0) }, { transform: at(0.25) + ' translateY(-9%) rotate(-3deg)' }, { transform: at(0.5) }, { transform: at(0.75) + ' translateY(-9%) rotate(3deg)' }, { transform: 'none' }], { duration: 560 / G.S.settings.speed, easing: 'ease-in-out' }); await wait(580); fx.thud();
+      } else await wait(200);
+    }
     else if (e.t === 'attune') { M.st.ground = M.st.ground.slice(); M.st.ground[e.cell] = e.element; redo(e.cell, 'pulse'); badge(el(), 'Attuned'); snd.play('boost'); await wait(360); }
     else if (e.t === 'concord') { M.st.cells = M.st.cells.map((x, i) => (x && (i === e.cell || i === e.by) ? { ...x, v: x.v.map(q => Math.min(9, q + 1)) } : x)); redo(e.cell, 'pulse'); redo(e.by, 'pulse'); badge(el(), 'Concord: ' + CONCORDS[e.key].name, true); snd.play('concord'); words.push(`<b>Concord: ${esc(CONCORDS[e.key].name)}</b>`); await wait(1150); }
     else if (e.t === 'drift') { M.st.ground = after.ground; draw(); say('The ground drifts.'); snd.play('hush'); await wait(320); }
@@ -127,11 +142,12 @@ function peek(i) {
   clearPeek(); if (!myTurn() || M.sel === null || !isLegal(M.st, { card: M.sel, cell: i })) return; M.peek = i; const e = $(`[data-cell="${i}"]`), log = []; play(M.st, { card: M.sel, cell: i }, log); const me = M.st.turn;
   if (!G.S.settings.hints) return;
   e.insertAdjacentHTML('beforeend', cardHTML(M.sel, { owner: me, vals: undefined, cls: 'ghost' })); let g = 0, lost = false;
-  for (const ev of log) if (ev.t === 'capture') { if (ev.to === me) { g++; $(`[data-cell="${ev.cell}"]`)?.classList.add('win'); } else if (ev.cell === i) lost = true; }
+  for (const ev of log) if (ev.t === 'capture') { if (ev.to === me) { g++; $(`[data-cell="${ev.cell}"]`)?.classList.add('win'); } else { if (ev.cell === i) lost = true; else $(`[data-cell="${ev.cell}"]`)?.classList.add('lose'); } }
+  const steps = log.filter(x => x.t === 'walk'), by = log.filter(x => x.t === 'capture' && steps.some(w => w.cell === x.by)); if (steps.length) { $$('#bd .treads').forEach(x => x.classList.add('no')); for (const w of steps) $(`[data-cell="${w.cell}"]`)?.insertAdjacentHTML('beforeend', treads('sure')); } const who = steps.some(w => !w.seed) ? 'the Grove' : 'your first card';
   e.classList.add(lost ? 'lose' : 'win'); const tens = log.filter(x => x.t === 'capture' && x.how === 'ten').length, fu = log.find(x => x.t === 'fuse'); if (fu) $(`[data-cell="${fu.by}"]`)?.classList.add('fusing');
-  say(`${nm(M.sel)}: ${fu ? `fuses with ${nm(M.st.cells[fu.by])}, ` : ''}${g ? `takes ${g}${tens ? ', by ten' : ''}` : 'takes nothing now'}${lost ? ', but is answered and lost' : ''}. ${matchMedia('(hover:none)').matches ? 'Tap again to place.' : ''}`);
+  say(`${nm(M.sel)}: ${fu ? `fuses with ${nm(M.st.cells[fu.by])}, ` : ''}${g ? `takes ${g}${tens ? ', by ten' : ''}` : 'takes nothing now'}${lost ? (by.some(x => x.cell === i) ? `, but ${who} walks and takes it` : ', but is answered and lost') : ''}. ${steps.length && !lost && by.length ? `Then ${who} walks and takes ${by.length}. ` : ''}${matchMedia('(hover:none)').matches ? 'Tap again to place.' : ''}`);
 }
-function clearPeek() { if (M) M.peek = null; $$('.ghost').forEach(x => x.remove()); $$('.cell.win,.cell.lose,.cell.fusing').forEach(x => x.classList.remove('win', 'lose', 'fusing')); }
+function clearPeek() { if (M) M.peek = null; $$('#bd .treads').forEach(x => (x.classList.contains('sure') ? x.replaceWith() : x.classList.toggle('no', false))); $$('.ghost').forEach(x => x.remove()); $$('.cell.win,.cell.lose,.cell.fusing').forEach(x => x.classList.remove('win', 'lose', 'fusing')); }
 // Browsers repeat pointerover for a mouse that has not moved whenever the page changes under it; only a real move may preview.
 let spot = ''; document.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') spot = 'touch'; }, true);
 document.addEventListener('pointermove', e => { if (!M || e.pointerType !== 'mouse') return; const at = e.clientX + ',' + e.clientY; if (at === spot) return; spot = at; const c = e.target.closest?.('.cell'); if (c && M.sel !== null && M.peek !== +c.dataset.cell) peek(+c.dataset.cell); });
@@ -148,7 +164,7 @@ on({
   takeBack() { const m = M.m, at = lastMine(m); if (!myTurn() || at < 0 || m.used?.back) return; m.used = { ...m.used, back: 1 }; m.moves.length = at; let st = createMatch(m.cfg); for (const mv of m.moves) st = play(st, mv); M.st = st; M.sel = M.peek = null; M.token = {}; G.S.live = { ...m, onEnd: undefined }; save(); snd.play('hush'); proceed(); say('You take it back. Nobody says anything.'); },
   async countOut() { const m = M.m, k = M.token; if (!myTurn() || m.used?.count || M.st.open - M.st.placed > 4) return; m.used = { ...m.used, count: 1 }; G.S.live = { ...m, onEnd: undefined }; save(); aids(); say('Counting.'); const x = await askSolve(M.st); if (M?.token !== k || !myTurn()) return; if (!x) return say('Too tangled to count.'); M.sel = x.card; draw(); const e = $(`[data-cell="${x.cell}"]`); e?.classList.add('win'); say(`${nm(x.card)}, on the lit cell. ${x.v > 0 ? 'That wins it.' : 'It loses all the same, but by the least.'}`); },
   inspectAny(id) { G.seeAll = [id]; inspect(id); },
-  rules() { sheet(`<h2>Rules at this table</h2>${rulesHTML(M.m.cfg.rules, M.m.cfg.board, RULES, TERRAIN)}${[1, 0].map(p => M.m.cfg.keep?.[p]).map((k, i) => (k ? `<p><b class="gold">${i ? 'You carry' : 'They carry'} the ${KEEPSAKES[k].name}.</b> ${KEEPSAKES[k].text}</p>` : '')).join('')}`, { label: 'Rules' }); },
+  rules() { const T = lawOf(M.m.cfg.law); sheet(`<h2>Rules at this table</h2>${T ? `<p><b class="gold">${esc(T.lawName)}.</b> ${esc(T.lawText)}</p>` : ''}${rulesHTML(M.m.cfg.rules, M.m.cfg.board, RULES, TERRAIN)}${[1, 0].map(p => M.m.cfg.keep?.[p]).map((k, i) => (k ? `<p><b class="gold">${i ? 'You carry' : 'They carry'} the ${KEEPSAKES[k].name}.</b> ${KEEPSAKES[k].text}</p>` : '')).join('')}`, { label: 'Rules' }); },
   leave() { const free = ['puzzle', 'letter', 'replay', 'local'].includes(M.m.kind); if (free) { const cb = M.onEnd, m = M.m; M = null; return cb?.(m, 'left'); } sheet(`<h2>Leave this match?</h2><p>You can step away and come back to it from the title screen, or give it up, which counts as a loss.</p><div class="row"><button class="btn" data-do="close">Keep playing</button><button class="btn alt" data-do="stepaway">Step away</button><button class="btn hot" data-do="giveup">Give it up</button></div>`, { label: 'Leave match' }); },
   stepaway() { closeSheet(); const cb = M.onEnd, m = M.m; M = null; cb?.(m, 'away'); },
   giveup() { closeSheet(); const cb = M.onEnd, m = M.m; M = null; cb?.(m, 'forfeit'); },

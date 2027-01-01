@@ -16,3 +16,4 @@
 | 7 | Low | The page is about 11 MB | Everything is in one file, by design. Most of it is pictures |
 | 8 | Low | Take back lets you see an opponent's reply before choosing again | Deliberate, once a match, on the road only |
 | 9 | Low | A buckled first card has no mark on it | The keepsake is named at the table and in Rules |
+| 15 | Low | A turn under the Grove's law takes about 1.3 times as long to work out | The target was under 1.1. The Grove fights a second battle every turn. Opponents still answer within about half a second |

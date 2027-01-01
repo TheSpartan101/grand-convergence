@@ -51,3 +51,20 @@ One card in a fair hand is swapped for a child of the same weight (`node tools/b
 | With a woken ability | 46.7% | 50.6% |
 
 So a careless pairing is slightly worse than a printed card and a careful one is level. Breeding buys shape, not power. Grandchildren follow the same strength limits but were not measured separately.
+
+## Cycle 3: the first Guardian
+
+`node tools/trial-check.mjs 300`, 300 matches a row, with the Guardian thinking at level 4. "Sensible hands" are six hands a player could own by then; "any full hand" is a random one of full weight.
+
+| Player | Hand | Wins |
+|---|---|---|
+| Beginner | sensible | 3.7% (margin 2.1) |
+| Middling | sensible | 40.7% (margin 5.6) |
+| Middling | any full hand | 52.3% (margin 5.7) |
+| Strong | sensible | 91% (margin 3.2) |
+
+The aim was 25 to 50% for a middling player with a sensible hand. The Grove walks 3 to 5 times a match, takes about half a card by itself, and is rarely taken from its side.
+
+The Guardian always places first. When it walked every other card and the opener alternated, going first won about 3% of matches, so both were changed.
+
+The **Grove Seed** was measured six ways (`keep-check`, 800 matches each after the first, margin 3.5 points, against 51.5% with no keepsake). Growing by 1 for two turns at weight 2: 42%. The same at weight 1: 47%. Growing for three turns: 47%. Walking one cell at weight 1: 45%. Walking one cell and arriving with +1, at weight 1: 45%. The same at weight 0: **51% anywhere, 54% in Rootholm**. The last is the one in the game.

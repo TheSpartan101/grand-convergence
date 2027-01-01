@@ -5,6 +5,7 @@ import { CARDS, CARD } from '../src/data/cards.js';
 import { hatch } from '../src/engine/breed.js';
 import { PEOPLE, HOLDS, START_HAND } from '../src/data/world.js';
 import * as P from '../src/game/progress.js';
+import { TRIALS } from '../src/data/trials.js';
 import { KEEPSAKES } from '../src/data/keepsakes.js';
 import { WEIGHT_LIMIT } from '../src/engine/constants.js';
 import { fresh } from '../src/game/save.js';
@@ -21,6 +22,13 @@ export function duel(a, b, rules, brd, games, seed) {
 export function story(npc, hand, level, games, seed) {
   const R = rng(seed), t = { n: 0, w: 0 };
   for (let g = 0; g < games; g++) { const s = fresh(); s.opener[npc] = g % 2; s.beat[npc] = g % PEOPLE[npc].hands.length; const m = P.storyMatch(s, npc, { hand: hand === 'fair' ? randomHand(R) : hand }); m.ai.level = PEOPLE[npc].level; const r = run(m.cfg, [{ level }, m.ai], R); t.n++; if (r.w === 0) t.w++; }
+  return t;
+}
+/** A player against a guardian. `hand`: five cards, or a weight for random fair hands of that weight. walked counts steps, held how often the player holds the guardian at the end. */
+export function trial(id, hand, level, games, seed, over = {}) {
+  const R = rng(seed), T = { ...TRIALS[id], ...over }, t = { n: 0, w: 0, f: 0, fw: 0, steps: 0, hits: 0, turned: 0, held: 0 };
+  for (let g = 0; g < games; g++) { const first = T.first ?? g % 2, r = run({ hands: [Array.isArray(hand) ? (Array.isArray(hand[0]) ? hand[g % hand.length] : hand) : randomHand(R, undefined, hand), T.hand], rules: T.rules, board: T.board, first, law: T.law }, [{ level }, { level: T.level }], R); t.n++; if (r.w === 0) t.w++; if (!first) { t.f++; if (r.w === 0) t.fw++; }
+    let at = -1; for (const l of r.logs) for (const e of l.log) { if (e.t === 'walk') { t.steps++; at = e.cell; } else if (e.t === 'capture' && e.by === at && at >= 0) t.hits++; else if (e.t === 'capture' && e.cell === at) t.turned++; } const c = r.s.cells.find(c => c?.giant); if (c.owner === 0) t.held++; }
   return t;
 }
 void CARDS; void HOLDS; void START_HAND;

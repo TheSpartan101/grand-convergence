@@ -1,6 +1,6 @@
 // Renown, habits, standing, motes and binding: the data. The arithmetic is in game/growth.js.
 /** What each new thing is worth. Everything here can happen once, so there is nothing to repeat for its own sake. */
-export const RENOWN = { win: 6, crest: 40, errand: 15, mystery: 30, chest: 4, clue: 4, place: 4, cave: 10, puzzle: 15, feat: 25, gauntlet: 30, site: 10, concord: 10, evolve: 12, bound: 8, bred: 8, cup: 20, ending: 40 };
+export const RENOWN = { win: 6, crest: 40, errand: 15, mystery: 30, chest: 4, clue: 4, place: 4, cave: 10, puzzle: 15, feat: 25, gauntlet: 30, site: 10, concord: 10, evolve: 12, bound: 8, bred: 8, cup: 20, ending: 40, sign: 5, guardian: 40 };
 /** Renown needed for levels 2, 3, 4 and so on. */
 export const LEVELS_AT = [50, 140, 270, 440, 650, 900, 1200, 1560, 2000];
 export const RANKS = ['Nobody in particular', 'Somebody’s cousin', 'A regular', 'A name on the coast', 'Good company', 'Known on eight roads', 'Trouble, in the best way', 'A person of the Ninefold', 'The one they tell stories about', 'Walker of the Ninefold'];

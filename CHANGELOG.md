@@ -1,5 +1,19 @@
 # Changelog
 
+## Cycle 3, part 7: the first Guardian
+
+The hill in Rootholm with three houses on it is not a hill.
+
+**Added**
+- **The Grove That Walks.** It sleeps beside the stone clearing. Turn Rootholm's crest and wake the stones, and it stands up. Knock, and it will play you.
+- **Its law.** The Grove is on the board from the start, as a card. Every time anyone places a card it gets up, walks one cell clockwise round the edge, and strikes what it arrives beside. Briars grow behind it, and only it can push through them. It fights for whoever holds it, so it can be taken, and lost again.
+- **No surprises.** Footprints show where it goes next, and the preview of a move includes its walk and everything it will take.
+- **What it leaves.** Its own card, and the Grove Seed: a keepsake that weighs nothing and walks your first card one cell on as you place your second. Knock again whenever you like for another match.
+- Reading a sign and beating a Guardian both count towards your rank.
+
+**Fixed**
+- On a touch screen, tapping someone you already stood beside could skip the first line of what they said, or press a button in a window that had only just opened.
+
 ## Cycle 3, part 6: signs
 
 Sixteen more creatures to meet in the world, two in each region, all found by noticing something.

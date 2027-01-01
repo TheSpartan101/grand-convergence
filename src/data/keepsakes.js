@@ -9,6 +9,7 @@ export const KEEPSAKES = {
   nails: { name: 'Hobnails', hold: 'cairn', weight: 1, text: 'Your cards capture even when placed on ice, and they cannot be silenced.', lore: 'Sixteen of them, and room for eighteen.' },
   glove: { name: 'Kiln Glove', hold: 'cindermarch', weight: 1, text: 'The caldera does not burn your cards, and Dread does not weaken them.', lore: 'Left hand only. The other one is still in the furnace.' },
   vane: { name: 'Weathervane', hold: 'skarnspire', weight: 1, text: 'Nothing turns your cards: not the Stormwheel, and not Gyre.', lore: 'It points where you were already going.' },
+  seed: { name: 'Grove Seed', hold: 'rootholm', trial: true, weight: 0, text: 'When you place your second card, your first gets up and walks one cell clockwise round the edge, if the way is open. It arrives with +1 on every side, and strikes what it stands beside.', lore: 'It weighs nothing, because it carries itself. Put it down and it will be somewhere else when you look back.' },
 };
 /** People who carry one. Their hands leave room for it, like yours must; a test checks that. */
 export const CARRIED = { burr: 'buckle', nahla: 'candle', loris: 'glass', osric: 'lens', ansel4: 'lens', pip: 'nails', sorrel: 'nails', foreman: 'glove', adaeze: 'glove', wren5: 'wick' };

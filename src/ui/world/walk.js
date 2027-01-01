@@ -12,7 +12,9 @@ import { tree, house, person, prop, landmark } from './sprites.js';
 import { paintChunk, palette, CH } from './ground.js';
 import { callOn } from './hearth.js';
 import { called } from '../../game/life.js';
-import { lookOf, folkTalk, useNode, openChest, readLore, meetWild, inn, onArrive, gatherBloom, readSign } from './things.js';
+import { lookOf, folkTalk, useNode, openChest, readLore, meetWild, inn, onArrive, gatherBloom, readSign, knock } from './things.js';
+import { TRIALS } from '../../data/trials.js';
+import { mood as guardianMood } from '../../game/trials.js';
 import { traceFlat } from './traces.js';
 import { isRead, news } from '../../game/signs.js';
 import { habit, traveller } from '../../game/growth.js';
@@ -50,7 +52,7 @@ function tap(e) {
 /** Walk to a tile; if something stands there, walk up to it and use it. Tall things are also picked by their upper half. */
 export function goTo(gx, gy) {
   const S = G.S, w = at(), from = [w.x, w.y], free = (x, y) => WD.walkable(S, w.map, x, y), way = (to, o) => WD.path(S, w.map, from, to, o); let o = WD.objectAt(S, w.map, gx, gy); if (!o) { const u = WD.objectAt(S, w.map, gx, gy + 1); if (u && ['npc', 'folk', 'sign', 'house', 'land', 'node', 'wild', 'home', 'trace'].includes(u.k)) { o = u; } }
-  R.keys = {}; if (o && !['cave', 'land', 'prop'].includes(o.k)) { const [ox, oy] = w.map === 'over' ? WD.origin(o.area) : [0, 0], spot = o.k === 'house' ? doorOf(o) : [o.x, o.y], p = way([ox + spot[0], oy + spot[1]], { near: o.k !== 'house' }); if (p) { R.path = p; R.goto = o; if (!p.length) arrive(); return; } }
+  R.keys = {}; if (o && !['cave', 'land', 'prop'].includes(o.k)) { const [ox, oy] = w.map === 'over' ? WD.origin(o.area) : [0, 0], spot = o.k === 'house' ? doorOf(o) : o.k === 'hill' ? [o.x + (o.w >> 1), o.y + o.h - 1] : [o.x, o.y], p = way([ox + spot[0], oy + spot[1]], { near: o.k !== 'house' }); if (p) { R.path = p; R.goto = o; if (!p.length) arrive(); return; } }
   if (!free(gx, gy)) { let best = null; for (let r = 1; r < 3 && !best; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (!best && free(gx + i, gy + j)) best = [gx + i, gy + j]; if (!best) return bump(gx, gy); [gx, gy] = best; }
   const p = way([gx, gy]); if (p) { R.path = p; R.goto = null; } else if (WD.tileAt(w.map, gx, gy) === T.ice) { const dx = gx - w.x, dy = gy - w.y; R.goto = null; R.path = []; R.t >= 1 && tryStep(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy < 0 ? 0 : 2); } else toast('No way there from here.');
 }
@@ -85,7 +87,7 @@ function reach() {
   const [a, b] = DIR[w.dir ?? 2], f = WD.objectAt(S, w.map, w.x + a, w.y + b); if (f && !['cave', 'land', 'prop'].includes(f.k)) return f;
   for (const [i, j] of DIR) { const o = WD.objectAt(S, w.map, w.x + i, w.y + j); if (o && !['cave', 'land', 'house', 'prop'].includes(o.k)) return o; } return null;
 }
-const VERB = { npc: o => `Talk to ${PEOPLE[o.id].name}`, folk: o => `Talk to ${FOLK[o.id].name}`, sign: () => 'Read the sign', house: o => (o.act === 'shop' ? 'Go in: ' : o.act === 'inn' ? 'Rest at ' : 'Look in: ') + o.name, chest: () => 'Open the chest', node: o => nodeVerb(o), lore: o => `Look at: ${o.name}`, site: o => `Look at: ${HOLDS[o.h].site.name}`, wild: () => 'Approach it slowly', trace: o => (isRead(G.S, o.card) ? 'Look again: ' : 'Look closer: ') + o.name.toLowerCase(), home: o => `Sit with ${called(G.S, o.id)}`, table: () => 'Sit at the table', door: () => 'Look at the door', gate: () => 'Look at the gate', bench: () => 'Use the binder’s bench', bloom: o => (at().flags['bloom:' + o.id] ? 'Look at the stems' : `Gather ${ELEMENTS[o.el].name.toLowerCase()} motes`) };
+const VERB = { hill: o => (guardianMood(G.S, o.hold) === 'asleep' ? 'Look at the hill' : 'Knock on the hill'), npc: o => `Talk to ${PEOPLE[o.id].name}`, folk: o => `Talk to ${FOLK[o.id].name}`, sign: () => 'Read the sign', house: o => (o.act === 'shop' ? 'Go in: ' : o.act === 'inn' ? 'Rest at ' : 'Look in: ') + o.name, chest: () => 'Open the chest', node: o => nodeVerb(o), lore: o => `Look at: ${o.name}`, site: o => `Look at: ${HOLDS[o.h].site.name}`, wild: () => 'Approach it slowly', trace: o => (isRead(G.S, o.card) ? 'Look again: ' : 'Look closer: ') + o.name.toLowerCase(), home: o => `Sit with ${called(G.S, o.id)}`, table: () => 'Sit at the table', door: () => 'Look at the door', gate: () => 'Look at the gate', bench: () => 'Use the binder’s bench', bloom: o => (at().flags['bloom:' + o.id] ? 'Look at the stems' : `Gather ${ELEMENTS[o.el].name.toLowerCase()} motes`) };
 const nodeVerb = o => { const z = WD.puzzleOf(o.set); return `Touch the ${z.names[o.i]} ${z.kind}`; };
 function hint() { const b = $('#wa'); if (!b || !R) return; const o = reach(); R.near = o; b.hidden = !o; if (o) b.textContent = VERB[o.k]?.(o) || 'Look'; }
 function act(o = reach()) {
@@ -94,7 +96,7 @@ function act(o = reach()) {
   if (o.k === 'npc') return E.talk(o.id); if (o.k === 'folk') return folkTalk(o.id).then(then); if (o.k === 'sign' || o.k === 'gate') return scene([[null, o.text]]); if (o.k === 'prop') return;
   if (o.k === 'bench') return E.bench(o.h); if (o.k === 'bloom') { if (S.world.flags['bloom:' + o.id]) return scene([[null, 'You left the roots. They will be a while.']]); gatherBloom(o); return then(); }
   if (o.k === 'house') return o.act === 'shop' ? E.shop(o.shop) : o.act === 'inn' ? inn(o) : scene([[null, o.text]]);
-  if (o.k === 'chest') return openChest(o).then(then); if (o.k === 'node') return useNode(o).then(then); if (o.k === 'lore') return readLore(o).then(then); if (o.k === 'site') return E.site(o.h).then?.(then); if (o.k === 'wild') return meetWild(o); if (o.k === 'home') return callOn(o).then(then); if (o.k === 'trace') return readSign(o).then(then);
+  if (o.k === 'chest') return openChest(o).then(then); if (o.k === 'node') return useNode(o).then(then); if (o.k === 'lore') return readLore(o).then(then); if (o.k === 'site') return E.site(o.h).then?.(then); if (o.k === 'wild') return meetWild(o); if (o.k === 'home') return callOn(o).then(then); if (o.k === 'trace') return readSign(o).then(then); if (o.k === 'hill') return knock(o).then(then);
   if (o.k === 'table') return championship(); if (o.k === 'door') return E.gate().then(ok => { then(); if (ok) toast('The door stands open.'); }); void S;
 }
 on({ wact: () => holding() && act(), wmenu() { sheet('<h2>The Ninefold</h2><div class="list"><button class="btn" data-do="go:halls">The Halls: quick matches, puzzles, the Cup</button><button class="btn" data-do="go:codex">Codex</button><button class="btn alt" data-do="go:settings">Settings</button><button class="btn alt" data-do="go:title">Title screen</button><button class="btn alt" data-do="close">Keep walking</button></div>', { label: 'Menu' }); } });
@@ -134,7 +136,7 @@ function draw(now) {
   for (const [a, b] of WD.adjacentPairs) if (w.map === 'over' && P.isOpen(S, a) !== P.isOpen(S, b)) { const [p, q] = WD.border(a, b, P.isOpen(S, a)); put(prop('gate', 0, px), p + 0.5, q + 0.9, 0.5, 162 / 180); }
   const step = R.t < 1 && !still() ? 1 + (R.stepN % 2) : 0; put(person(LOOKS.you, w.dir ?? 2, R.t < 0.75 ? step : 0, px), x + 0.5, y + 0.88, 0.5, 164 / 180);
   items.sort((a, b) => a[0] - b[0]); for (const [, c, a, b] of items) g.drawImage(c, Math.round(a), Math.round(b));
-  mood(g, now, x, y, cx, cy, glows, w); for (const [kind, gx, gy] of marks) if (kind.startsWith('wild') || kind.startsWith('home') || kind.startsWith('trace') || Math.abs(gx - x - 0.5) + Math.abs(gy + 1.4 - y) > 1.6 && !(w.map !== 'over' && WD.CAVES[w.map].dark && Math.hypot(gx - x, gy - y) > 5)) mark(g, kind, gx * px - ox, gy * px - oy, now);
+  mood(g, now, x, y, cx, cy, glows, w); for (const [kind, gx, gy] of marks) if (kind.startsWith('hill') || kind.startsWith('wild') || kind.startsWith('home') || kind.startsWith('trace') || Math.abs(gx - x - 0.5) + Math.abs(gy + 1.4 - y) > 1.6 && !(w.map !== 'over' && WD.CAVES[w.map].dark && Math.hypot(gx - x, gy - y) > 5)) mark(g, kind, gx * px - ox, gy * px - oy, now);
   if (R.alert) { const [rx, ry] = w.map === 'over' ? WD.origin(moodOf()) : [0, 0]; mark(g, 'alert', (rx + R.alert.x + 0.5) * px - ox, (ry + R.alert.y - 0.9) * px - oy, now); } void dpr;
 }
 function standing(o, gx, gy, n, id, put, marks, glows, now) {
@@ -142,6 +144,7 @@ function standing(o, gx, gy, n, id, put, marks, glows, now) {
   if (o.k === 'house') { const c = house(o, p, n, px); put(c, gx + ow / 2, gy + oh + 0.12, 0.5, 1, gy + oh - 0.05); glows.push([gx + ow / 2, gy + oh - 0.6, 2.2]); return; }
   if (o.k === 'land') { const c = landmark(o, p, px); put(c, gx + ow / 2, gy + oh + 0.1, 0.5, 1 - 0.3 / (oh + 5), gy + oh - 0.1); if (o.type === 'lighthouse' || o.type === 'furnace' || o.type === 'eclipsegate') glows.push([gx + ow / 2, gy + oh - 5.2, 4]); return; }
   if (o.k === 'npc' || o.k === 'folk') { const npc = o.k === 'npc', dx = w.x - gx, dy = w.y - gy, near = Math.abs(dx) + Math.abs(dy) < 3, d = near ? (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy < 0 ? 0 : 2) : o.dir ?? 2; put(person(lookOf(o), d, 0, px), gx + 0.5, gy + 0.88 + (still() ? 0 : 0.012 * Math.sin(now / 420 + n)), 0.5, 164 / 180, gy + 0.88); if (npc ? !S.beat[o.id] : J.folkWants(S, o.id)) marks.push([npc ? (PEOPLE[o.id].keeper ? 'keeper' : 'play') : 'want', gx + 0.5, gy - 0.95]); return; }
+  if (o.k === 'hill') { marks.push(['hill:' + o.hold, gx + ow / 2, gy + oh - 0.3]); return; }
   if (o.k === 'trace') { marks.push(['trace:' + o.look, gx + 0.5, gy + 0.55]); if (!isRead(S, o.card)) marks.push(['look', gx + 0.5, gy - 0.1]); return; }
   if (o.k === 'home') { marks.push(['home:' + o.id, gx + 0.5, gy + 0.4]); return; }
   if (o.k === 'wild') { marks.push(['wild:' + o.card, gx + 0.5, gy + 0.4]); glows.push([gx + 0.5, gy + 0.4, 1.8]); return; }
@@ -152,6 +155,7 @@ const pics = {}, GLOW = { ember: '#f0673a', tide: '#3fb8e0', stone: '#c9a24a', g
 function mark(g, kind, x, y, now) {
   const u = R.px / 100, b = still() ? 0 : Math.sin(now / 260) * 5 * u; g.save(); g.translate(x, y + b); g.scale(u, u);
   if (kind.startsWith('trace:')) { g.imageSmoothingEnabled = false; g.translate(0, -b / u); g.drawImage(traceFlat(kind.slice(6)), -84, -60, 168, 120); return g.restore(); }
+  if (kind.startsWith('hill:')) { const T = TRIALS[kind.slice(5)], up = guardianMood(G.S, kind.slice(5)) === 'up', q = (pics[kind] ??= (body(T.card).then(c => (q.c = c)), {})), r = up ? 1 : 0.77; if (q.c) { g.translate(0, -b / u); g.drawImage(q.c, 0, 0, 300, 360 * r, -350, 20 - 840 * r, 700, 840 * r); } return g.restore(); }
   if (kind.startsWith('home:')) { const id = kind.slice(5), q = (pics[kind] ??= (body(id).then(c => (q.c = c)), {})); if (q.c) g.drawImage(q.c, -60, -92, 120, 144); return g.restore(); }
   if (kind.startsWith('wild:')) { const id = kind.slice(5), i = (pics[id] ??= Object.assign(new Image(), { src: asset('cards', id) })), r = 46; g.shadowColor = '#fff3b0'; g.shadowBlur = 26 * u; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = '#ffe9a0'; g.fill(); g.shadowBlur = 0; g.beginPath(); g.arc(0, 0, r - 5, 0, 7); g.clip(); if (i.complete && i.naturalWidth) g.drawImage(i, -r, -r * 1.3, r * 2, r * 2.4); }
   else { const C = { play: '#f0573a', keeper: '#edb748', want: '#35b6a4', look: '#f3e7cf', alert: '#f0573a' }[kind]; if (kind === 'look') { g.fillStyle = C; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? 5 : 15; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.fill(); } else { const s = kind === 'alert' ? 1.7 : 1; g.scale(s, s); g.fillStyle = '#160b1c'; g.beginPath(); g.roundRect(-15, -19, 30, 38, 5); g.fill(); g.fillStyle = C; g.beginPath(); g.roundRect(-11.5, -15.5, 23, 31, 3); g.fill(); g.fillStyle = kind === 'keeper' ? '#160b1c' : '#fff'; g.font = '700 27px "Alegreya Sans",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; if (kind === 'alert') g.fillText('!', 0, 2); else if (kind === 'want') g.fillText('?', 0, 2); else { g.beginPath(); g.moveTo(0, -8); g.lineTo(6, 0); g.lineTo(0, 8); g.lineTo(-6, 0); g.fill(); } } }

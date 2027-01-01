@@ -1,5 +1,6 @@
 // Browser tests of the walkable world. Every step is a real tap on the canvas or a real key press; the page is only asked where things are.
 import { open, act, place, talkThrough, playMatch, closeResult, overflow } from './e2e-lib.mjs';
+import { play, replay } from '../src/engine/rules.js';
 const wait = (p, ms) => p.waitForTimeout(ms);
 const state = p => p.evaluate(() => { const w = __GC.S.world; return { x: w.x, y: w.y, map: w.map, screen: !!__GC.walk, ov: !!document.querySelector('.ov'), scene: !!document.querySelector('.scene'), match: !!__GC.table?.() }; });
 /** Tap a world tile, first walking close enough for it to be on screen. `use` taps the thing itself. Stops early if someone calls out. */
@@ -48,7 +49,7 @@ export const worldSuites = b => ({
     await beat(p, 'hesper'); await beat(p, 'dorrit'); await beat(p, 'wren1'); need(await S(p, () => __GC.S.world.quests.lq_road === 'done'), 'known in the harbour');
     await visit(p, 'tidecave'); need((await state(p)).map === 'tidecave', 'in the cave'); await visit(p, 'tc_mark'); need(await S(p, () => __GC.S.world.flags['myst:harbour']), 'three clues solve the mystery'); await beat(p, 'smuggler'); await visit(p, 'out'); need((await state(p)).map === 'over', 'out again');
     const before = await S(p, () => __GC.S.owned.length); await p.reload(); await p.waitForSelector('.title'); await act(p, '[data-do="go:world"]'); await p.waitForSelector('#wc'); need(await S(p, () => __GC.S.owned.length) === before, 'save survives a reload'); await S(p, () => { __GC.S.settings.motion = false; });
-    await visit(p, 'The Salted Ledger', { leave: true }); need(await p.locator('.ov').count(), 'the shop opens'); await settle(p, { play: false });
+    await visit(p, 'The Salted Ledger', { leave: true }); need(await p.waitForSelector('.ov', { timeout: 4000 }).catch(() => 0), 'the shop opens: ' + JSON.stringify(await state(p))); await settle(p, { play: false });
     const n = await beat(p, 'corvane', 10); need(await S(p, () => __GC.S.turned.includes('lanternquay')), 'the Hold turned'); await act(p, '[data-do="go:journal"]'); need((await p.locator('.crests div:not(.none)').count()) === 1, 'one crest in the journal'); need(await overflow(p) <= 0, 'journal scrolls sideways');
     await act(p, '[data-do="go:map"]'); await wait(p, 60); need(await p.locator('.you').count(), 'you are on the map'); console.log(`      Corvane took ${n} game(s)`); return p;
   },
@@ -126,6 +127,28 @@ export const worldSuites = b => ({
     await S(p, () => __GC.go('journal')); await act(p, '[data-do="jtab:signs"]'); need(/1 of 16 read/.test(await text('.wrap')) && /Have 200 shards/.test(await text('.wrap')), 'the journal gives the hint'); need(await overflow(p) <= 0, 'the signs page scrolls sideways');
     await S(p, () => { __GC.S.shards = 250; __GC.go('world'); }); need(await there(), 'it has come out'); await p.waitForFunction(() => /inky paw prints/.test(document.querySelector('.toast')?.textContent || '')); for (let n = 0; n < 9 && !(await S(p, () => __GC.S.owned.includes('ledgercat'))); n++) { await go('wild', () => p.locator('[data-do="startMatch"]').count()); await act(p, '[data-do="startMatch"]'); await playMatch(p, 5); await closeResult(p); }
     need(await S(p, () => __GC.S.owned.includes('ledgercat') && __GC.S.ach.includes('sign')), 'it came with you'); need(!(await there()), 'and is gone from the road'); await S(p, () => __GC.go('journal')); await act(p, '[data-do="jtab:signs"]'); need(/It was Ledger Cat/.test(await text('.wrap')), 'the journal remembers who it was'); return p;
+  },
+  /** The hill in Rootholm: asleep, woken, fought under its own law with real presses, and resting afterwards. */
+  async guardian(o) {
+    const p = await open(b, { ...o, save: seed({ turned: ['lanternquay'], at: ['rootholm', 23, 9], beat: { pim: 1, burr: 1, ansel1: 1, oona: 1, hob: 1, tamsin: 1 }, owned: ['heron', 'walkinglight', 'papercrow', 'hollowstag', 'duelist'] }) }), text = q => p.locator(q).first().innerText();
+    await S(p, () => { const S = __GC.S; S.settings.motion = false; S.hands[0].cards = ['heron', 'walkinglight', 'papercrow', 'kitefox', 'hollowstag']; __GC.go('world'); }); await wait(p, 300);
+    const at = await S(p, () => { const W = __GC.world, o = W.area('rootholm').objs.find(q => q.k === 'hill'), [x, y] = W.origin('rootholm'); return [x + o.x + (o.w >> 1), y + o.y + o.h - 1]; });
+    const go = async () => { for (let i = 0; i < 10; i++) { const r = await walk(p, ...at, { use: true }); await wait(p, 60); if (/hill|eye/.test(await p.locator('.scene').innerText().catch(() => ''))) return; if (r === 'stopped') await settle(p, { play: false }); } throw new Error('never reached the hill'); };
+    await go(); need(/three houses/.test(await text('.scene')), 'a hill, asleep'); await talkThrough(p); need(!(await p.locator('.ov').count()), 'nothing to play yet');
+    await S(p, () => { __GC.S.turned.push('rootholm'); __GC.S.world.flags['seq:rh'] = 1; }); await go(); await talkThrough(p); await p.waitForSelector('[data-do="startMatch"]'); need(/The Grove walks/.test(await text('.ov .sheet')) && /for whoever holds it/.test(await text('.ov .sheet')), 'the law is explained before you agree'); need(await overflow(p) <= 0, 'the challenge scrolls sideways');
+    let won = false, same = 0; for (let g = 0; g < 14 && !won; g++) {
+      await act(p, '[data-do="startMatch"]'); await p.waitForSelector('.match'); need(await p.locator('.card.giant').count() === 1, 'the Grove is on the board');
+      for (let n = 0; n < 4; n++) { // what a preview promises is what happens
+        await p.waitForFunction(() => { const M = __GC.table(); return M && !M.busy && M.st.turn === 0; }, null, { timeout: 15000 }); const mv = await S(p, () => { const M = __GC.table(), h = M.st.hands[0], c = M.st.cells.map((x, i) => (x ? -1 : i)).filter(i => i >= 0); return { card: h[0], cell: c[0] }; }); if (n === 0 && g === 0) {
+          await act(p, `[data-do="pick:${mv.card}"]`); if (p.touch) await p.locator(`[data-do="cell:${mv.cell}"]`).tap(); else await p.locator(`[data-do="cell:${mv.cell}"]`).hover(); await p.waitForSelector('.ghost'); const sure = await S(p, () => +(document.querySelector('.treads.sure')?.closest('[data-cell]').dataset.cell ?? -1)), lit = await S(p, () => [...document.querySelectorAll('.cell.win:not(:has(.ghost))')].map(x => +x.dataset.cell)); await p.locator(`[data-do="cell:${mv.cell}"]`)[p.touch ? 'tap' : 'click'](); await p.waitForFunction(n => __GC.table().m.moves.length > n && !document.querySelector('.ghost'), 1);
+          const rec = await S(p, () => { const m = __GC.table().m; return { cfg: m.cfg, moves: m.moves.map(x => ({ card: x.card, cell: x.cell })) }; }), log = []; let st = replay(rec.cfg, rec.moves.slice(0, 1)); play(st, rec.moves[1], log); const real = [log.find(e => e.t === 'walk')?.cell ?? -1, log.filter(e => e.t === 'capture' && e.to === 0).map(e => e.cell)]; need(real[0] === sure, `the Grove went to ${real[0]}, the preview said ${sure}`); need(lit.length === new Set(real[1]).size, 'captures as previewed'); same++; continue;
+        } break;
+      }
+      await playMatch(p, 5); await p.waitForFunction(() => document.querySelector('.scene,[data-do="resultDone"]'), null, { timeout: 15000 }); await talkThrough(p); await p.waitForSelector('[data-do="resultDone"]'); won = await S(p, () => !!__GC.S.world.flags['trial:rootholm']); if (won) { need(/Grove Seed, a keepsake/.test(await text('.ov .sheet')) && /The Guardian lies down/.test(await text('.ov .sheet')), 'what it leaves you'); need(await overflow(p) <= 0, 'the result scrolls sideways'); }
+      await closeResult(p); if (!won) { await go(); await talkThrough(p); await p.waitForSelector('[data-do="startMatch"]'); }
+    }
+    need(won, 'won within fourteen tries'); need(same === 1, 'a preview was checked'); need(await S(p, () => __GC.S.keeps.includes('seed') && __GC.S.owned.includes('grove') && __GC.S.ach.includes('guardian')), 'its seed and its card are yours'); await go(); need(/open before you reach it/.test(await text('.scene')), 'it knows you now'); await talkThrough(p); await act(p, '.ov [data-do="close"]');
+    await S(p, () => __GC.go('journal')); await act(p, '[data-do="jtab:places"]'); need(/It knows you/.test(await text('.wrap')), 'the journal says it is resting'); return p;
   },
   async life(o) {
     const p = await open(b, { ...o, save: seed({ turned: ['lanternquay'], at: ['lanternquay', 24, 17], beat: { pim: 1 }, owned: ['crab', 'ferryman'] }) }), text = q => p.locator(q).first().innerText(); await S(p, () => __GC.go('cards'));

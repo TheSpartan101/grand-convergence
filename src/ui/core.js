@@ -46,11 +46,15 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => { snd.unlock(); if (e.key === 'Escape' && $('.ov') && !$('.ov').dataset.hold) closeSheet(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) snd.unlock(); });
 
+/** A press that began on the ground must not finish on whatever opened under it: on a touch screen it would skip the first line of a
+ *  conversation, or press a button in a shop that had only just appeared. Clicks made by keyboard or by code carry no press and are let through. */
+let pressedIn = null; document.addEventListener('pointerdown', e => { pressedIn = e.target.closest?.('.ov,.scene') || null; }, true);
+document.addEventListener('click', e => { const on = e.detail && e.target.closest?.('.ov,.scene'); if (on && on !== pressedIn) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 let prior = null;
 export function sheet(html, { wide, hold, label = 'Dialog' } = {}) {
   $('.ov') ? $('.ov').remove() : (prior = document.activeElement); const o = document.createElement('div'); o.className = 'ov'; if (hold) o.dataset.hold = 1;
   o.innerHTML = `<div class="sheet ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-label="${esc(label)}" tabindex="-1">${hold ? '' : '<button class="x" data-do="close" aria-label="Close">×</button>'}${html}</div>`;
-  o.addEventListener('pointerdown', e => { if (e.target === o && !hold) closeSheet(); });
+  const since = performance.now(); o.addEventListener('pointerdown', e => { if (e.target === o && !hold && performance.now() - since > 400) closeSheet(); }); // a tap already on its way when the window opened was meant for something else
   document.body.append(o); $('.sheet', o).focus({ preventScroll: true }); return o;
 }
 export function closeSheet() { const o = $('.ov'); if (!o) return; o.remove(); prior?.isConnected && prior.focus({ preventScroll: true }); G.onClose?.(); }
