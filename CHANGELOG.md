@@ -1,5 +1,17 @@
 # Changelog
 
+## Cycle 3, part 16: the hours
+
+**Added**
+- **Time passes.** Two minutes for every step and three quarters of an hour for a match. None at all while you stand, think or read, and none while the game is closed. The sun crosses the sky and the shadows go round with it; dawn is cool and misty, dusk is copper, and at night the windows and lamps do the work.
+- Each region keeps its own character after dark. Gloamgate is always late in the evening, as it has been for three hundred years, and the Unwritten is at no particular time.
+- **Fireflies** over the grass and **moths** round the lit doors, once the sun has gone.
+- **Inns are for staying at.** Sleep until morning, sit up until the lamps are lit, or wait for the dead of night, and watch the hours go by.
+- A small sky beside the name of the place shows where the sun or the moon is. Look around says what time it is in words.
+
+**Unchanged, on purpose**
+- The hour changes how the world looks and nothing else. Nobody goes home, no shop shuts, and nothing can be missed by being late.
+
 ## Cycle 3, part 15: the Light That Turns, and the edge of the chart
 
 **Added**

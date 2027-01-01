@@ -16,6 +16,7 @@ import { CRESTS } from '../data/folk.js';
 import { KEEPSAKES, CARRIED } from '../data/keepsakes.js';
 import * as Ch from '../game/choices.js';
 import { TRIALS } from '../data/trials.js';
+import { pass, MATCH } from '../world/hours.js';
 import { ELEMENT, glyph } from './glyphs.js';
 import { ELEMENTS } from '../engine/constants.js';
 import * as Gr from '../game/growth.js';
@@ -65,7 +66,7 @@ export async function conclude(m, how, after) {
   const S = G.S;
   if (how === 'away') { S.live ??= { ...m, onEnd: undefined }; save(); return goBack(); }
   if (how === 'forfeit') { S.live = null; S.tally.played++; S.tally.streak = 0; if (m.npc) S.lostTo[m.npc] = (S.lostTo[m.npc] || 0) + 1; save(); after?.({ won: false, forfeit: true }, m); return goBack(); }
-  const r = P.settle(S, m); if (r.won && m.npc && ['story', 'feat', 'gauntlet'].includes(m.kind)) r.mote = Gr.winMote(S, m.npc); r.level = Gr.risen(S); save(); if (m.npc && PEOPLE[m.npc]) { const L = PEOPLE[m.npc]; if (L.lose && ['story', 'feat'].includes(m.kind)) await scene([[m.npc, r.won ? L.lose : L.win]]); }
+  pass(S, MATCH); const r = P.settle(S, m); if (r.won && m.npc && ['story', 'feat', 'gauntlet'].includes(m.kind)) r.mote = Gr.winMote(S, m.npc); r.level = Gr.risen(S); save(); if (m.npc && PEOPLE[m.npc]) { const L = PEOPLE[m.npc]; if (L.lose && ['story', 'feat'].includes(m.kind)) await scene([[m.npc, r.won ? L.lose : L.win]]); }
   if (m.kind === 'stage' && r.won) { await stageOn(m, r); return; }
   if (m.kind === 'trial') { const T = TRIALS[m.trial]; await scene((r.trial === 1 ? T.won : r.won ? T.wonAgain : T.lost).map(t => [null, t])); }
   showResult(m, r, after);

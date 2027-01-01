@@ -6,7 +6,6 @@
 | 2 | Medium | The world in words has never been tried by someone who uses a screen reader | The Look button and the L key list what is near, which way and how far, and walk you there; what is in reach is announced. Checked only by automated tests |
 | 3 | Medium | Strong play still prefers a corner opening | Less than before; see `docs/BALANCE.md` |
 | 4 | Medium | Not tried on a real phone | Only on an emulated one, without a graphics chip. The 3D world's speed on real devices is unmeasured. It lowers its own quality when slow, and then falls back to the flat view |
-| 14 | Low | Lamps and windows in the world burn at every hour | The world has no time of day yet; each region keeps one |
 | 10 | Low | Some chimeras are odder than others | Tall, thin or faceless subjects (bells, doors, towers) join less clearly than animals. In a grandchild the smallest quarter can be hard to make out |
 | 11 | Low | Rematches have not been measured for difficulty | The children people bring weigh the same as the cards they replace |
 | 5 | Medium | No online play | One device, or match codes |

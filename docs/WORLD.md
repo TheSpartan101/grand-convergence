@@ -126,6 +126,10 @@ Two so far: the Grove That Walks in Rootholm, and the Light That Turns off Lante
 
 To add a third: an entry in `TRIALS`, a law in `LAWS` with `setup`, `next` and `after`, a keepsake with `trial: true` and its painting, and an object of kind `hill` in the region's `spec.later`.
 
+## The hours
+
+`src/world/hours.js` keeps the time in `world.min`, in minutes since the journey began; `pass` moves it on and `until` rests. `KEPT` lists the regions that keep an hour of their own. `light` says how much dawn, day, dusk and night there is, and `atHour` in `src/ui/world/view3d.js` lays that over the region's own mood. Nothing in the rules, the people or the shops may depend on the hour. The browser suite is `hours`.
+
 ## The edge of the world
 
 Past the last tile of the Ninefold, `beyond` in `src/ui/world/tiles.js` paints the chart's border, its torn margin and the table. Nothing stands there and nobody can walk there.

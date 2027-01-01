@@ -2,6 +2,8 @@
 import { G, $, esc, on, sheet, closeSheet } from '../core.js';
 import { around, where, list } from '../../world/look.js';
 import { goTo } from './walk.js';
+import { regionAt, CAVES } from '../../world/index.js';
+import { when } from '../../world/hours.js';
 
 const TURN = { north: 0, 'north-east': 45, east: 90, 'south-east': 135, south: 180, 'south-west': 225, west: 270, 'north-west': 315 };
 const needle = way => `<svg class="needle" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18"/>${way ? `<path transform="rotate(${TURN[way]} 20 20)" d="M20 5 29 31 20 25 11 31z"/>` : '<circle class="dot" cx="20" cy="20" r="5"/>'}</svg>`;
@@ -11,7 +13,7 @@ const row = t => `<button class="item look" data-do="walkto:${t.to[0]}.${t.to[1]
 export function lookRound() {
   const w = G.S.world, v = around(G.S, w.map, w.x, w.y); if (!v) return;
   const can = v.free.length === 4 ? 'The ground is open all round you.' : v.free.length ? `You can step ${list(v.free)}.` : 'There is nowhere to step from here.';
-  sheet(`<h2>${esc(v.place)}</h2><p>${v.region && v.region !== v.place ? `In ${esc(v.region)}. ` : ''}${v.ground ? `You are standing on ${v.ground}. ` : ''}${can}</p>${v.things.length ? `<h3>In sight</h3><div class="list looks">${v.things.map(row).join('')}</div>` : '<p>Nothing in sight but the ground.</p>'}${v.ways.length ? `<h3>Further off</h3><div class="list looks">${v.ways.map(row).join('')}</div>` : ''}<p class="dim small">Choose one to walk there.</p>`, { wide: true, label: 'Looking around' });
+  sheet(`<h2>${esc(v.place)}</h2><p>It is ${when(G.S, w.map === 'over' ? regionAt(w.x, w.y) : CAVES[w.map].region)}. ${v.region && v.region !== v.place ? `In ${esc(v.region)}. ` : ''}${v.ground ? `You are standing on ${v.ground}. ` : ''}${can}</p>${v.things.length ? `<h3>In sight</h3><div class="list looks">${v.things.map(row).join('')}</div>` : '<p>Nothing in sight but the ground.</p>'}${v.ways.length ? `<h3>Further off</h3><div class="list looks">${v.ways.map(row).join('')}</div>` : ''}<p class="dim small">Choose one to walk there.</p>`, { wide: true, label: 'Looking around' });
 }
 on({ look: () => lookRound(), walkto(to) { const [x, y] = to.split('.').map(Number); closeSheet(); goTo(x, y); } });
 /** Say what is in reach when it changes, for someone listening. The button itself is silent. */

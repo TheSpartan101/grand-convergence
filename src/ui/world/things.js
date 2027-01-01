@@ -17,6 +17,7 @@ import { rng } from '../../engine/rng.js';
 import * as Si from '../../game/signs.js';
 import * as Tr from '../../game/trials.js';
 import { TRIALS } from '../../data/trials.js';
+import { KEPT, hour, when, until } from '../../world/hours.js';
 import { SIGNS } from '../../data/signs.js';
 import { has } from '../../game/home.js';
 import { called } from '../../game/life.js';
@@ -55,7 +56,12 @@ export async function folkTalk(id) {
 const say = (F, t) => scene([[null, `${F.name}: ${t}`]]);
 function tradeSheet(id) { const S = G.S, F = FOLK[id], t = F.trade, has = S.owned.includes(t.give); sheet(`<h2>Trade with ${esc(F.name)}</h2><div class="row" style="align-items:center;gap:18px;margin:10px 0"><div style="width:130px">${cardHTML(t.give, { plain: true })}<div class="nm">${esc(CARD[t.give].name)}</div></div><h3>for</h3><div style="width:130px">${cardHTML(t.get, { plain: true })}<div class="nm">${esc(CARD[t.get].name)}</div></div></div><p class="dim">${has ? 'You give the card up. It leaves your hands and your collection, though it can be won again.' : `You do not have ${esc(CARD[t.give].name)}. ${esc(P.whereFrom(t.give))}`}</p><div class="row"><button class="btn hot" data-do="tradeGo:${id}" ${has && S.owned.length > 5 ? '' : 'disabled'}>Make the trade</button><button class="btn alt" data-do="close">Not today</button></div>`, { label: 'Trade' }); }
 on({ tradeGo(id) { const t = FOLK[id].trade; closeSheet(); if (P.trade(G.S, t)) { save(); snd.play('concord'); toast(`${CARD[t.get].name} joins your collection`); const bad = E.roadProblem(); if (bad) setTimeout(() => toast('Your hand is a card short now. Open Hands to fill it.'), 1800); G.refresh?.(); } } });
-export function inn(o) { const S = G.S, live = Object.entries(J.gossipFor(S)).slice(0, 1).map(x => x[1]); return scene([[null, `${o.name}. You take the chair by the window. ${live[0] || 'Nobody has any news, which is news in itself.'}`]]); }
+export async function inn(o) {
+  const S = G.S, live = Object.entries(J.gossipFor(S)).slice(0, 1).map(x => x[1]); await scene([[null, `${o.name}. You take the chair by the window. ${live[0] || 'Nobody has any news, which is news in itself.'}`]]);
+  const id = o.area || WD.regionAt(S.world.x, S.world.y); if (KEPT[id]) return scene([[null, id === 'gloamgate' ? 'You ask what time breakfast is. They look at the window, and then at you, quite kindly.' : 'There is nobody here to ask about a room.']]);
+  const now = hour(S, id), rest = [['Sleep until morning', 7.5], ['Sit up until the lamps are lit', 19.4], ['Wait for the dead of night', 23.5]].filter(([, h]) => Math.abs(h - now) > 0.75); sheet(`<h2>${esc(o.name)}</h2><p>It is ${when(S, id)}. The chair is comfortable, and there is a bed upstairs with your name on it, spelt wrong.</p><div class="list">${rest.map(([t, h]) => `<button class="btn" data-do="restTo:${h}">${t}</button>`).join('')}<button class="btn alt" data-do="close">Be on your way</button></div>`, { label: o.name });
+}
+on({ restTo(h) { closeSheet(); until(G.S, +h); save(); snd.play('hush'); G.dial?.(); toast(+h < 12 ? 'You sleep well. Somebody has left tea.' : 'You let the hours go by.'); } });
 /** A Vestige met in the open: one match against a hand of its own kind. Win and it comes with you. */
 export function meetWild(o) {
   const S = G.S, c = CARD[o.card], R = rng(c.name.length * 77 + S.tally.played), kin = CARDS.filter(x => x.faction === c.faction && x.id !== o.card && x.rarity !== 'legendary'); let hand; for (let k = 0; k < 400; k++) { hand = [o.card, ...R.shuffle(kin).slice(0, 4).map(x => x.id)]; const w = handWeight(hand); if (w <= WEIGHT_LIMIT && w >= 7) break; }
