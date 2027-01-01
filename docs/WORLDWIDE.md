@@ -49,7 +49,7 @@ Scores are stored in the European Union (a setting of the store). The call itsel
 | --- | --- |
 | Collect as little as possible | The list above is everything |
 | Tell people, in plain words, before they send | One short page, linked beside the button: what, why, how long, who, and how to complain to the ICO |
-| Say who runs it and how to reach them | **Needs the owner.** The notice has to name whoever is responsible and give contact details. A new email address used only for the game keeps a private one private |
+| Say who runs it and how to reach them | Agreed on 1 January 2027: the notice names the owner and gives an address made only for the game, so a private one stays private. Both go in when the board opens, not before. The notice must also say which company carries that post. Letters asking for something to be removed are answered within a month |
 | Children are likely to play | The Children's code covers games likely to be used by children. Whether it reaches a hobby with no money in it was not settled by what could be read, so the board follows it anyway: off until pressed, no nudging, no free text, no location, and a short impact assessment kept in this folder |
 | Keeping a key on the player's device | Only once they have asked for their score to go up, and only to let them take it down |
 | The yearly data protection fee | Hobbies with no link to business can be exempt. **Needs the owner:** the ICO's free self-assessment settles it. If a fee is due it is £52, or £47 by direct debit. Adverts or sales would make a fee more likely |
@@ -66,7 +66,7 @@ Other countries have their own rules, and only the UK's were looked at. Collecti
 ## In what order
 
 1. **Build it, switched off.** The board, its page, the names, the privacy note, the impact assessment, and tests, run against a local copy of Cloudflare's system. No account needed.
-2. **The owner's part.** A new email address for the game; a free Cloudflare account, without adding a payment card; connecting the GitHub repository to it; the ICO's self-assessment.
+2. **The owner's part.** ~~A new email address for the game~~ (made, and tried); a free Cloudflare account under the owner's own private address, without adding a payment card; connecting the GitHub repository to it; the ICO's self-assessment.
 3. **A quiet trial** at the new address. Prove the computing limit, flood it on purpose, switch the board off and see that the game carries on.
 4. **Open it,** and link to it from the page on Claude. Progress is kept separately at each address: Settings already has a save code that carries it across.
 
