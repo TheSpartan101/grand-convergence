@@ -78,7 +78,7 @@ label.set{display:flex;gap:12px;align-items:center;justify-content:space-between
 select,input[type=text],textarea{background:#140b16;border:2px solid var(--line);border-radius:4px;padding:8px 10px;min-height:44px;font-size:16px}textarea{width:100%;min-height:90px;font:14px/1.4 ui-monospace,monospace}
 .edit{display:grid;grid-template-columns:repeat(3,74px);gap:5px}.edit button{aspect-ratio:1;background:#33213a;border:2px solid var(--line);border-radius:5px;font-size:13px;padding:0}.edit .gl{display:block;margin:auto;width:28px;height:28px}
 .rules{display:grid;gap:7px;padding:0;list-style:none}.rules li b{color:var(--gold)}
-.still *,.still *::after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}.still .why,.still .toast{animation:none!important}
+.still *,.still *::after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}.still .why,.still .toast,.still .hail{animation:none!important}
 @media(prefers-reduced-motion:reduce){.card.r-legendary::after{animation:none}}
 
 .bar .more{display:none}@media(max-width:700px){.bar{gap:0;padding:4px 4px}.bar button{padding:8px 4px;min-width:44px;font-size:15px;flex:1 0 auto}.bar button.x{display:none}.bar .more{display:block}}@media(max-width:560px){.bar .purse{padding:0 4px;font-size:14px}.bar .purse i{display:none}}
@@ -122,3 +122,8 @@ details summary{cursor:pointer;color:var(--gold)}.item.bind{align-items:start}
 .weld.side{clip-path:polygon(35% 0,65% 0,100% 12%,62% 24%,100% 38%,62% 50%,100% 64%,62% 77%,100% 90%,65% 100%,35% 100%,0 88%,38% 76%,0 62%,38% 50%,0 36%,38% 23%,0 10%)}.weld.over{clip-path:polygon(0 35%,0 65%,12% 100%,24% 62%,38% 100%,50% 62%,64% 100%,77% 62%,90% 100%,100% 65%,100% 35%,88% 0,76% 38%,62% 0,50% 38%,36% 0,23% 38%,10% 0)}
 .risen{position:absolute;z-index:10;left:50%;top:50%;width:min(230px,44vw);transform:translate(-50%,-50%);text-align:center;pointer-events:none;animation:risen 1.7s forwards}.risen b.risen,.risen>b{display:inline-block;margin-top:10px;background:var(--gold);color:var(--pink);font:700 24px/1 var(--t);padding:8px 16px 5px;border-radius:6px}.risen .card{box-shadow:0 0 60px #ffd76ecc}@keyframes risen{0%{opacity:0;scale:.2}16%{opacity:1;scale:1.08}24%,72%{opacity:1;scale:1}100%{opacity:0;scale:1.15}}
 .cell.fusing .card{box-shadow:0 0 0 4px #fff3bd,0 0 22px #f2b93a}.thud{animation:thud .3s}@keyframes thud{25%{transform:translate(3px,-4px)}50%{transform:translate(-4px,2px)}75%{transform:translate(2px,2px)}}
+
+/* A card's own name and history */
+.nm .nick{display:block;color:var(--gold)}.nm small{display:block;font-weight:400;font-size:13px;color:var(--dim)}
+.naming{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}.naming input{width:170px}.life{margin:10px 0 14px;padding:12px 14px;background:#0003;border-left:3px solid var(--gold);border-radius:4px;text-align:left}.life h3{margin:10px 0 2px}.life>h3:first-child{margin-top:0}.life ul{padding-left:18px;margin:.3em 0}.life .row{margin-top:10px}.life p{margin:.5em 0 0}
+.hail{position:absolute;z-index:8;transform:translate(-50%,-50%);background:#160b1ce0;color:#ffe09a;border:2px solid #f2b93a;border-radius:4px;padding:1px 10px;font:700 clamp(14px,calc(var(--c)*.15),21px)/1.35 inherit;font-weight:700;white-space:nowrap;pointer-events:none;animation:hail 1.45s forwards}@keyframes hail{0%{transform:translate(-50%,40%);opacity:0}14%,72%{transform:translate(-50%,-50%);opacity:1}100%{opacity:0}}

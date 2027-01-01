@@ -9,6 +9,7 @@ import { RARITIES, WEIGHT_LIMIT } from '../engine/constants.js';
 import { createMatch, play, winner, score, handWeight, validateHand } from '../engine/rules.js';
 import { chooseMove } from '../engine/ai.js';
 import { rng } from '../engine/rng.js';
+import { record, add } from './life.js';
 
 const EVOLVED = new Set(Object.values(EVOLUTIONS).flatMap(e => e.into));
 export const holdOf = npc => Object.keys(HOLDS).find(h => HOLDS[h].people.includes(npc));
@@ -121,6 +122,7 @@ export function settle(s, m) {
   if (m.kind === 'wild' && won && m.wild) { if (grant(s, m.wild)) out.cards.push(m.wild); }
   if (m.kind === 'survival') { if (won) s.survival = Math.max(s.survival, m.step + 1); }
   s.shards += out.shards;
+  out.deeds = record(s, m, out);
   for (const id of mine) if (canEvolve(s, id) && !out.evolve.includes(id)) out.evolve.push(id);
   const A = k => { if (!s.ach.includes(k)) { s.ach.push(k); out.ach.push(k); } };
   if (won) { A('first'); if (d.heart) A('heart'); if (d.score[0] >= 9) A('sweep'); if (lv >= 4 && mine.every(c => CARD[c].rarity === 'common')) A('humble'); }
@@ -133,14 +135,14 @@ export function settle(s, m) {
 export function sweepAch(s) {
   const got = [], A = (k, ok) => { if (ok && !s.ach.includes(k)) { s.ach.push(k); got.push(k); } };
   A('concord', s.concords.length > 0); A('concordAll', s.concords.length >= Object.keys(CONCORDS).length); A('half', printed(s.known).length >= 50); const kids = s.known.filter(isBred); A('bred', kids.length > 0); A('woken', kids.some(c => hatch(c).ability)); A('line', kids.some(c => generation(c) === 2)); A('blood', kids.some(c => new Set(ancestors(c).map(a => CARD[a].faction)).size >= 4)); A('evolve', Object.keys(s.paths).length > 0);
-  A('puzzle10', s.puzzles.length >= 10); A('cup', s.cups > 0); A('end', !!s.ending); A('champion', !!s.beat.wren5);
+  A('puzzle10', s.puzzles.length >= 10); A('cup', s.cups > 0); A('end', !!s.ending); A('named', Object.keys(s.names).length > 0); A('champion', !!s.beat.wren5);
   return got;
 }
 export function evolution(s, id) { const e = EVOLUTIONS[id]; if (!e || !s.owned.includes(id)) return null; const q = s.stats[id] || { p: 0, w: 0, c: 0, h: 0 }, have = { plays: q.p, wins: q.w, captures: q.c, held: q.h }[e.goal]; return { ...e, have: Math.min(have, e.need), ready: have >= e.need && !s.paths[id], chosen: s.paths[id] || null }; }
 export const canEvolve = (s, id) => !!evolution(s, id)?.ready;
-export function evolve(s, id, into) { const e = evolution(s, id); if (!e?.ready || !e.into.includes(into)) return false; s.paths[id] = into; grant(s, into); return true; }
+export function evolve(s, id, into) { const e = evolution(s, id); if (!e?.ready || !e.into.includes(into)) return false; s.paths[id] = into; grant(s, into); add(s, into, { k: 'grew', from: id, n: s.tally.played }); return true; }
 export const OTHER_ROAD = 250;
-export function takeOtherRoad(s, id) { const e = evolution(s, id), o = e?.chosen && e.into.find(x => x !== e.chosen); if (!o || s.owned.includes(o) || s.shards < OTHER_ROAD || !(s.turned.length >= 8 || s.habits.includes('second'))) return false; s.shards -= OTHER_ROAD; return grant(s, o); }
+export function takeOtherRoad(s, id) { const e = evolution(s, id), o = e?.chosen && e.into.find(x => x !== e.chosen); if (!o || s.owned.includes(o) || s.shards < OTHER_ROAD || !(s.turned.length >= 8 || s.habits.includes('second'))) return false; s.shards -= OTHER_ROAD; add(s, o, { k: 'grew', from: id, n: s.tally.played }); return grant(s, o); }
 export function buy(s, id, price) { if (s.owned.includes(id) || s.shards < price) return false; s.shards -= price; return grant(s, id); }
 
 /** Finishes are cosmetic and are earned by playing the card, never bought. */

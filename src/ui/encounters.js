@@ -1,7 +1,7 @@
 // Everything that can happen between the player and the world: talking, shops, sites, feats, results, choices.
 // Screens and the overworld both call these; none of them know where they were opened from.
-import { G, $, on, esc, asset, cardHTML, sheet, closeSheet, save, toast, scene, setInspectExtra, inspect, faceOf, rulesHTML } from './core.js';
-import { isBred } from '../engine/breed.js';
+import { G, $, on, esc, asset, cardHTML, caption, nameField, sheet, closeSheet, save, toast, scene, setInspectExtra, inspect, faceOf, rulesHTML } from './core.js';
+import { isBred, hatch } from '../engine/breed.js';
 import { addEgg, NESTS } from '../game/nest.js';
 import { family } from './family.js';
 import { openMatch, endTable } from './match.js';
@@ -17,6 +17,7 @@ import { KEEPSAKES, CARRIED } from '../data/keepsakes.js';
 import { ELEMENT, glyph } from './glyphs.js';
 import { ELEMENTS } from '../engine/constants.js';
 import * as Gr from '../game/growth.js';
+import { rename, nick, called, deedsOf, deedText } from '../game/life.js';
 
 let back = () => G.go('world'); export const setBack = f => (back = f); export const goBack = () => { endTable(); closeSheet(); save(); back(); };
 export const levelText = l => ['', 'Novice', 'Steady', 'Sharp', 'Expert', 'Master'][l] || 'Master';
@@ -76,7 +77,7 @@ function showResult(m, r, after) {
   sheet(`<h1>${r.won ? 'The board is yours' : r.draw ? 'No one holds it' : 'The board turns away'}</h1><p style="font-size:22px"><b>${r.score[0]} to ${r.score[1]}</b>${r.heart ? `, decided by the heart` : ''}. <span class="gold">+${r.shards} shards</span>${r.mote ? ` ${mote(r.mote, '+1')}` : ''}</p>${r.level ? levelNote() : ''}
     ${r.turned ? `<p class="tag done" style="font-size:18px;padding:5px 12px">${esc(CRESTS[r.turned] || HOLDS[r.turned].name)}</p><p>${esc(HOLDS[r.turned].turned || '')} <b>The roads beyond ${esc(HOLDS[r.turned].name)} are open.</b></p>` : ''}${r.notes.map(n => `<p>${esc(n)}</p>`).join('')}${r.concords.map(k => `<p class="gold"><b>Concord discovered: ${esc(CONCORDS[k].name)}.</b> ${esc(CONCORDS[k].text)}</p>`).join('')}
     ${r.cards.length ? `<h3>A new Vestige</h3><div class="cards big">${r.cards.map(c => `<div>${cardHTML(c, { el: 'button', attrs: `data-do="inspect:${c}"` })}<div class="nm">${esc(CARD[c].name)}</div></div>`).join('')}</div>` : ''}
-    ${r.kept?.length ? `<div id="kept"><h3>${r.kept.length > 1 ? 'Your fused pairs held' : 'Your fused pair held'}</h3>${S_room() ? `<p class="dim">${r.kept.length > 1 ? 'Each has' : 'It has'} left an egg, free of charge. It hatches after two more matches, or four for a second generation.</p><div class="kin">${r.kept.map(c => `<div>${cardHTML(c, { veil: true, plain: true })}<button class="btn sm" style="width:100%;margin-top:6px" data-do="keepEgg:${c}">Keep it</button></div>`).join('')}</div>` : '<p class="dim">There is an egg here, but all three of your nests are full.</p>'}</div>` : ''}${r.eggs?.length ? `<p class="gold"><b>${r.eggs.length > 1 ? 'Two or more eggs are' : 'An egg is'} ready to hatch.</b> <button class="btn sm" data-do="go:nest">Go to the nest</button></p>` : ''}${r.won ? '' : tip(m)}<div id="spoil">${r.spoils.length ? `<h3>Choose one to keep</h3><p class="dim">${esc(PEOPLE[m.npc].name)} slides their hand across the table.</p><div class="cards">${r.spoils.map(c => `<div>${cardHTML(c, { el: 'button', attrs: `data-do="spoil:${c}"` })}<div class="nm">${esc(CARD[c].name)}</div></div>`).join('')}</div>` : ''}</div>
+    ${r.kept?.length ? `<div id="kept"><h3>${r.kept.length > 1 ? 'Your fused pairs held' : 'Your fused pair held'}</h3>${S_room() ? `<p class="dim">${r.kept.length > 1 ? 'Each has' : 'It has'} left an egg, free of charge. It hatches after two more matches, or four for a second generation.</p><div class="kin">${r.kept.map(c => `<div>${cardHTML(c, { veil: true, plain: true })}<button class="btn sm" style="width:100%;margin-top:6px" data-do="keepEgg:${c}">Keep it</button></div>`).join('')}</div>` : '<p class="dim">There is an egg here, but all three of your nests are full.</p>'}</div>` : ''}${r.eggs?.length ? `<p class="gold"><b>${r.eggs.length > 1 ? 'Two or more eggs are' : 'An egg is'} ready to hatch.</b> <button class="btn sm" data-do="go:nest">Go to the nest</button></p>` : ''}${r.won ? '' : tip(m)}${deedsHTML(r.deeds)}<div id="spoil">${r.spoils.length ? `<h3>Choose one to keep</h3><p class="dim">${esc(PEOPLE[m.npc].name)} slides their hand across the table.</p><div class="cards">${r.spoils.map(c => `<div>${cardHTML(c, { el: 'button', attrs: `data-do="spoil:${c}"` })}<div class="nm">${esc(CARD[c].name)}</div></div>`).join('')}</div>` : ''}</div>
     <div id="turnp"></div><div class="row" style="margin-top:18px"><button class="btn" data-do="resultDone" ${r.spoils.length ? 'disabled id="rd"' : ''}>Continue</button>${again ? `<button class="btn alt" data-do="again" ${r.spoils.length ? 'disabled id="ra"' : ''}>Play again</button>` : ''}<button class="btn alt" data-do="turning">Where did it turn?</button></div>`, { hold: true, label: 'Result' });
 }
 on({
@@ -120,7 +121,7 @@ export async function talk(npc, opts = {}) {
 /** People remember: what you play, who is ahead, how the last game went. Built from the record, never invented. */
 export function recall(npc) {
   const S = G.S, won = S.beat[npc] || 0, lost = S.lostTo[npc] || 0, L = PEOPLE[npc]; if (!(won + lost) || L.style === undefined || npc === 'tacet' || npc === 'dealer') return '';
-  const fav = P.favourite(S, npc), last = S.history.find(h => h.vs === npc), c = fav && CARD[fav].name, k = (won + lost + npc.length) % 3;
+  const fav = P.favourite(S, npc), last = S.history.find(h => h.vs === npc), c = fav && called(S, fav), k = (won + lost + npc.length) % 3;
   if (last && Math.abs(last.score[0] - last.score[1]) <= 1 && k === 0) return last.won === 0 ? 'I went over that last one in my head. One card. It was one card in it.' : 'You nearly had me last time. One card in it.';
   if (c && k === 1) return `You brought ${c} again last time, didn’t you? I’ve been thinking about what to do about ${c}.`;
   return won > lost + 1 ? `That’s ${won} to you now, by my count.` : lost > won + 1 ? `${lost} to me so far. You keep coming back, though. I like that.` : won === lost ? 'Level between us. That won’t do.' : won > lost ? 'You’re ahead of me. Enjoy it.' : 'I’m ahead of you, just.';
@@ -150,12 +151,20 @@ on({
   siteGo(a) { const [h, i] = a.split(':'), s = HOLDS[h].site; closeSheet(); if (s.answer) return +i === s.answer.right ? siteDone(h, s.then, s.card) : scene([[null, s.wrong]]); const c = s.choices[+i]; return c.card ? siteDone(h, c.then, c.card) : scene([[null, c.then]]); },
   async gateTry(n) { closeSheet(); if (n !== '5') { snd.play('hush'); return scene([[null, `The dial turns to ${n}, considers it, and turns itself back.`]]); } snd.play('concord'); G.S.gate = true; save(); await scene(SCENES.gateRight); G.refresh?.(); G.onGate?.(); },
 });
+/** What it has done with you, and what you call it. */
+const lifeHTML = id => { const l = deedsOf(G.S, id); return `<section class="life">${nameField(id, 'insp')}${l.length ? `<h3>What it has done</h3><ul>${l.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '<p class="dim">Nothing to its name yet. Take it to a table.</p>'}</section>`; };
+on({ nameSet(id, t) {
+  const box = t.closest('.naming'), had = nick(G.S, id); if (!box || !rename(G.S, id, box.querySelector('input').value)) return; const now = nick(G.S, id), got = P.sweepAch(G.S); save();
+  if (now !== had) snd.play(now ? 'concord' : 'hush'); if (got.length) toast(`Achievement: ${got.map(a => ACHIEVEMENTS[a].name).join(', ')}`); if (box.dataset.where === 'insp') { G.refresh?.(); return inspect(id); } if (now) box.innerHTML = `<b class="gold">${esc(now)} it is.</b>`;
+} });
+/** New lines in your cards' histories, with the chance to name one that has just earned it. */
+const deedsHTML = l => { if (!l?.length) return ''; const big = { turn: 4, many: 3, close: 3, nine: 3, pair: 2, first: 1 }, best = l.slice().sort((a, b) => big[b[1].k] - big[a[1].k]), show = best.slice(0, 3), ask = show.find(([id]) => !nick(G.S, id)); return `<section class="life"><h3>They will remember this</h3><ul>${show.map(([id, d]) => `<li><b class="gold">${esc(called(G.S, id))}.</b> ${esc(deedText(G.S, d))}</li>`).join('')}</ul>${best.length > 3 ? `<p class="dim">And ${best.length - 3} more, in your cards’ own pages.</p>` : ''}${ask ? `<div class="row"><span>Give ${esc(hatch(ask[0]).name)} a name?</span>${nameField(ask[0])}</div>` : ''}</section>`; };
 // Extra detail for the inspector: how the card has served you, where it is found, how it changes.
 setInspectExtra((id, hidden) => {
   if (hidden) return `Not yet found. ${P.whereFrom(id)}`;
   const S = G.S, q = S.stats[id], a = P.analyse(id), e = P.evolution(S, id), own = S.owned.includes(id);
   const other = e?.chosen && e.into.find(x => x !== e.chosen), f = Object.entries(P.FINISHES);
-  return `<div class="cols" style="gap:4px 20px"><div><h3>Strengths</h3><ul>${a.strong.map(x => `<li>${x}</li>`).join('')}</ul></div><div><h3>Weaknesses</h3><ul>${a.weak.map(x => `<li>${x}</li>`).join('')}</ul></div></div><p class="dim">${esc(P.whereFrom(id))}</p>
+  return `${own ? lifeHTML(id) : ''}<div class="cols" style="gap:4px 20px"><div><h3>Strengths</h3><ul>${a.strong.map(x => `<li>${x}</li>`).join('')}</ul></div><div><h3>Weaknesses</h3><ul>${a.weak.map(x => `<li>${x}</li>`).join('')}</ul></div></div><p class="dim">${esc(P.whereFrom(id))}</p>
   ${own ? `<p>${q ? `Played ${q.p}, won ${q.w}, captured ${q.c}.` : 'You have not played this card yet.'}</p><div class="chips">${f.map(([k, v]) => { const ok = P.finishOpen(S, id, k); return `<button class="${(S.finish[id] || 'plain') === k ? 'on' : ''}" ${ok ? '' : 'disabled style="opacity:.5"'} data-do="finish:${id}:${k}">${v.name}${ok ? '' : v.cup ? ' (win the Cup with it)' : ` (${v.wins} wins)`}</button>`; }).join('')}</div>` : ''}
   ${isBred(id) ? family(id, own) : own ? `<p><button class="btn alt sm" data-do="pairWith:${id}">Breed this card</button></p>` : ''}${e && own ? `<h3 style="margin-top:12px">Two paths</h3>${e.chosen ? `<p>You chose ${esc(CARD[e.chosen].name)}.</p>${S.owned.includes(other) ? '' : S.turned.length >= 8 || Gr.habit(S, 'second') ? `<button class="btn sm" data-do="road:${id}" ${S.shards < P.OTHER_ROAD ? 'disabled' : ''}>Walk the other road, ${P.OTHER_ROAD} shards</button>` : ''}` : `<p>${esc(e.ask)}: ${e.have} of ${e.need}</p><div class="meter"><i style="width:${100 * e.have / e.need}%"></i></div>${e.ready ? `<button class="btn sm" style="margin-top:8px" data-do="evoOpen:${id}">Choose its path</button>` : ''}`}` : ''}`;
 });

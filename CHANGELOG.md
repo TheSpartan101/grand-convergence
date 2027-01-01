@@ -1,5 +1,20 @@
 # Changelog
 
+## Cycle 3, part 1: a card's life
+
+**Added**
+- Name any card you own, from its page, when it hatches, or on the result screen when it has just done something worth a name. The name shows under the card, in the running commentary, and over the board when you play it. People who remember your favourite card use its name.
+- Each card keeps a history: its first win, a 9 taken with a 1, its biggest haul, the last capture of a close win, a fusion held to the end, the Holds it helped turn, and how it was hatched or grown. Every line is read from the engine's replay of the match.
+- "They will remember this" on the result screen, an "Only named" filter, and an achievement.
+
+**Changed**
+- A card's page leads with its name and history, then its strengths and numbers.
+- Letting a bred card go ends its name and history. The same parents can have another, but not that one.
+- Saves are version 5. Older ones still load, and histories are rebuilt from the last 40 matches where those still replay to the same score.
+
+**Fixed**
+- An opponent could fail to greet you if the card they remembered best was a bred card you had since let go.
+
 ## Cycle 3, part 0: fusion and repairs
 
 **Added**
@@ -58,3 +73,13 @@ Audit, the Vow, the Heart, Drifting ground, stronger and fairer opponents, 4,800
 
 ## Part 1
 Rules engine, 75 cards, story, Halls, puzzles, match codes.
+
+## Versions
+
+| Name | Commit |
+|---|---|
+| part-1 | 08f488e |
+| part-2 | 0d09e87 |
+| part-3 | f8ae8a6 |
+| cycle-1 | 31a1608 |
+| cycle-2 | 6486dff |

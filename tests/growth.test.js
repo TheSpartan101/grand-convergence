@@ -10,7 +10,7 @@ import { HABITS, PATHS, LEVELS_AT, RECIPES, GIFTS, MOTE_OF, RANKS } from '../src
 import * as WD from '../src/world/index.js';
 import * as Gr from '../src/game/growth.js';
 import * as P from '../src/game/progress.js';
-import { fresh, migrate } from '../src/game/save.js';
+import { fresh, migrate, VERSION } from '../src/game/save.js';
 import { chooseMove } from '../src/engine/ai.js';
 import { rng } from '../src/engine/rng.js';
 
@@ -68,6 +68,6 @@ test('binding takes the motes and shards, keeps both cards, and works once', () 
 test('a keepsake counts towards the limit, travels only on the road, and old saves gain motes for past wins', () => {
   const s = fresh(); s.owned.push('orsolya', 'heron', 'walkinglight'); s.keeps = ['wick', 'candle']; s.hands[0] = { name: 'x', cards: ['orsolya', 'walkinglight', 'heron', 'wickmoth', 'toad'] }; assert.equal(Gr.handIssues(s, s.hands[0]).length, 0); s.hands[0].keep = 'wick'; assert.match(Gr.handIssues(s, s.hands[0])[0], /weighs 12/); s.hands[0].keep = 'lens'; assert.match(Gr.handIssues(s, s.hands[0])[0], /do not have/);
   s.hands[0] = { name: 'y', cards: ['wickmoth', 'tollgull', 'mosshog', 'kitefox', 'toad'], keep: 'candle' }; assert.deepEqual(P.storyMatch(s, 'adaeze').cfg.keep, ['candle', 'glove']); assert.equal(migrate(JSON.parse(JSON.stringify(s))).hands[0].keep, 'candle');
-  const old = fresh(); for (const k of ['motes', 'habits', 'keeps', 'gifts', 'level']) delete old[k]; old.v = 2; old.beat = { pim: 3, corvane: 1, burr: 1 }; const m = migrate(old); assert.deepEqual(m.motes, { lumen: 2, stone: 1 }); assert.deepEqual(m.habits, []); assert.equal(m.v, 4);
+  const old = fresh(); for (const k of ['motes', 'habits', 'keeps', 'gifts', 'level']) delete old[k]; old.v = 2; old.beat = { pim: 3, corvane: 1, burr: 1 }; const m = migrate(old); assert.deepEqual(m.motes, { lumen: 2, stone: 1 }); assert.deepEqual(m.habits, []); assert.equal(m.v, VERSION);
 });
 test('opponents can use the new cards: every bound card is played legally at full strength', () => { for (const id of Object.keys(RECIPES)) { const s = createMatch({ hands: [[id, 'toad'], ['crab', 'mask']], rules: { abilities: true, converge: true }, first: 0 }); assert.ok(NEIGHBOUR.length === 9 && chooseMove(s, { level: 2 })); } });
