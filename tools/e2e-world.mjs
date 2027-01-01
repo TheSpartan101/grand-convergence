@@ -1,5 +1,5 @@
 // Browser tests of the walkable world. Every step is a real tap on the canvas or a real key press; the page is only asked where things are.
-import { open, act, place, talkThrough, playMatch, closeResult, overflow, covered } from './e2e-lib.mjs';
+import { open, act, place, talkThrough, playMatch, closeResult, overflow, covered, wide } from './e2e-lib.mjs';
 import { play, replay } from '../src/engine/rules.js';
 const wait = (p, ms) => p.waitForTimeout(ms);
 const state = p => p.evaluate(() => { const w = __GC.S.world; return { x: w.x, y: w.y, map: w.map, screen: !!__GC.walk, ov: !!document.querySelector('.ov'), scene: !!document.querySelector('.scene'), match: !!__GC.table?.() }; });
@@ -143,6 +143,14 @@ export const worldSuites = b => ({
     await p.evaluate(() => { const S = __GC.S; S.world.map = 'tidecave'; S.world.x = 11; S.world.y = 13; __GC.go('world'); }); await p.waitForFunction(() => __GC.walk?.lit?.ready); if ((await look())[0] < 12) throw new Error('the cave is blank');
     await p.evaluate(() => __GC.walk.cv.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()); await p.waitForFunction(() => __GC.walk && !__GC.walk.lit && __GC.walk.cam); if (errs.length) throw new Error(errs[0]); return p;
   },
+  /** A champion's match in two boards: both are shown before you start, and winning the first shows what it brought you. */
+  async stages(o) {
+    const p = await open(b, o), n = q => p.locator(q).count(), shot = async k => process.env.SHOT && p.screenshot({ path: `${process.env.SHOT}-${o.touch ? 'p' : 'd'}-${k}.png` }), press = d => S(p, d => { const x = document.createElement('button'); x.dataset.do = d; document.querySelector('#app').append(x); x.click(); }, d);
+    await S(p, () => { const S = __GC.S; S.scenes.push('opening'); S.visited = ['lanternquay', 'cindermarch']; S.owned.push('orsolya', 'yew', 'skywhale', 'colossus'); S.settings.skill = -1; S.ach = S.ach.filter(a => a !== 'first'); __GC.go('halls'); });
+    for (let i = 0; i < 6; i++) { await press('challenge:adaeze'); await p.waitForSelector('.steps'); need(await n('.steps li') === 2 && /The first heating/.test(await p.locator('.steps .now').innerText()), 'both boards are shown'); need(await overflow(p) <= 0, 'the offer scrolls sideways'); if (!i) await shot('first'); await act(p, '[data-do="startMatch"]'); await p.waitForSelector('.match'); await playMatch(p, 4); for (let k = 0; k < 60 && !await p.locator('.ov').count(); k++) { await talkThrough(p); await p.waitForTimeout(40); } if (await n('.ov .steps')) break; need(i < 5, 'the first board was never won'); await closeResult(p); await S(p, () => __GC.go('halls')); }
+    const t = await p.locator('.ov').innerText(); need(/The first heating: won/.test(t) && await n('.ov .facing .tally .up') === 1 && await n('.steps .won') === 1 && /The second heating/.test(await p.locator('.steps .now').innerText()), 'one board won and one to go: ' + t.slice(0, 200)); need(await n('.ov .medals .got') > 0, 'medals earned at a stage are shown'); need(await overflow(p) <= 0, 'the stage page scrolls sideways'); await shot('second');
+    await act(p, '[data-do="startMatch"]'); await p.waitForSelector('.match'); need(await S(p, () => __GC.table().m.step) === 1, 'the second board is dealt'); await S(p, () => { __GC.S.turned.push('cindermarch'); __GC.go('halls'); }); await press('gauntlet:gloamgate'); need(await n('.folk.line figure') === 3 && await n('.folk.line .now') === 1 && await overflow(p) <= 0, 'three people to beat'); return p;
+  },
   /** The journal's rivals, signs and mysteries, the settings page and the phone's menu. */
   async margins(o) {
     const p = await open(b, o), n = q => p.locator(q).count(), fits = async w => need(await overflow(p) <= 0, w + ' scrolls sideways'), seen = q => S(p, async q => { const L = [...document.querySelectorAll(q)]; await Promise.all(L.map(i => i.decode().catch(() => 0))); return L.length > 0 && L.every(i => i.naturalWidth); }, q);
@@ -261,7 +269,7 @@ export const worldSuites = b => ({
           const rec = await S(p, () => { const m = __GC.table().m; return { cfg: m.cfg, moves: m.moves.map(x => ({ card: x.card, cell: x.cell })) }; }), log = []; let st = replay(rec.cfg, rec.moves.slice(0, 1)); play(st, rec.moves[1], log); const real = [log.find(e => e.t === 'walk')?.cell ?? -1, log.filter(e => e.t === 'capture' && e.to === 0).map(e => e.cell)]; need(real[0] === sure, `the Grove went to ${real[0]}, the preview said ${sure}`); need(lit.length === new Set(real[1]).size, 'captures as previewed'); same++; continue;
         } break;
       }
-      await playMatch(p, 5); await p.waitForFunction(() => document.querySelector('.scene,[data-do="resultDone"]'), null, { timeout: 15000 }); await talkThrough(p); await p.waitForSelector('[data-do="resultDone"]'); won = await S(p, () => !!__GC.S.world.flags['trial:rootholm']); if (won) { need(/Grove Seed, a keepsake/.test(await text('.ov .sheet')) && /The Guardian lies down/.test(await text('.ov .sheet')), 'what it leaves you'); need(await overflow(p) <= 0, 'the result scrolls sideways'); }
+      await playMatch(p, 5); await p.waitForFunction(() => document.querySelector('.scene,[data-do="resultDone"]'), null, { timeout: 15000 }); await talkThrough(p); await p.waitForSelector('[data-do="resultDone"]'); won = await S(p, () => !!__GC.S.world.flags['trial:rootholm']); if (won) { need(/Grove Seed, a keepsake/.test(await text('.ov .sheet')) && /The Guardian lies down/.test(await text('.ov .sheet')), 'what it leaves you'); need(await overflow(p) <= 0, 'the result scrolls sideways: ' + await wide(p)); }
       await closeResult(p); if (!won) { await go(); await talkThrough(p); await p.waitForSelector('[data-do="startMatch"]'); }
     }
     need(won, 'won within fourteen tries'); need(same === 1, 'a preview was checked'); need(await S(p, () => __GC.S.keeps.includes('seed') && __GC.S.owned.includes('grove') && __GC.S.ach.includes('guardian')), 'its seed and its card are yours'); await go(); need(/open before you reach it/.test(await text('.scene')), 'it knows you now'); await talkThrough(p); await act(p, '.ov [data-do="close"]');

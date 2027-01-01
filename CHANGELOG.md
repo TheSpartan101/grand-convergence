@@ -16,6 +16,7 @@
 - **Rivals** show the trail of places you have met them, and how each meeting went.
 - **Signs** are notes taped into the journal. **Mysteries** are boards with the pieces you have pinned up and joined by thread, and gaps for those you have not.
 - **The binder's bench** shows its work: two cards meeting edge to edge, and the third they make.
+- **A champion's match** shows all its boards before you start and which is next. Medals, concords and renown earned on the first board now show there; they used to be passed over. The Under-Table shows the three people you have to beat.
 - **Settings** are laid out in panels, with a face for each strength of opponent. On a phone the last choice is no longer cut off. The phone's **More** menu is painted.
 
 ## Cycle 3, part 13: the album, the tray and the stranger
