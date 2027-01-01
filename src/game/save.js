@@ -34,15 +34,31 @@ export function migrate(d) {
   s.active = Math.min(Math.max(0, s.active | 0), s.hands.length - 1);
   return s;
 }
+const b64 = s => btoa(unescape(encodeURIComponent(s))), un64 = s => decodeURIComponent(escape(atob(s.trim())));
+const LAST = KEY + '.last', ASIDE = KEY + '.bad', coded = raw => { try { return 'GC1.' + b64(raw); } catch { return raw; } };
+/** The save in this browser. One that will not open is never written over: it stays where it is, and nothing is kept, until the player has chosen what to do. */
 export function makeStore(storage) {
   let ok = true;
-  return {
+  const read = k => { try { return storage.getItem(k); } catch { ok = false; return null; } }, put = (k, v) => { try { storage.setItem(k, v); return true; } catch { return false; } }, open = t => { try { return t ? migrate(JSON.parse(t)) : null; } catch { return null; } };
+  const st = {
+    /** Set when the save would not open: { raw, code, newer, spare }. `spare` is the save as it was the last time it did open. */
+    trouble: null,
     get persistent() { return ok; },
-    load() { try { const t = storage.getItem(KEY); return t ? migrate(JSON.parse(t)) : null; } catch (e) { try { storage.getItem(KEY) && storage.setItem(KEY + '.bad', storage.getItem(KEY)); } catch { ok = false; } return null; } },
-    write(s) { try { storage.setItem(KEY, JSON.stringify(s)); ok = true; } catch { ok = false; } return ok; },
-    clear() { try { storage.removeItem(KEY); } catch { /* nothing stored */ } },
+    load() {
+      const t = read(KEY); st.trouble = null; if (!t) return null; const s = open(t); if (s) { put(LAST, t); return s; }
+      let newer = false; try { newer = JSON.parse(t).v > VERSION; } catch { /* not even a document */ }
+      st.trouble = { raw: t, code: coded(t), newer, spare: open(read(LAST)) }; return null;
+    },
+    write(s) { if (st.trouble) return true; ok = put(KEY, JSON.stringify(s)); return ok; },
+    /** Put the save that would not open to one side and start keeping again. False, and nothing changes, if there is no room for both. */
+    setAside(sure = false) { if (st.trouble && !put(ASIDE, st.trouble.raw) && !sure) return false; st.trouble = null; return true; },
+    /** The save set aside, if there is one: { code, save }, where save is null if it still will not open. */
+    aside() { const t = read(ASIDE); return t ? { code: coded(t), save: open(t) } : null; },
+    /** Change places with the save set aside. */
+    swap() { const t = read(ASIDE), s = open(t), now = read(KEY); if (!s || (now && !put(ASIDE, now))) return null; return s; },
+    clear() { for (const k of [KEY, LAST, ASIDE]) try { storage.removeItem(k); } catch { /* nothing stored */ } },
   };
+  return st;
 }
-const b64 = s => btoa(unescape(encodeURIComponent(s))), un64 = s => decodeURIComponent(escape(atob(s.trim())));
 export const exportCode = s => 'GC1.' + b64(JSON.stringify({ ...s, live: null }));
 export function importCode(t) { t = t.trim(); if (!t.startsWith('GC1.')) throw new Error('A save code starts with GC1.'); let d; try { d = JSON.parse(un64(t.slice(4))); } catch { throw new Error('That code is damaged or incomplete.'); } return migrate(d); }

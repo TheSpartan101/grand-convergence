@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fresh, migrate, makeStore, exportCode, importCode } from '../src/game/save.js';
+import { VERSION, fresh, migrate, makeStore, exportCode, importCode } from '../src/game/save.js';
 import { champ, storyMatch, settle, isOpen, available, evolve, canEvolve, mirrorHand, buy, chooseEnding, takeOtherRoad, digest, condProblems, opponentHand, whereFrom, analyse } from '../src/game/progress.js';
 import { createMatch, play, isOver, validateHand } from '../src/engine/rules.js';
 import { chooseMove } from '../src/engine/ai.js';
@@ -19,8 +19,19 @@ test('save, load, export and import round-trip; damage is refused', () => {
   assert.deepEqual(st.load(), s); assert.deepEqual(importCode(exportCode(s)), s);
   assert.throws(() => importCode('nope')); assert.throws(() => importCode('GC1.@@@')); assert.throws(() => migrate({ v: 99, owned: [] }));
   const old = migrate({ v: 1, owned: ['wickmoth', 'gone'], hands: [{ name: 'x', cards: ['wickmoth', 'orsolya'] }] }); assert.ok(!old.owned.includes('gone')); assert.deepEqual(old.hands[0].cards, ['wickmoth']); assert.ok(old.settings.speed);
-  box.set('grand-convergence', '{broken'); assert.equal(st.load(), null); assert.equal(box.get('grand-convergence.bad'), '{broken');
   const bad = makeStore({ getItem() { throw 1; }, setItem() { throw 1; } }); assert.equal(bad.load(), null); assert.equal(bad.write(s), false);
+});
+test('a save that will not open is never written over until the player has chosen', () => {
+  const K = 'grand-convergence', make = (o, full = false) => { const box = new Map(Object.entries(o)); return { box, st: makeStore({ getItem: k => box.get(k) ?? null, setItem: (k, v) => { if (full && k !== K) throw new Error('full'); box.set(k, v); }, removeItem: k => box.delete(k) }) }; };
+  const good = { ...fresh(), shards: 321 }, text = JSON.stringify(good), newer = JSON.stringify({ ...good, v: VERSION + 1, shards: 999 });
+  const a = make({ [K]: text }); assert.equal(a.st.load().shards, 321); assert.equal(a.st.trouble, null); assert.equal(a.box.get(K + '.last'), text, 'a copy of what opened');
+  for (const [raw, isNewer] of [['{broken', false], ['null', false], ['[]', false], [newer, true]]) {
+    a.box.set(K, raw); assert.equal(a.st.load(), null, raw); assert.equal(a.st.trouble.newer, isNewer); assert.equal(a.st.trouble.spare.shards, 321); a.st.write(fresh()); assert.equal(a.box.get(K), raw, 'left alone'); assert.equal(a.box.get(K + '.last'), text);
+  }
+  assert.throws(() => importCode(a.st.trouble.code), /newer version/, 'its code is whole'); assert.ok(a.st.setAside()); assert.equal(a.st.trouble, null); a.st.write(good); assert.equal(a.box.get(K), text); assert.equal(a.box.get(K + '.bad'), newer); assert.equal(a.st.aside().save, null); assert.equal(a.st.swap(), null); assert.equal(a.box.get(K), text, 'a save that will not open is not swapped in');
+  const mine = { ...fresh(), shards: 5 }, old = make({ [K]: JSON.stringify(mine), [K + '.bad']: text }); old.st.load(); assert.equal(old.st.aside().save.shards, 321); const s = old.st.swap(); assert.equal(s.shards, 321); old.st.write(s); assert.equal(JSON.parse(old.box.get(K)).shards, 321); assert.equal(old.st.aside().save.shards, 5, 'they changed places');
+  const full = make({ [K]: '{broken' }, true); full.st.load(); assert.equal(full.st.trouble.spare, null); assert.equal(full.st.setAside(), false); full.st.write(fresh()); assert.equal(full.box.get(K), '{broken', 'no room for both: still left alone'); assert.ok(full.st.setAside(true));
+  old.st.clear(); assert.equal(old.box.size, 0, 'starting over leaves nothing behind');
 });
 test('the whole story can be played from a new save to both endings', () => {
   const s = fresh(); let guard = 0;
