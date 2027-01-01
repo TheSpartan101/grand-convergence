@@ -88,7 +88,9 @@ export function scene(lines, last = 'Close') {
   });
 }
 /** The place you last stood, painted softly behind a page of text. */
-export const behind = () => { const w = G.S.world, id = w.map === 'over' ? regionAt(w.x, w.y) : CAVES[w.map]?.region; return `style="--sky:url(${asset('places', HOLDS[id] ? id : 'title')})"`; };
+/** The painting of a Hold, or of the whole world when it is somewhere else. */
+export const land = id => (HOLDS[id] ? asset('places', id) : asset('table', 'wide-title'));
+export const behind = () => { const w = G.S.world, id = w.map === 'over' ? regionAt(w.x, w.y) : CAVES[w.map]?.region; return `style="--sky:url(${land(id)})"`; };
 export const faceOf = id => PEOPLE[id]?.face || id.replace(/\d$/, '');
 /** The caption under a card: the name you gave it, with its kind below. */
 export const caption = id => { const n = nick(G.S, id), k = esc(hatch(id).name); return n ? `<span class="nick">${esc(n)}</span><small>${k}</small>` : k; };

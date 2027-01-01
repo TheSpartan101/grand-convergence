@@ -12,7 +12,7 @@ const WOOD = ['#12080c', '#34181a', '#64321f', '#a4622f', '#eab268'], STONE = ['
 /** From a place on the board (u across from the middle, v away from you, in squares, and h up) to a place in the picture. */
 const near = v => 1 / (1 + 0.486 * v), P = (u, v, h = 0) => [150 + u * 190 * near(v), 40 + 295 * near(v) - h * near(v)];
 /** A creature from the deck, or a whole card, painted at its own size and set down here. */
-export const solid = soft, rock = stone, gold = gilt;
+export const solid = soft, rock = stone, gold = gilt; export { tower, puff, fire, clump, CROWN };
 export const art = (C, id, body, draw) => { margin(0); let im; try { im = paint(id, body).cv; } finally { margin(WIDE); } const g = C.g; g.save(); draw(g, im); g.restore(); };
 export const beast = (C, id, x, y, w, { f = 1, rot = 0, a = 1, lit = 1 } = {}) => art(C, id, 'body', (g, im) => { g.translate(x, y); g.rotate(rot * Math.PI / 180); g.scale(f, 1); g.globalAlpha = a; g.filter = lit === 1 ? 'none' : `brightness(${lit})`; g.shadowColor = '#05020acc'; g.shadowBlur = 14; g.shadowOffsetY = 5; g.drawImage(im, -w / 2, -w * 0.6, w, w * 1.2); });
 function card(C, id, x, y, w, rot, lit = 1) {

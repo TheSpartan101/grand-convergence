@@ -1,6 +1,6 @@
 // Everything that can happen between the player and the world: talking, shops, sites, feats, results, choices.
 // Screens and the overworld both call these; none of them know where they were opened from.
-import { G, $, on, esc, asset, cardHTML, caption, nameField, sheet, closeSheet, save, toast, scene, setInspectExtra, inspect, faceOf, rulesHTML, medalsWon, keepPic } from './core.js';
+import { G, $, on, esc, asset, land, cardHTML, caption, nameField, sheet, closeSheet, save, toast, scene, setInspectExtra, inspect, faceOf, rulesHTML, medalsWon, keepPic } from './core.js';
 import { isBred, hatch } from '../engine/breed.js';
 import { addEgg, NESTS } from '../game/nest.js';
 import { family } from './family.js';
@@ -36,7 +36,7 @@ export const roadProblem = () => Gr.handIssues(G.S, G.S.hands[G.S.active])[0];
 export const keepTag = (k, who) => (k ? `<div class="kept small">${keepPic(k)}<p><b class="gold">${esc(who)} the ${esc(KEEPSAKES[k].name)}.</b> ${esc(KEEPSAKES[k].text)}</p></div>` : '');
 export const mote = (el, n) => `<span class="tag el ${el}" title="${ELEMENTS[el].name}">${glyph(ELEMENT, el)} ${n}</span>`;
 /** The two players face to face, with the place behind them. Heads a challenge, a visit and a result. */
-export const facing = (npc, hold, mid = '', card = null) => `<div class="facing" style="background-image:linear-gradient(#0c061400 45%,#2f1d36),url(${asset('places', HOLDS[hold] ? hold : 'title')})" aria-hidden="true"><img src="${asset('people', 'you')}" alt="">${mid}${npc ? `<img class="z" src="${asset('people', faceOf(npc))}" alt="">` : card ? `<span class="fc">${cardHTML(card, { plain: true })}</span>` : `<img class="z" src="${asset('people', 'stranger')}" alt="">`}</div>`;
+export const facing = (npc, hold, mid = '', card = null) => `<div class="facing" style="background-image:linear-gradient(#0c061400 45%,#2f1d36),url(${land(hold)})" aria-hidden="true"><img src="${asset('people', 'you')}" alt="">${mid}${npc ? `<img class="z" src="${asset('people', faceOf(npc))}" alt="">` : card ? `<span class="fc">${cardHTML(card, { plain: true })}</span>` : `<img class="z" src="${asset('people', 'stranger')}" alt="">`}</div>`;
 /** The table in small, as it will be laid: its board, any cell that starts with an element or special ground, and any cards already down. */
 export const area = i => `grid-area:${Math.floor(i / 3) + 1}/${(i % 3) + 1}`, laid = (hold, b, down = []) => (down.length || b?.cells?.some(Boolean) || b?.walls?.length ? `<figure class="laid" aria-hidden="true" style="background-image:url(${asset('table', 'board-' + (HOLDS[hold] ? hold : 'title'))})">${b.cells.map((g, i) => `<i class="${down[i] ? 'o' + down[i].owner : ''}" style="${area(i)}${down[i] ? `;background-image:url(${asset('cards', down[i].id)})` : g ? `;background-image:url(${asset('table', 'tile-' + g)})` : ''}"></i>`).join('')}${(b.walls || []).map(w => [Math.min(...w), Math.max(...w)]).map(([a, c]) => `<b class="${c - a === 3 ? 'flat' : ''}" style="${area(a)}"></b>`).join('')}</figure>` : '');
 const miniHand = h => `<div class="five">${h.map(c => cardHTML(c, { el: 'button', attrs: `data-do="inspectAny:${c}"`, plain: true })).join('')}</div>`;

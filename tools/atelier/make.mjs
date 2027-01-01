@@ -30,7 +30,7 @@ def go(j):
     elif j.startswith('who-'): kind,i,size,o='people',j[4:],(360,360),dict(quality=76); im=im.crop((0,0,im.width,im.width)); im=ImageOps.mirror(im) if j in left else im
     elif j.startswith('board-'): kind,i,size,o='table',j,(900,1080),dict(quality=66)
     elif j.startswith('plate-'): kind,i,size,o='table',j,(900,1080),dict(quality=72)
-    elif j.startswith('wide-'): kind,i,size,o='table',j,(1920,1080),dict(quality=74); im=im.crop((0,680,2560,2120))
+    elif j.startswith('wide-'): kind,i,size,o=('table',j,(1920,1080),dict(quality=74)) if j in ('wide-title','wide-hollow') else ('places',j[5:],(1440,810),dict(quality=72)); im=im.crop((0,680,2560,2120))
     elif j.startswith('room-'): kind,i,size,o='table',j,(1100,440),dict(quality=72); im=im.crop((0,480,1200,960))
     elif j.startswith('tile-'): kind,i,size,o='table',j,(300,360),dict(quality=66)
     else: kind,i,size,o='cards',j,(600,720),dict(quality=70)
