@@ -5,4 +5,5 @@ function ask(kind, args) { const id = ++n; return new Promise((ok, no) => { cons
 export const askMove = (state, opts) => ask('move', { state: pack(state), opts });
 export const askVow = (state, rival, opts) => ask('vow', { state: pack(state), rival, opts });
 export const askSolve = state => ask('solve', { state: pack(state) });
+export const askFollow = (cfg, mine, ai, seed) => ask('follow', { cfg, mine, ai, seed });
 export const askTurning = (cfg, moves) => ask('turning', { cfg, moves });

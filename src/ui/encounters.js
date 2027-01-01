@@ -6,6 +6,8 @@ import { addEgg } from '../game/nest.js';
 import { opening, room } from '../game/steps.js';
 import { openedHTML, showMe } from './primer.js';
 import { countUp, wroteHTML, wroteStrip } from './kinparts.js';
+import { worthHTML } from './worth.js';
+import { record } from '../game/day.js';
 import { written } from '../game/kin.js';
 import { family } from './family.js';
 import { openMatch, endTable } from './match.js';
@@ -77,14 +79,14 @@ on({ opens(a) { const [n, v] = a.split(':'); G.S.opener[n] = +v; save(); G.reask
 /** New matches are played by the rules as they stand now. */
 export const modern = m => {
   if (m.moves.length) return m; if (m.cfg.rules?.concord) m.cfg = { ...m.cfg, rules: { ...m.cfg.rules, concord: 2 } };
-  if (!['draft', 'book', 'local'].includes(m.kind)) { const grown = grownFor(G.S, m.cfg.hands[0], m.cfg.hands[1], m.ai?.level); if (grown) m.cfg = { ...m.cfg, grown }; } return m; // drafted cards are nobody's yet, the book's ten are lent, and a friend beside you plays with the same cards as you
+  if (!['draft', 'book', 'local', 'day'].includes(m.kind)) { const grown = grownFor(G.S, m.cfg.hands[0], m.cfg.hands[1], m.ai?.level); if (grown) m.cfg = { ...m.cfg, grown }; } return m; // drafted cards are nobody's yet, the book's ten and the day's table are lent, and a friend beside you plays with the same cards as you
 };
 export function begin(m, after) { modern(m); save(); openMatch(m, (mm, how) => conclude(mm, how, after)); }
 export async function conclude(m, how, after) {
   const S = G.S;
   if (how === 'away') { S.live ??= { ...m, onEnd: undefined }; save(); return goBack(); }
-  if (how === 'forfeit') { S.live = null; S.tally.played++; S.tally.streak = 0; if (m.npc) S.lostTo[m.npc] = (S.lostTo[m.npc] || 0) + 1; save(); after?.({ won: false, forfeit: true }, m); return goBack(); }
-  pass(S, MATCH); const r = P.settle(S, m); if (r.won && m.npc && ['story', 'feat', 'gauntlet'].includes(m.kind)) r.mote = Gr.winMote(S, m.npc); r.level = Gr.risen(S); save(); if (m.npc && PEOPLE[m.npc]) { const L = PEOPLE[m.npc]; if (L.lose && ['story', 'feat'].includes(m.kind)) await scene([[m.npc, r.won ? L.lose : L.win]]); }
+  if (how === 'forfeit') { if (m.kind === 'day') record(S, m, true); S.live = null; S.tally.played++; S.tally.streak = 0; if (m.npc) S.lostTo[m.npc] = (S.lostTo[m.npc] || 0) + 1; save(); after?.({ won: false, forfeit: true }, m); return goBack(); }
+  pass(S, MATCH); const r = P.settle(S, m); if (m.kind === 'day') record(S, m); if (r.won && m.npc && ['story', 'feat', 'gauntlet'].includes(m.kind)) r.mote = Gr.winMote(S, m.npc); r.level = Gr.risen(S); save(); if (m.npc && PEOPLE[m.npc]) { const L = PEOPLE[m.npc]; if (L.lose && ['story', 'feat'].includes(m.kind)) await scene([[m.npc, r.won ? L.lose : L.win]]); }
   if (m.kind === 'stage' && r.won) { await stageOn(m, r); return; }
   if (m.kind === 'trial') { const T = TRIALS[m.trial]; await scene((r.trial === 1 ? T.won : r.won ? T.wonAgain : T.lost).map(t => [null, t])); }
   showResult(m, r, after);
@@ -109,7 +111,7 @@ const S_room = () => G.S.eggs.length < room(G.S);
 on({ keepEgg(id, t) { const r = G.result?.r; if (!r?.kept?.includes(id)) return; r.kept = r.kept.filter(x => x !== id); if (!addEgg(G.S, id)) return toast('There is no room in the nest.'); save(); snd.play('concord'); t.disabled = true; t.textContent = 'In the nest'; } });
 function showResult(m, r, after) {
   G.result = { m, r, after }; const again = m.again, now = opening(G.S); if (now.length) save();
-  sheet(`${facing(m.npc, m.hold, tally(r), m.home || m.wild || (m.trial ? TRIALS[m.trial].card : null))}${ribbon(m.trial && r.won ? 'The Guardian lies down' : r.won ? 'The board is yours' : r.draw ? 'No one holds it' : 'The board turns away', r.won)}${purse(r)}${r.level ? levelNote() : ''}
+  sheet(`${facing(m.npc || m.face, m.hold, tally(r), m.home || m.wild || (m.trial ? TRIALS[m.trial].card : null))}${m.kind === 'day' ? worthHTML(m) : ''}${ribbon(m.trial && r.won ? 'The Guardian lies down' : r.won ? 'The board is yours' : r.draw ? 'No one holds it' : 'The board turns away', r.won)}${purse(r)}${r.level ? levelNote() : ''}
     ${r.turned ? `<div class="prize"><div class="alive" role="img" aria-label="${esc(HOLDS[r.turned].name)}, in colour on the map now"><div class="square"></div>${crestPic(r.turned)}</div><div><h2>${esc(CRESTS[r.turned] || HOLDS[r.turned].name)}</h2><p>${esc(HOLDS[r.turned].turned || '')}</p><p><b>The roads beyond ${esc(HOLDS[r.turned].name)} are open.</b> ${{ 1: 'It is your first of eight.', 8: 'You have all eight.' }[G.S.turned.length] || `You have ${G.S.turned.length} of the eight.`}</p><p><button class="btn alt sm" data-do="hum" data-quiet="1">Hear its note join the tune</button></p></div></div>` : ''}${openedHTML(now)}${m.kind === 'book' ? wroteHTML(r, written(G.S)) : ''}<div id="spoil">${r.spoils.length ? `<div class="offered"><h3>Choose one to keep</h3><p class="dim">${esc(PEOPLE[m.npc].name)} slides their hand across the table.</p></div><div class="tray offer n${r.spoils.length}" style="border-image-source:url(${asset('table', 'board-tray')})">${r.spoils.map(c => `<div>${cardHTML(c, { el: 'button', attrs: `data-do="spoil:${c}"` })}<div class="nm">${esc(CARD[c].name)}</div></div>`).join('')}</div>` : ''}</div>${r.notes.map(n => `<p>${esc(n)}</p>`).join('')}${r.keepsake ? `<div class="kept new">${keepPic(r.keepsake)}<div><h3>${esc(KEEPSAKES[r.keepsake].name)}, a keepsake</h3><p>${esc(KEEPSAKES[r.keepsake].text)}</p><p class="dim">Carry it with a hand from the Hands page. It weighs ${KEEPSAKES[r.keepsake].weight || 'nothing'}.</p></div></div>` : ''}${gains(r)}
     ${r.cards.length ? `<h3>A new Vestige</h3><div class="cards big">${r.cards.map(c => `<div>${cardHTML(c, { el: 'button', attrs: `data-do="inspect:${c}"` })}<div class="nm">${esc(CARD[c].name)}</div></div>`).join('')}</div>` : ''}
     ${r.kept?.length ? `<div id="kept"><h3>${r.kept.length > 1 ? 'Your fused pairs held' : 'Your fused pair held'}</h3>${S_room() ? `<p class="dim">${r.kept.length > 1 ? 'Each has' : 'It has'} left an egg, free of charge. It hatches after two more matches, or four for a second generation.</p><div class="kin">${r.kept.map(c => `<div>${cardHTML(c, { veil: true, plain: true })}<button class="btn sm" style="width:100%;margin-top:6px" data-do="keepEgg:${c}">Keep it</button></div>`).join('')}</div>` : '<p class="dim">There is an egg here, and nowhere to put it: every nest you have is full.</p>'}</div>` : ''}${r.eggs?.length ? `<p class="gold"><b>${r.eggs.length > 1 ? 'Two or more eggs are' : 'An egg is'} ready to hatch.</b> <button class="btn sm" data-do="go:nest">Go to the nest</button></p>` : ''}${r.won ? '' : tip(m)}${deedsHTML(r.deeds)}${m.kind === 'book' ? '' : wroteStrip(r, written(G.S))}

@@ -8,6 +8,7 @@ import './screens.js';
 import './halls.js';
 import './nest.js';
 import './kinbook.js';
+import './day.js';
 import { setRules } from './world/journal.js';
 import { motion } from './screens.js';
 import { setBack, rulesOf } from './encounters.js';

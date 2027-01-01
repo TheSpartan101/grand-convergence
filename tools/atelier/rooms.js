@@ -95,6 +95,20 @@ export default {
     for (const [i, [x, y, w, a, id]] of up.entries()) { C.g.save(); C.g.shadowColor = '#05020acc'; C.g.shadowBlur = 8; C.g.shadowOffsetY = 4; card(C, x, y, w, a, CO[i % 5], id); C.g.restore(); } C.light(176, 166, 40, '#ffe0a0', 0.3); part(C, 'bookmoth', 176, 166, 52, 0);
     for (let i = 0; i < 60; i++) { const a = -Math.PI * ((i * 0.618) % 1), d = 26 + (i * 41.3) % 150; C.fill(oval(176 + Math.cos(a) * d, 196 + Math.sin(a) * d * 0.55, 0.6 + (i % 3) * 0.4), i % 4 ? '#ffe08a' : '#ffffff', 0.85); } return END;
   },
+  /** The day's table: a dial of nine cells at sunrise, and a line of people who have all come to sit at it. */
+  'room-day'(C) {
+    set(C, [186, 138], '#fff0b8', '#1a0a1c'); rock(C, [[[-10, 90], [310, 90], [310, 206], [-10, 206]]], ['#3c1a4c', '#8c3468', '#e0685c', '#ffb468', '#fff0b0'], { R: 70, lw: 0, hatch: 0.3 }); C.light(186, 168, 170, '#ffb450', 0.75);
+    for (let i = 0; i < 17; i++) { const a = -Math.PI * (i + 0.5) / 17; C.line([[186 + Math.cos(a) * 46, 172 + Math.sin(a) * 42], [186 + Math.cos(a) * 240, 172 + Math.sin(a) * 200]], i % 2 ? 5 : 10, '#fff2b0', i % 2 ? 0.1 : 0.16); }
+    gold(C, [oval(186, 170, 41)], { R: 30, lw: 1.4, gloss: 1.4 }); C.light(186, 160, 60, '#fff8d8', 0.6);
+    sea(C, 178, ['#2a1444', '#7c3068', '#e07860', '#ffd088', '#fff8d0'], { rows: 5, y1: 216, amp: 3, claws: 0 }); for (let i = 0; i < 9; i++) C.line([[186 - 34 + (i * 13) % 11, 181 + i * 3.4], [186 + 30 - (i * 7) % 13, 181 + i * 3.4]], 1.5, '#fff4c0', 0.75);
+    rock(C, [shape('-10,206! 60,203 186,201 250,203 310,206! 310,270! -10,270!')], ['#1a0c24', '#3c2040', '#7c4454', '#c87c5c', '#ffcc88'], { R: 12, lw: 1.6, tex: (x, v) => (K.fbm(x / 40, v / 6) - 0.5) * 0.7 });
+    C.to('body'); for (const [x, y, h, k, f] of [[30, 214, 30, 'hat', 1], [54, 212, 27, 'stand', 1], [78, 214, 30, 'stand', 1], [101, 212, 28, 'hat', 1], [272, 213, 29, 'stand', -1], [294, 215, 31, 'hat', -1]]) K.small(C, x, y, h, k, f, { c: '#2a1030', rim: '#ffc070', halo: 0.3 });
+    const q = [[148, 196], [224, 196], [246, 229], [126, 229]], l = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], at = (u, v) => l(l(q[0], q[1], u), l(q[3], q[2], u), v), SQ = [['#d8502c', '#ffb060'], ['#1f7c9c', '#a0ecf4'], ['#6c48b8', '#e0c8ff'], ['#3c8c3c', '#c8f090'], ['#c8942c', '#fff0a0']];
+    C.g.save(); C.g.shadowColor = '#0a0412cc'; C.g.shadowBlur = 14; C.g.shadowOffsetY = 7; rock(C, [shape('120,228! 252,228! 244,262! 128,262!')], ['#1a0c24', '#44284c', '#845468', '#cc9078', '#ffe0a8'], { R: 12, lw: 1.7 }); gold(C, [[[144, 193], [228, 193], [253, 232], [119, 232]]], { R: 5, lw: 1.6 }); C.g.restore();
+    for (let n = 0; n < 9; n++) { const c = n % 3, r = (n / 3) | 0, box = [at(c / 3 + 0.012, r / 3 + 0.02), at((c + 1) / 3 - 0.012, r / 3 + 0.02), at((c + 1) / 3 - 0.012, (r + 1) / 3 - 0.02), at(c / 3 + 0.012, (r + 1) / 3 - 0.02)], k = SQ[[0, 1, 2, 3, 4, 1, 4, 0, 3][n]]; rock(C, [box], [C.ink, k[0], k[0], k[1], '#fffbe0'], { R: 5, lw: 1, hatch: 0.4 }); C.fill(star(...at((c + 0.5) / 3, (r + 0.5) / 3), 0.62), k[1], 0.9); }
+    C.to('front'); C.g.save(); C.g.globalCompositeOperation = 'multiply'; C.g.fillStyle = 'rgba(40,14,60,.62)'; C.poly([at(0.47, 0.44), at(0.53, 0.44), at(0.86, 1.02), at(0.7, 1.02)]); C.g.fill(); C.g.restore(); gold(C, [shape('182,211! 190,211! 188,168! 186,160! 184,168!')], { R: 4, lw: 1.4, gloss: 1.6 }); gold(C, [oval(186, 158, 5.4)], { R: 5, lw: 1.3, gloss: 1.6 }); C.light(186, 158, 26, '#fff8d0', 0.6);
+    for (let i = 0; i < 34; i++) { const x = (i * 61.8) % 300, y = 120 + (i * 29.3) % 88; C.fill(oval(x, y, 0.8, 0.8), '#fff0b0', 0.75); } return END;
+  },
   /** What the best of them goes home with. */
   rosette(C) {
     set(C, [126, 96], '#fff0c0', '#2a0810'); C.to('body'); for (const f of [-1, 1]) { const x = a => 150 + f * a; cloth(C, [`${x(4)},176! ${x(44)},168! ${x(76)},318! ${x(50)},300! ${x(34)},330!`], f < 0 ? BOOKS[0] : BOOKS[1], [], { R: 16, lw: 2.2 }); C.line([[x(26), 180], [x(54), 300]], 3, '#ffd870', 0.8); }

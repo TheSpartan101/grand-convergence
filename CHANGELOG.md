@@ -1,5 +1,23 @@
 # Changelog
 
+## Cycle 3, part 58: the day's table
+
+**Added**
+- **The Day's Table**, in the Halls. One table a day, dealt the same for everyone who opens the game: the same five cards, the same rival, the same laws. Monday has numbers and nothing else, and each day adds something until Sunday has everything.
+- **A score.** A win, every card you hold, every card taken, tens, chains, big strokes and Concords are all worth points, and the page shows how yours adds up. Your first go counts. After that you can play it again for practice.
+- **A board of scores**, for today and for the week, with your best day, your total and your run of days.
+- **Friends on your board.** Copy your score as a line of text and send it any way you like. They paste it in and you are on their board. Every score is proved by playing the match through again, so a made-up one is turned away.
+- Ten people of the Ninefold are on the board too, so that it is never empty. The game plays each of their matches, and the page says they are not players.
+
+**Changed**
+- The Nameless Shade is a new painting: somebody's long evening shadow, hat and all, which has got up off the road. It wears a label with no name on it, and carries the night where a coat would have its lining. The person it belongs to has just looked back.
+
+**Measured**
+- Nine weeks of tables were played by the game itself. Strong players won about 85 in 100 and everyday ones about half, a little more often when they play first. Scores ran from 80 to 1,070, with eight different scores among ten players on a usual day.
+
+**Not done**
+- The board does not gather every player in the world by itself. The page the game lives on does not let visitors save anything for others to see. That needs an online service, which is a decision for the owner of the game.
+
 ## Cycle 3, part 57: the horn
 
 **Added**
