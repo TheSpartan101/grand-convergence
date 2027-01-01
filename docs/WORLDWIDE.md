@@ -1,6 +1,6 @@
 # The worldwide board: a plan
 
-Status: stage 1 is built and tested, and switched off. No account has been made, and nothing is live. Written 1 January 2027.
+Status: open. All four stages were done on 1 January 2027, and the board is live at [grand-convergence.grandconvergence.workers.dev](https://grand-convergence.grandconvergence.workers.dev/). To shut it, delete the setting OPEN on the host: the game carries on without it.
 
 Two conditions: it costs nothing, and it keeps within data protection law. This was written with care from the sources below, by somebody who is not a lawyer.
 
@@ -66,9 +66,9 @@ Other countries have their own rules, and only the UK's were looked at. Collecti
 ## In what order
 
 1. **Build it, switched off.** Done. `board/` is the service and its privacy page, `src/ui/far.js` the player's side, `src/game/names.js` the names, `wrangler.jsonc` the settings. Tested with Node's own SQLite, in two browsers at once, and on Cloudflare's own runtime on one computer, where sending and proving a score took 30 to 63 ms from end to end.
-2. **The owner's part.** ~~A new email address for the game; a free Cloudflare account, without a payment card; connecting the GitHub repository to it; reading what the board keeps, and agreeing to it~~ (all done, 1 January 2027). Still to do: the ICO's self-assessment.
+2. **The owner's part.** ~~A new email address for the game; a free Cloudflare account, without a payment card; connecting the GitHub repository to it; reading what the board keeps, and agreeing to it~~ (all done, 1 January 2027); the ICO's self-assessment (done the same day).
 3. **A quiet trial** at the new address, with `node tools/board-check.mjs <address>`, which plays the day's table, sends four honest scores and a false one, and takes them all down. Prove the computing limit, flood it on purpose, switch the board off and see that the game carries on. Done on 1 January 2027, but for two things: Sunday's table, which has every rule, and a flood from one address. The results are in the changelog, under part 59.
-4. **Open it,** and link to it from the page on Claude. Progress is kept separately at each address: Settings already has a save code that carries it across.
+4. **Open it,** and link to it from the page on Claude. Done. The link is on the title, the Day's Table and Settings. Progress is kept separately at each address: the save code in Settings carries it across, today's score and all.
 
 The board is shut unless three settings are made on the host: `OPEN` is `yes`, and `OWNER` and `CONTACT` say who looks after it. Clearing `OPEN` shuts it again, and the game plays on.
 

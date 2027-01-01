@@ -2,7 +2,9 @@
 
 A strategic collectible card adventure you walk around in. Eight regions, 100 cards, one blank square in the middle of the map.
 
-It is one HTML file with no server, no accounts, no purchases and no network requests. Progress is kept in the browser.
+**Play it:** [grand-convergence.grandconvergence.workers.dev](https://grand-convergence.grandconvergence.workers.dev/)
+
+It has no accounts, no purchases, no adverts and no tracking. Progress is kept in the browser. The game asks nothing of any server while you play; at the address above there is also a board of the day's scores, which hears from you only if you press the button that says so.
 
 ## Run it
 
@@ -26,7 +28,7 @@ Controls: arrows or WASD to walk, E or Space to use what is in front of you, L t
 | `src/sound` | The score and the instruments. All of it is worked out at run time | No page access. `npm test` plays every bar; `node tools/listen.mjs` records any place to a file and measures it |
 | `src/game` | Saves, rewards, story progress, the journal | No page access |
 | `src/ui` | Screens, the match table, audio; `ui/world` draws and walks the map | The only code that touches the page |
-| `board` | The world's board of scores: the service, its front door and its privacy page. Switched off. Plan in `docs/WORLDWIDE.md` | Runs on a host, not in the page. Keeps as little as it can about anybody: read `docs/BOARD-IMPACT.md` before changing what it stores |
+| `board` | The world's board of scores: the service, its front door and its privacy page. Open since 1 January 2027, at the address above only. Every push to `main` puts a new version up there. Plan in `docs/WORLDWIDE.md` | Runs on a host, not in the page. Keeps as little as it can about anybody: read `docs/BOARD-IMPACT.md` before changing what it stores |
 | `tools` | Build, browser tests, balance simulations, art | Never shipped |
 
 ## Common changes

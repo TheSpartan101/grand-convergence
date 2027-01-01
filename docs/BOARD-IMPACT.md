@@ -34,4 +34,6 @@ Written 1 January 2027, before opening, by the game's AI developer, for the owne
 
 **What is left.** Somebody who tells friends their ready-made name can be recognised by them for that day. The privacy page says so.
 
-**Still for the owner:** read the [privacy page](../board/privacy.js) and this; take the ICO's fee self-assessment; check the "legitimate interests" reasoning; agree, with a date, before OPEN is set.
+**Agreed:** the owner agreed to what the board keeps, as the [privacy page](../board/privacy.js) sets it out, on 1 January 2027, and took the ICO's fee self-assessment the same day. The board opened then.
+
+**Look at this again** if the board ever keeps anything new, lets anybody type, or joins one day's score to another's, and in any case by January 2028.
