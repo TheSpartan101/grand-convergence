@@ -3,6 +3,10 @@
 ## Cycle 3, part 66: the night shift
 
 **Changed**
+- **Everything that lies over the world has been made again, as things you might carry.** A brass dial hangs in the corner with a harbour in the glass, and the sky behind it turns once a day: sun at noon, stars at midnight. The place's name is on a silk in that Hold's own colours. Your goal is a scrap of paper with a pin through it. The buttons are set in a leather belt along the bottom, where thumbs are, and the rest hang on a narrow strap at the side.
+- **The dial is a compass.** A red needle points to where you are going, and the note says the same in words: fifteen steps east, or which Hold lies which way. Underground it points to the way out.
+- **Fold the note away.** Press it and it shrinks to one line. It opens again when it has something new to say.
+- On a phone held sideways nothing stands in front of the traveller any more.
 - **The Sunken Idol** has been caught with its mouth full. One eye is asleep. The other has seen you.
 - **The Antler Shrine** has a candle on every point. The worried little candles in front are the people who counted.
 - **The Odd Bun** is somebody in a bun costume, who was told it would only take a minute.

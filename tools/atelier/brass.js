@@ -1,4 +1,4 @@
-// What lies over the world while you walk in it: a medallion for each button, the board the place's name hangs on, its chain, and the scroll that brings news.
+// What lies over the world while you walk in it: a medallion for each button, the leather they are set in, the dial, the silk a place's name is written on, the note, and the scroll that brings news.
 // The medallions are seen at forty pixels, so each is one bold thing on one colour.
 import * as K from './kit.js';
 const { solid, rock, gold, oval, cloth, shape, limb, ball, curve, rnd, T } = K, X = 150, Y = 180;
@@ -15,9 +15,6 @@ const medallion = (cols, draw) => C => {
 /** One card, seen from the back, turned about its foot. */
 const card = (C, x, y, s, rot, face = RED, star = true) => { const q = str => shape(T(str, x, y, s, rot)); gold(C, [q('-36,-96! 36,-96! 40,-92 40,0 36,4! -36,4! -40,0 -40,-92')], { R: 6, lw: 2.2 }); solid(C, [q('-31,-87! 31,-87! 31,-5! -31,-5!')], face, { R: 24, hatch: 0, lw: 1.6 }); if (star) gold(C, [q('0,-74! 6,-52! 22,-46! 6,-40! 0,-18! -6,-40! -22,-46! -6,-52!')], { R: 5, lw: 1.6 }); };
 const both = f => { f(1); f(-1); };
-const plank = C => { start(C, [150, 60]); const box = (x, y, w, h, r) => shape(`${x + r},${y}! ${x + w - r},${y}! ${x + w},${y + r}! ${x + w},${y + h - r}! ${x + w - r},${y + h}! ${x + r},${y + h}! ${x},${y + h - r}! ${x},${y + r}!`);
-  gold(C, [box(6, 112, 288, 136, 16)], { R: 7, lw: 2.2 }); rock(C, [box(17, 123, 266, 114, 11)], ['#0c0710', '#1e1120', '#2c1a2a', '#3c2634', '#543a42'], { R: 14, hatch: 0.25, lw: 2, drop: 0, tex: (x, y) => (K.fbm(x / 90, y / 5) - 0.5) * 0.34 }); gold(C, [box(24, 130, 252, 100, 8)], { R: 1.6, lw: 0.7, hole: box(26.4, 132.4, 247.2, 95.2, 7) });
-  for (const x of [22, 278]) for (const y of [128, 232]) { gold(C, [oval(x, y, 12)], { R: 7, lw: 1.8, gloss: 1.3 }); ball(C, x, y, 4.6, RED, { hatch: 0, gloss: 1.6, lw: 1 }); } return out({ bloom: 0.12 }); };
 const scroll = C => { start(C, [150, 60]); cloth(C, ['26,124! 274,124! 274,236! 26,236!'], ['#a87844', '#dcb478', '#f6dcaa', '#fff0cc', '#fffaf0'], [], { R: 30, hatch: 0, lw: 2 }); for (const y of [133, 227]) C.line([[30, y], [270, y]], 1.6, '#a8702c', 0.8);
   for (const x of [25, 275]) { solid(C, [shape(`${x - 13},118! ${x + 13},118! ${x + 13},242! ${x - 13},242!`)], ['#8a5c30', '#c89858', '#f0d09c', '#fff0d0', '#ffffff'], { R: 14, lw: 2.2, hatch: 0 }); for (const y of [118, 242]) gold(C, [shape(`${x - 16},${y - 5}! ${x + 16},${y - 5}! ${x + 16},${y + 5}! ${x - 16},${y + 5}!`)], { R: 5, lw: 1.8 }); } return out({ bloom: 0.1 }); };
 /** The ribbon a match ends under. Won, it is silk with a gold hem and lies on laurel; lost, it is dull, frayed at the ends, and lies on bare twigs. */
@@ -46,7 +43,57 @@ const horn = n => medallion([['#1a1218', '#54383c', '#a88878'], ['#0c1c30', '#2c
   if (n === 2) { const at = [X + 46, Y + 34]; for (const q of ['0,0', '44,-10']) { const [x, y] = q.split(',').map(Number); solid(C, [oval(at[0] + x - 13, at[1] + y, 17, 13, -0.3)], CREAM, { R: 8, lw: 3, hatch: 0 }); } solid(C, [shape(`${at[0] - 6},${at[1]}! ${at[0] - 6},${at[1] - 80}! ${at[0] + 48},${at[1] - 93}! ${at[0] + 48},${at[1] - 10}! ${at[0] + 38},${at[1] - 8}! ${at[0] + 38},${at[1] - 66}! ${at[0] + 4},${at[1] - 58}! ${at[0] + 4},${at[1]}!`)], CREAM, { R: 5, lw: 3, hatch: 0 }); }
   if (!n) { const L = [[X - 72, Y + 66, 12], [X, Y, 13], [X + 72, Y - 66, 12]]; solid(C, [limb(L)], ['#4a0812', '#b01c28', '#f0503c', '#ffb080', '#fff0d0'], { R: 10, lw: 2.8, hatch: 0, gloss: 1.2 }); }
 });
+const LEATHER = ['#1c0a0a', '#4c1f16', '#8c4424', '#c87c40', '#f4c480'], STITCH = '#f4d494';
+/** A strap of leather with two rows of stitches, long or upright: what the buttons are set into. */
+const strap = (w, h, up) => C => {
+  start(C, [120, 110]); const x = X - w / 2, y = Y - h / 2, r = 15, P = shape(`${x + r},${y}! ${x + w - r},${y}! ${x + w},${y + r}! ${x + w},${y + h - r}! ${x + w - r},${y + h}! ${x + r},${y + h}! ${x},${y + h - r}! ${x},${y + r}!`);
+  solid(C, [P], LEATHER, { R: 15, hatch: 0.25, lw: 3, tex: (a, b) => (K.fbm(a / 16, b / 16) - 0.5) * 0.34 }); const dash = (a, b, n) => { for (let i = 0; i < n; i++) { const t = (i + 0.2) / n, u = (i + 0.8) / n, p = q => [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q], s = p(t), e = p(u); C.line([[s[0] + 0.5, s[1] + 1.4], [(s[0] + e[0]) / 2 + 0.5, (s[1] + e[1]) / 2 + 1.4], [e[0] + 0.5, e[1] + 1.4]], 2.8, '#1a0806', 0.8); C.line([s, [(s[0] + e[0]) / 2, (s[1] + e[1]) / 2], e], 2.5, STITCH); } };
+  const m = 9; if (up) { dash([x + m, y + 44], [x + m, y + h - 44], 24); dash([x + w - m, y + 44], [x + w - m, y + h - 44], 24); } else { dash([x + 44, y + m], [x + w - 44, y + m], 24); dash([x + 44, y + h - m], [x + w - 44, y + h - m], 24); }
+  for (const [e, k] of [[0, 1], [1, -1]]) { const q = up ? (a, b) => [x + b, e ? y + h - a : y + a] : (a, b) => [e ? x + w - a : x + a, y + b], t = up ? w : h; gold(C, [[q(-3, 10), q(7, -3), q(34, -3), q(27, t * 0.3), q(38, t / 2), q(27, t * 0.7), q(34, t + 3), q(7, t + 3), q(-3, t - 10)]], { R: 8, lw: 2.6, gloss: 1.2 }); const c = q(14, t / 2); ball(C, c[0], c[1], 7, ['#04282c', '#149084', '#a0ffe4', '#ffffff'], { hatch: 0, gloss: 1.6, lw: 1.8 }); void k; }
+  return out({ bloom: 0.06 });
+};
+/** A Hold's own silk, with its sign at the tail: what a place's name is written on. */
+const silk = (cols, sign) => C => {
+  start(C, [130, 110]); const y0 = 146, y1 = 214, P = shape(`4,${y0}! 272,${y0}! 296,${y0 + 4}! 278,${Y}! 296,${y1 - 4}! 272,${y1}! 4,${y1}!`); solid(C, [P], cols, { R: 22, hatch: 0.2, lw: 3, tex: (x, y) => (K.fbm(x / 130, y / 10) - 0.5) * 0.22 });
+  for (const y of [y0 + 8, y1 - 8]) { C.line([[6, y], [140, y], [276, y]], 3.4, '#f0c860'); C.line([[6, y + (y < Y ? 5 : -5)], [140, y + (y < Y ? 5 : -5)], [272, y + (y < Y ? 5 : -5)]], 1.2, '#f0c860', 0.8); }
+  gold(C, [oval(242, Y, 22)], { R: 7, lw: 2.4, gloss: 1.2 }); C.fill(oval(242, Y, 15.5), cols[1]); const q = (s, c = '#fff0c0') => C.fill(shape(T(s, 242, Y, 1)), c), l = (s, w = 2.6) => C.line(curve(T(s, 242, Y, 1), false, 8), w, '#fff0c0'); sign(q, l, C); return out({ bloom: 0.05 });
+};
+/** Half the world's sky on a wheel: noon at the top, dusk on the left, midnight underneath. It turns behind the glass once a day. */
+const wheel = C => {
+  start(C, [150, 90]); const P = oval(X, Y, 112); C.fill(P, '#4ca4d8'); inside(C, P, g => { const G = g.createConicGradient(-Math.PI / 2, X, Y); for (const [t, c] of [[0, '#58b8e8'], [0.13, '#88d0e8'], [0.2, '#fcc4a8'], [0.27, '#c8648c'], [0.35, '#3c2868'], [0.5, '#101848'], [0.65, '#2c2060'], [0.73, '#a83c5c'], [0.8, '#f88c3c'], [0.87, '#fcd078'], [1, '#58b8e8']]) G.addColorStop(t, c); g.fillStyle = G; g.fillRect(0, 0, 300, 360); });
+  const R = rnd(31); for (let i = 0; i < 60; i++) { const a = Math.PI / 2 + (R() - 0.5) * 2.2, r = 34 + R() * 72; C.fill(oval(X + Math.cos(a) * r, Y + Math.sin(a) * r, 0.9 + R() * 1.5), '#fff4d0', 0.9); } for (const [a, r, s] of [[1.1, 84, 7], [2.1, 70, 6], [1.75, 98, 5]]) C.star(X + Math.cos(a) * r, Y + Math.sin(a) * r, s, '#ffffff');
+  const sx = X, sy = Y - 68; inside(C, P, () => C.light(sx, sy, 60, '#fff4b0', 0.9)); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.2832; C.fill(shape(T('-5,-24! 0,-41! 5,-24!', sx, sy, i % 2 ? 0.86 : 1, a * 57.3)), '#ffd44c'); } solid(C, [oval(sx, sy, 24)], ['#c8641c', '#f8a828', '#ffe068', '#fff8c8', '#ffffff'], { R: 20, lw: 2.4, hatch: 0, gloss: 1 }); for (const d of [-1, 1]) C.line(curve(`${sx + d * 9 - 4},${sy - 2},1 ${sx + d * 9},${sy - 6},1 ${sx + d * 9 + 4},${sy - 2},1`, false, 5), 2.2); C.line(curve(`${sx - 8},${sy + 7},1 ${sx},${sy + 12},1 ${sx + 8},${sy + 7},1`, false, 6), 2.2);
+  const nx = X, ny = Y + 68; inside(C, P, () => C.light(nx, ny, 50, '#c8d8ff', 0.6)); solid(C, [shape(T('8,-26 -12,-24 -26,-6 -24,14 -8,27 12,24 0,12 -5,0 -2,-14', nx, ny, 1, 180))], ['#6c7cb0', '#c8d0e8', '#fff8e0', '#ffffff'], { R: 13, lw: 2.4, hatch: 0 }); C.line(curve(T('-17,-3,1 -13,1,1 -9,-2,1', nx, ny, 1, 180), false, 5), 2.2);
+  for (const [a, r, s] of [[-2.5, 78, 1], [-0.7, 84, 0.9], [0.25, 66, 0.8], [3.0, 84, 0.9]]) { const x = X + Math.cos(a) * r, y = Y + Math.sin(a) * r, t = a * 57.3 + 90; for (const q of ['-22,8 -20,-3 -9,-5 -3,-13 8,-10 12,-3 22,-2 23,8']) { const S = shape(T(q, x, y, s, t)); C.fill(S, '#fff8ec', 0.9); C.line([...S, S[0]], 1.6, '#2c1c3c', 0.55); } } return out({ bloom: 0.1 });
+};
+/** The instrument itself: a brass rim marked for eight winds, and a harbour across the lower half of the glass. */
+const dial = C => {
+  start(C); const W = oval(X, Y, 103); inside(C, W, g => { const G = g.createLinearGradient(0, Y, 0, Y + 104); G.addColorStop(0, '#1c6c84'); G.addColorStop(1, '#04202c'); C.fill(shape(`30,${Y + 18} 70,${Y + 10} 110,${Y + 19} 150,${Y + 11} 190,${Y + 19} 230,${Y + 10} 272,${Y + 18} 272,300! 30,300!`), '#0c3c50'); g.fillStyle = G; g.globalAlpha = 0.8; g.fillRect(30, Y + 22, 240, 100); g.globalAlpha = 1; for (let i = 0; i < 4; i++) C.line(curve(Array.from({ length: 12 }, (_, k) => `${34 + k * 22},${Y + 32 + i * 18 + (k % 2 ? -5 : 4)},1`).join(' '), false, 12), 2.8 - i * 0.3, i ? '#58b8b8' : '#c8f4e0', 0.85); for (const [x, w, h, c] of [[66, 20, 30, '#b83c34'], [90, 16, 22, '#2c6c9c'], [218, 22, 32, '#c8782c'], [240, 16, 24, '#3c8060']]) { C.fill([[x - w / 2, Y + 18], [x - w / 2, Y + 18 - h * 0.6], [x + w / 2, Y + 18 - h * 0.6], [x + w / 2, Y + 18]], '#2c1828'); C.fill(shape(`${x - w * 0.66},${Y + 18 - h * 0.58}! ${x},${Y + 18 - h * 1.15}! ${x + w * 0.66},${Y + 18 - h * 0.58}!`), c); C.line(shape(`${x - w * 0.66},${Y + 18 - h * 0.58}! ${x},${Y + 18 - h * 1.15}! ${x + w * 0.66},${Y + 18 - h * 0.58}! ${x - w * 0.66},${Y + 18 - h * 0.58}!`), 1.8); C.fill(oval(x, Y + 11, 2.6), '#ffe07c'); } C.fill(shape(`132,${Y + 24} 150,${Y + 29} 168,${Y + 24} 162,${Y + 35} 138,${Y + 35}`), '#4c2414'); C.fill(shape(`149,${Y + 24}! 149,${Y - 2}! 167,${Y + 19}!`), '#fff0d8'); C.line([[149, Y + 25], [149, Y + 10], [149, Y - 4]], 2.2); });
+  gold(C, [oval(X, Y, 130)], { R: 15, lw: 3, gloss: 1.2, hole: oval(X, Y, 101) }); inside(C, W, g => { g.lineWidth = 11; g.strokeStyle = '#0a041070'; C.poly(W); g.stroke(); }); C.line([...W, W[0]], 2.6);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * 6.2832 - Math.PI / 2, x = X + Math.cos(a) * 116, y = Y + Math.sin(a) * 116; if (i % 2) C.line([[X + Math.cos(a) * 109, Y + Math.sin(a) * 109], [x, y], [X + Math.cos(a) * 123, Y + Math.sin(a) * 123]], 4, '#4c2410'); else ball(C, x, y, i ? 7.5 : 11, i ? ['#04282c', '#149084', '#a0ffe4', '#ffffff'] : RED, { hatch: 0, gloss: 1.6, lw: 2 }); }
+  C.line(curve(`${X - 84},${Y - 30},1 ${X - 66},${Y - 62},1 ${X - 34},${Y - 84},1`, false, 9), 7, '#ffffff', 0.5); C.fill(oval(X - 16, Y - 90, 5, 4), '#ffffff', 0.5); return out({ bloom: 0.1 });
+};
+const needle = C => { start(C, [140, 120]); solid(C, [shape(`${X},${Y - 62}! ${X + 46},${Y + 30}! ${X},${Y + 8}! ${X - 46},${Y + 30}!`)], ['#4a0812', '#b01c28', '#f0503c', '#ffb080', '#fff0d0'], { R: 20, lw: 4.6, hatch: 0, gloss: 1.2 }); C.fill(shape(`${X - 3},${Y - 44}! ${X - 32},${Y + 16}! ${X - 3},${Y}!`), '#ffd8b0', 0.5); return out({ bloom: 0 }); };
+/** A torn-off scrap with a pin through it. */
+const note = C => {
+  start(C, [120, 90]); const R = rnd(12), P = [], go = (x0, y0, x1, y1, n, j) => { for (let i = 0; i < n; i++) { const t = i / n; P.push([x0 + (x1 - x0) * t + (x0 === x1 ? (R() - 0.5) * j : 0), y0 + (y1 - y0) * t + (y0 === y1 ? (R() - 0.5) * j : 0)]); } }; go(8, 116, 292, 116, 34, 3); go(292, 116, 292, 244, 14, 3.4); go(292, 244, 8, 244, 40, 8); go(8, 244, 8, 116, 14, 3.4);
+  solid(C, [P], ['#a07c4c', '#e4c890', '#f8e8c0', '#fdf3da', '#fffaec'], { R: 15, hatch: 0, lw: 2.6, tex: (x, y) => (K.fbm(x / 90, y / 24) - 0.5) * 0.16 }); for (const y of [150, 176, 202]) C.line([[20, y], [150, y + 0.6], [280, y]], 0.8, '#b0885c', 0.28); ball(C, 25, 133, 10, RED, { hatch: 0, gloss: 1.8, lw: 2.2 }); return out({ bloom: 0.03 });
+};
+/** A burning glass, with what it does to the land. */
+const glass = plus => medallion(plus ? ['#04222c', '#0c6470', '#48c8b8'] : ['#1a1038', '#4c3488', '#a88cf0'], C => { solid(C, [limb(`${X + 34},${Y + 42},13 ${X + 74},${Y + 80},15`)], TWIG, { R: 9, lw: 3, hatch: 0.2 }); gold(C, [oval(X - 10, Y - 10, 70)], { R: 10, lw: 3, gloss: 1.2, hole: oval(X - 10, Y - 10, 54) }); C.fill(oval(X - 10, Y - 10, 54), '#e8fff8', 0.9); const bar = (a, b) => C.fill(shape(`${X - 10 - a},${Y - 10 - b}! ${X - 10 + a},${Y - 10 - b}! ${X - 10 + a},${Y - 10 + b}! ${X - 10 - a},${Y - 10 + b}!`), '#1c0c14'); bar(33, 9); if (plus) bar(9, 33); C.line(curve(`${X - 50},${Y - 20},1 ${X - 40},${Y - 42},1 ${X - 22},${Y - 52},1`, false, 7), 6, '#ffffff', 0.9); });
+const SILKS = {
+  lanternquay: [['#060c28', '#122c68', '#2c5ca8', '#6ca0dc', '#d0ecff'], (q, l) => { q('-6,-4! 6,-4! 8,8! -8,8!'); q('-8,-5! 0,-12! 8,-5!'); }],
+  rootholm: [['#06180c', '#0e4424', '#2c7c3c', '#78b850', '#e8f4a8'], (q, l) => { q('0,-12 9,-2 5,8 0,11 -5,8 -9,-2'); l('0,-6,1 0,4,1 0,12,1', 1.8); }],
+  hollowmere: [['#02181c', '#06444c', '#14807c', '#5cc4b0', '#d0fff0'], (q, l) => { for (const y of [-6, 0, 6]) l(`-10,${y},1 -5,${y - 4},1 0,${y},1 5,${y + 4},1 10,${y},1`); }],
+  cindermarch: [['#200608', '#6c1414', '#b83420', '#f0783c', '#ffdc98'], q => q('0,-13 7,-3 6,7 0,11 -6,7 -7,0 -3,-3')],
+  skarnspire: [['#0c0828', '#2c2070', '#5848b0', '#9c90e8', '#e4e0ff'], q => q('2,-13! -8,2! -1,2! -3,13! 8,-3! 1,-3!')],
+  gloamgate: [['#14061c', '#3c1450', '#74308c', '#b868c4', '#f4ccf0'], q => q('5,-11 -5,-10 -11,0 -6,10 5,11 -1,5 -3,0 -1,-6')],
+  ossuary: [['#241408', '#68401c', '#a87438', '#dcb070', '#fff0c8'], (q, l) => { l('-8,8,1 0,0,1 8,-8,1', 4.4); for (const s of ['-11,8 -8,5 -5,8 -8,11', '-8,11 -5,8 -2,11 -5,14', '11,-8 8,-5 5,-8 8,-11', '8,-11 5,-8 2,-11 5,-14']) q(s); }],
+  cairn: [['#101824', '#30445c', '#64849c', '#a8c8d4', '#f0ffff'], (q, l) => { for (const s of ['0,-12,1 0,0,1 0,12,1', '-10,-6,1 0,0,1 10,6,1', '-10,6,1 0,0,1 10,-6,1']) l(s, 2.4); }],
+  unwritten: [['#4c4048', '#a0949c', '#dcd4d0', '#f4f0e8', '#ffffff'], (q, l) => l('-7,0,1 0,0,1 7,0,1', 2.6)],
+};
 export default {
+  'hud-strap': strap(292, 92), 'hud-rail': strap(92, 292, 1), 'hud-dial': dial, 'hud-sky': wheel, 'hud-needle': needle, 'hud-note': note, 'hud-near': glass(1), 'hud-far': glass(0), ...Object.fromEntries(Object.entries(SILKS).map(([k, [c, f]]) => ['hud-silk-' + k, silk(c, f)])),
   'hud-sound': horn(2), 'hud-hush': horn(1), 'hud-mute': horn(0),
   'hud-journal': medallion(['#2c0812', '#8c1c28', '#e8683c'], C => {
     both(d => solid(C, [shape(T('0,-38! 40,-56 80,-44! 84,46! 42,36 0,56!', X, Y + 2, 1, 0, d))], ['#1c0a10', '#44202c', '#7c4438', '#b87848', '#f0c080'], { R: 14, lw: 2.6, hatch: 0 }));
@@ -104,6 +151,5 @@ export default {
     start(C); const AMBER = ['#6a2408', '#c8741c', '#ffc440', '#fff0a0', '#ffffff'], gem = (x, y, s, r) => { const q = t => shape(T(t, x, y, s, r)); solid(C, [q('0,-112! 50,-50! 50,44! 0,108! -50,44! -50,-50!')], AMBER, { R: 20, lw: 3.4, hatch: 0, gloss: 1 }); C.fill(q('0,-104! 16,-40! 16,40! 0,98! -43,42! -43,-48!'), '#fff6c8', 0.34); C.fill(q('16,-40! 44,-48! 44,42! 16,40!'), '#8a3408', 0.34); for (const l of ['0,-108! 16,-40! 16.1,-40!', '16,-40! 16,40! 16.1,40!', '16,40! 0,104! 0.1,104!', '16,-40! 46,-49! 46.1,-49!', '16,40! 46,43! 46.1,43!']) C.line(q(l), 2.4, '#7c3408', 0.8); };
     gem(212, 214, 0.6, 24); gem(126, 176, 1.06, -8); return out({ bloom: 0.3 });
   },
-  'hud-won': ribbon(true), 'hud-lost': ribbon(false), 'hud-plank': plank, 'hud-scroll': scroll, 'hud-page': page,
-  'hud-chain': C => { start(C); for (let i = 0; i < 5; i++) { const y = 60 + i * 60; gold(C, [oval(X, y, i % 2 ? 9 : 21, 38)], { R: 7, lw: 2.4, hole: i % 2 ? undefined : oval(X, y, 9, 26) }); } return out(); },
+  'hud-won': ribbon(true), 'hud-lost': ribbon(false), 'hud-scroll': scroll, 'hud-page': page,
 };
