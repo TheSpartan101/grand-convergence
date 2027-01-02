@@ -17,7 +17,7 @@ import * as snd from './audio.js'; import { horn } from './horn.js';
 import * as fx from './fx.js';
 import { fusedChild, hatch, isBred } from '../engine/breed.js';
 import { nick } from '../game/life.js';
-import { lesson } from '../game/lesson.js';
+import { lesson, tenLesson } from '../game/lesson.js';
 import { foretell, tell } from '../game/foretell.js';
 import { entrance, leave } from './entrance.js';
 import { meeting } from './bonds.js'; import { opening, closing } from './deal.js';
@@ -126,7 +126,7 @@ async function proceed() {
   if (isOver(M.st)) return finish();
   if (M.m.judge && M.st.turn !== 0) { M.busy = true; return draw(); }
   if (M.m.kind === 'letter' && M.st.turn !== 0) { M.onEnd?.(M.m, 'sent'); return; }
-  if (M.m.kind === 'local' || M.st.turn === 0) { M.busy = false; draw(); say(M.m.kind === 'local' ? `<b>${M.st.turn ? 'Player two' : 'Player one'}</b>, choose a card.` : M.m.prompt || (M.m.kind === 'story' && !G.S.tally.played ? lesson(M.st) : M.m.moves.length ? 'Your turn. Choose a card.' : 'You open. Choose a card.') + (M.st.rules.storm && [2, 5].includes(M.st.placed) ? ' <b>The Stormwheel turns as soon as it lands.</b>' : '')); return; }
+  if (M.m.kind === 'local' || M.st.turn === 0) { M.busy = false; draw(); say(M.m.kind === 'local' ? `<b>${M.st.turn ? 'Player two' : 'Player one'}</b>, choose a card.` : M.m.prompt || (M.m.kind === 'story' && !G.S.tally.played ? lesson(M.st) : M.st.rules.converge && !G.S.learnt.includes('converge') && ['story', 'wild', 'stage'].includes(M.m.kind) && tenLesson(M.st) ? tenLesson(M.st) : M.m.moves.length ? 'Your turn. Choose a card.' : 'You open. Choose a card.') + (M.st.rules.storm && [2, 5].includes(M.st.placed) ? ' <b>The Stormwheel turns as soon as it lands.</b>' : '')); return; }
   const twin = M.m.kind === 'mirror', same = twin && echo(M.st, M.m.moves.at(-1)); M.busy = true; draw(); say(same ? 'It does the same.' : twin ? 'It can’t do the same. It has to think.' : `${esc(foeName(M.m))} is thinking.`); feels(1, same ? '' : 'think');
   const [mv] = await Promise.all([same || askMove(M.st, { ...M.m.ai, seed: M.m.moves.length * 31 + (M.m.seed || Date.now() % 9973) }), wait(620)]);
   if (M?.token !== k) return; await commit(mv);

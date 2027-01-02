@@ -4,6 +4,7 @@
 
 **Added**
 - **Why?** at the table, and **What happened?** after a match: every card so far, the newest first, with the two numbers that met on each capture and the rule that decided it. It plays the match again to find out, so it cannot disagree with what happened.
+- In your first match under the Law of Ten, the table points at a number you could make ten with.
 
 ## Cycle 3, part 95: what a fresh pair of eyes asked for
 
