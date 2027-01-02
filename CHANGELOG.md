@@ -1,5 +1,11 @@
 # Changelog
 
+## Cycle 3, part 97: only the pictures you need
+
+**Changed**
+- On the website, play still begins after the same first pictures, but the other 20 MB no longer come down whether you need them or not. Each is fetched when something shows it, and kept. The cards of a match and the places you can walk to are fetched a little ahead, unless your browser is set to save data. A picture that fails to arrive is asked for again.
+- The copy on claude.ai, and one opened from disk, still load in parts.
+
 ## Cycle 3, part 96: why it happened
 
 **Added**

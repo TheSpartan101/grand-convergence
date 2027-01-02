@@ -1,4 +1,6 @@
 // Browser tests of the walkable world. Every step is a real tap on the canvas or a real key press; the page is only asked where things are.
+import { existsSync } from 'node:fs';
+import { readdir } from 'node:fs/promises';
 import { ACHIEVEMENTS, PEOPLE } from '../src/data/world.js'; import { CHOICES } from '../src/data/choices.js'; import { SIGNS } from '../src/data/signs.js';
 import { URL_, open, act, place, talkThrough, playMatch, closeResult, overflow, covered, wide } from './e2e-lib.mjs';
 import { play, replay, createMatch, isOver } from '../src/engine/rules.js'; import { chooseMove } from '../src/engine/ai.js';
@@ -255,6 +257,16 @@ export const worldSuites = b => ({
     await S(p, () => __GC.go('settings')); await S(p, () => document.querySelector('[data-s="clear"]').click()); need(await S(p, () => !/Gotisch/.test(getComputedStyle(document.querySelector('h1')).fontFamily) && __GC.S.settings.clear) && await overflow(p) <= 0, 'plain letters'); for (const k of ['world', 'cards', 'halls', 'journal']) { await S(p, k => __GC.go(k), k); need(await overflow(p) <= 0, k + ' still fits'); }
     await S(p, () => { const S = __GC.S; S.settings.clear = false; S.owned = [...new Set([...S.owned, ...S.hands[0].cards])]; S.known = [...S.owned]; __GC.go('halls'); }); await act(p, '[data-do="duelFull"]'); await act(p, '[data-do="startMatch"]'); await playMatch(p, 5); await p.waitForSelector('[data-do="resultDone"]'); await act(p, '.ov [data-do="sofar"]'); await p.waitForSelector('.telling'); const T = await p.locator('.telling').innerText(); need(await n('.telling>li') === 9 && /beats|make exactly 10/.test(T) && !/undefined|NaN/.test(T) && await overflow(p) <= 0, 'nine cards accounted for'); await act(p, '.ov:not(.under) .x'); need(await n('[data-do="resultDone"]') === 1, 'and back to the result');
     return p;
+  },
+  /** As the website serves it: no picture comes until something shows it, none is missing when it does, and one that is lost is asked for again. */
+  async web(o) {
+    const { web } = await import('./web-host.mjs'), out = new Set(), H = await web({ build: !o.touch || !existsSync(new URL('../dist-web/index.html', import.meta.url)), lost: f => /^pics\/cards\//.test(f) && !out.has(f) && !!out.add(f) }), pics = () => H.asked.filter(f => f.startsWith('pics/')).length;
+    try {
+      const p = await open(b, { ...o, at: H.url }), whole = async k => { await p.waitForFunction(() => [...document.images].filter(i => { const r = i.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; }).every(i => i.complete && i.naturalWidth), null, { timeout: 15000 }).catch(() => { throw new Error(k + ': a picture is missing'); }); }; need(pics() === 0 && !H.asked.some(f => /art\d/.test(f)), 'nothing extra at the start: ' + pics());
+      await S(p, () => { const S = __GC.S; S.scenes.push('opening'); S.known = S.owned = [...new Set([...S.owned, 'hollowstag', 'heron', 'eel', 'scarab', 'whelp'])]; __GC.go('cards'); }); await whole('the collection'); need(out.size > 0 && pics() < 200, 'some were lost and came again: ' + [out.size, pics()]);
+      for (const k of ['halls', 'codex', 'nest', 'journal', 'settings']) { await S(p, k => __GC.go(k), k); await whole(k); } await S(p, () => __GC.go('halls')); await act(p, '[data-do="duelFull"]'); await act(p, '[data-do="startMatch"]'); await p.waitForSelector('.match'); await whole('the table'); await playMatch(p, 4); await p.waitForSelector('[data-do="resultDone"]'); await whole('the result');
+      const all = (await readdir(new URL('../dist-web/pics/', import.meta.url), { recursive: true })).length; need(pics() < all * 0.7, `${pics()} of ${all} fetched`); p.errors = p.errors.filter(e => !/Failed to load resource/.test(e)); return p;
+    } finally { H.close(); }
   },
   /** Before a match: who is across from you, new rules spelt out, known ones folded, and the table as it will be laid. */
   async offer(o) {

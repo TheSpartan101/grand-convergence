@@ -3,7 +3,7 @@ import pw from '/opt/node22/lib/node_modules/playwright/index.js';
 import { createMatch, play, isOver, legalMoves, score } from '../src/engine/rules.js';
 import { chooseMove } from '../src/engine/ai.js';
 import { STEPS } from '../src/data/steps.js';
-export const URL_ = 'file://' + new URL('../dist/index.html', import.meta.url).pathname;
+export const URL_ = process.env.GC_AT || 'file://' + new URL('../dist/index.html', import.meta.url).pathname;
 import { AsyncLocalStorage } from 'node:async_hooks';
 /** The pages each suite opened, so the runner can close them when it ends. Left open, they go on drawing the world and slow every suite after them. */
 export const opened = new AsyncLocalStorage();

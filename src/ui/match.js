@@ -1,4 +1,5 @@
 // The table. Holds no rules of its own: every change on screen comes from the engine's event log.
+import { ahead } from './pictures.js';
 import { sofar } from './account.js';
 import { view as scenery } from './choosing.js';
 import { G, $, $$, on, esc, asset, land, cardHTML, backHTML, wait, sheet, closeSheet, save, inspect, papered, rulesHTML, sealPic, faceOf, keepPic } from './core.js';
@@ -63,6 +64,7 @@ function aids() {
 export function openMatch(m, onEnd) {
   const token = {}; let st = createMatch(m.cfg); for (const mv of m.moves) st = play(st, mv);
   M = { m, st, sel: null, busy: false, token, onEnd, peek: null };
+  ahead(m.cfg.hands.flat().filter(Boolean).flatMap(c => ['cards/' + c, 'stand/' + c]));
   const hot = m.kind === 'local' || m.kind === 'letter';
   const hold = HOLDS[m.hold] ? m.hold : 'title', twin = m.kind === 'mirror', sitter = (who, k) => `<div class="sit ${k}" aria-hidden="true">${faceHTML(who, { cls: twin && k === 'z' ? 'wet' : '' })}</div>`;
   const beast = m.trial ? TRIALS[m.trial].card : m.wild || (m.home && !isBred(m.home) ? m.home : null), across = m.npc || m.face ? faceOf(m.npc || m.face) : hot || beast || m.home || ['puzzle', 'lesson'].includes(m.kind) ? null : 'stranger';

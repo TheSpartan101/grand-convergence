@@ -1,6 +1,13 @@
 // Every picture in the game, by name. Play begins once the pictures of the first few minutes are here (tools/first.mjs says which);
 // the rest come in parts while it goes on. Until its part arrives a picture is a quiet stand-in, and every place showing it is filled in then.
 const urls = {}, due = new Map(), MARK = 'data:image/svg+xml,%3Csvg%20id%3D%22later%22', NAMES = /data:image\/svg\+xml,%3Csvg%20id%3D%22later%22[^#"')]*#([\w./-]+)/g;
+// On a web host each of the rest is a file of its own (GC_PICS has the names), and is fetched the first time something shows it.
+const file = k => (window.GC_PICS?.[k] ? `pics/${k}.${window.GC_PICS[k]}.webp` : ''), ready = new Set(), asked = new Map();
+/** Fetch one and say when it is here. A lost connection is given three more chances. */
+const fetched = k => asked.get(k) || asked.set(k, new Promise(ok => { let n = 0; const go = () => { const i = new Image(); i.onload = () => { ready.add(k); ok(file(k)); }; i.onerror = () => { if (++n > 3) { asked.delete(k); ok(''); } else setTimeout(go, 800 * 2 ** n); }; i.src = file(k) + (n ? '?' + n : ''); }; go(); })).get(k);
+addEventListener('error', e => { const i = e.target, n = +(i.dataset?.tries || 0); if (i.tagName === 'IMG' && /^pics\//.test(i.getAttribute('src') || '') && n < 4) { i.dataset.tries = n + 1; setTimeout(() => i.isConnected && (i.src = i.getAttribute('src').split('?')[0] + '?' + (n + 1)), 800 * 2 ** n); } }, true);
+/** Fetch what is likely to be wanted next, unless the player has asked their browser to save data. */
+export const ahead = names => { if (window.GC_PICS && !navigator.connection?.saveData) for (const k of names) if (file(k)) fetched(k); };
 const has = k => !!window.GC_ASSETS?.[k], left = () => window.GC_LEFT > 0;
 /** A picture becomes a blob URL once, so that repeated cards share one decoded image. */
 function url(k) {
@@ -15,11 +22,11 @@ function standIn(k) {
   return MARK + encodeURIComponent(` xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`) + '#' + k;
 }
 /** An address to show now. */
-export const picture = (kind, id) => { const k = kind + '/' + id; return has(k) ? url(k) : left() ? standIn(k) : ''; };
+export const picture = (kind, id) => { const k = kind + '/' + id; return has(k) ? url(k) : file(k) || (left() ? standIn(k) : ''); };
 /** Is it here yet? */
-export const here = (kind, id) => has(kind + '/' + id);
+export const here = (kind, id) => { const k = kind + '/' + id; if (!has(k) && file(k) && !ready.has(k)) fetched(k); return has(k) || ready.has(k); };
 /** Its address once it is here, for anything that draws with it; empty if there is no such picture. */
-export function have(kind, id) { const k = kind + '/' + id; if (has(k) || !left()) return Promise.resolve(has(k) ? url(k) : ''); if (!due.has(k)) { let ok; const p = new Promise(r => (ok = r)); due.set(k, { p, ok }); } return due.get(k).p; }
+export function have(kind, id) { const k = kind + '/' + id; if (!has(k) && file(k)) return fetched(k); if (has(k) || !left()) return Promise.resolve(has(k) ? url(k) : ''); if (!due.has(k)) { let ok; const p = new Promise(r => (ok = r)); due.set(k, { p, ok }); } return due.get(k).p; }
 /** A part has arrived: put its pictures wherever their stand-ins are. */
 export function fill() {
   for (const i of document.querySelectorAll(`img[src^="${MARK}"]`)) { const k = i.getAttribute('src').split('#')[1]; if (has(k)) i.src = url(k); }
