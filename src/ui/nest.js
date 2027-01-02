@@ -1,5 +1,5 @@
 // The nest: choosing a pair, turning them until their edges agree, and hatching what comes of it.
-import { asset, backHTML, G, $, on, esc, cardHTML, caption, nameField, sheet, closeSheet, save, toast, inspect, wait, medalsWon } from './core.js';
+import { asset, backHTML, G, $, on, esc, cardHTML, caption, nameField, sheet, closeSheet, save, toast, inspect, wait, medalsWon, deep } from './core.js';
 import { register, bar, app } from './screens.js';
 import { announce } from './encounters.js';
 import * as snd from './audio.js';
@@ -67,7 +67,7 @@ on({
     const S = G.S, k = hatch(id)?.born, told = k && !S.concords.includes(k); if (!N.open(S, id)) return; const got = P.sweepAch(S), c = hatch(id); save(); await Promise.race([painted(id), new Promise(r => setTimeout(r, 1500))]); // its parents' pictures may still be on their way
    
     sheet(risen(id, { sky: asset('table', 'wide-hollow'), style: `--bough:url(${asset('table', 'bough')})`, first: `<div class="eggy"><div class="within"></div>${nested(shells(id), 'twigs')}</div>`, after: `<h1>${esc(c.name)}</h1><p><em>${esc(c.lore)}</em></p>${told ? bondWon(k) : ''}${c.ability ? `<p class="gold"><b>${ABILITIES[c.ability].name} is awake.</b></p>` : ''}${medalsWon(got)}<div class="row" style="justify-content:center">${nameField(id)}</div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn hot" data-do="close">Welcome it</button><button class="btn alt" data-do="inspect:${id}">Look closer</button></div>` }), { label: `${c.name} has hatched` });
-    G.onClose = () => { G.onClose = null; if (G.at === 'nest') redo(true); announce(); }; for (const t of KNOCKS) wait(t).then(() => snd.play('tap')); await wait(OPENS); snd.play('opens'); snd.play('concord');
+    G.onClose = () => { G.onClose = null; if (G.at === 'nest') redo(true); announce(); }; deep($('.ov .babe .card'), id, OPENS / G.S.settings.speed + 1300); for (const t of KNOCKS) wait(t).then(() => snd.play('tap')); await wait(OPENS); snd.play('opens'); snd.play('concord');
   },
   askFree(id) { sheet(`<h2>Let ${esc(called(G.S, id))} go?</h2><p>It leaves your cards and any hand it is in. Nothing is paid back. The same two parents can always make another, but not this one: its name and history go with it.</p><div class="row"><button class="btn hot" data-do="setFree:${id}">Let it go</button><button class="btn alt" data-do="inspect:${id}">Keep it</button></div>`); },
   setFree(id) { const who = called(G.S, id); if (!N.release(G.S, id)) return; save(); closeSheet(); toast(`${who} trots off without looking back.`); G.refresh?.(); },

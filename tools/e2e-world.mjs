@@ -182,11 +182,11 @@ export const worldSuites = b => ({
     await p.evaluate(() => { const S = __GC.S; S.world.map = 'tidecave'; S.world.x = 11; S.world.y = 13; __GC.go('world'); }); await p.waitForFunction(() => __GC.walk?.lit?.ready); if ((await look())[0] < 12) throw new Error('the cave is blank');
     await p.evaluate(() => __GC.walk.cv.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()); await p.waitForFunction(() => __GC.walk && !__GC.walk.lit && __GC.walk.cam); if (errs.length) throw new Error(errs[0]); return p;
   },
-  /** A bred card stands where its parents' two worlds meet: each corner of it matches the painting it came from. */
+  /** A bred card stands where its parents' two worlds meet: each corner of it matches the painting it came from. (The parents here are ones with nothing but sky or ground in that corner.) */
   async meeting(o) {
     const p = await open(b, o), r = await S(p, async () => {
       const px = async src => { const i = new Image(); i.src = src; await i.decode(); const c = Object.assign(document.createElement('canvas'), { width: 60, height: 72 }), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0, 60, 72); return (x, y) => { const d = g.getImageData(x, y, 8, 8).data, m = [0, 0, 0]; for (let k = 0; k < d.length; k++) if (k % 4 < 3) m[k % 4] += d[k] / 64; return m; }; }, off = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i]))), art = id => { const d = document.createElement('div'); d.innerHTML = __GC.cardHTML(id, { plain: true }); return d.querySelector('img').src; };
-      const out = []; for (const [id, a, b] of [['x2.toad.roc', 'toad', 'roc'], ['x1.pyredrake.eel', 'pyredrake', 'eel'], ['x1.crab.mosshog', 'crab', 'mosshog']]) { const c = await px(await __GC.painted(id)), A = await px(art(a)), B = await px(art(b)), side = id[1] === '1'; out.push([id, off(c(1, 5), A(1, 5)), side ? off(c(51, 5), B(51, 5)) : off(c(51, 60), B(51, 60))].map(v => (typeof v === 'number' ? Math.round(v) : v))); } return out;
+      const out = []; for (const [id, a, b] of [['x2.toad.roc', 'toad', 'roc'], ['x1.pyredrake.eel', 'pyredrake', 'eel'], ['x1.ferryman.mosshog', 'ferryman', 'mosshog']]) { const c = await px(await __GC.painted(id)), A = await px(art(a)), B = await px(art(b)), side = id[1] === '1'; out.push([id, off(c(1, 5), A(1, 5)), side ? off(c(51, 5), B(51, 5)) : off(c(51, 60), B(51, 60))].map(v => (typeof v === 'number' ? Math.round(v) : v))); } return out;
     }); need(r.every(([, a, c]) => a < 45 && c < 45), 'the worlds do not match the parents: ' + JSON.stringify(r)); return p;
   },
   /** A champion's match in two boards: both are shown before you start, and winning the first shows what it brought you. */

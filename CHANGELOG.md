@@ -1,5 +1,17 @@
 # Changelog
 
+## Cycle 3, part 77: cards you can look into
+
+**New**
+- **A card shown large has depth.** It comes apart into the country behind, the creature, and whatever stands in front of the creature, and they slide over each other as the card tilts, so you can look round the creature a little way. Light moves across it as it turns, and on rare cards the colours move too.
+- It follows the mouse. On a phone, drag a finger across it. Left alone, it sways a little by itself. Where a phone allows it, tilting the phone tilts the card.
+- On a card's own page, on its full-size painting, when somebody gives you a card, and when an egg hatches. Bred cards have it too.
+
+**Notes**
+- With Animation switched off, cards are flat, as before.
+- Turning a card about is not the same as pressing it: a press still opens the painting.
+- All hundred cards needed only 0.2 MB more.
+
 ## Cycle 3, part 76: seventeen cards, painted again
 
 **New art**
