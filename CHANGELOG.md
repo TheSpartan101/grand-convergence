@@ -6,6 +6,9 @@
 - **When you choose what a rank brings, the card shows it.** Light goes up the card, and each edge that has changed says by how much: +1 here, −1 there. At the fifth rank it is stamped *Master*.
 - **A card that earns a rank in a match is shown, in its light,** with its five gold studs and a button to choose straight away. Before, it was a line of text that told you to go and find its page. In "What they learnt", a card that has just gone up has a gold edge.
 
+**Mended**
+- **With the game open in two tabs, a tab that had stopped could look as if it was still going.** If it found out by trying to save, the page you were on was drawn back over the notice, and nothing you did there was kept. Now a stopped tab always says so, and offers to carry on.
+
 **Notes**
 - No numbers, costs or rules have changed.
 - With Animation switched off the new numbers simply appear.
