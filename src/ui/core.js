@@ -85,7 +85,8 @@ export function closeSheet() { if (!$('.ov')) return; clear(); (prior?.isConnect
 /** Only the page on top shuts, and the one below is there again exactly as it was. */
 export function stepBack() { const u = under.pop(); if (!u) return closeSheet(); $('.ov').remove(); u.o.inert = false; u.o.classList.remove('under'); (u.at?.isConnected ? u.at : $('.sheet', u.o)).focus({ preventScroll: true }); }
 on({ close: () => stepBack(), inspect: id => inspect(id), plate: id => plate(id) });
-export function toast(t) { $$('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.style.borderImageSource = `url(${asset('table', 'hud-scroll')})`; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 3600); }
+/** A message on a scroll. On a phone held sideways there is room for it or for the name of a place, so it waits for that to go. */
+export function toast(t) { if (innerHeight < 521 && $('.arrival')) return void setTimeout(() => toast(t), 400); $$('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.style.borderImageSource = `url(${asset('table', 'hud-scroll')})`; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 3600); }
 
 /** One step back, as the phone's own back button means it: a page shuts, a table asks before you leave it, and anywhere else leads to the world. */
 function retreat() {

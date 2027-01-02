@@ -7,6 +7,12 @@
 - **Each of the eight has its own cloth and its own badge**, drawn for that size: a lighthouse, a tree, a bell, a sundial, a moon, a book, an anvil and a weathercock.
 - **Fireworks after dark**, now and then, over any Hold you have won. They light up the street under them.
 
+- **Arriving somewhere opens its painting.** The first time you walk into a Hold, its wide painting opens across the screen between two brass rails, the crest you might win there is struck onto the rail, and the name is written in gold. It was a grey band. Now each of the nine has its own.
+
+**Fixed**
+- On a slow connection a newcomer's first match could begin behind a curtain that couldn't be seen, because the back of the cards hadn't arrived. It comes with the first pictures now. The newcomer test checks for it; it had missed it by running with Animation off.
+- On a phone held sideways, a message and the name of a place no longer land on top of each other.
+
 **Notes**
 - It stays up from then on. If you had already won some Holds, it happens the next time you walk into each.
 - Nothing stands in the way: the poles are at the corners of the paving, where nobody walks, and a test checks it in all eight.
