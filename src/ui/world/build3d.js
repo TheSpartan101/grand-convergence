@@ -1,7 +1,7 @@
 // Carpentry: turns tiles, houses and landmarks into boxes, slopes and round things with pixel art on every face.
 import { Px, PT, ramp, pick, h2, vn, cells, mix, hex } from './px.js';
 import { wall, roofing, cliff } from './tiles.js';
-/** A growing list of triangles. tex is [u0, v0, u1, v1]; kind: 0 solid, above 0 sways, -0.6 a standing picture that hides nobody, -2 casts no shadow. */
+/** A growing list of triangles. tex is [u0, v0, u1, v1]; kind: 0 solid, above 0 sways, -0.6 a standing picture that hides nobody, -1.2 something afloat, whose mirror image starts where it does, -2 casts no shadow. */
 export class Mesh {
   constructor(n = 4096) { this.d = new Float32Array(n * 10); this.n = 0; }
   v(p, u, w, n, l, k) { if ((this.n + 1) * 10 > this.d.length) { const e = new Float32Array(this.d.length * 2); e.set(this.d); this.d = e; } const o = this.n++ * 10, d = this.d; d[o] = p[0]; d[o + 1] = p[1]; d[o + 2] = p[2]; d[o + 3] = u; d[o + 4] = w; d[o + 5] = n[0]; d[o + 6] = n[1]; d[o + 7] = n[2]; d[o + 8] = l; d[o + 9] = k; }
@@ -14,7 +14,7 @@ export class Mesh {
   /** A bent pipe through points [x, y, z, r]. */
   tube(P, t, seg = 7) { for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d), f = d.map(v => v / l), s = Math.abs(f[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1], r = nrm(cross(f, s)), u = cross(r, f); for (let k = 0; k < seg; k++) { const q = (w, c) => { const A = (w / seg) * 6.28319; return [c[0] + (r[0] * Math.cos(A) + u[0] * Math.sin(A)) * c[3], c[1] + (r[1] * Math.cos(A) + u[1] * Math.sin(A)) * c[3], c[2] + (r[2] * Math.cos(A) + u[2] * Math.sin(A)) * c[3]]; }, A = ((k + 0.5) / seg) * 6.28319; this.quad(q(k, b), q(k + 1, b), q(k + 1, a), q(k, a), [t[0] + ((t[2] - t[0]) * k) / seg, t[1], t[0] + ((t[2] - t[0]) * (k + 1)) / seg, t[3]], { n: [r[0] * Math.cos(A) + u[0] * Math.sin(A), r[1] * Math.cos(A) + u[1] * Math.sin(A), r[2] * Math.cos(A) + u[2] * Math.sin(A)] }); } } return this; }
   /** A picture standing up, feet at x, z. Width and height in tiles. */
-  stand(x, y, z, w, h, t, { flip = false, sway = 0, ghost = false, flat = false } = {}) { const u = flip ? [t[2], t[1], t[0], t[3]] : t, k = flat ? -2 : sway || (ghost ? -0.9 : -0.6); return this.quad([x - w / 2, y + h, z], [x + w / 2, y + h, z], [x + w / 2, y, z], [x - w / 2, y, z], u, { n: [0, 0.35, 0.94], k, kb: sway ? 0.0001 : k }); }
+  stand(x, y, z, w, h, t, { flip = false, sway = 0, ghost = false, flat = false, float = false } = {}) { const u = flip ? [t[2], t[1], t[0], t[3]] : t, k = flat ? -2 : float ? -1.2 : sway || (ghost ? -0.9 : -0.6); return this.quad([x - w / 2, y + h, z], [x + w / 2, y + h, z], [x + w / 2, y, z], [x - w / 2, y, z], u, { n: [0, 0.35, 0.94], k, kb: sway ? 0.0001 : k }); }
   done() { return this.d.slice(0, this.n * 10); }
 }
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], nrm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };

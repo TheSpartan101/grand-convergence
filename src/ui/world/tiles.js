@@ -3,23 +3,31 @@ import { PT, Px, hex, mix, ramp, pick, h2, vn, dith, cells } from './px.js';
 import { tileAt, regionAt, REGIONS, CAVES, W as REGION_W, H as REGION_H } from '../../world/index.js';
 import { T } from '../../world/build.js';
 import { palette } from './ground.js';
-export const CH = 8, CP = CH * PT;
+export const CH = 8, CP = CH * PT, PAD = 8, SIDE = CP + PAD * 2; // each square is painted a little past its own edge, so that the shader can look over the bank of a river that runs along it
 const INK = [24, 15, 28], ramps = new Map(), R5 = (c, k) => { const q = c + (k || ''); let r = ramps.get(q); if (!r) ramps.set(q, (r = ramp(c, k))); return r; };
 const KIND = { lanternquay: 'grass', rootholm: 'moss', ossuary: 'sand', hollowmere: 'marsh', gloamgate: 'dusk', cairn: 'snow', cindermarch: 'ash', skarnspire: 'grass', unwritten: 'paper' };
 const SOFT = new Set([T.ground, T.tree, T.road, T.water, T.ice]);
-/** One square of ground, eight tiles a side. Water is marked with alpha 128 and drawn moving by the shader. */
+/** One square of ground, eight tiles a side. What the shader needs to know is in the alpha: 255 is land, 230 a deck with water under it, and from 60 to 164 water, by how far it is from the shore. */
 export function groundTile(map, cx, cy, open) {
-  const P = new Px(CP, CP), X0 = cx * CH, Y0 = cy * CH, raw = (x, y) => { const t = tileAt(map, x, y); return t === T.paper || (!open && map === 'over' && regionAt(x, y) === 'unwritten') ? T.paper : t === T.tree ? T.ground : t; };
+  const P = new Px(SIDE, SIDE), X0 = cx * CH, Y0 = cy * CH, raw = (x, y) => { const t = tileAt(map, x, y); return t === T.paper || (!open && map === 'over' && regionAt(x, y) === 'unwritten') ? T.paper : t === T.tree ? T.ground : t; };
   const near = [], pals = [], regs = []; for (let y = -2; y < CH + 2; y++) for (let x = -2; x < CH + 2; x++) near.push(raw(X0 + x, Y0 + y)); const at = (x, y) => near[(y + 2) * (CH + 4) + x + 2];
   const kind = (px, py) => { const fx = px / PT, fy = py / PT, a = at(Math.floor(fx), Math.floor(fy)); if (!SOFT.has(a)) return a; const gx = px + X0 * PT, gy = py + Y0 * PT, j = 0.62, u = Math.floor(fx + (vn(gx / 9, gy / 9) - 0.5) * j + (h2(gx, gy) - 0.5) * 0.08), v = Math.floor(fy + (vn(gx / 9 + 40, gy / 9 + 7) - 0.5) * j + (h2(gy, gx) - 0.5) * 0.08), b = at(Math.max(-2, Math.min(CH + 1, u)), Math.max(-2, Math.min(CH + 1, v))); return SOFT.has(b) ? b : a; };
-  const K = new Uint8Array((CP + 12) * (CP + 12)), W = CP + 12; for (let y = -6; y < CP + 6; y++) for (let x = -6; x < CP + 6; x++) K[(y + 6) * W + x + 6] = kind(x, y); const k = (x, y) => K[(y + 6) * W + x + 6];
+  const E = PAD + 6, W = CP + E * 2, K = new Uint8Array(W * W); for (let y = -E; y < CP + E; y++) for (let x = -E; x < CP + E; x++) K[(y + E) * W + x + E] = kind(x, y); const k = (x, y) => K[(y + E) * W + x + E], shore = near.includes(T.water) ? shoreline(K, W, E, at) : null;
   const edge = map === 'over' && ((X0 % 44 + 44) % 44 < 4 || (X0 % 44 + 44) % 44 > 31 || (Y0 % 32 + 32) % 32 < 4 || (Y0 % 32 + 32) % 32 > 19);
-  for (let y = 0; y < CP; y++) for (let x = 0; x < CP; x++) {
+  for (let y = -PAD; y < CP + PAD; y++) for (let x = -PAD; x < CP + PAD; x++) {
     const gx = x + X0 * PT, gy = y + Y0 * PT; let tx = Math.floor(gx / PT), ty = Math.floor(gy / PT); const t = k(x, y); // colours of neighbouring regions run into each other
-    const c0 = (ty - Y0) * CH + tx - X0; let p = pals[c0] ??= palette(map, tx, ty), rg = regs[c0] ??= map === 'over' ? regionAt(tx, ty) : 'cave'; if (edge) { const q = 2.6, nx = Math.floor(gx / PT + (vn(gx / 21, gy / 21 + 3) - 0.5) * 2 * q), ny = Math.floor(gy / PT + (vn(gx / 21 + 9, gy / 21) - 0.5) * 2 * q), o = regionAt(nx, ny); if (o && o !== rg) { rg = o; p = palette(map, nx, ny); } }
-    if (map === 'over' && off(tx, ty)) { P.set(x, y, beyond(gx, gy)); continue; } if (t === T.paper) { P.set(x, y, paper(gx, gy, map)); continue; } P.set(x, y, surface(t, gx, gy, p, KIND[rg] || rg, k, x, y), t === T.water ? 128 : 255);
+    const c0 = (ty - Y0 + 1) * (CH + 2) + tx - X0 + 1; let p = pals[c0] ??= palette(map, tx, ty), rg = regs[c0] ??= map === 'over' ? regionAt(tx, ty) : 'cave'; if (edge) { const q = 2.6, nx = Math.floor(gx / PT + (vn(gx / 21, gy / 21 + 3) - 0.5) * 2 * q), ny = Math.floor(gy / PT + (vn(gx / 21 + 9, gy / 21) - 0.5) * 2 * q), o = regionAt(nx, ny); if (o && o !== rg) { rg = o; p = palette(map, nx, ny); } }
+    const u = x + PAD, v = y + PAD; if (map === 'over' && off(tx, ty)) { P.set(u, v, beyond(gx, gy)); continue; } if (t === T.paper) { P.set(u, v, paper(gx, gy, map)); continue; } P.set(u, v, surface(t, gx, gy, p, KIND[rg] || rg, k, x, y), t === T.water ? 60 + Math.round(Math.min(26, shore[(y + E) * W + x + E]) * 4) : t === T.plank ? 230 : 255);
   }
   return P;
+}
+/** For every pixel, how many pixels it is to the nearest dry land. Jetties and the edge of the paper do not count. */
+function shoreline(K, W, E, at) {
+  const D = new Float32Array(W * W), wet = t => t === T.water || t === T.plank || t === T.paper, dry = []; for (let y = -2; y < CH + 2; y++) for (let x = -2; x < CH + 2; x++) if (!wet(at(x, y))) dry.push([x * PT + E, y * PT + E]);
+  const rim = (x, y) => { let m = 30; for (const [a, b] of dry) m = Math.min(m, Math.hypot(Math.max(0, a - x, x - a - PT + 1), Math.max(0, b - y, y - b - PT + 1))); return m; };
+  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) D[y * W + x] = !wet(K[y * W + x]) ? 0 : x && y && x < W - 1 && y < W - 1 ? 30 : rim(x, y); const R2 = Math.SQRT2;
+  for (let y = 1; y < W - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; D[i] = Math.min(D[i], D[i - 1] + 1, D[i - W] + 1, D[i - W - 1] + R2, D[i - W + 1] + R2); }
+  for (let y = W - 2; y > 0; y--) for (let x = W - 2; x > 0; x--) { const i = y * W + x; D[i] = Math.min(D[i], D[i + 1] + 1, D[i + W] + 1, D[i + W + 1] + R2, D[i + W - 1] + R2); } return D;
 }
 const paper = (x, y, map) => { const g = (x % PT === 0 || y % PT === 0) && h2(x >> 2, y >> 2) > 0.35, n = vn(x / 30, y / 30), c = mix('#efe4cb', '#d8c7a2', n * 0.55 + (h2(x, y) - 0.5) * 0.08); return map === 'over' && g ? mix(c, '#a8946c', 0.5) : c; };
 /** Is this tile past the edge of the world? */
@@ -54,7 +62,7 @@ function surface(t, x, y, p, kind, k, lx, ly) {
   }
   if (t === T.plaza) { const row = Math.floor(y / 7), ox = (row % 2) * 7 + (h2(row, 3) * 3) | 0, col = Math.floor((x + ox) / 14), a = (((x + ox) % 14) + 14) % 14, b = ((y % 7) + 7) % 7, id = h2(col, row), A = R5(p.plaza); if (k(lx, ly - 1) === T.ground || k(lx, ly + 1) === T.ground) return A[0]; if (a === 0 || b === 0) return mix(A[0], p.road2, 0.25); let n = 0.36 + id * 0.26 + (vn(x / 36, y / 36) - 0.5) * 0.3 + (h2(x, y) - 0.5) * 0.1; if (b === 1 || a === 1) n += 0.17; if (b === 6 || a === 13) n -= 0.13; if (id > 0.9 && Math.abs(a - 7 - Math.sin(b * 1.3) * 2) < 0.8) n -= 0.3; return pick(A, n, x, y); }
   if (t === T.plank) { const b = ((y % 5) + 5) % 5, r = Math.floor(y / 5), a = (((x + ((h2(r, 1) * 40) | 0)) % 30) + 30) % 30, A = R5('#a5794f'); if (b === 0 || a === 0) return A[0]; if ((a === 2 || a === 28) && b === 2) return [60, 44, 52]; return pick(A, 0.38 + h2(Math.floor((x + 40) / 30), r) * 0.2 + (b === 1 ? 0.16 : 0) + (vn(x / 9, y) - 0.5) * 0.34, x, y); }
-  if (t === T.water) { const c = mix(p.water2, p.water, vn(x / 30, y / 22)); for (let d = 1; d < 6; d++) if (k(lx, ly - d) !== T.water) { const s = R5(k(lx, ly - d) === T.plank ? '#7a5238' : p.road2); return d > 4 ? mix(c, [255, 255, 255], 0.45) : pick(s, 0.36 - d * 0.07 + h2(x >> 1, y) * 0.1, x, y); } return c; }
+  if (t === T.water) return mix(p.water2, p.water, vn(x / 30, y / 22));
   if (t === T.ice) { const A = R5('#bfe3f2'), n = (x * 0.7 - y + vn(x / 18, y / 18) * 26) % 17; return n > 0 && n < 1.4 ? [255, 255, 255] : pick(A, 0.46 + vn(x / 24, y / 24) * 0.3, x, y); }
   if (t === T.rock) { const A = R5(p.rock), [d, id] = cells(x / 13, y / 11); if (d < 0.07) return A[1]; return pick(A, 0.36 + id * 0.2 + vn(x / 16, y / 13) * 0.3 + (h2(x, y) - 0.5) * 0.1, x, y); }
   const A = R5(p.plaza || p.ground), a = ((x % 10) + 10) % 10, b = ((y % 10) + 10) % 10; if (!a || !b) return A[0]; return pick(A, 0.2 + h2(Math.floor(x / 10), Math.floor(y / 10)) * 0.25 + (a === 1 || b === 1 ? 0.14 : 0) + vn(x / 30, y / 30) * 0.16, x, y); // laid floor underground

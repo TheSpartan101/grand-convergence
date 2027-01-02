@@ -53,8 +53,10 @@ test('every card in the game can be obtained somewhere', async () => {
   assert.deepEqual(CARDS.map(c => c.id).filter(c => !got.has(c)), []);
 });
 test('past the edge of the world is the edge of the chart, and the sea does not run over it', async () => {
-  const { groundTile, off, CP } = await import('../src/ui/world/tiles.js'); assert.ok(off(-1, 5) && off(5, -1) && off(WD.W * 3, 5) && off(5, WD.H * 3)); assert.ok(!off(0, 0) && !off(WD.W * 3 - 1, WD.H * 3 - 1));
-  const [, oy] = WD.origin('lanternquay'), j = Math.floor((oy + 24) / 8), wet = p => { let n = 0; for (let i = 3; i < p.d.length; i += 4) n += p.d[i] === 128; return n / (p.w * p.h); }; assert.equal(wet(groundTile('over', -1, j, true)), 0, 'dry past the edge'); assert.ok(wet(groundTile('over', 0, j, true)) > 0.3, 'and the harbour inside it is wet'); assert.ok(CP > 0);
+  const { groundTile, off, CP, PAD } = await import('../src/ui/world/tiles.js'); assert.ok(off(-1, 5) && off(5, -1) && off(WD.W * 3, 5) && off(5, WD.H * 3)); assert.ok(!off(0, 0) && !off(WD.W * 3 - 1, WD.H * 3 - 1));
+  const [, oy] = WD.origin('lanternquay'), j = Math.floor((oy + 24) / 8), own = f => p => { let n = 0; for (let y = PAD; y < PAD + CP; y++) for (let x = PAD; x < PAD + CP; x++) n += f(p.a(x, y)); return n / (CP * CP); }, wet = own(a => a >= 60 && a <= 164); assert.equal(wet(groundTile('over', -1, j, true)), 0, 'dry past the edge'); assert.ok(wet(groundTile('over', 0, j, true)) > 0.3, 'and the harbour inside it is wet');
+  // The water knows how far it is from the shore, smoothly, and a square agrees with the next one where they meet, so that no seam shows.
+  const A = groundTile('over', 0, j, true), B = groundTile('over', 1, j, true); let met = 0; for (let y = PAD; y < PAD + CP; y++) for (let d = -PAD; d < PAD; d++) { const u = A.a(PAD + CP + d, y), v = B.a(PAD + d, y); assert.ok((u < 178) === (v < 178) && (u >= 178 || Math.abs(u - v) <= 14), `row ${y}, ${d}: ${u} and ${v}`); met += u < 178; } assert.ok(met > 100); assert.ok(own(a => a === 230)(A) > 0.02, 'and the jetties are marked as decks');
 });
 test('a save that stood where the sea or a guardian lies now is put ashore, with a way on from there', () => {
   let wet = 0; for (const [id, r] of Object.entries(WD.REGIONS)) { const sp = r.spec || {}, hills = (sp.later || []).filter(o => o.k === 'hill').map(o => [o.x, o.y, o.w, o.h]); for (const [X, Y, w, h] of [...(sp.flood || []), ...hills]) for (let x = X; x < X + w; x++) for (let y = Y; y < Y + h; y++) {

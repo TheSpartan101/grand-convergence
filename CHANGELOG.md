@@ -1,5 +1,16 @@
 # Changelog
 
+## Cycle 3, part 67: somebody lives here
+
+**Changed**
+- **The people have been drawn again, all seventy-seven of them.** They have faces, hands, hair that falls and clothes that hang: coats, robes, aprons, dresses, uniforms. Most of them carry something. Corvane has his spyglass, Burr his staff and antlers, Adaeze her hammer, Bertrand a coffee, Old Barnaby a rod with a float on it. They blink, they glance about when you are not near, and you walk with a proper stride, scarf swinging.
+- **The water is water.** It lies below the quay, with a wet bank and posts going down into it. It shows lamps, houses, boats and whoever is standing at the edge, upside down and wobbling. It is pale at the shore and dark further out, and foam comes and goes along the land.
+- **Every street has things in it.** Barrels, crates, sacks, flower pots and drying nets by the doors in the harbour; toadstools and log piles in Rootholm; jars and old bones in the Ossuary; candles in Gloamgate; snowmen in Cairn Vigil; coal still glowing in Cindermarch; jars of lightning in Skarnspire.
+- Strings of lanterns and flags hang across the squares, rowing boats and gondolas lie at the jetties, and lanterns drift on the water in Gloamgate.
+- **Ducks, pigeons, cats and the odd fish.** The pigeons go up if you walk at them, and come back when you have gone. The cats stay on the roofs.
+- Clouds go over, and you can see their shadows cross the ground. Walls, rocks and trees sit in their own shade.
+- None of it is ever in your way. A slow phone gives up the reflections first, before anything turns less sharp.
+
 ## Cycle 3, part 66: the night shift
 
 **Changed**
