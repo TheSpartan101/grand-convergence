@@ -7,6 +7,7 @@
 - **The dial is a compass.** A red needle points to where you are going, and the note says the same in words: fifteen steps east, or which Hold lies which way. Underground it points to the way out.
 - **Fold the note away.** Press it and it shrinks to one line. It opens again when it has something new to say.
 - On a phone held sideways nothing stands in front of the traveller any more.
+- Whoever is talking has their name on the silk of the Hold they come from.
 - **The Sunken Idol** has been caught with its mouth full. One eye is asleep. The other has seen you.
 - **The Antler Shrine** has a candle on every point. The worried little candles in front are the people who counted.
 - **The Odd Bun** is somebody in a bun costume, who was told it would only take a minute.
