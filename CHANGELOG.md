@@ -1,9 +1,22 @@
 # Changelog
 
+## Cycle 3, part 84: a book, a cabinet, and words you can read
+
+**Changed**
+- **The rules are a book now**, and not a long list laid over the bookcase. It lies open on two leaves of parchment (one under the other on a phone), with a silk ribbon for each of its six chapters: how to play, house rules, rarity, ranks, abilities, and the ground. Turn the page at its foot or go by the ribbons. Each chapter begins with a painted capital, and somebody has got into the margins of four of them. Nothing in the rules was left out.
+- **The achievements are medals in a cabinet**: four drawers, lined in red, green and violet. One you have earned shines. One you have not is a hollow pressed into the velvet.
+- **They tell you how far along you are**, wherever that can be counted: 4 wins of 5 in Survival, 9 of 12 with one card. The three you are nearest to are shown first, under "Nearly yours".
+- The Concords still to be found lie on velvet as well.
+- **Words that lay straight on a painted room have a dark backing now**, on every page: the Collection, Hands, the Halls, the map, the journal and the codex.
+
+**Checks**
+- Every medal lies in exactly one drawer. What the cabinet counts as full is what the game gives the medal for, and one short of that is not.
+- The browser suite for the codex opens all six chapters, turns a page back at its foot, and makes sure that the keyboard keeps its place.
+
 ## Cycle 3, part 83: the Day's Table, put back
 
 **Fixed**
-- **The banner of the Day's Table filled the whole screen**, and on a phone the Sand Clerk stood on its title. That had been so since part 68: the needle that decides who begins was given the same name in the styles as this banner, and lent it its square shape. The needle has that name to itself now.
+- **The banner of the Day's Table filled the whole screen**, and on a phone the Sand Clerk stood on its title. That had been so since part 69: the needle that decides who begins was given the same name in the styles as this banner, and lent it its square shape. The needle has that name to itself now.
 
 **Checks**
 - A new browser suite opens every page with a painted banner, on a computer and a phone, and makes sure that the banner stays a banner and its picture stays off its words. It fails on the old page and passes on this one.

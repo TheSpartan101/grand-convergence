@@ -6,7 +6,7 @@ import { ACHIEVEMENTS } from '../src/data/world.js';
 import { ELEMENTS, TERRAIN } from '../src/engine/constants.js';
 import { KEEPSAKES } from '../src/data/keepsakes.js';
 
-const src = readFileSync(new URL('../src/ui/screens.js', import.meta.url), 'utf8'), at = p => existsSync(new URL('../assets/' + p, import.meta.url));
+const src = readFileSync(new URL('../src/ui/tome.js', import.meta.url), 'utf8'), at = p => existsSync(new URL('../assets/' + p, import.meta.url));
 test('the worked examples in the codex are true of the cards they use', () => {
   const L = [...src.match(/export const EXAMPLES = (.*);/)[1].matchAll(/\['(\w+)', '(\w+)', '(beats|ten|fuse)', '([^']+)'\]/g)]; assert.deepEqual(L.map(x => x[3]), ['beats', 'ten', 'fuse']);
   for (const [, a, b, how] of L) { const x = CARD[a].values[1], y = CARD[b].values[3]; if (how === 'beats') assert.ok(x > y && x + y !== 10, `${x} against ${y}`); else assert.equal(x + y, 10); if (how === 'ten') assert.ok(x < y, 'the lower one wins'); }

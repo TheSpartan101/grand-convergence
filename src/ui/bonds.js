@@ -19,7 +19,7 @@ export function bondPage(S) {
   return `<p class="dim">Some pairs share a history. Bring the two together under one owner, side by side, and both gain +1. The clues are in what the cards say about themselves, and in what people say about them.</p>
     ${got.length ? `<div class="bonds">${got.map(k => `<button class="bond" data-do="bond:${k}"><img src="${art(k)}" alt=""><span><b>${esc(CONCORDS[k].name)}</b>${esc(CONCORDS[k].text)}<small>${esc(names(k))}</small></span></button>`).join('')}</div>` : ''}
     ${near.length ? `<h2>Yours, and not yet introduced</h2><p class="dim">You own both cards of ${near.length === 1 ? 'this pair' : `each of these ${near.length} pairs`}. Nobody will say which they are.</p><div class="bonds">${near.map(k => `<div class="bond near"><img src="${art(k)}" alt=""><span>“${esc(CONCORDS[k].text)}”</span></div>`).join('')}</div>` : ''}
-    ${left ? `<h2>${left} still to be found</h2><div class="pairs un">${backs(left)}</div>` : ''}`;
+    ${left ? `<section class="drawer" style="border-image-source:url(${asset('table', 'hud-tray-p')})"><header><h2>${left} still to be found</h2></header><div class="pairs un">${backs(left)}</div></section>` : ''}`;
 }
 /** What came of it. */
 const heirs = k => { const S = G.S, l = S.known.filter(c => isBred(c) && hatch(c).born === k), [a, b] = CONCORDS[k].pair; return l.length ? `<h3 class="heirs">What came of it</h3><div class="duo">${l.map(c => cardHTML(c, { el: 'button', attrs: `data-do="inspect:${c}"`, plain: true })).join('')}</div>` : S.owned.includes(a) && S.owned.includes(b) ? `<p class="heirs">Their child would know them both. <button class="btn sm" data-do="together:${k}">Take them to the nest</button></p>` : ''; };
