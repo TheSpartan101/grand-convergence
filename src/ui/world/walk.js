@@ -20,7 +20,7 @@ import { dressed } from './giants.js';
 import { mood as guardianMood } from '../../game/trials.js';
 import { traceFlat } from './traces.js';
 import { strip, endArt, flat } from './roots.js';
-import { lookRound, saying } from './around.js';
+import { lookRound, saying } from './around.js'; import { FLAGS } from './fete.js';
 import { canChoose } from '../../game/choices.js';
 import { isRead, news } from '../../game/signs.js';
 import { habit, traveller } from '../../game/growth.js';
@@ -36,7 +36,7 @@ const at = () => G.S.world;
 
 export function openWorld() {
   const S = G.S; WD.ashore(S); snd.music(moodOf()); document.querySelector('#app').innerHTML = `<div class="world"><canvas id="wc" tabindex="0" aria-label="The Ninefold. Move with the arrow keys or tap where you want to go. Press L to hear what is around you."></canvas><div class="wkit"><span class="wdial" id="wh" role="img"><span class="wsky"><img src="${asset('table', 'hud-sky')}" alt=""></span><img class="wrim" src="${asset('table', 'hud-dial')}" alt=""><span class="wpoint" hidden><img src="${asset('table', 'hud-needle')}" alt=""></span></span><div class="where"><div class="wplace" id="wp" role="status"></div></div><div class="wgoal" id="wg" style="border-image-source:url(${asset('table', 'hud-note')})"></div></div><div class="wbelt" style="--strap:url(${asset('table', 'hud-strap')})">${[['journal', 'go:journal', 'Journal'], ['map', 'go:map', 'Map'], ['cards', 'go:cards', 'Cards'], ['hands', 'go:hands', 'Hands'], ['nest', 'go:nest', 'Breed'], ['more', 'wmenu', 'More']].map(([p, d, t]) => `<button class="boss" ${p === 'journal' ? 'id="wj"' : ''} data-do="${d}"><img src="${asset('table', 'hud-' + p)}" alt=""><span>${t}</span></button>`).join('')}</div><button class="btn hot wact" id="wa" data-do="wact" hidden></button><div class="wrail" style="border-image-source:url(${asset('table', 'hud-rail')})"><div class="wzoom" role="group" aria-label="How much of the land you see"><button data-do="zoom:-1" aria-label="Zoom in" title="Zoom in (+)"><img src="${asset('table', 'hud-near')}" alt=""></button><button data-do="zoom:1" aria-label="Zoom out" title="Zoom out (-)"><img src="${asset('table', 'hud-far')}" alt=""></button></div>${horn('boss whorn', 'Sound')}<button class="boss wlook" id="wl" data-do="look" aria-label="Look around" title="Look around (L)"><img src="${asset('table', 'hud-look')}" alt=""><span>Look</span></button></div><div class="hear" id="ws" role="status"></div></div>`;
-  if (keep && (G.S.settings.flat || G.flat)) { keep.lit.close(); keep = null; } if (keep) $('#wc').replaceWith(keep.cv); const cv = $('#wc'), k = {}, lit = keep ? keep.lit : G.S.settings.flat || G.flat ? null : open3d(cv); if (lit?.slow && !G.lean && !G.fine) G.lean = 2; R = { cv, lit, g: lit ? null : cv.getContext('2d'), chunks: new Map(), path: [], keys: k, t: 1, from: [at().x, at().y], busy: false, bits: [], far: 1, last: performance.now(), stepN: 0, cam: null, calm: G.calm }; G.walk = R;
+  if (keep && (G.S.settings.flat || G.flat)) { keep.lit.close(); keep = null; } if (keep) $('#wc').replaceWith(keep.cv); const cv = $('#wc'), k = {}, lit = keep ? keep.lit : G.S.settings.flat || G.flat ? null : open3d(cv); if (lit?.slow && !G.lean && !G.fine) G.lean = 2; R = { cv, lit, g: lit ? null : cv.getContext('2d'), chunks: new Map(), path: [], keys: k, t: 1, from: [at().x, at().y], busy: false, bits: [], far: 1, last: performance.now(), stepN: 0, cam: null, calm: G.calm, fete }; G.walk = R;
   fit(); zoomTo(S.settings.zoom || usual(), 1); place(true); G.dial = dial; dial(); hint(); goal(); R.raf = requestAnimationFrame(frame); cv.focus({ preventScroll: true });
   if (!keep) { cv.addEventListener('pointerdown', tap); pinchable(cv); if (lit) { keep = { cv, lit }; cv.addEventListener('webglcontextlost', () => { if (keep?.cv !== cv) return; keep = null; G.flat = 1; if (R) redraw(); }); } } const out = news(S)[0]; if (out) { save(); setTimeout(() => R && toast(`In ${HOLDS[out.hold].name}, whoever left this has come out: ${out.name.toLowerCase()}`), 900); } E.setBack(() => G.go('world')); G.refresh = () => { goal(); hint(); };
 }
@@ -62,6 +62,8 @@ function pinchable(cv) {
   cv.addEventListener('wheel', e => { if (!holding()) return; e.preventDefault(); zoomTo(R.far * Math.exp(Math.max(-60, Math.min(60, e.deltaMode ? e.deltaY * 20 : e.deltaY)) / 420)); }, { passive: false });
 }
 const moodOf = () => (at().map === 'over' ? WD.regionAt(at().x, at().y) : WD.CAVES[at().map].region);
+/** The flags go up in a Hold you have won, once; the save remembers that you have seen it. */
+function fete(id, begins) { if (begins) { snd.play('concord'); toast(FLAGS[id]); } else { G.S.world.flags['fete:' + id] = 1; save(); } }
 const holding = () => R && !R.busy && !$('.ov,.scene,.veil');
 
 // --- movement

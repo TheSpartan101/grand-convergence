@@ -1,5 +1,17 @@
 # Changelog
 
+## Cycle 3, part 70: the flags go up
+
+**New**
+- **A Hold you have won hangs out its flags.** Until now the map and the victory page showed what you had done, and the streets looked just as they did before. The first time you walk there after winning it, it is done in front of you, outwards from where you stand: poles go up, banners unroll, garlands of pennants and paper lanterns are strung across the streets, bunting goes along the eaves, and there are petals all over the paving. You can walk about in the middle of it.
+- **Each of the eight has its own cloth and its own badge**, drawn for that size: a lighthouse, a tree, a bell, a sundial, a moon, a book, an anvil and a weathercock.
+- **Fireworks after dark**, now and then, over any Hold you have won. They light up the street under them.
+
+**Notes**
+- It stays up from then on. If you had already won some Holds, it happens the next time you walk into each.
+- Nothing stands in the way: the poles are at the corners of the paving, where nobody walks, and a test checks it in all eight.
+- With Animation switched off the flags are simply there, without the show or the fireworks. The flat view does without them.
+
 ## Cycle 3, part 69: a beginning and an end
 
 **New**
