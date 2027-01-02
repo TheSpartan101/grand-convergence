@@ -17,6 +17,22 @@ export const STYLES = { // keen: read attackers with their ground and abilities.
   opportunist: { capture: 1.1, exposure: 0.8, sting: 1.2, keen: 1 },
   elemental: { capture: 1, exposure: 1.1, sting: 0.6, keen: 1, ground: 0.4 },
 };
+/** What each of them likes, over and above winning: [what a watchful player would notice, how much a move pleases them]. It settles which of several good moves they make, and never throws a won game.
+ *  Only asked for with `taste`, so that the day's table, whose matches have to come out the same for everybody, is played as it always was. */
+export const TASTES = {
+  balanced: ['Likes to hold the middle.', (s, m) => (m.cell === 4 ? 1 : 0)],
+  aggressive: ['Takes whatever is on offer, and minds the gaps later.', (s, m, took) => 0.5 * took.length],
+  defensive: ['Sits in the corners and lets you come.', (s, m) => (m.cell === 4 ? -0.8 : m.cell % 2 ? 0 : 0.8)],
+  planner: ['Keeps the best card for last.', (s, m) => 0.3 * (Math.max(...s.hands[s.turn].map(heavy)) - heavy(m.card))],
+  opportunist: ['Waits for tens and chains.', (s, m, took) => 0.9 * took.filter(e => e.how === 'ten' || e.depth).length],
+  elemental: ['Goes where the ground suits the card.', (s, m) => { const g = s.ground[m.cell], e = CARD[m.card].element; return !g ? 0 : g === e ? 1 : ELEMENTS[g]?.opposes === e ? -1 : 0; }],
+};
+const heavy = id => RARITIES[CARD[id].rarity].weight;
+function savour(s, ranked, style, much) {
+  const like = TASTES[style]?.[1]; if (!like) return; const me = s.turn;
+  for (const m of ranked) { const log = []; play(s, m, log); const l = Math.max(-1.6, Math.min(1.6, like(s, m, log.filter(e => e.t === 'capture' && e.to === me)))); m.v += Math.abs(m.v) > 500 ? l * 0.2 : l * much; } // a finish already worked out is only ever tidied
+  ranked.sort((a, b) => b.v - a.v);
+}
 export const LEVELS = {
   1: { depth: 1, solve: 1, slip: 1.1 },
   2: { depth: 1, solve: 3, slip: 0.5 },
@@ -162,6 +178,7 @@ export function chooseMove(state, opts = {}) {
   } else ranked = deepen(seen, depth, st, maxNodes, lv.slip > 0);
   // Opening theory, measured in simulation: a corner shows two sides, an edge three, the centre four.
   if (!state.placed) { for (const m of ranked) m.v += (m.cell === 4 ? -1.4 : m.cell % 2 ? -0.7 : 0); ranked.sort((a, b) => b.v - a.v); }
+  if (opts.taste) savour(seen, ranked, opts.style, opts.taste === true ? 0.8 : opts.taste);
   const best = ranked[0].v;
   if (lv.slip > 0 && Math.abs(best) < 500) {
     const soft = ranked.map(m => Math.exp((m.v - best) / lv.slip));

@@ -17,7 +17,7 @@ export const PEOPLE = {
   // --- Rootholm
   tamsin: { name: 'Tamsin Reed', title: 'Hedge doctor', style: 'opportunist', level: 2, hands: [['capsentinel', 'beetle', 'mosshog', 'acorn', 'weaver']] },
   burr: { name: 'Elder Burr', title: 'Keeper of Rootholm', style: 'defensive', level: 3, keeper: true, hands: [['burrowking', 'mosshog', 'antlershrine', 'grove', 'beetle']] },
-  gardener: { name: 'The Gardener', title: 'Wears a face that isn’t theirs', style: 'planner', level: 4, needs: { evolved: 'acorn' }, secret: true, hands: [['hollowstag', 'weaver', 'blightsquire', 'capsentinel', 'antlershrine']] },
+  gardener: { name: 'The Gardener', title: 'Wears a face that isn’t theirs', style: 'elemental', level: 4, needs: { evolved: 'acorn' }, secret: true, hands: [['hollowstag', 'weaver', 'blightsquire', 'capsentinel', 'antlershrine']] },
   // --- Ossuary
   imre: { name: 'Dr. Imre Salt', title: 'Archaeologist, disputed', style: 'planner', level: 3, hands: [['sandclerk', 'idol', 'key', 'jackal', 'mosshog']] },
   nahla: { name: 'Scribe Nahla of the Hours', title: 'Keeper of the Ossuary', style: 'planner', level: 3, keeper: true, hands: [['clock', 'sandclerk', 'redacted', 'key', 'jackal']] },
@@ -35,14 +35,14 @@ export const PEOPLE = {
   jonna: { name: 'Jonna Flint', title: 'Journeyman smith', style: 'aggressive', level: 4, hands: [['slag', 'colossus', 'kettleknight', 'anvilsaint', 'whelp']] },
   adaeze: { name: 'Forgemistress Adaeze Kohl', title: 'Keeper of Cindermarch', style: 'aggressive', level: 4, keeper: true, hands: [['colossus', 'anvilsaint', 'cinderhare', 'mantis', 'kilnwarden'], ['colossus', 'pyredrake', 'toad', 'slag', 'anvilsaint']],
     stages: [{ name: 'The first heating', hand: 0, board: ground({ 0: 'ember', 8: 'ember' }) }, { name: 'The second heating', hand: 1, line: 'Good. That was me being polite. Now we light the middle.' }] },
-  wren3: { name: 'Wren Castellane', title: 'Rival', style: 'planner', level: 4, needs: { holds: 5 }, hands: [['pyredrake', 'mantis', 'voltsteed', 'swift', 'cinderhare']] },
+  wren3: { name: 'Wren Castellane', title: 'Rival', style: 'aggressive', level: 4, needs: { holds: 5 }, hands: [['pyredrake', 'mantis', 'voltsteed', 'swift', 'cinderhare']] },
   // --- Skarnspire
   rook: { name: 'Captain Rook Ferrant', title: 'Sky courier', style: 'opportunist', level: 4, hands: [['weathercock', 'swift', 'skywhale', 'fledgling', 'drummer']] },
   isaura: { name: 'Wheelwarden Isaura', title: 'Keeper of Skarnspire', style: 'planner', level: 5, keeper: true, hands: [['stormwheel', 'voltsteed', 'drummer', 'weathercock', 'swift'], ['stormwheel', 'roc', 'skywhale', 'kitefox', 'drummer']],
     stages: [{ name: 'The light', hand: 1, rules: { converge: true, chain: true, concord: true, abilities: true, kinship: true, vow: true } }, { name: 'The sound', hand: 0, level: 4, line: 'You were quick. Right. The wind’s coming up now, and the board’s going to turn while you’re playing on it. Hold on to your cards.' }] },
-  wren4: { name: 'Wren Castellane', title: 'Rival, and possibly friend', style: 'planner', level: 5, needs: { holds: 7 }, hands: [['voltsteed', 'colossus', 'mantis', 'papercrow', 'swift']] },
+  wren4: { name: 'Wren Castellane', title: 'Rival, and possibly friend', style: 'aggressive', level: 5, needs: { holds: 7 }, hands: [['voltsteed', 'colossus', 'mantis', 'papercrow', 'swift']] },
   // --- The Unwritten
-  redactor: { name: 'Hesper Vane', title: 'First of the Quiet Hand', style: 'planner', level: 5, keeper: false, hands: [['orsolya', 'redacted', 'walkinglight', 'ledgercat', 'wickmoth']] },
+  redactor: { name: 'Hesper Vane', title: 'First of the Quiet Hand', style: 'defensive', level: 5, keeper: false, hands: [['orsolya', 'redacted', 'walkinglight', 'ledgercat', 'wickmoth']] },
   dealer: { name: 'The First Dealer', title: 'Holds your own cards', style: 'planner', level: 5, mirror: true, hands: [['dealer', 'eclipse', 'stormwheel', 'idol'], []] },
 };
 

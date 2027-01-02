@@ -7,15 +7,15 @@ export const PLAYERS = {
   salt: { hold: 'lanternquay', name: 'Ives Calloway', title: 'Beachcomber', style: 'aggressive', level: 2, hands: [['crab', 'pearlfry', 'eel', 'tollgull', 'lampling']] },
   smuggler: { hold: 'lanternquay', name: 'Captain Isolde Marr', title: 'Officially drowned', style: 'opportunist', level: 3, secret: true, hands: [['leviathan', 'papercrow', 'straylight', 'crab', 'shade']] },
   // --- Rivals: Magpie Oduya
-  magpie1: { hold: 'lanternquay', name: 'Magpie Oduya', title: 'Rival, once a champion', style: 'planner', level: 2, face: 'magpie', hands: [['heron', 'ledgercat', 'wickmoth', 'capsentinel', 'kitefox']] },
-  magpie2: { hold: 'hollowmere', name: 'Magpie Oduya', title: 'Rival, once a champion', style: 'planner', level: 3, face: 'magpie', needs: { holds: 2 }, hands: [['heron', 'walkinglight', 'calmowl', 'capsentinel', 'kitefox'], ['walkinglight', 'cartographer', 'wickmoth', 'heron', 'idol']] },
-  magpie3: { hold: 'cindermarch', name: 'Magpie Oduya', title: 'Rival, once a champion', style: 'planner', level: 4, face: 'magpie', needs: { holds: 5 }, hands: [['duelist', 'walkinglight', 'heron', 'capsentinel', 'kitefox'], ['walkinglight', 'nautilus', 'heron', 'tollgull', 'wickmoth']] },
-  magpie4: { hold: 'unwritten', name: 'Magpie Oduya', title: 'Finalist, fifty-second time', style: 'planner', level: 5, face: 'magpie', needs: { holds: 8 }, hands: [['duelist', 'walkinglight', 'cartographer', 'capsentinel', 'kitefox']] },
+  magpie1: { hold: 'lanternquay', name: 'Magpie Oduya', title: 'Rival, once a champion', style: 'opportunist', level: 2, face: 'magpie', hands: [['heron', 'ledgercat', 'wickmoth', 'capsentinel', 'kitefox']] },
+  magpie2: { hold: 'hollowmere', name: 'Magpie Oduya', title: 'Rival, once a champion', style: 'opportunist', level: 3, face: 'magpie', needs: { holds: 2 }, hands: [['heron', 'walkinglight', 'calmowl', 'capsentinel', 'kitefox'], ['walkinglight', 'cartographer', 'wickmoth', 'heron', 'idol']] },
+  magpie3: { hold: 'cindermarch', name: 'Magpie Oduya', title: 'Rival, once a champion', style: 'opportunist', level: 4, face: 'magpie', needs: { holds: 5 }, hands: [['duelist', 'walkinglight', 'heron', 'capsentinel', 'kitefox'], ['walkinglight', 'nautilus', 'heron', 'tollgull', 'wickmoth']] },
+  magpie4: { hold: 'unwritten', name: 'Magpie Oduya', title: 'Finalist, fifty-second time', style: 'opportunist', level: 5, face: 'magpie', needs: { holds: 8 }, hands: [['duelist', 'walkinglight', 'cartographer', 'capsentinel', 'kitefox']] },
   // --- Rivals: Ansel Grey
   ansel1: { hold: 'rootholm', name: 'Ansel Grey', title: 'Polite stranger in grey', style: 'defensive', level: 2, face: 'ansel', needs: { holds: 1 }, hands: [['redacted', 'sandclerk', 'shade', 'key', 'papercrow']] },
-  ansel2: { hold: 'gloamgate', name: 'Ansel Grey', title: 'Polite stranger in grey', style: 'opportunist', level: 3, face: 'ansel', needs: { holds: 3 }, hands: [['redacted', 'named', 'shade', 'key', 'papercrow'], ['redacted', 'forgotten', 'mask', 'key', 'idol']] },
-  ansel3: { hold: 'cairn', name: 'Ansel Grey', title: 'Of the Quiet Hand, for now', style: 'planner', level: 4, face: 'ansel', needs: { holds: 5 }, hands: [['redacted', 'named', 'clock', 'key', 'papercrow'], ['clock', 'forgotten', 'mask', 'key', 'cloudram']] },
-  ansel4: { hold: 'unwritten', name: 'Ansel Grey', title: 'Formerly quiet', style: 'planner', level: 5, face: 'ansel', needs: { holds: 8 }, hands: [['clock', 'forgotten', 'papercrow', 'key', 'redacted']] },
+  ansel2: { hold: 'gloamgate', name: 'Ansel Grey', title: 'Polite stranger in grey', style: 'defensive', level: 3, face: 'ansel', needs: { holds: 3 }, hands: [['redacted', 'named', 'shade', 'key', 'papercrow'], ['redacted', 'forgotten', 'mask', 'key', 'idol']] },
+  ansel3: { hold: 'cairn', name: 'Ansel Grey', title: 'Of the Quiet Hand, for now', style: 'defensive', level: 4, face: 'ansel', needs: { holds: 5 }, hands: [['redacted', 'named', 'clock', 'key', 'papercrow'], ['clock', 'forgotten', 'mask', 'key', 'cloudram']] },
+  ansel4: { hold: 'unwritten', name: 'Ansel Grey', title: 'Formerly quiet', style: 'defensive', level: 5, face: 'ansel', needs: { holds: 8 }, hands: [['clock', 'forgotten', 'papercrow', 'key', 'redacted']] },
 };
 
 /** People who do not play. `say` is chosen by the first entry whose `when` holds (see logic.js). */

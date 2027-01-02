@@ -80,7 +80,7 @@ export function storyMatch(s, npc, { kind = 'story', level, rules, board, hand, 
   const mine = hand || s.hands[s.active].cards, first = s.opener[npc] ? 1 : 0;
   s.opener[npc] = first ? 0 : 1; // whoever opened last time goes second next time
   const n = kind === 'story' && p.stages ? step || 0 : -1, G = p.stages?.[n], T = kind === 'story' && !rules && !board && !G ? tableOf(s, npc) : null; // some champions are fought in stages; only the last one counts
-  return { cfg: { hands: [mine, G ? p.hands[G.hand] : bringing(s, npc)], rules: rules || T?.rules || G?.rules || (p.keeper && H.keeperRules) || H.rules, board: board || T?.board || G?.board || H.board, first, keep: [hand ? null : s.hands[s.active].keep || null, CARRIED[npc] || null] }, moves: [], kind: G && n < p.stages.length - 1 ? 'stage' : kind, npc, hold: hid, step: G ? n : step, ai: { level: skill(s, level || G?.level || Math.min(5, p.level + ((s.beat[npc] || 0) >= 2 ? 1 : 0))), style: p.style, memory: memoryOf(s, npc) } };
+  return { cfg: { hands: [mine, G ? p.hands[G.hand] : bringing(s, npc)], rules: rules || T?.rules || G?.rules || (p.keeper && H.keeperRules) || H.rules, board: board || T?.board || G?.board || H.board, first, keep: [hand ? null : s.hands[s.active].keep || null, CARRIED[npc] || null] }, moves: [], kind: G && n < p.stages.length - 1 ? 'stage' : kind, npc, hold: hid, step: G ? n : step, ai: { level: skill(s, level || G?.level || Math.min(5, p.level + ((s.beat[npc] || 0) >= 2 ? 1 : 0))), style: p.style, taste: true, memory: memoryOf(s, npc) } };
 }
 
 /** Replay a finished match and gather what happened, for both rewards and the record. */

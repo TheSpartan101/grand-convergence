@@ -1,5 +1,16 @@
 # Changelog
 
+## Cycle 3, part 100: you can tell who you are playing
+
+**Changed**
+- Rivals have habits. Given the same position, two styles used to make the same move about eight times in ten; now it is about five or six. Aggressive players take what is on offer, defensive ones sit in corners, planners keep their best card for last, opportunists wait for tens and chains, and some go where the ground suits their card. Habits only settle which good move they make: measured over more than 1,000 games at each of two levels, nobody won more than 56% or less than 44% against the same player without them.
+- Wren always attacks, Magpie always waits for tens and chains, and Ansel always holds the corners, whenever you meet them.
+
+**Added**
+- Once you have played somebody, the window before a match and the Rivals page say how they play.
+
+The day's table is unchanged, so scores already posted still check.
+
 ## Cycle 3, part 99: tunes you can hum
 
 **Changed**

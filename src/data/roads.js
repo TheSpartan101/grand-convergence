@@ -4,7 +4,7 @@ export const ROAD_PLAYERS = {
   // --- Rootholm
   oona: { hold: 'rootholm', name: 'Oona Thackeray', title: 'Collects bark, aged nine', style: 'aggressive', level: 2, hands: [['beetle', 'acorn', 'capsentinel', 'mosshog', 'kitefox']] },
   hob: { hold: 'rootholm', name: 'Hob Larkin', title: 'Woodcutter, reformed', style: 'defensive', level: 2, hands: [['oakmarshal', 'mosshog', 'burrowking', 'antlershrine', 'capsentinel']] },
-  thistle: { hold: 'rootholm', name: 'Sister Thistle', title: 'Keeps bees underground', style: 'planner', level: 3, secret: true, hands: [['weaver', 'blightsquire', 'acorn', 'beetle', 'grove']] },
+  thistle: { hold: 'rootholm', name: 'Sister Thistle', title: 'Keeps bees underground', style: 'elemental', level: 3, secret: true, hands: [['weaver', 'blightsquire', 'acorn', 'beetle', 'grove']] },
   // --- The Ossuary Sands
   dunya: { hold: 'ossuary', name: 'Dunya Karr', title: 'Rents camels, regrets it', style: 'opportunist', level: 2, hands: [['jackal', 'key', 'papercrow', 'sandclerk', 'crab']] },
   petrus: { hold: 'ossuary', name: 'Petrus Vale', title: 'Mends sundials', style: 'planner', level: 3, hands: [['sandclerk', 'shade', 'clock', 'mask', 'idol']] },
@@ -26,10 +26,10 @@ export const ROAD_PLAYERS = {
   foreman: { hold: 'cindermarch', name: 'The Night Foreman', title: 'Clocked in three hundred years ago', style: 'aggressive', level: 5, secret: true, hands: [['colossus', 'salamander', 'anvilsaint', 'slag', 'toad']] },
   // --- Skarnspire
   zephyrine: { hold: 'skarnspire', name: 'Zephyrine Holt', title: 'Rigger, no rope', style: 'aggressive', level: 4, hands: [['swift', 'roc', 'cinderhare', 'kitefox', 'fledgling']] },
-  ambrose: { hold: 'skarnspire', name: 'Ambrose Tull', title: 'Insures against weather', style: 'planner', level: 4, hands: [['weathercock', 'calmowl', 'skywhale', 'cloudram', 'stormwheel']] },
+  ambrose: { hold: 'skarnspire', name: 'Ambrose Tull', title: 'Insures against weather', style: 'balanced', level: 4, hands: [['weathercock', 'calmowl', 'skywhale', 'cloudram', 'stormwheel']] },
   quill: { hold: 'skarnspire', name: 'The Kite-Keeper', title: 'Sends supper up', style: 'opportunist', level: 4, secret: true, hands: [['roc', 'skywhale', 'drummer', 'calmowl', 'swift']] },
   // --- The Grand Championship
-  wren5: { hold: 'unwritten', name: 'Wren Castellane', title: 'The other finalist', style: 'planner', level: 5, face: 'wren', needs: { beat: 'magpie4' }, hands: [['voltsteed', 'pyredrake', 'mantis', 'papercrow', 'swift'], ['colossus', 'roc', 'mantis', 'kitefox', 'cinderhare']] },
+  wren5: { hold: 'unwritten', name: 'Wren Castellane', title: 'The other finalist', style: 'aggressive', level: 5, face: 'wren', needs: { beat: 'magpie4' }, hands: [['voltsteed', 'pyredrake', 'mantis', 'papercrow', 'swift'], ['colossus', 'roc', 'mantis', 'kitefox', 'cinderhare']] },
 };
 
 export const ROAD_FOLK = {

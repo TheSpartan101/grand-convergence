@@ -130,7 +130,7 @@ async function proceed() {
   if (M.m.kind === 'letter' && M.st.turn !== 0) { M.onEnd?.(M.m, 'sent'); return; }
   if (M.m.kind === 'local' || M.st.turn === 0) { M.busy = false; draw(); say(M.m.kind === 'local' ? `<b>${M.st.turn ? 'Player two' : 'Player one'}</b>, choose a card.` : M.m.prompt || (M.m.kind === 'story' && !G.S.tally.played ? lesson(M.st) : M.st.rules.converge && !G.S.learnt.includes('converge') && ['story', 'wild', 'stage'].includes(M.m.kind) && tenLesson(M.st) ? tenLesson(M.st) : M.m.moves.length ? 'Your turn. Choose a card.' : 'You open. Choose a card.') + (M.st.rules.storm && [2, 5].includes(M.st.placed) ? ' <b>The Stormwheel turns as soon as it lands.</b>' : '')); return; }
   const twin = M.m.kind === 'mirror', same = twin && echo(M.st, M.m.moves.at(-1)); M.busy = true; draw(); say(same ? 'It does the same.' : twin ? 'It can’t do the same. It has to think.' : `${esc(foeName(M.m))} is thinking.`); feels(1, same ? '' : 'think');
-  const [mv] = await Promise.all([same || askMove(M.st, { ...M.m.ai, seed: M.m.moves.length * 31 + (M.m.seed || Date.now() % 9973) }), wait(620)]);
+  const [mv] = await Promise.all([same || askMove(M.st, { taste: !['day', 'puzzle', 'lesson', 'book', 'mirror'].includes(M.m.kind), ...M.m.ai, seed: M.m.moves.length * 31 + (M.m.seed || Date.now() % 9973) }), wait(620)]);
   if (M?.token !== k) return; await commit(mv);
 }
 /** What a card's ranks have made of it at this table: its numbers before anything happened to them, and how many studs it wears. */
