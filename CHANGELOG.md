@@ -1,5 +1,22 @@
 # Changelog
 
+## Cycle 3, part 86: something to write on
+
+**Changed**
+- **The Halls' pages have something under their words now**, and so do the hints, the journal's first page, the Day's Table and the settings. Their banners were painted, but below them everything lay straight on the wall or in plain purple boxes.
+- **Survival** is a challenge nailed up on the stair, with one corner come loose. Your five lie on green felt, and a beaten resident lays theirs out on red.
+- **By letter** has letter paper with a wax seal to write on, and an envelope lying open for what your friend sends. Matches in the post are striped envelopes.
+- **Your own table** is a joiner's bench for the board, with the laws in a tray of violet felt beside it.
+- **The Nine Lamps Cup** has its draw on a framed sheet, and your way up it is in red ink.
+- **Fine print** is a cabinet of index cards. One you have solved is stamped.
+- **Hints** are scraps with a pin through them, and so are the errands in your journal. The Crests of Mastery lie in velvet.
+- **The Day's Table** is posted up fresh each day, and the names of those who have played it hang beside it in a gilt frame. Settings are framed the same way.
+- On a phone, five cards on these pages lie three and two instead of five in a row, so the numbers can be read. On a small phone the laws' seals lie three across, and their names no longer touch.
+- On a tablet the painting over a letter no longer fills the whole screen.
+
+**Checks**
+- A new browser suite opens all nine pages and makes sure that every sheet has arrived, that no words run off one, and that the ink can be read on it.
+
 ## Cycle 3, part 85: weather
 
 **New**

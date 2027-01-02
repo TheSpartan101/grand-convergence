@@ -1,6 +1,6 @@
 // Hints: for when you are stuck. Each one starts as a nudge, and says more only if it is asked to. Asking costs nothing.
 // What applies, and what it says, is worked out in game/hints.js.
-import { G, $, on, esc, asset, faceOf, sheet, save, behind } from './core.js';
+import { G, $, on, esc, asset, papered, faceOf, sheet, save, behind } from './core.js';
 import { register, bar, app } from './screens.js';
 import { HOLDS } from '../data/world.js';
 import { PIM } from '../data/hints.js';
@@ -23,7 +23,7 @@ const picture = ([kind, id]) => {
 /** One thing to be stuck on, and as much about it as has been asked for. */
 function hintHTML(h) {
   const n = H.asked(G.S, h.id);
-  return `<article class="hint told${n}" id="hint-${h.id.replace(/\W/g, '-')}"><figure class="of-${h.pic[0]}">${picture(h.pic)}</figure><div><h3>${esc(h.name)}</h3>${n ? `<div class="says" aria-live="polite">${h.says.slice(0, n).map((t, i) => `<p class="${i === n - 1 ? 'last' : ''}">${esc(t)}</p>`).join('')}${h.now && n >= (h.counts || 1) ? `<p class="now">${esc(h.now)}</p>` : ''}</div>` : ''}<p class="row">${n < 3 ? `<button class="btn sm ${n === 2 ? 'alt' : ''}" data-do="hintMore:${h.id}">${ASK[n]}</button>` : ''}${h.at && (h.known || n === 3) ? `<button class="btn alt sm" data-do="hintWhere:${h.id}">Show me where</button>` : ''}</p></div></article>`;
+  return `<article class="hint onpaper told${n}" id="hint-${h.id.replace(/\W/g, '-')}" ${papered('hud-note')}><figure class="of-${h.pic[0]}">${picture(h.pic)}</figure><div><h3>${esc(h.name)}</h3>${n ? `<div class="says" aria-live="polite">${h.says.slice(0, n).map((t, i) => `<p class="${i === n - 1 ? 'last' : ''}">${esc(t)}</p>`).join('')}${h.now && n >= (h.counts || 1) ? `<p class="now">${esc(h.now)}</p>` : ''}</div>` : ''}<p class="row">${n < 3 ? `<button class="btn sm ${n === 2 ? 'alt' : ''}" data-do="hintMore:${h.id}">${ASK[n]}</button>` : ''}${h.at && (h.known || n === 3) ? `<button class="btn alt sm" data-do="hintWhere:${h.id}">Show me where</button>` : ''}</p></div></article>`;
 }
 let shown = {}; // the hints on the page now, by id
 const all = l => l.map(h => ((shown[h.id] = h), hintHTML(h))).join('');

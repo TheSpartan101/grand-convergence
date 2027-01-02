@@ -30,9 +30,10 @@ import concords from './concords.js';
 import keeps from './keeps.js';
 import brass from './brass.js';
 import strikes from './strikes.js';
+import papers from './papers.js';
 import story from './story.js';
 import endings from './endings.js';
-export const PLATES = { ...legends, ...lantern, ...kiln, ...choir, ...root, ...storm, ...lost, ...eight, ...grand, ...faces, ...table, ...nursery, ...honours, ...crests, ...seals, ...desk, ...cup, ...rooms, ...rumours, ...stairwell, ...world, ...hollow, ...parlours, ...lands, ...atlas, ...guardians, ...mysteries, ...concords, ...keeps, ...brass, ...strikes, ...story, ...endings };
+export const PLATES = { ...legends, ...lantern, ...kiln, ...choir, ...root, ...storm, ...lost, ...eight, ...grand, ...faces, ...table, ...nursery, ...honours, ...crests, ...seals, ...desk, ...cup, ...rooms, ...rumours, ...stairwell, ...world, ...hollow, ...parlours, ...lands, ...atlas, ...guardians, ...mysteries, ...concords, ...keeps, ...brass, ...strikes, ...papers, ...story, ...endings };
 /** One layer of the first page: 'back', 'far', 'mid' or 'near'. Wide glows are left out of all but the sky: soft transparency is most of what a picture weighs, and the page lights its own lamps. */
 export function layer(name) { margin(WIDE); try { return paint('wide-title', name, 34); } finally { margin(0); } }
 /** A picture wider than a card, for a whole screen: painted with room to either side. */
