@@ -9,6 +9,7 @@
 - **Captures land.** The card that strikes leans into the one it is taking, and its element breaks where they touch: flame, spray, splinters, wind, light or claws. The two numbers that met stand out, and whoever lost the card flinches. Take two or more in one move and the number comes up in gold.
 - **On a phone held sideways** the cards are more than half as big again, with a hand at each side of the board.
 - With Animation switched off none of this moves, and the score is simply right.
+- Turning a phone during a match no longer loses the line of words under the board.
 - At a table shared by two people, green is always the first player and red the second, whoever's hand is at the bottom.
 
 ## Cycle 3, part 67: somebody lives here

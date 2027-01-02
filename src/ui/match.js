@@ -48,7 +48,7 @@ function tally() {
 const foeName = m => m.vsName || PEOPLE[m.npc]?.name || (m.kind === 'local' ? 'Player two' : 'Rival');
 const myName = m => (m.kind === 'local' ? 'Player one' : 'You');
 
-const keepChip = (m, p) => (m.cfg.keep?.[p] ? `<button class="btn alt sm kc${p}" data-do="keepInfo:${m.cfg.keep[p]}">${keepPic(m.cfg.keep[p])}${KEEPSAKES[m.cfg.keep[p]].name}</button>` : '');
+const keepChip = (m, p) => (m.cfg.keep?.[p] ? `<button class="btn alt sm kc${p}" data-do="keepInfo:${m.cfg.keep[p]}" title="${KEEPSAKES[m.cfg.keep[p]].name}">${keepPic(m.cfg.keep[p])}<span>${KEEPSAKES[m.cfg.keep[p]].name}</span></button>` : '');
 /** Habits that help at the table: only on the road, once each per match, and only on your turn. */
 const ROAD = ['story', 'stage', 'feat', 'gauntlet', 'wild', 'home', 'trial'], lastMine = m => { let t = m.cfg.first, at = -1; m.moves.forEach((_, i) => { if (t === 0) at = i; t = 1 - t; }); return at; };
 function aids() {
@@ -63,11 +63,10 @@ export function openMatch(m, onEnd) {
   const hold = HOLDS[m.hold] ? m.hold : 'title', sitter = (who, k) => `<div class="sit ${k}" aria-hidden="true"><img src="${asset('people', who)}" alt=""></div>`;
   const beast = m.trial ? TRIALS[m.trial].card : m.wild || (m.home && !isBred(m.home) ? m.home : null), across = m.npc || m.face ? faceOf(m.npc || m.face) : hot || beast || m.home || ['puzzle', 'lesson'].includes(m.kind) ? null : 'stranger';
   $('#app').innerHTML = `<div class="match bgd ${m.kind === 'lesson' ? 'teaching' : ''} ${m.kind === 'lesson' && !m.show ? 'alone' : ''} ${['heart', 'vow'].includes(m.lesson) ? 'counted' : ''}" style="background-image:linear-gradient(#0c061466,#0c0614a6),url(${land(hold)});${['beam', 'tray-a', 'tray-z', 'gem-a', 'gem-z', 'point'].map(k => `--${k}:url(${asset('table', 'hud-' + k)})`).join(';')}">
-    <div class="side z">${across ? `<img src="${asset('people', across)}" alt="">` : ''}<div class="grow"><div class="who">${esc(foeName(m))}</div>${m.sub ? `<div class="sub">${esc(m.sub)}</div>` : `<div class="sub inforce">${(l => (l.length ? l : ['base']).map(k => sealPic(k)).join('') + `<span>${l.map(k => RULES[k].name).join(', ') || 'Classic rules'}</span>`)(Object.keys(RULES).filter(k => m.cfg.rules[k]))}</div>`}</div>${keepChip(m, 1)}${horn('far')}<button class="btn alt sm" data-do="rules">Rules</button><button class="btn alt sm" data-do="leave">Leave</button></div>
+    <div class="side z">${across ? `<img src="${asset('people', across)}" alt="">` : ''}<div class="grow"><div class="who">${esc(foeName(m))}</div>${m.sub ? `<div class="sub">${esc(m.sub)}</div>` : `<div class="sub inforce" style="--n:${Object.keys(RULES).filter(k => m.cfg.rules[k]).length || 1}">${(l => (l.length ? l : ['base']).map(k => sealPic(k)).join('') + `<span>${l.map(k => RULES[k].name).join(', ') || 'Classic rules'}</span>`)(Object.keys(RULES).filter(k => m.cfg.rules[k]))}</div>`}</div>${keepChip(m, 1)}${horn('far')}<button class="btn alt sm" data-do="rules">Rules</button><button class="btn alt sm" data-do="leave">Leave</button></div>
     ${m.kind === 'lesson' ? '<section class="teach" id="teach" role="status"></section>' : ''}${across ? sitter(across, 'z') : beast ? `<div class="looms ${m.trial ? 'vast' : ''}" aria-hidden="true"><img src="${asset('cuts', beast)}" alt=""></div>` : ''}${hot ? '' : sitter('you', 'a')}<div class="hand theirs" id="hz"></div>${beam()}<div class="board" id="bd" style="background-image:url(${asset('table', 'board-' + hold)})"></div><div class="hand mine" id="hm"></div>
     <div class="aids" id="aids"></div><div class="side a">${horn('near')}<span class="grow say" id="s2" style="background:none;padding:0;text-align:left" role="status"></span></div><div class="say" id="sy" role="status"></div></div>`;
-  if (matchMedia('(max-width:599px),(max-width:899px) and (min-height:501px)').matches) $('#sy').remove(); else $('#s2').id = '';
-  M.sy = $('#sy') || $('#s2'); M.hot = hot; snd.music(m.trial || PEOPLE[m.npc]?.keeper || m.kind === 'cup' ? 'duel' : 'match'); draw(); vows();
+  M.hot = hot; snd.music(m.trial || PEOPLE[m.npc]?.keeper || m.kind === 'cup' ? 'duel' : 'match'); draw(); vows();
 }
 /** The Vow: second player first, then the opener. Vows live in cfg so replays and saves carry them. */
 async function vows() {
@@ -83,7 +82,7 @@ async function vows() {
 export const inMatch = () => !!M; G.table = () => M; // G.table lets the end-to-end tests read the position
 export function endTable() { M = null; leave(); }
 const bottom = () => (M.m.kind === 'local' ? M.st.turn : 0);
-function say(t) { if (M?.sy) M.sy.innerHTML = t; }
+function say(t) { if (M) for (const q of ['#sy', '#s2']) $(q).innerHTML = t; } // one for a tall phone and one for everything else: the page shows whichever fits, also when the phone is turned during a match
 /** A card's name in the running commentary: yours by the names you gave them, everyone else's by their kind. */
 const yours = c => (M?.m.kind === 'local' ? '' : typeof c === 'string' ? nick(G.S, c) : c.from === 0 ? nick(G.S, c.id) : ''), nm = c => `<b>${esc(yours(c) || hatch(c.id || c).name)}</b>`;
 
