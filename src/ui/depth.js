@@ -20,13 +20,13 @@ const kept = new Map(), parts = id => { let p = kept.get(id); if (!p) { if (kept
 export async function deepen(el, id) {
   if (!el || el.dataset.deep) return; el.dataset.deep = id; const L = await parts(id).catch(() => null); if (!L) kept.delete(id); if (!L || !el.isConnected) return;
   const d = document.createElement('span'); d.className = 'deep'; d.setAttribute('aria-hidden', 'true'); d.append(...L.map((c, i) => { const o = cv(c.width, c.height); o.getContext('2d').drawImage(c, 0, 0); o.className = 'ly' + i; return o; })); d.insertAdjacentHTML('beforeend', '<i class="gleam"></i>');
-  el.querySelector('img').after(d); el.classList.add('deepened'); const big = el.classList.contains('canvas'); el.parentElement.style.perspective = big ? '1500px' : '1000px'; sway(el, big ? 7 : 13);
+  el.querySelector('img').after(d); el.classList.add('deepened'); const big = el.classList.contains('canvas'); el.parentElement.style.perspective = big ? '1500px' : '1000px'; follow(el, { most: big ? 7 : 13 });
 }
-/** Tilts it, for as long as it is on the page. x and y run from -1 to 1: where you are looking from. */
-function sway(el, most) {
+/** Keeps --x and --y on it, for as long as it is on the page: where you are looking from, each from -1 to 1. With `most`, it turns by that many degrees as well. A whole page is `calm`: slower, and harder to move by mistake. */
+export function follow(el, { most = 0, calm = false } = {}) {
   const host = el.closest('.ov') || document.body, born = performance.now(); let x = 0, y = 0, tx = 0, ty = 0, last = -1e9, was = born, grip = null, dragged = false, level = null;
   const aim = (a, b) => { tx = clamp(a); ty = clamp(b); last = performance.now(); };
-  const move = e => { if (e.pointerType !== 'mouse') { if (!grip) return; const u = e.clientX - grip[0], v = e.clientY - grip[1]; if (Math.hypot(u, v) > 8) dragged = true; return aim(grip[2] + u / (el.clientWidth * 0.45), grip[3] + v / (el.clientWidth * 0.6)); } const r = el.getBoundingClientRect(); aim((e.clientX - r.x - r.width / 2) / (r.width * 0.9), (e.clientY - r.y - r.height / 2) / (r.height * 0.9)); };
+  const move = e => { if (e.pointerType !== 'mouse') { if (!grip) return; const u = e.clientX - grip[0], v = e.clientY - grip[1]; if (Math.hypot(u, v) > (calm ? 24 : 8)) dragged = true; return aim(grip[2] + u / (el.clientWidth * 0.45), grip[3] + v / (el.clientWidth * 0.6)); } const r = el.getBoundingClientRect(); aim((e.clientX - r.x - r.width / 2) / (r.width * 0.9), (e.clientY - r.y - r.height / 2) / (r.height * 0.9)); };
   const drop = () => (grip = null); host.addEventListener('pointermove', move); host.addEventListener('pointerup', drop); host.addEventListener('pointercancel', drop);
   el.addEventListener('pointerdown', e => { dragged = false; if (e.pointerType !== 'mouse') grip = [e.clientX, e.clientY, x, y]; }); el.addEventListener('click', e => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true); // having turned it about is not the same as having pressed it
   // However the phone was held when the card came up is level, and it forgets slowly, so that turning over in bed does not leave a card leaning for good.
@@ -34,8 +34,9 @@ function sway(el, most) {
   addEventListener('deviceorientation', lean);
   const step = t => {
     if (!el.isConnected) { removeEventListener('deviceorientation', lean); host.removeEventListener('pointermove', move); host.removeEventListener('pointerup', drop); host.removeEventListener('pointercancel', drop); return; }
+    if (el.closest('.still')) { was = t; for (const v of ['--x', '--y']) el.style.setProperty(v, x = y = 0); if (most) el.style.rotate = ''; return requestAnimationFrame(step); } // Animation has been switched off
     if (el.closest('.under')) { was = t; return requestAnimationFrame(step); } // another page is on top of it
-    const s = (t - born) / 1000, rest = grip ? 0 : Math.max(0, Math.min(1, (t - last - 1600) / 1400)), gx = tx + (Math.sin(s * 0.85) * 0.66 - tx) * rest, gy = ty + (Math.sin(s * 0.57 + 0.4) * 0.42 - ty) * rest, k = 1 - Math.exp(-Math.min(80, t - was) / (rest > 0.5 ? 420 : 110)); was = t; x += (gx - x) * k; y += (gy - y) * k;
-    const m = Math.hypot(x, y); el.style.setProperty('--x', x.toFixed(3)); el.style.setProperty('--y', y.toFixed(3)); el.style.rotate = m < 0.004 ? '' : `${(-y / m).toFixed(4)} ${(x / m).toFixed(4)} 0 ${(Math.min(1.2, m) * most).toFixed(2)}deg`; requestAnimationFrame(step);
+    const s = (t - born) / 1000, rest = grip ? 0 : Math.max(0, Math.min(1, (t - last - 1600) / 1400)), gx = tx + (Math.sin(s * (calm ? 0.19 : 0.85)) * (calm ? 0.9 : 0.66) - tx) * rest, gy = ty + (Math.sin(s * (calm ? 0.13 : 0.57) + 0.4) * 0.42 - ty) * rest, k = 1 - Math.exp(-Math.min(80, t - was) / ((rest > 0.5 ? 420 : 110) * (calm ? 3 : 1))); was = t; x += (gx - x) * k; y += (gy - y) * k;
+    const m = Math.hypot(x, y); el.style.setProperty('--x', x.toFixed(3)); el.style.setProperty('--y', y.toFixed(3)); if (most) el.style.rotate = m < 0.004 ? '' : `${(-y / m).toFixed(4)} ${(x / m).toFixed(4)} 0 ${(Math.min(1.2, m) * most).toFixed(2)}deg`; requestAnimationFrame(step);
   }; requestAnimationFrame(step);
 }

@@ -54,7 +54,7 @@ const LAND = {
     const RD = ['#3c0610', '#a01c24', '#e8483c', '#ff9c80', '#fff0e0'], WH = ['#6c5870', '#c0a8ac', '#f0dccc', '#fffaf0', '#ffffff'], X = -104, w = y => 15 + (y - 118) * 0.088; C.light(X, 104, 100, '#ffd070', 0.6);
     for (let i = 0; i < 6; i++) { const a = 122 + i * 28, b = a + 28; rock(C, [[[X - w(a), a], [X + w(a), a], [X + w(b), b], [X - w(b), b]]], i % 2 ? WH : RD, { R: 17, lw: 1.5, hatch: 0.5 }); } for (const [y, k] of [[164, 0], [220, 0], [262, 1]]) { C.fill(shape(`${X - 4},${y + 8}! ${X - 4},${y - 3} ${X},${y - 8} ${X + 4},${y - 3} ${X + 4},${y + 8}!`), k ? '#3a1810' : '#ffe08c'); if (!k) C.light(X, y, 17, '#ffc850', 0.7); }
     gold(C, [[[X - 25, 116], [X + 25, 116], [X + 21, 124], [X - 21, 124]]], { R: 4, lw: 1.3 }); solid(C, [[[X - 13, 92], [X + 13, 92], [X + 13, 116], [X - 13, 116]]], ['#ffb028', '#ffd868', '#fff4b8', '#ffffff', '#ffffff'], { R: 13, lw: 1.3, hatch: 0 }); for (const d of [-13, -4.4, 4.4, 13]) gold(C, [limb(`${X + d},92,1.2 ${X + d},116,1.2`)], { R: 1, lw: 0.6 }); solid(C, [shape(`${X - 21},93! ${X - 9},78 ${X},62! ${X + 9},78 ${X + 21},93!`)], RD, { R: 14, lw: 1.5, gloss: 1 }); gold(C, [oval(X, 60, 3.4)], { R: 3, lw: 0.9 }); C.light(X, 104, 34, '#fffbe0', 0.9);
-    const g = C.g; g.save(); g.globalCompositeOperation = 'lighter'; const q = g.createLinearGradient(X, 104, 190, 74); q.addColorStop(0, 'rgba(255,232,160,.5)'); q.addColorStop(1, 'rgba(255,232,160,0)'); g.fillStyle = q; C.poly([[X + 12, 98], [200, 52], [200, 104], [X + 12, 112]]); g.fill(); g.restore();
+    if (!C.split) { const g = C.g; g.save(); g.globalCompositeOperation = 'lighter'; const q = g.createLinearGradient(X, 104, 190, 74); q.addColorStop(0, 'rgba(255,232,160,.5)'); q.addColorStop(1, 'rgba(255,232,160,0)'); g.fillStyle = q; C.poly([[X + 12, 98], [200, 52], [200, 104], [X + 12, 112]]); g.fill(); g.restore(); }
     for (const [x, y, a, b, i] of [[-136, 312, 30, 27, 0], [-64, 316, 29, 24, 1], [-150, 330, 28, 22, 2]]) tower(C, x, y, a, b, { ramp: ['#3c2020', '#8c5c48', '#dca880', '#fff0cc', '#ffffff'], tiles: [['#0c2844', '#1c5c90', '#4ca8dc', '#b0e8ff', '#ffffff'], ['#3c2404', '#98600c', '#eca828', '#ffe488', '#ffffff'], RD][i], roof: 'gable', rh: 18, win: 2, bands: 1 });
   },
   ossuary(C) {
@@ -70,26 +70,29 @@ const LAND = {
 };
 
 export default {
-  'wide-title'(C) {
+  'wide-title'(C) { // `split`: only one layer of it is wanted, and the beasts, the cards and the lights are left out, because on the page they move (src/ui/vista.js)
+    const on = n => C.split && C.to(n), still = !C.split;
     set(C, [150, 196], '#fff0c8', '#12081c'); const g = C.g, R = K.rnd(77); K.sky(C, ['#05031a', '#0e0a34', '#251458', '#4c2484', '#8c3c98', '#e07c98'], { reach: 250, swirl: 1.5, band: 0.35, rays: 0.35 });
     for (let i = 0; i < 420; i++) { const x = -170 + R() * 640, y = R() ** 1.4 * 190, r = 0.3 + R() ** 5 * 1.5; C.fill(oval(x, y, r), i % 7 ? '#fff6dc' : '#a8d0ff', 0.35 + R() * 0.65); } for (const [x, y, s] of [[-40, 34, 7], [318, 26, 6], [446, 128, 5], [-152, 120, 5], [240, 60, 4]]) C.star(x, y, s, '#ffffff');
     C.light(-34, 52, 62, '#fff0c0', 0.35); solid(C, [oval(-34, 52, 19)], ['#8c6c58', '#c8a87c', '#ecd8a4', '#fff4cc', '#fffbe8'], { R: 30, lw: 1.3, hatch: 0.2 }); for (const [x, y, r] of [[-40, 47, 4], [-28, 58, 3], [-31, 44, 2]]) C.fill(oval(x, y, r, r * 0.8), '#a88460', 0.6);
     const CL = ['#1c1048', '#3c2070', '#70409c', '#b870b4', '#ffc8c8']; for (const [x, y, s] of [[-150, 176, 2.1], [-96, 164, 1.5], [-30, 160, 1.3], [330, 158, 1.4], [400, 166, 1.8], [458, 180, 2.1], [30, 156, 0.9], [268, 156, 0.9]]) puff(C, x, y, s, CL);
-    beast(C, 'skywhale', 372, 82, 128, { f: -1 }); for (const [x, y, w, f, r] of [[22, 84, 40, 1, -8], [62, 58, 24, 1, 4], [-62, 90, 20, -1, 8]]) beast(C, 'papercrow', x, y, w, { f, rot: r });
+    if (still) beast(C, 'skywhale', 372, 82, 128, { f: -1 }); if (still) for (const [x, y, w, f, r] of [[22, 84, 40, 1, -8], [62, 58, 24, 1, 4], [-62, 90, 20, -1, 8]]) beast(C, 'papercrow', x, y, w, { f, rot: r });
     // The board itself, edge on to you, with a stud for every hour.
+    on('far');
     rock(C, [[P(-1.6, -0.07, 4), P(1.6, -0.07, 4), P(1.57, 3.06, 4), P(-1.57, 3.06, 4)]], WOOD, { R: 18, lw: 2, hatch: 0.7, tex: (x, y) => (K.fbm(x / 60, y / 4) - 0.5) * 0.9 });
     const col = [[150 - 42, 214], [150 + 42, 214], [150 + 74, -20], [150 - 74, -20]];
     for (const k of ['hollowmere', 'cairn', 'skarnspire']) LAND[k](C);
     // The ninth square, and what comes up out of it.
+    on('mid');
     const sheet = square(C, 1, 1, ['#5c3c34', '#94683c', '#c49858', '#e8c88c', '#fff0c8']); C.light(150, 210, 70, '#ffe8b0', 0.16); for (let i = 1; i < 4; i++) { const a = P(-0.47 + i * 0.235, 1.03, 12), b = P(-0.47 + i * 0.235, 1.97, 12); C.line([a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], b], 0.9, '#a87c4c', 0.6); } C.line([...sheet, sheet[0]], 1.6, '#fffbe8', 0.9);
-    g.save(); g.globalCompositeOperation = 'lighter'; for (const [s, a] of [[1, 0.15], [0.66, 0.12], [0.3, 0.2]]) { const q = g.createLinearGradient(0, 214, 0, -20); q.addColorStop(0, `rgba(255,240,190,${a})`); q.addColorStop(0.55, `rgba(255,214,150,${a * 0.6})`); q.addColorStop(1, 'rgba(255,190,150,0)'); g.fillStyle = q; C.poly(col.map(([x, y]) => [150 + (x - 150) * s, y])); g.fill(); } g.restore();
-    LAND.rootholm(C); LAND.cindermarch(C); beast(C, 'pyredrake', 338, 138, 74, { f: -1 });
+    if (still) { g.save(); g.globalCompositeOperation = 'lighter'; for (const [s, a] of [[1, 0.15], [0.66, 0.12], [0.3, 0.2]]) { const q = g.createLinearGradient(0, 214, 0, -20); q.addColorStop(0, `rgba(255,240,190,${a})`); q.addColorStop(0.55, `rgba(255,214,150,${a * 0.6})`); q.addColorStop(1, 'rgba(255,190,150,0)'); g.fillStyle = q; C.poly(col.map(([x, y]) => [150 + (x - 150) * s, y])); g.fill(); } g.restore(); }
+    LAND.rootholm(C); LAND.cindermarch(C); if (still) beast(C, 'pyredrake', 338, 138, 74, { f: -1 });
     small(C, 141, 236, 21, 'hat', 1, { c: '#1a0c24', rim: '#ffffff', halo: 0 });
     // Cards on their way up, or down. Nobody has settled which.
-    ['wickmoth', 'swift', 'crab', 'acorn', 'kitefox', 'pearlfry', 'mosshog', 'clock', 'snail'].forEach((id, i) => { const t = i / 8, a = i * 2.4 + 0.5, x = 150 + Math.cos(a) * (38 + 74 * t), y = 190 - t * 128, back = Math.sin(a) < 0; card(C, id, x, y, (back ? 11 : 15) + t * 7, Math.cos(a) * 26 + i * 7 - 20, back ? 0.8 : 1.08); });
-    LAND.ossuary(C); LAND.lanternquay(C); LAND.gloamgate(C);
+    if (still) ['wickmoth', 'swift', 'crab', 'acorn', 'kitefox', 'pearlfry', 'mosshog', 'clock', 'snail'].forEach((id, i) => { const t = i / 8, a = i * 2.4 + 0.5, x = 150 + Math.cos(a) * (38 + 74 * t), y = 190 - t * 128, back = Math.sin(a) < 0; card(C, id, x, y, (back ? 11 : 15) + t * 7, Math.cos(a) * 26 + i * 7 - 20, back ? 0.8 : 1.08); });
+    on('near'); LAND.ossuary(C); LAND.lanternquay(C); LAND.gloamgate(C);
     const edge = [P(-1.6, -0.07, 4), P(1.6, -0.07, 4), [488, 378], [-188, 378]]; rock(C, [edge], WOOD, { R: 10, lw: 2, hatch: 0.6, tex: (x, y) => (K.fbm(x / 70, y / 3) - 0.5) }); gold(C, [limb('-170,348,2.4 150,347,2.4 470,348,2.4')], { R: 2, lw: 1 }); for (let i = 0; i < 24; i++) gold(C, [oval(-157 + i * 26.7, 355, 2.6)], { R: 2.4, lw: 0.8 });
-    for (let i = 0; i < 130; i++) { const a = R() * TAU, d = 20 + R() ** 0.7 * 150; C.fill(oval(150 + Math.cos(a) * d, 168 + Math.sin(a) * d * 0.85, 0.4 + R() ** 4 * 1.1), ['#ffe09c', '#ffcc70', '#ffb860'][i % 3], 0.5 + R() * 0.5); }
+    if (still) for (let i = 0; i < 130; i++) { const a = R() * TAU, d = 20 + R() ** 0.7 * 150; C.fill(oval(150 + Math.cos(a) * d, 168 + Math.sin(a) * d * 0.85, 0.4 + R() ** 4 * 1.1), ['#ffe09c', '#ffcc70', '#ffb860'][i % 3], 0.5 + R() * 0.5); }
     return { bloom: 0.24, vig: 0, con: 0.34, sat: 1.1 };
   },
 };

@@ -1,16 +1,25 @@
 # Changelog
 
-## Cycle 3, part 77: cards you can look into
+## Cycle 3, part 77: a first page that is alive, and cards you can look into
 
 **New**
+- **The first page has depth, and it moves.** The painting of the whole world comes in four layers that slide over each other as you look about. The lighthouse lamp goes round, the furnace breathes, the whale and the dragon hover, paper crows cross the sky, and nine cards turn slowly in the light of the blank square. Once you have cards of your own, they are yours. On a phone, drag to look along it from the Oak to the furnaces.
 - **A card shown large has depth.** It comes apart into the country behind, the creature, and whatever stands in front of the creature, and they slide over each other as the card tilts, so you can look round the creature a little way. Light moves across it as it turns, and on rare cards the colours move too.
 - It follows the mouse. On a phone, drag a finger across it. Left alone, it sways a little by itself. Where a phone allows it, tilting the phone tilts the card.
 - On a card's own page, on its full-size painting, when somebody gives you a card, and when an egg hatches. Bred cards have it too.
 
+**New art**
+- **Six more of the plainest cards, painted again:** the Cliff Swift, who is still wearing the egg it fell out of; the Wickmoth, arms folded, waiting for the flame to come round; the Lantern Heron, still on duty in front of a boarded-up harbour, with a family on its head; the Archive Moth, very large, halfway through a sentence; the Slag Golem, holding the ceiling up so the statues can sleep; and the Ossuary Jackal, who has dug up a question.
+- The Odd Bun is the same dough as the other eight now.
+
+**Mended**
+- On the first page, a button pressed in the first second no longer meets a card still being dealt.
+- Switching Animation off stops everything on the page at once.
+
 **Notes**
-- With Animation switched off, cards are flat, as before.
+- With Animation switched off, cards are flat, as before, and the first page is a still picture.
 - Turning a card about is not the same as pressing it: a press still opens the painting.
-- All hundred cards needed only 0.2 MB more.
+- All this needed 0.5 MB more, and 0.1 MB more before you can play.
 
 ## Cycle 3, part 76: seventeen cards, painted again
 
