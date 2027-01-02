@@ -1,5 +1,10 @@
 # Changelog
 
+## Cycle 3, part 103: what it has from them
+
+**Added**
+- A bred card's page shows, with a picture of whoever it came from, where each of its numbers, its element and its ability were got, what did not wake, and how it compares with each parent in all. The nest shows the same before you lay the egg.
+
 ## Cycle 3, part 102: side by side
 
 **Added**

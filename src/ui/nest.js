@@ -1,4 +1,5 @@
 // The nest: choosing a pair, turning them until their edges agree, and hatching what comes of it.
+import { gotHTML } from './family.js';
 import { asset, backHTML, G, $, on, esc, cardHTML, caption, nameField, sheet, closeSheet, save, toast, inspect, wait, medalsWon, deep } from './core.js';
 import { register, bar, app } from './screens.js';
 import { announce } from './encounters.js';
@@ -35,7 +36,7 @@ function pairing(S) {
     <div class="chips" role="group" aria-label="Where the second card lies">${TURN.map(d => `<button data-do="lie:${d}" class="${q.dir === d ? 'on' : ''}">${esc(d[0].toUpperCase() + d.slice(1))}${t.includes(d) ? ' <span class="tenmark">10</span>' : ''}</button>`).join('')}</div></div>
     <svg class="strands" viewBox="0 0 100 200" preserveAspectRatio="none" aria-hidden="true">${['M0 40C46 40 52 100 100 100', 'M0 160C46 160 52 100 100 100'].map((d, i) => `<path class="${i ? 'two' : 'one'}" d="${d}"/><path class="${i ? 'two' : 'one'} run" d="${d}"/>`).join('')}</svg>
     <div class="soon"><span class="halo"></span>${cardHTML(c.id, { veil: true, plain: true })}</div>
-    <div class="grow"><h2>${esc(c.name)}</h2><p class="dim">${RARITIES[c.rarity].name}, weight ${RARITIES[c.rarity].weight}</p><p>${x.ten ? (c.ability ? `<b class="gold">The edges make ten, so ${ABILITIES[c.ability].name} wakes.</b> ${ABILITIES[c.ability].text}` : 'The edges make ten, but neither parent has an ability to wake.') : t.length ? `The edges make ${x.near[0] + x.near[1]}. Lay the second card ${t.map(d => WHERE[d]).join(' or ')} and they make ten.` : 'These two never touch at ten, so no ability will wake.'}</p>${x.trimmed ? '<p class="dim">Its parents are too strong for one card to hold. Its highest numbers have been lowered to fit.</p>' : ''}<p class="dim">Its element comes from ${esc(x.lead.name)}.</p>${bad ? `<p class="gold">${esc(bad)}</p>` : ''}<button class="btn hot" data-do="layEgg" ${bad ? 'disabled' : ''}>Lay the egg, ${N.cost(c.id)} shards</button></div></div>`;
+    <div class="grow"><h2>${esc(c.name)}</h2><p class="dim">${RARITIES[c.rarity].name}, weight ${RARITIES[c.rarity].weight}</p><p>${x.ten ? (c.ability ? `<b class="gold">The edges make ten, so ${ABILITIES[c.ability].name} wakes.</b> ${ABILITIES[c.ability].text}` : 'The edges make ten, but neither parent has an ability to wake.') : t.length ? `The edges make ${x.near[0] + x.near[1]}. Lay the second card ${t.map(d => WHERE[d]).join(' or ')} and they make ten.` : 'These two never touch at ten, so no ability will wake.'}</p>${x.trimmed ? '<p class="dim">Its parents are too strong for one card to hold. Its highest numbers have been lowered to fit.</p>' : ''}${bad ? `<p class="gold">${esc(bad)}</p>` : ''}<button class="btn hot" data-do="layEgg" ${bad ? 'disabled' : ''}>Lay the egg, ${N.cost(c.id)} shards</button></div></div><details class="fromeach" ${q.whence ? 'open' : ''}><summary>What it has from each</summary>${gotHTML(c.id)}</details>`;
 }
 /** Before the first crest: the hollow is there, and nobody has lit the lamps for you yet. */
 function shut() {
@@ -72,3 +73,4 @@ on({
   askFree(id) { sheet(`<h2>Let ${esc(called(G.S, id))} go?</h2><div class="aside"><div>${cardHTML(id, { plain: true })}</div><div><p>It leaves your cards and any hand it is in. Nothing is paid back. The same two parents can always make another, but not this one: its name and history go with it.</p></div></div><div class="row"><button class="btn hot" data-do="setFree:${id}">Let it go</button><button class="btn alt" data-do="inspect:${id}">Keep it</button></div>`); },
   setFree(id) { const who = called(G.S, id); if (!N.release(G.S, id)) return; save(); closeSheet(); toast(`${who} trots off without looking back.`); G.refresh?.(); },
 });
+document.addEventListener('toggle', e => { if (e.target.matches?.('.fromeach') && G.pair) G.pair.whence = e.target.open; }, true); // it stays open while you try other pairs
