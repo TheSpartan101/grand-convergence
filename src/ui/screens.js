@@ -67,15 +67,14 @@ const SCREENS = {
     $$('[data-f]').forEach(s => (s.onchange = () => { F[s.dataset.f] = s.value; SCREENS.cards(); }));
   },
   hands() {
-    const S = G.S, h = S.hands[S.active], w = Gr.loadWeight(h), bad = Gr.handIssues(S, h);
+    const S = G.S, h = S.hands[S.active];
     page('hands', `<h1>Hands</h1><p class="dim">Five different cards, weighing no more than ${WEIGHT_LIMIT} together. Commons weigh 1, uncommons 2, rares 3, legendaries 4. Every opponent follows the same limit.</p>${tutor('weigh', 'Eleven to spend, and five cards to spend it on. Shall we try one together?')}<div class="chips" style="margin:12px 0">${S.hands.map((x, i) => `<button data-do="useHand:${i}" class="${i === S.active ? 'on' : ''}">${esc(x.name)}</button>`).join('')}${S.hands.length < 8 ? '<button data-do="newHand">New hand</button>' : ''}</div>
-      <div class="tray" style="border-image-source:url(${asset('table', 'board-tray')})"><div class="five">${[0, 1, 2, 3, 4].map(i => (h.cards[i] ? cardHTML(h.cards[i], { el: 'button', attrs: `data-do="handOut:${h.cards[i]}"` }) : `<div class="empty">${backHTML()}</div>`)).join('')}</div></div>
-      <div class="scale ${w > WEIGHT_LIMIT ? 'over' : ''}"><span class="pips" aria-hidden="true">${Array.from({ length: Math.max(w, WEIGHT_LIMIT) }, (_, i) => `<i class="${i < w ? 'on' : ''} ${i >= WEIGHT_LIMIT ? 'too' : ''}"></i>`).join('')}</span><b>Weight ${w} of ${WEIGHT_LIMIT}</b><span>${h.cards.length} of 5 cards</span></div><p class="gold" role="status">${bad[0] ? esc(bad[0]) : '&nbsp;'}</p>
-      <div class="row named"><input type="text" id="hname" maxlength="24" value="${esc(h.name)}" aria-label="Hand name"><button class="btn alt sm" data-do="autoHand">Suggest</button><button class="btn alt sm" data-do="clearHand">Empty</button>${S.hands.length > 1 ? '<button class="btn alt sm" data-do="dropHand">Delete hand</button>' : ''}</div>
+      ${trayHTML(h)}
+      <div class="row named"><input type="text" id="hname" maxlength="24" value="${esc(h.name)}" aria-label="Hand name"><button class="btn alt sm" data-do="autoHand">My strongest five</button><button class="btn alt sm" data-do="clearHand">Empty</button>${S.hands.length > 1 ? '<button class="btn alt sm" data-do="dropHand">Delete hand</button>' : ''}</div>
       ${S.keeps.length ? `<h2>Keepsake</h2><p class="dim">One may travel with this hand. It counts towards the weight, and stays in your pocket in the Halls.</p><div class="brushes things"><button class="${h.keep ? '' : 'on'}" aria-pressed="${!h.keep}" data-do="carry:"><i></i>None</button>${S.keeps.map(k => `<button class="${h.keep === k ? 'on' : ''}" aria-pressed="${h.keep === k}" data-do="carry:${k}">${keepPic(k)}${KEEPSAKES[k].name}<small>${KEEPSAKES[k].weight ? 'weight ' + KEEPSAKES[k].weight : 'weighs nothing'}</small></button>`).join('')}</div>${h.keep ? `<p>${KEEPSAKES[h.keep].text}</p>` : ''}` : ''}
-      <h2>Your cards</h2><p class="dim">Choose a card to add it, or press and hold to read it.</p><div class="cards pick">${S.owned.map(hatch).sort((a, b) => !!a.bred - !!b.bred || CARDS.indexOf(a) - CARDS.indexOf(b)).map(c => { const inn = h.cards.includes(c.id), full = h.cards.length >= 5, no = !inn && !full && w + RARITIES[c.rarity].weight > WEIGHT_LIMIT; return `<div class="${inn ? 'inn' : no ? 'no' : ''}" ${inn || no ? `data-why="${inn ? 'In hand' : 'Too heavy'}"` : ''}>${cardHTML(c.id, { el: 'button', later: true, attrs: `data-do="handIn:${c.id}" data-hold="${c.id}"` })}<div class="nm">${caption(c.id)}</div></div>`; }).join('')}</div>`);
+      <h2>Your cards</h2><p class="dim">Choose a card to add it, or press and hold to read it. If there is no room for it, you will be asked which one makes way.</p>${choiceHTML(h)}`);
     $('#hname').onchange = e => { h.name = e.target.value.trim() || 'Hand'; save(); SCREENS.hands(); };
-    $$('[data-hold]').forEach(b => { let t; b.onpointerdown = () => (t = setTimeout(() => { b.dataset.held = 1; G.held = b.dataset.hold; }, 450)); b.onpointerup = b.onpointerleave = () => clearTimeout(t); b.oncontextmenu = e => { e.preventDefault(); document.querySelector('.ov') || (G.held = null); inspect(b.dataset.hold); }; });
+    holds(inspect);
   },
   codex() {
     const S = G.S, tab = G.codex || (S.turned.length ? 'story' : 'lessons'), T = [['lessons', 'Lessons'], ['story', 'Testimonies'], ['rules', 'Rules'], ['concords', 'Concords'], ['feats', 'Achievements'], ['history', 'Matches'], ['music', 'Music']];
@@ -99,19 +98,17 @@ const SCREENS = {
 };
 export const motion = () => document.body.classList.toggle('still', !G.S.settings.motion);
 export const register = m => Object.assign(SCREENS, m);
-G.go = (s, a) => { if (G.halted) s = 'title'; endTable(); closeSheet(); G.onClose = null; G.at = s; if (s === 'world' && !G.S.scenes.includes('opening')) return start(); SCREENS[s](a); G.refresh = () => { if (G.at === s && !$('.match')) { const y = $('.screen')?.scrollTop; SCREENS[s](a); if ($('.screen')) $('.screen').scrollTop = y; } }; };
+G.go = (s, a) => { if (G.halted) s = 'title'; G.swapIn = null; endTable(); closeSheet(); G.onClose = null; G.at = s; if (s === 'world' && !G.S.scenes.includes('opening')) return start(); SCREENS[s](a); G.refresh = () => { if (G.at === s && !$('.match')) { const y = $('.screen')?.scrollTop; SCREENS[s](a); if ($('.screen')) $('.screen').scrollTop = y; } }; };
 async function start() { G.S.scenes.push('opening'); save(); await scene(SCENES.opening, 'Set out'); G.go('world'); }
 export function resume() { const m = G.S.live; if (!m) return G.go('world'); E.setBack(() => G.go('world')); if (m.resume === 'halls') return G.resumeHall(m); if (m.resume === 'book') E.setBack(() => G.go('book')); E.begin(m); }
 
-const setHand = f => { f(G.S.hands[G.S.active], G.S); save(); const y = $('.screen').scrollTop; SCREENS.hands(); $('.screen').scrollTop = y; };
+import { trayHTML, choiceHTML, holds, picking, redraw } from './hand.js';
+const setHand = (G.setHand = f => { f(G.S.hands[G.S.active], G.S); save(); if (picking()) return redraw(inspect); const y = $('.screen').scrollTop; SCREENS.hands(); $('.screen').scrollTop = y; }); G.inspect = id => inspect(id);
 on({
   sift() { F.open = !F.open; SCREENS.cards(); $('.siftb').focus(); }, go: s => G.go(s), resume, newGame: () => { E.setBack(() => G.go('world')); G.go('world'); }, 
   tunes: () => { G.codex = 'music'; G.go('codex'); }, codex: k => { G.codex = k; SCREENS.codex(); }, replay: i => { const r = G.S.history[i]; replayMatch(r, () => G.go('codex')); },
   carry: k => setHand(h => { if (k) h.keep = k; else delete h.keep; }),
   useHand: i => setHand((h, S) => (S.active = +i)), newHand: () => setHand((h, S) => { S.hands.push({ name: `Hand ${S.hands.length + 1}`, cards: [] }); S.active = S.hands.length - 1; }), dropHand: () => setHand((h, S) => { S.hands.splice(S.active, 1); S.active = 0; }), clearHand: () => setHand(h => (h.cards = [])),
-  handOut: id => setHand(h => (h.cards = h.cards.filter(c => c !== id))),
-  handIn(id) { if (G.held === id) { G.held = null; return inspect(id); } const h = G.S.hands[G.S.active]; if (h.cards.includes(id)) return setHand(x => (x.cards = x.cards.filter(c => c !== id))); if (h.cards.length >= 5) return toast('This hand is full. Tap a card in it to take it out.'); if (handWeight([...h.cards, id]) + Gr.keepWeight(h.keep) > WEIGHT_LIMIT) return toast('Too heavy for this hand.'); setHand(x => x.cards.push(id)); },
-  autoHand: () => setHand((h, S) => { const own = S.owned.map(hatch).map(c => [c.values.reduce((a, b) => a + b, 0) + (c.ability ? 1.5 : 0) + Math.max(c.values[1] + c.values[2], c.values[2] + c.values[3], c.values[0] + c.values[1], c.values[0] + c.values[3]) * 0.3, c.id]).sort((a, b) => b[0] - a[0]); const out = []; for (const [, c] of own) if (out.length < 5 && handWeight([...out, c]) + Gr.keepWeight(h.keep) + (4 - out.length) <= WEIGHT_LIMIT) out.push(c); h.cards = out; }),
   async copySave() { const t = exportCode(G.S); if (!$('#code')) return copyOut(t, 'Your save code'); $('#code').value = t; try { await navigator.clipboard.writeText(t); toast('Save code copied'); } catch { $('#code').select(); toast('Select and copy the code above'); } },
   loadSave() { try { G.S = importCode($('#code').value); save(); sound(); toast('Save loaded'); G.go('settings'); } catch (e) { toast(e.message); } },
   askWipe() { sheet('<h2>Start over?</h2><p>This erases your collection and your story in this browser, and any save set aside. Copy a save code first if you might want them back.</p><div class="row"><button class="btn hot" data-do="wipe">Erase everything</button><button class="btn alt" data-do="close">Keep my save</button></div>'); },

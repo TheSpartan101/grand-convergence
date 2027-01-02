@@ -32,9 +32,9 @@ setCuts(id => have('cuts', id), id => have('cards', id), { of: id => { const k =
 // A long list unpacks a card's picture only when the card is near the screen: those in view before the page is first drawn, so nothing blinks, and the rest as they come.
 let near, asked; const NEAR = 900, fetchPic = i => { const id = i.dataset.later; delete i.dataset.later; i.src = asset('cards', id); };
 function spread() {
-  asked = false; near?.disconnect(); near = null; const l = $$('.screen img[data-later]'), root = l[0]?.closest('.screen'); if (!root) return;
+  asked = false; near?.forEach(o => o.disconnect()); near = []; for (const root of $$('.screen,.sheet')) { const l = $$('img[data-later]', root); if (!l.length) continue;
   const rest = l.map(i => [i, i.parentElement.getBoundingClientRect()]).filter(([, r]) => r.top > root.clientHeight + NEAR || r.bottom < -NEAR).map(([i]) => i); for (const i of l) if (!rest.includes(i)) fetchPic(i);
-  near = new IntersectionObserver((es, o) => { for (const e of es) if (e.isIntersecting) { const i = e.target.querySelector('img[data-later]'); if (i) fetchPic(i); o.unobserve(e.target); } }, { root, rootMargin: NEAR + 'px 0px' }); for (const i of rest) near.observe(i.parentElement);
+  const eye = new IntersectionObserver((es, o) => { for (const e of es) if (e.isIntersecting) { const i = e.target.querySelector('img[data-later]'); if (i) fetchPic(i); o.unobserve(e.target); } }, { root, rootMargin: NEAR + 'px 0px' }); for (const i of rest) eye.observe(i.parentElement); near.push(eye); }
 }
 /** Say that the page being written has pictures marked data-later on it. */
 export const inTime = () => { if (!asked) { asked = true; queueMicrotask(spread); } };

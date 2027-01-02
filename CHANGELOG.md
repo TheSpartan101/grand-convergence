@@ -1,5 +1,14 @@
 # Changelog
 
+## Cycle 3, part 91: choosing made easy
+
+**Changed**
+- **When you win, you can see what you need.** Each card on offer is marked as new, with its rarity and weight and a button to look closer. The rest of their hand is shown too, with the ones you already have marked. One button opens your whole collection there and then.
+- **Before a match, your hands are pictures to tap**, each showing its weight and whether it is ready. "Change cards" opens your collection without losing the offer. Once the cards are dealt your five are fixed, as they always were.
+- **A full hand no longer says no.** Choose a sixth card and it asks which one makes way, and only lights up the ones that leave room.
+- "My strongest five" finds the best five that fit the weight. The old suggestion picked greedily and could miss it.
+- Your cards can be put in order: by place, strongest, lightest or newest.
+
 ## Cycle 3, part 90: everybody has a face
 
 **New**
