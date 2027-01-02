@@ -11,7 +11,7 @@
 
 **Checks**
 - Every medal lies in exactly one drawer. What the cabinet counts as full is what the game gives the medal for, and one short of that is not.
-- The browser suite for the codex opens all six chapters, turns a page back at its foot, and makes sure that the keyboard keeps its place.
+- The browser suite for the codex opens all six chapters, turns a page back at its foot, and makes sure that the keyboard keeps its place. It also turns two pages with Animation on, and checks that the sheet doesn't stay lying on the words, which it did at first.
 
 ## Cycle 3, part 83: the Day's Table, put back
 
