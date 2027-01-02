@@ -33,6 +33,18 @@ const UNDER = { haul: 'hand-arms', weld: 'forge-rail' }, arms = () => (UNDER[M.s
 const flow = () => (UNDER[M.st.law] ? RING.map((a, k) => { const b = RING[(k + 1) % 8], x = (a % 3 + b % 3) / 2, y = (((a / 3) | 0) + ((b / 3) | 0)) / 2, out = v => (v === 0 ? 0.24 : v === 2 ? 0.76 : 0.5); return `<i class="flow ${way[k]}" aria-hidden="true" style="left:calc(var(--pad) + ${x + out(x)}*var(--c) + ${x}*var(--gap));top:calc(var(--pad) + ${y + out(y)}*var(--c)*1.2 + ${y}*var(--gap))"></i>`; }).join('') : '');
 const rays = () => (M.st.law === 'beam' && aim() < 8 ? `<span class="rays o${M.st.cells[4].owner}" aria-hidden="true"><i style="transform:rotate(${swing(aim())}deg)"><b></b><b></b></i></span>` : '');
 let M = null; // { m, st, shown, sel, busy, done, token }
+/** The beam over the board: whose turn it is, and one stone for every card that counts, round for yours and pointed for theirs. Places and colours belong to the player, so at a shared table they stay put when the hands change over. */
+const beam = () => `<div class="beam" id="tl" role="img"><b id="sa">5</b><div><span class="turn"></span><span class="gems"></span></div><b id="sz">5</b></div>`;
+function tally() {
+  const e = $('#tl'); if (!e) return; const { m, st } = M, s = score(st), over = isOver(st), to = M.vowing ?? (over || m.kind === 'replay' ? -1 : st.turn), local = m.kind === 'local', was = e.dataset.to, g = $('.gems', e), n = s[0] + s[1];
+  const text = m.kind === 'replay' ? 'Replay' : over ? 'Nine cards down' : local ? (to ? 'Player two' : 'Player one') : to === 0 ? (M.vowing === 0 ? 'Make your vow' : 'Your turn') : 'Their turn';
+  e.dataset.to = to; $('.turn', e).textContent = text; e.setAttribute('aria-label', `${text}. ${myName(m)} ${s[0]}, ${foeName(m)} ${s[1]}.`);
+  while (g.children.length < n) g.append(document.createElement('i')); while (g.children.length > n) g.lastChild.remove();
+  [...g.children].forEach((x, i) => { const k = i < s[0] ? 'a' : 'z'; if (x.dataset.k !== k) { if (x.dataset.k) { x.classList.remove('lands'); void x.offsetWidth; x.classList.add('lands'); } x.dataset.k = k; } });
+  [['#sa', s[0]], ['#sz', s[1]]].forEach(([q, v]) => { const x = $(q); if (x.textContent !== `${v}`) { x.textContent = v; x.classList.remove('bump'); void x.offsetWidth; x.classList.add('bump'); } });
+  $$('.match .sit').forEach(x => x.classList.toggle('on', x.classList.contains(to ? 'z' : 'a') && to >= 0)); $('.match').dataset.to = to;
+  if (to === 0 && was !== '0' && was !== undefined && !local) { const h = $('#hm'); h.classList.remove('ready'); void h.offsetWidth; h.classList.add('ready'); }
+}
 const foeName = m => m.vsName || PEOPLE[m.npc]?.name || (m.kind === 'local' ? 'Player two' : 'Rival');
 const myName = m => (m.kind === 'local' ? 'Player one' : 'You');
 
@@ -50,11 +62,11 @@ export function openMatch(m, onEnd) {
   const hot = m.kind === 'local' || m.kind === 'letter';
   const hold = HOLDS[m.hold] ? m.hold : 'title', sitter = (who, k) => `<div class="sit ${k}" aria-hidden="true"><img src="${asset('people', who)}" alt=""></div>`;
   const beast = m.trial ? TRIALS[m.trial].card : m.wild || (m.home && !isBred(m.home) ? m.home : null), across = m.npc || m.face ? faceOf(m.npc || m.face) : hot || beast || m.home || ['puzzle', 'lesson'].includes(m.kind) ? null : 'stranger';
-  $('#app').innerHTML = `<div class="match bgd ${m.kind === 'lesson' ? 'teaching' : ''} ${m.kind === 'lesson' && !m.show ? 'alone' : ''}" style="background-image:linear-gradient(#0c061466,#0c0614a6),url(${land(hold)})">
-    <div class="side z">${across ? `<img src="${asset('people', across)}" alt="">` : ''}<div class="grow"><div class="who">${esc(foeName(m))}</div>${m.sub ? `<div class="sub">${esc(m.sub)}</div>` : `<div class="sub inforce">${(l => (l.length ? l : ['base']).map(k => sealPic(k)).join('') + `<span>${l.map(k => RULES[k].name).join(', ') || 'Classic rules'}</span>`)(Object.keys(RULES).filter(k => m.cfg.rules[k]))}</div>`}</div><span class="sc a" id="sa2">5</span><span class="vs dim">to</span><span class="sc z" id="sz">5</span>${keepChip(m, 1)}${horn('far')}<button class="btn alt sm" data-do="rules">Rules</button><button class="btn alt sm" data-do="leave">Leave</button></div>
-    ${m.kind === 'lesson' ? '<section class="teach" id="teach" role="status"></section>' : ''}${across ? sitter(across, 'z') : beast ? `<div class="looms ${m.trial ? 'vast' : ''}" aria-hidden="true"><img src="${asset('cuts', beast)}" alt=""></div>` : ''}${hot ? '' : sitter('you', 'a')}<div class="hand theirs" id="hz"></div><div class="board" id="bd" style="background-image:url(${asset('table', 'board-' + hold)})"></div><div class="hand mine" id="hm"></div>
-    <div class="aids" id="aids"></div><div class="side a">${horn('near')}<span class="grow say" id="s2" style="background:none;padding:0;text-align:left" role="status"></span><span class="sc a" id="sa">5</span></div><div class="say" id="sy" role="status"></div></div>`;
-  if (matchMedia('(max-width:899px)').matches) $('#sy').remove(); else $('#s2').id = '';
+  $('#app').innerHTML = `<div class="match bgd ${m.kind === 'lesson' ? 'teaching' : ''} ${m.kind === 'lesson' && !m.show ? 'alone' : ''} ${['heart', 'vow'].includes(m.lesson) ? 'counted' : ''}" style="background-image:linear-gradient(#0c061466,#0c0614a6),url(${land(hold)});${['beam', 'tray-a', 'tray-z', 'gem-a', 'gem-z', 'point'].map(k => `--${k}:url(${asset('table', 'hud-' + k)})`).join(';')}">
+    <div class="side z">${across ? `<img src="${asset('people', across)}" alt="">` : ''}<div class="grow"><div class="who">${esc(foeName(m))}</div>${m.sub ? `<div class="sub">${esc(m.sub)}</div>` : `<div class="sub inforce">${(l => (l.length ? l : ['base']).map(k => sealPic(k)).join('') + `<span>${l.map(k => RULES[k].name).join(', ') || 'Classic rules'}</span>`)(Object.keys(RULES).filter(k => m.cfg.rules[k]))}</div>`}</div>${keepChip(m, 1)}${horn('far')}<button class="btn alt sm" data-do="rules">Rules</button><button class="btn alt sm" data-do="leave">Leave</button></div>
+    ${m.kind === 'lesson' ? '<section class="teach" id="teach" role="status"></section>' : ''}${across ? sitter(across, 'z') : beast ? `<div class="looms ${m.trial ? 'vast' : ''}" aria-hidden="true"><img src="${asset('cuts', beast)}" alt=""></div>` : ''}${hot ? '' : sitter('you', 'a')}<div class="hand theirs" id="hz"></div>${beam()}<div class="board" id="bd" style="background-image:url(${asset('table', 'board-' + hold)})"></div><div class="hand mine" id="hm"></div>
+    <div class="aids" id="aids"></div><div class="side a">${horn('near')}<span class="grow say" id="s2" style="background:none;padding:0;text-align:left" role="status"></span></div><div class="say" id="sy" role="status"></div></div>`;
+  if (matchMedia('(max-width:599px),(max-width:899px) and (min-height:501px)').matches) $('#sy').remove(); else $('#s2').id = '';
   M.sy = $('#sy') || $('#s2'); M.hot = hot; snd.music(m.trial || PEOPLE[m.npc]?.keeper || m.kind === 'cup' ? 'duel' : 'match'); draw(); vows();
 }
 /** The Vow: second player first, then the opener. Vows live in cfg so replays and saves carry them. */
@@ -87,10 +99,11 @@ function draw() {
   const { st, m } = M; snd.warmth(st.placed < 3 ? 0 : st.placed < 6 ? 1 : 2); const b = bottom(), shown = view(st, m.kind === 'local' ? b : 0), my = m.kind === 'local' ? st.hands[b] : st.hands[0], th = m.kind === 'local' ? shown.hands[1 - b] : shown.hands[1];
   $('#bd').innerHTML = arms() + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(cellHTML).join('') + [...st.walls].map(k => [(k / 9) | 0, k % 9]).map(([a, c]) => { const grown = st.law === 'walk' && !(m.cfg.board?.walls || []).some(w => Math.min(...w) === a && Math.max(...w) === c), v = c - a === 3, r = (a / 3) | 0, k = a % 3; return `<span class="${grown ? 'briar' : 'wall'} ${v ? 'flat' : ''}" style="${v ? `left:calc(var(--pad) + ${k}*(var(--c) + var(--gap)) + 6%);width:calc(var(--c) - 8%);top:calc(var(--pad) + ${r + 1}*(var(--c)*1.2 + var(--gap)) - 9px);height:12px` : `top:calc(var(--pad) + ${r}*(var(--c)*1.2 + var(--gap)) + 5%);height:calc(var(--c)*1.2 - 10%);left:calc(var(--pad) + ${k + 1}*(var(--c) + var(--gap)) - 9px);width:12px`}"></span>`; }).join('') + rays() + flow();
   welds();
-  const slot = (id, o, mine) => `<div class="slot ${mine && M.sel === id ? 'sel' : ''}">${id ? cardHTML(id, { owner: o, vals: brought(o, id).base, ...brought(o, id), el: 'button', attrs: mine ? `data-do="pick:${id}" data-quiet="1"` : `data-do="inspectAny:${id}"` }) : backHTML()}</div>`;
-  $('#hm').innerHTML = my.map(id => slot(id, b, true)).join(''); $('#hm').classList.toggle('wait', !myTurn());
-  $('#hz').innerHTML = th.map(id => slot(id, 1 - b, false)).join('');
-  aids(); const sc = score(st); for (const q of ['#sa', '#sa2']) if ($(q)) $(q).textContent = sc[b]; $('#sz').textContent = sc[1 - b];
+  const slot = (id, o, mine, gone) => gone ? '<div class="slot gone" aria-hidden="true"></div>' : `<div class="slot ${mine && M.sel === id ? 'sel' : ''}">${id ? cardHTML(id, { owner: o, vals: brought(o, id).base, ...brought(o, id), el: 'button', attrs: mine ? `data-do="pick:${id}" data-quiet="1"` : `data-do="inspectAny:${id}"` }) : backHTML()}</div>`;
+  /* a card that has been played leaves its place empty, so the others never move */ const laid = (left, from, o, mine) => (left.every(Boolean) && new Set(from).size === from.length ? from.map(id => slot(id, o, mine, !left.includes(id))) : from.map((_, i) => slot(left[i], o, mine, i >= left.length))).join('');
+  $('#hm').innerHTML = laid(my, m.cfg.hands[b], b, true); $('#hm').classList.toggle('wait', !myTurn());
+  $('#hz').innerHTML = laid(th, m.cfg.hands[1 - b], 1 - b, false); for (const [q, o] of [['#hm', b], ['#hz', 1 - b]]) $(q).classList.toggle('red', o === 1);
+  aids(); tally();
 }
 const myTurn = () => M && !M.busy && !isOver(M.st) && (M.m.kind === 'local' || M.st.turn === 0);
 async function proceed() {
@@ -114,14 +127,14 @@ async function commit(mv) {
   const tmp = { ...before, cells: before.cells.slice(), hands: after.hands, ground: before.ground }; const mid = ({ v: valuesIn(before, who, mv.card) });
   const now = after.cells[log.reduce((i, e) => (e.t === 'haul' ? onward(i) : e.t === 'walk' && e.from === i ? e.cell : i), mv.cell)]; // wherever the board has moved it to
   tmp.cells[mv.cell] = { id: mv.card, def: CARD[mv.card], owner: who, from: who, v: mid.v, shield: CARD[mv.card].ability === 'bulwark' && !!before.rules.abilities, silent: false, age: 0, late: now?.late, lit: now?.lit, mate: -1 }; tmp.placed++;
-  M.st = tmp; draw(); snd.play('place', CARD[mv.card].element); $(`[data-cell="${mv.cell}"] .card`)?.classList.add('drop'); if (who === 0) hail(mv.cell, yours(mv.card)); await wait(330);
-  let n = 0; const words = [];
+  M.st = tmp; draw(); snd.play('place', CARD[mv.card].element); $(`[data-cell="${mv.cell}"] .card`)?.classList.add('drop'); fx.land(mv.cell, CARD[mv.card].element); if (who === 0) hail(mv.cell, yours(mv.card)); await wait(330);
+  let n = 0, took = 0; const words = [];
   for (const e of log) {
     if (M?.token !== k) return; const c = M.st.cells[e.cell], el = () => $(`[data-cell="${e.cell}"]`);
     if (e.t === 'capture') {
-      M.st.cells = M.st.cells.slice(); M.st.cells[e.cell] = { ...c, owner: e.to }; const by = M.st.cells[e.by]?.def.element; if (e.depth && e.how !== 'seam') fx.bolt(e.by, e.cell, by); redo(e.cell, e.dir === 0 || e.dir === 2 ? 'flipv' : 'flip'); fx.burst(e.cell, by, e.dir, e.how === 'ten'); if (e.how === 'ten') fx.thud(); $$('#bd .weld').forEach(x => x.remove()); welds();
+      M.st.cells = M.st.cells.slice(); M.st.cells[e.cell] = { ...c, owner: e.to }; const by = M.st.cells[e.by]?.def.element, ten = e.how === 'ten'; took++; const hit = e.how === 'seam' ? 0 : fx.strike(e.by, e.cell, ten ? 'gold' : by, e.depth); if (hit) { await wait(hit); if (M?.token !== k) return; } if (e.depth && e.how !== 'seam') fx.bolt(e.by, e.cell, by); redo(e.cell, e.dir === 0 || e.dir === 2 ? 'flipv' : 'flip'); met(e); fx.burst(e.cell, by, e.dir, e.how === 'ten'); if (e.how === 'ten') fx.thud(); $$('#bd .weld').forEach(x => x.remove()); welds();
       const why = e.how === 'ten' ? `${e.at} + ${e.df} = 10` : e.how === 'riposte' ? 'Riposte!' : e.how === 'seam' ? 'Falls with it' : e.how === 'weld' ? 'The Forge keeps both' : e.how === 'level' ? `${e.at} meets ${e.df}` : `${e.at} ${before.rules.eclipse ? 'under' : 'beats'} ${e.df}`; badge(el(), (e.depth ? 'Chain: ' : '') + why, e.how === 'ten');
-      snd.play(e.how === 'ten' ? 'ten' : 'capture', n++); words.push(`${nm(c)} taken, ${why}${e.depth ? ' by chain' : ''}`); counts(); await wait(e.depth ? 620 : 470);
+      snd.play(e.how === 'ten' ? 'ten' : 'capture', n++); words.push(`${nm(c)} taken, ${why}${e.depth ? ' by chain' : ''}`); counts(e.cell, e.to); await wait(e.depth ? 620 : 470);
     } else if (e.t === 'shield') { M.st.cells = M.st.cells.slice(); M.st.cells[e.cell] = { ...c, shield: false }; redo(e.cell, 'shake'); badge(el(), 'Bulwark holds'); snd.play('shield'); words.push(`${nm(c)} holds`); await wait(520); }
     else if (e.t === 'ward') { M.st.cells = M.st.cells.slice(); M.st.cells[e.cell] = { ...c, ward: false }; redo(e.cell, 'shake'); badge(el(), 'The buckle holds'); snd.play('shield'); words.push(`${nm(c)} holds`); await wait(520); }
     else if (e.t === 'silence') { M.st.cells = M.st.cells.slice(); M.st.cells[e.cell] = { ...c, silent: true }; redo(e.cell, 'pulse'); badge(el(), 'Silenced'); snd.play('hush'); await wait(380); }
@@ -157,13 +170,19 @@ async function commit(mv) {
     else if (e.t === 'storm') { snd.play('storm'); M.st.cells = M.st.cells.map(x => x && M.st.keep[x.owner] !== 'vane' ? { ...x, v: [x.v[3], x.v[0], x.v[1], x.v[2]] } : x); draw(); $$('#bd .card').forEach(x => x.classList.add('turnq')); say('<b>The Stormwheel turns.</b>'); await wait(640); }
   }
   if (M?.token !== k) return; M.st = after; M.aim = null; draw(); if (before.law === 'beam' && G.S.settings.motion) $('#bd .rays i')?.animate([{ transform: `rotate(${swing(before.placed)}deg)` }, { transform: `rotate(${swing(after.placed)}deg)` }], { duration: 620 / G.S.settings.speed, easing: 'ease-in-out' });
-  if (words.length) { say(words.join('. ') + '.'); await wait(260); } if (M?.token !== k) return; if (judge) { M.busy = true; draw(); return judge(after, log, mv); } proceed();
+  if (took > 1) fx.haul(took); if (words.length) { say(words.join('. ') + '.'); await wait(260); } if (M?.token !== k) return; if (judge) { M.busy = true; draw(); return judge(after, log, mv); } proceed();
 }
+/** The two numbers that met, one on each card, stand out while the blow lands. */
+function met(e) { if (e.dir === undefined || e.how === 'seam' || !G.S.settings.motion) return; for (const [cell, d] of [[e.by, e.dir], [e.cell, (e.dir + 2) % 4]]) $(`[data-cell="${cell}"] .card > b.${'nesw'[d]}`)?.classList.add('clash'); }
 function redo(i, cls) { const e = $(`[data-cell="${i}"]`); if (!e) return; const t = document.createElement('div'); t.innerHTML = cellHTML(i); e.replaceWith(t.firstChild); $(`[data-cell="${i}"] .card`)?.classList.add(cls); }
 /** A card with a name is announced by it. */
 function hail(i, name) { const e = name && $(`[data-cell="${i}"]`); if (!e) return; const s = Object.assign(document.createElement('span'), { className: 'hail', textContent: name }), r = e.getBoundingClientRect(), on = $('#bd').parentNode, b = on.getBoundingClientRect(); s.style.left = r.left - b.left + r.width / 2 + 'px'; s.style.top = r.bottom - b.top - r.height * 0.14 + 'px'; s.setAttribute('aria-hidden', 'true'); on.append(s); setTimeout(() => s.remove(), 1500); } // beside the board, not in it: the board is redrawn as play goes on
 function welds() { $('#bd').insertAdjacentHTML('beforeend', M.st.cells.map((c, i) => (c && c.mate > i ? `<span class="weld o${c.owner} ${c.mate - i === 1 ? 'side' : 'over'}" style="--r:${(i / 3) | 0};--k:${i % 3}"></span>` : '')).join('')); }
-function counts() { const s = score(M.st), b = bottom(); for (const q of ['#sa', '#sa2']) if ($(q)) $(q).textContent = s[b]; $('#sz').textContent = s[1 - b]; }
+/** A stone crosses from the card that was taken to the beam, and the score changes when it gets there. */
+function counts(cell, to) {
+  const k = M.token, s = score(M.st), gem = $('#tl .gems')?.children[to === 0 ? s[0] - 1 : s[0]]; if (cell === undefined || !gem || !fx.carry(cell, gem, to, () => M?.token === k && tally())) tally();
+  if (M.m.kind !== 'replay') { const e = $(`.match .sit.${to ? 'a' : 'z'}`); if (e) { e.classList.remove('hurt'); void e.offsetWidth; e.classList.add('hurt'); } }
+}
 function badge(el, t, ten) { if (!el) return; const s = document.createElement('span'); s.className = 'why' + (ten ? ' ten' : ''); s.textContent = t; const r = el.getBoundingClientRect(), b = $('#bd').getBoundingClientRect(); s.style.left = r.left - b.left + r.width / 2 + 'px'; s.style.top = r.top - b.top + r.height / 2 + 'px'; $('#bd').append(s); const w = s.offsetWidth / 2 + 6, x = r.left + r.width / 2; /* never over the edge of the screen */ s.style.left = Math.max(w, Math.min(innerWidth - w, x)) - b.left + 'px'; setTimeout(() => s.remove(), 1100); }
 function finish() { const m = M.m, st = M.st; M.busy = true; draw(); const w = winner(st); const kept = [0, 1].filter(p => vowKept(st, p)); if (kept.length) say(kept.map(p => `${p === bottom() ? 'Your' : 'Their'} vow is kept, +1.`).join(' ')); if (score(st)[0] === score(st)[1]) { $('[data-cell="4"] .card')?.classList.add('pulse'); $('[data-cell="4"]')?.classList.add(w === 0 ? 'win' : 'lose'); say('<b>Level.</b> The heart decides.'); } snd.play(m.kind === 'local' || w === 0 ? 'win' : 'lose'); const k = M.token, cb = M.onEnd; setTimeout(() => { if (M?.token === k) cb?.(m, 'over'); }, G.S.settings.motion ? 1100 : 300); }
 

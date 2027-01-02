@@ -47,7 +47,7 @@ function finish() {
 const tell = (html, cls = '') => { const e = $('#teach'); if (e) { e.className = 'teach ' + cls; e.innerHTML = `${moth()}<div>${html}</div>`; $('.btn', e)?.focus({ preventScroll: true }); } };
 function table() {
   const { id, n } = T, L = LESSONS[id], q = L.steps[n], me = T;
-  openMatch({ cfg: stepCfg(id, n), moves: [], kind: 'lesson', show: !!q.show, vsName: L.name, sub: L.steps.length > 1 ? `Lesson, ${n + 1} of ${L.steps.length}` : 'Lesson', prompt: 'Choose your card, and then a cell.', judge(after, log, mv) {
+  openMatch({ cfg: stepCfg(id, n), moves: [], kind: 'lesson', lesson: id, show: !!q.show, vsName: L.name, sub: L.steps.length > 1 ? `Lesson, ${n + 1} of ${L.steps.length}` : 'Lesson', prompt: 'Choose your card, and then a cell.', judge(after, log, mv) {
     if (T !== me) return; const ok = judge(id, n, after, log, mv), last = n === L.steps.length - 1; snd.play(ok ? 'concord' : 'hush');
     tell(ok ? `<p><b class="gold">That’s it.</b> ${esc(q.yes)}</p>${last ? finish() : '<p class="row"><button class="btn hot" data-do="lessonStep:1">Go on</button></p>'}` : `<p>${esc(q.no)}</p><p class="row"><button class="btn hot" data-do="lessonStep:0">Try again</button></p>`, ok ? 'right' : 'wrong');
   } }, () => leave());

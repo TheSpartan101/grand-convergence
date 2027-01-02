@@ -1,5 +1,16 @@
 # Changelog
 
+## Cycle 3, part 68: the table
+
+**Changed**
+- **The score hangs over the board on a beam.** There is one stone for every card that counts, round and green for yours, pointed and red for theirs, so you can see who is ahead without reading a number. When a card is taken, a stone crosses from the card to the beam, and the score changes when it gets there.
+- **You can see whose turn it is.** The beam says so and points, your portrait lights up, your tray glows, and your cards give a small hop when it comes round to you. While the other side is thinking, your cards go dim.
+- **Each hand lies in a tray of felt.** A card that has been played leaves its place empty, so the ones that are left never shuffle along under your finger.
+- **Captures land.** The card that strikes leans into the one it is taking, and its element breaks where they touch: flame, spray, splinters, wind, light or claws. The two numbers that met stand out, and whoever lost the card flinches. Take two or more in one move and the number comes up in gold.
+- **On a phone held sideways** the cards are more than half as big again, with a hand at each side of the board.
+- With Animation switched off none of this moves, and the score is simply right.
+- At a table shared by two people, green is always the first player and red the second, whoever's hand is at the bottom.
+
 ## Cycle 3, part 67: somebody lives here
 
 **Changed**

@@ -1,0 +1,37 @@
+// The table a match is played on: that it fits, that the beam tells the truth, and that a capture leaves nothing lying about.
+import { open, act, place, overflow } from './e2e-lib.mjs';
+import { chooseMove } from '../src/engine/ai.js';
+import { createMatch, play, score } from '../src/engine/rules.js';
+const need = (ok, why) => { if (!ok) throw new Error(why); }, S = (p, f, a) => p.evaluate(f, a);
+/** What is on the screen, and whether any of it is off the edge or under something else. */
+const laid = p => S(p, () => {
+  const r = q => { const e = document.querySelector(q), x = e?.getBoundingClientRect(); return x && x.width && x.height ? [q, x] : null; }, all = ['.side.z .who', '#hz', '.beam', '#bd', '#hm', '[data-do="rules"]', '[data-do="leave"]'].map(r), miss = all.findIndex(x => !x); if (miss >= 0) return 'missing ' + miss;
+  const m = document.querySelector('.match'); if (m.scrollHeight > innerHeight + 1 || m.scrollWidth > innerWidth + 1) return `too big by ${m.scrollHeight - innerHeight} down, ${m.scrollWidth - innerWidth} across`; for (const [q, x] of all) if (x.left < -1 || x.top < -1 || x.right > innerWidth + 1 || x.bottom > innerHeight + 1) return `${q} is off the screen`;
+  const [, , beam, bd] = all, cards = [...document.querySelectorAll('.hand .slot')].map(e => ['a card', e.getBoundingClientRect()]), apart = (a, b) => a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1, cells = [...document.querySelectorAll('.cell')].map(e => ['a cell', e.getBoundingClientRect()]);
+  for (const [q, x] of cards) if (!apart(x, bd[1]) || !apart(x, beam[1])) return `${q} lies on the board or the beam`; for (const [q, x] of [...cells, all[0], all[5], all[6]]) if (!apart(x, beam[1])) return `the beam lies on ${q}`;
+  const g = document.querySelector('.gems').getBoundingClientRect(), A = document.querySelector('#sa').getBoundingClientRect(), Z = document.querySelector('#sz').getBoundingClientRect(), t = document.querySelector('.turn').getBoundingClientRect(); if (g.left < A.right || g.right > Z.left || t.left < A.right - 2 || t.right > Z.left + 2 || t.bottom > g.top + 4) return 'the stones or the words run into the numbers';
+  const horn = [...document.querySelectorAll('.horn')].filter(e => e.getBoundingClientRect().width).length, say = [...document.querySelectorAll('.say')].filter(e => e.getBoundingClientRect().width && e.innerText).length; if (horn !== 1 || say !== 1) return `${horn} sound buttons and ${say} lines of words`; return '';
+});
+const beam = p => S(p, () => ({ a: document.querySelectorAll('.gems [data-k="a"]').length, z: document.querySelectorAll('.gems [data-k="z"]').length, sa: +document.querySelector('#sa').textContent, sz: +document.querySelector('#sz').textContent, says: document.querySelector('.turn').textContent, to: document.querySelector('.match').dataset.to, label: document.querySelector('.beam').getAttribute('aria-label') }));
+const begin = async (p, who = 'pim') => { await S(p, who => { const S = __GC.S; if (!S.scenes.includes('opening')) S.scenes.push('opening'); S.settings.skill = -1; const x = Object.assign(document.createElement('button'), {}); x.dataset.do = 'challenge:' + who; document.querySelector('#app').append(x); x.click(); x.remove(); }, who); await act(p, '[data-do="startMatch"]'); await p.waitForFunction(() => __GC.table?.() && !__GC.table().busy && __GC.table().st.turn === 0); };
+export const tableSuites = b => ({
+  /** One match on every shape of screen, and the score told right at every move of it. */
+  async table(o) {
+    const p = await open(b, o); await begin(p); const sizes = o.touch ? [[390, 844], [375, 667], [360, 640], [320, 568], [412, 915], [768, 1024], [844, 390], [667, 375]] : [[1280, 800], [1024, 640], [1920, 1080], [1440, 900]];
+    for (const [w, h] of sizes) { await p.setViewportSize({ width: w, height: h }); const bad = await laid(p); need(!bad, `${w} by ${h}: ${bad}`); } await p.setViewportSize({ width: o.w ?? 1280, height: o.h ?? 800 }); await S(p, () => __GC.go('halls')); await begin(p);
+    const slots = () => S(p, () => [...document.querySelectorAll('#hm .slot')].map(e => [e.querySelector('[data-do]')?.dataset.do || '', Math.round(e.getBoundingClientRect().left), Math.round(e.offsetTop)])), from = await slots(); need(from.length === 5, 'five places');
+    for (let n = 0; n < 5; n++) {
+      const s = await S(p, () => { const M = __GC.table?.(); return M && !document.querySelector('.ov') && { cfg: M.m.cfg, moves: M.m.moves.map(x => ({ card: x.card, cell: x.cell })) }; }); if (!s || s.moves.length >= 9) break; let st = createMatch(s.cfg); for (const m of s.moves) st = play(st, m);
+      const t = await beam(p), want = score(st); need(t.a === want[0] && t.z === want[1] && t.sa === want[0] && t.sz === want[1], `the beam says ${t.sa} to ${t.sz} with ${t.a} and ${t.z} stones, and it is ${want}`); need(t.to === '0' && t.says === 'Your turn' && t.label === `Your turn. You ${want[0]}, Pim Oster ${want[1]}.`, 'whose turn it is: ' + JSON.stringify(t));
+      const now = await slots(); need(now.every((x, i) => x[1] === from[i][1] && x[2] === from[i][2] && (!x[0] || x[0] === from[i][0])) && now.filter(x => x[0]).length === st.hands[0].length, 'the cards left in the hand have not moved'); const mv = chooseMove(st, { level: 2, seed: n, maxNodes: 4e3 }); await place(p, mv, s.moves.length);
+      await p.waitForFunction(k => document.querySelector('.ov') || !__GC.table() || __GC.table().m.moves.length >= 9 || (__GC.table().m.moves.length > k && !__GC.table().busy), s.moves.length);
+    }
+    need(await overflow(p) <= 0, 'and nothing scrolls sideways'); return p;
+  },
+  /** With the animation on: the blow lands, the stone is carried up, and all of it is cleared away. */
+  async blows(o) {
+    const p = await open(b, o); await S(p, () => { __GC.S.settings.motion = true; document.documentElement.classList.remove('still'); window.seen = {}; new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(e => { for (const c of ['blow', 'mote', 'took']) if (e.classList?.contains(c)) { seen[c] = (seen[c] || 0) + 1; const i = e.querySelector('img'); if (!i?.src) seen.bare = c; } }))).observe(document.body, { childList: true, subtree: true }); });
+    for (let g = 0; g < 3; g++) { await S(p, () => __GC.go('halls')); await begin(p); for (let n = 0; n < 5; n++) { const s = await S(p, () => { const M = __GC.table?.(); return M && !document.querySelector('.ov') && { cfg: M.m.cfg, moves: M.m.moves.map(x => ({ card: x.card, cell: x.cell })) }; }); if (!s || s.moves.length >= 9) break; let st = createMatch(s.cfg); for (const m of s.moves) st = play(st, m); await place(p, chooseMove(st, { level: 4, seed: n, maxNodes: 1e4 }), s.moves.length); await p.waitForFunction(k => document.querySelector('.ov') || !__GC.table() || __GC.table().m.moves.length >= 9 || (__GC.table().m.moves.length > k && !__GC.table().busy), s.moves.length); if (await S(p, () => seen.blow && seen.mote)) break; } if (await S(p, () => seen.blow && seen.mote)) break; }
+    const seen = await S(p, () => window.seen); need(seen.blow && seen.mote && !seen.bare, 'a capture was shown: ' + JSON.stringify(seen)); await p.waitForFunction(() => !document.querySelector('.blow,.mote,.took'), null, { timeout: 5000 }); const t = await beam(p).catch(() => null); if (t) need(t.a === t.sa && t.z === t.sz, 'the stones agree with the numbers afterwards'); return p;
+  },
+});

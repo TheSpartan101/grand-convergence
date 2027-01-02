@@ -23,7 +23,7 @@ test('a name that first belonged to one place is not given a rule of its own fur
 const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }, apart = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 test('the words on every kind of button, and the scores, stand out from every shade behind them', () => {
   const css = readFileSync(new URL('../src/ui/style.css', import.meta.url), 'utf8'), root = Object.fromEntries([...css.matchAll(/--([\w-]+):(#[0-9a-f]{6})\b/g)].map(m => [m[1], m[2]])), rule = q => css.slice(css.indexOf(q + '{') + q.length + 1).split('}')[0], full = h => (h.length === 4 ? '#' + [...h.slice(1)].map(c => c + c).join('') : h);
-  for (const [q, from] of [['.btn'], ['.btn.alt'], ['.btn.hot'], ['.chips button'], ['.chips button.on'], ['.sc.a', '.sc'], ['.sc.z', '.sc'], ['.tally b'], ['.tally b.foe', '.tally b']]) {
+  for (const [q, from] of [['.btn'], ['.btn.alt'], ['.btn.hot'], ['.chips button'], ['.chips button.on'], ['.tally b'], ['.tally b.foe', '.tally b']]) {
     assert.ok(css.includes(q + '{'), q); const c = /(?:^|;)color:([^;]+)/.exec(rule(from || q))[1], ink = c.startsWith('var') ? root[/--([\w-]+)/.exec(c)[1]] : full(c), back = /background:([^;]+)/.exec(rule(q))[1].match(/#[0-9a-f]{6}/g); assert.ok(back?.length > 1, q + ' has its shades'); for (const b of back) assert.ok(apart(ink, b) >= 4.5, `${q}: ${ink} on ${b} is ${apart(ink, b).toFixed(2)}`);
   }
 });
