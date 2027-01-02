@@ -1,5 +1,10 @@
 # Changelog
 
+## Cycle 3, part 102: side by side
+
+**Added**
+- Every card's page has Beside another: two cards next to each other, which is higher on each side, what they weigh and do, and who takes whom if they are laid edge to edge. Your hand is offered first.
+
 ## Cycle 3, part 101: where that leaves you
 
 **Added**
