@@ -12,6 +12,6 @@ const cuts = new Set(['bookmoth', 'skywhale', 'papercrow', 'pyredrake', TRIALS[H
 /** Is this picture, named kind/id, one of them? */
 export const first = name => {
   const [kind, id] = name.split('/');
-  if (kind === 'frames') return true; if (kind === 'people') return people.some(p => face(p) === id); if (kind === 'places') return id === HOME || id === 'in-journal' || (id.startsWith('pair-') && CONCORDS[id.slice(5)].pair.every(c => cards.has(c))); if (kind === 'cards') return cards.has(id); if (kind === 'cuts') return cuts.has(id);
+  if (kind === 'frames') return true; if (kind === 'people' || kind === 'moods') return people.some(p => face(p) === id); if (kind === 'places') return id === HOME || id === 'in-journal' || (id.startsWith('pair-') && CONCORDS[id.slice(5)].pair.every(c => cards.has(c))); if (kind === 'cards') return cards.has(id); if (kind === 'cuts') return cuts.has(id);
   return kind === 'table' && (/^(hud|seal|crest)-/.test(id) || ['title-back', 'title-far', 'title-mid', 'title-near', 'board-tray', 'board-title', 'board-' + HOME, 'medal'].includes(id) || (id.startsWith('plate-') && plates.has(id.slice(6))));
 };

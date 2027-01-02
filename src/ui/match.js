@@ -1,5 +1,6 @@
 // The table. Holds no rules of its own: every change on screen comes from the engine's event log.
 import { G, $, $$, on, esc, asset, land, cardHTML, backHTML, wait, sheet, closeSheet, save, inspect, rulesHTML, sealPic, faceOf, keepPic } from './core.js';
+import { faceHTML, pull } from './faces.js';
 import { createMatch, play, isLegal, isOver, winner, score, sideValues, view, vowable, vowKept, valuesIn } from '../engine/table.js';
 import { CARD, CONCORDS } from '../data/cards.js';
 import { PEOPLE, HOLDS } from '../data/world.js';
@@ -60,10 +61,10 @@ export function openMatch(m, onEnd) {
   const token = {}; let st = createMatch(m.cfg); for (const mv of m.moves) st = play(st, mv);
   M = { m, st, sel: null, busy: false, token, onEnd, peek: null };
   const hot = m.kind === 'local' || m.kind === 'letter';
-  const hold = HOLDS[m.hold] ? m.hold : 'title', sitter = (who, k) => `<div class="sit ${k}" aria-hidden="true"><img src="${asset('people', who)}" alt=""></div>`;
+  const hold = HOLDS[m.hold] ? m.hold : 'title', sitter = (who, k) => `<div class="sit ${k}" aria-hidden="true">${faceHTML(who)}</div>`;
   const beast = m.trial ? TRIALS[m.trial].card : m.wild || (m.home && !isBred(m.home) ? m.home : null), across = m.npc || m.face ? faceOf(m.npc || m.face) : hot || beast || m.home || ['puzzle', 'lesson'].includes(m.kind) ? null : 'stranger';
   $('#app').innerHTML = `<div class="match bgd ${m.kind === 'lesson' ? 'teaching' : ''} ${m.kind === 'lesson' && !m.show ? 'alone' : ''} ${['heart', 'vow'].includes(m.lesson) ? 'counted' : ''}" style="background-image:linear-gradient(#0c061466,#0c0614a6),url(${land(hold)});${['beam', 'tray-a', 'tray-z', 'gem-a', 'gem-z', 'point'].map(k => `--${k}:url(${asset('table', 'hud-' + k)})`).join(';')}">
-    <div class="side z">${across ? `<img src="${asset('people', across)}" alt="">` : ''}<div class="grow"><div class="who">${esc(foeName(m))}</div>${m.sub ? `<div class="sub">${esc(m.sub)}</div>` : `<div class="sub inforce" style="--n:${Object.keys(RULES).filter(k => m.cfg.rules[k]).length || 1}">${(l => (l.length ? l : ['base']).map(k => sealPic(k)).join('') + `<span>${l.map(k => RULES[k].name).join(', ') || 'Classic rules'}</span>`)(Object.keys(RULES).filter(k => m.cfg.rules[k]))}</div>`}</div>${keepChip(m, 1)}${horn('far')}<button class="btn alt sm" data-do="rules">Rules</button><button class="btn alt sm" data-do="leave">Leave</button></div>
+    <div class="side z">${across ? faceHTML(across) : ''}<div class="grow"><div class="who">${esc(foeName(m))}</div>${m.sub ? `<div class="sub">${esc(m.sub)}</div>` : `<div class="sub inforce" style="--n:${Object.keys(RULES).filter(k => m.cfg.rules[k]).length || 1}">${(l => (l.length ? l : ['base']).map(k => sealPic(k)).join('') + `<span>${l.map(k => RULES[k].name).join(', ') || 'Classic rules'}</span>`)(Object.keys(RULES).filter(k => m.cfg.rules[k]))}</div>`}</div>${keepChip(m, 1)}${horn('far')}<button class="btn alt sm" data-do="rules">Rules</button><button class="btn alt sm" data-do="leave">Leave</button></div>
     ${m.kind === 'lesson' ? '<section class="teach" id="teach" role="status"></section>' : ''}${across ? sitter(across, 'z') : beast ? `<div class="looms ${m.trial ? 'vast' : ''}" aria-hidden="true"><img src="${asset('cuts', beast)}" alt=""></div>` : ''}${hot ? '' : sitter('you', 'a')}<div class="hand theirs" id="hz"></div>${beam()}<div class="board" id="bd" style="background-image:url(${asset('table', 'board-' + hold)})"></div><div class="hand mine" id="hm"></div>
     <div class="aids" id="aids"></div><div class="side a">${horn('near')}<span class="grow say" id="s2" style="background:none;padding:0;text-align:left" role="status"></span></div><div class="say" id="sy" role="status"></div></div>`;
   M.hot = hot; snd.music(m.trial || PEOPLE[m.npc]?.keeper || m.kind === 'cup' ? 'duel' : 'match'); draw(); begins(m, across, beast, hot);
@@ -112,8 +113,10 @@ function draw() {
   /* a card that has been played leaves its place empty, so the others never move */ const laid = (left, from, o, mine) => (left.every(Boolean) && new Set(from).size === from.length ? from.map(id => slot(id, o, mine, !left.includes(id))) : from.map((_, i) => slot(left[i], o, mine, i >= left.length))).join('');
   $('#hm').innerHTML = laid(my, m.cfg.hands[b], b, true); $('#hm').classList.toggle('wait', !myTurn());
   $('#hz').innerHTML = laid(th, m.cfg.hands[1 - b], 1 - b, false); for (const [q, o] of [['#hm', b], ['#hz', 1 - b]]) $(q).classList.toggle('red', o === 1);
-  aids(); tally();
+  aids(); tally(); feels(0, M.sel !== null && myTurn() ? 'think' : '');
 }
+/** What a player's face is doing, 0 you and 1 them: for `ms`, or until told otherwise. */
+const feels = (p, mood, ms) => { for (const e of $$(p ? '.match .sit.z .face,.match .side.z .face' : '.match .sit.a .face')) pull(e, mood, ms); };
 const myTurn = () => M && !M.busy && !isOver(M.st) && (M.m.kind === 'local' || M.st.turn === 0);
 async function proceed() {
   const k = M.token; if (M.m.kind === 'replay') { M.busy = true; return draw(); }
@@ -121,7 +124,7 @@ async function proceed() {
   if (M.m.judge && M.st.turn !== 0) { M.busy = true; return draw(); }
   if (M.m.kind === 'letter' && M.st.turn !== 0) { M.onEnd?.(M.m, 'sent'); return; }
   if (M.m.kind === 'local' || M.st.turn === 0) { M.busy = false; draw(); say(M.m.kind === 'local' ? `<b>${M.st.turn ? 'Player two' : 'Player one'}</b>, choose a card.` : M.m.prompt || (M.m.kind === 'story' && !G.S.tally.played ? lesson(M.st) : M.m.moves.length ? 'Your turn. Choose a card.' : 'You open. Choose a card.')); return; }
-  M.busy = true; draw(); say(`${esc(foeName(M.m))} is thinking.`);
+  M.busy = true; draw(); say(`${esc(foeName(M.m))} is thinking.`); feels(1, 'think');
   const [mv] = await Promise.all([askMove(M.st, { ...M.m.ai, seed: M.m.moves.length * 31 + (M.m.seed || Date.now() % 9973) }), wait(620)]);
   if (M?.token !== k) return; await commit(mv);
 }
@@ -129,7 +132,7 @@ async function proceed() {
 const brought = (who, id) => { const g = M.st.grown?.[who]?.[id]; return { base: valuesIn(M.st, who, id), rank: g ? (who === 0 ? settled(G.S, id) : 1 + 2 * g.reduce((a, b) => a + b, 0)) : 1 }; };
 async function commit(mv) {
   const k = M.token, before = M.st, log = [], who = before.turn; const after = play(before, mv, log), judge = M.m.judge;
-  M.busy = true; M.sel = null; M.peek = null; M.aim = before.placed; M.m.moves.push({ card: mv.card, cell: mv.cell });
+  M.busy = true; M.sel = null; M.peek = null; feels(1, ''); M.aim = before.placed; M.m.moves.push({ card: mv.card, cell: mv.cell });
   if (!FREE.includes(M.m.kind)) { G.S.live = { ...M.m, onEnd: undefined }; save(); }
   if (CARD[mv.card]?.rarity === 'legendary' && !['puzzle', 'replay', 'lesson'].includes(M.m.kind) && !(M.came ??= new Set()).has(who + mv.card)) { M.came.add(who + mv.card); /* each player's own: a rival may hold the same card */ const t = await entrance(mv.card, who, yours(mv.card) && who === 0 ? yours(mv.card) : ''); if (M?.token !== k) return leave(); if (t) { await wait(t); if (M?.token !== k) return leave(); } }
   // Show the card arriving before its battle resolves.
@@ -189,11 +192,12 @@ function hail(i, name) { const e = name && $(`[data-cell="${i}"]`); if (!e) retu
 function welds() { $('#bd').insertAdjacentHTML('beforeend', M.st.cells.map((c, i) => (c && c.mate > i ? `<span class="weld o${c.owner} ${c.mate - i === 1 ? 'side' : 'over'}" style="--r:${(i / 3) | 0};--k:${i % 3}"></span>` : '')).join('')); }
 /** A stone crosses from the card that was taken to the beam, and the score changes when it gets there. */
 function counts(cell, to) {
+  feels(to, 'glad', 1700); feels(1 - to, 'cross', 1700);
   const k = M.token, s = score(M.st), gem = $('#tl .gems')?.children[to === 0 ? s[0] - 1 : s[0]]; if (cell === undefined || !gem || !fx.carry(cell, gem, to, () => M?.token === k && tally())) tally();
   if (M.m.kind !== 'replay') { const e = $(`.match .sit.${to ? 'a' : 'z'}`); if (e) { e.classList.remove('hurt'); void e.offsetWidth; e.classList.add('hurt'); } }
 }
 function badge(el, t, ten) { if (!el) return; const s = document.createElement('span'); s.className = 'why' + (ten ? ' ten' : ''); s.textContent = t; const r = el.getBoundingClientRect(), b = $('#bd').getBoundingClientRect(); s.style.left = r.left - b.left + r.width / 2 + 'px'; s.style.top = r.top - b.top + r.height / 2 + 'px'; $('#bd').append(s); const w = s.offsetWidth / 2 + 6, x = r.left + r.width / 2; /* never over the edge of the screen */ s.style.left = Math.max(w, Math.min(innerWidth - w, x)) - b.left + 'px'; setTimeout(() => s.remove(), 1100); }
-function finish() { const m = M.m, st = M.st; M.busy = true; draw(); const w = winner(st); const kept = [0, 1].filter(p => vowKept(st, p)); if (kept.length) say(kept.map(p => `${p === bottom() ? 'Your' : 'Their'} vow is kept, +1.`).join(' ')); if (score(st)[0] === score(st)[1]) { $('[data-cell="4"] .card')?.classList.add('pulse'); $('[data-cell="4"]')?.classList.add(w === 0 ? 'win' : 'lose'); say('<b>Level.</b> The heart decides.'); fx.burst(4, st.cells[4]?.def.element, undefined, true); } closing(st.cells.map(c => c?.owner), w); snd.play(m.kind === 'local' || w === 0 ? 'win' : 'lose'); const k = M.token, cb = M.onEnd; setTimeout(() => { if (M?.token === k) cb?.(m, 'over'); }, G.S.settings.motion ? Math.max(800, 1250 / G.S.settings.speed) : 300); }
+function finish() { const m = M.m, st = M.st; M.busy = true; draw(); const w = winner(st); feels(w, 'glad', 9000); feels(1 - w, 'cross', 9000); const kept = [0, 1].filter(p => vowKept(st, p)); if (kept.length) say(kept.map(p => `${p === bottom() ? 'Your' : 'Their'} vow is kept, +1.`).join(' ')); if (score(st)[0] === score(st)[1]) { $('[data-cell="4"] .card')?.classList.add('pulse'); $('[data-cell="4"]')?.classList.add(w === 0 ? 'win' : 'lose'); say('<b>Level.</b> The heart decides.'); fx.burst(4, st.cells[4]?.def.element, undefined, true); } closing(st.cells.map(c => c?.owner), w); snd.play(m.kind === 'local' || w === 0 ? 'win' : 'lose'); const k = M.token, cb = M.onEnd; setTimeout(() => { if (M?.token === k) cb?.(m, 'over'); }, G.S.settings.motion ? Math.max(800, 1250 / G.S.settings.speed) : 300); }
 
 /** Preview: what would this placement do, straight from the engine. */
 function peek(i) {

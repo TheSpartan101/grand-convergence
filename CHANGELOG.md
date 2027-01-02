@@ -1,5 +1,30 @@
 # Changelog
 
+## Cycle 3, part 81: eight people who are cards
+
+**Changed**
+- **Eight cards painted again from nothing.** They used to share one stiff face seen from the side. Now each of them looks at you, and each picture is the joke in their own line:
+  - the **Saltglass Duelist** has a hat, a moustache and a glove on her sword, and a cup of tea;
+  - the **Blind Cartographer** holds up her map, drawn in raised dots for fingers, and hushes you over the empty square;
+  - the **Tempest Drummer** is playing a cloud, which is doing its best;
+  - the **Bramble Archer** has hit two trees and her own hat, and is whistling;
+  - the **Reed Piper** is being applauded, from under the water;
+  - **The Redacted** is still being redacted, by a hand in a plum sleeve;
+  - the **Beacon Saint** is a lighthouse, and leans;
+  - the **Anemone Abbess** has a choir of six shrimp, five of them awake.
+- The map room, the codex, the doorway of the Halls and two of the Concords show them as they look now. So do their children in the nest.
+
+## Cycle 3, part 80: faces that move
+
+**New**
+- **People blink, and talk with their mouths.** While somebody's words are being written out, their mouth goes. It stops when they do.
+- **Whoever sits across from you shows what they feel.** They look down at their cards while they think, grin when they take one of yours, and are appalled when you take one of theirs. So are you, on your side of the table. At the end, and on the page after, the winner is pleased and the loser isn't.
+- The people who keep their eyes shut open them now and then, to see whether you are still there. Brother Tacet's mouth never moves. He's under a vow.
+- Forty-four faces, five expressions each, painted. A skull, a mask, a hedge, and a hat with a scarf keep their own counsel.
+
+**Notes**
+- With Animation off, nobody blinks or mouths, but their faces still change at the table.
+
 ## Cycle 3, part 79: everybody turns round and looks at you
 
 **New art**

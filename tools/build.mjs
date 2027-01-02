@@ -11,7 +11,7 @@ const font = (n, f, w) => `@font-face{font-family:'${n}';font-weight:${w};font-d
 const css = font('Grenze Gotisch', 'gotisch', '100 900') + font('Alegreya Sans', 'as400', 400) + font('Alegreya Sans', 'as700', 700) + readFileSync(R + 'src/ui/style.css', 'utf8');
 
 /** Every picture, in one of ten parts. Its name decides which, so a new picture changes one part and not all of them. */
-const pics = ['cards', 'cuts', 'fore', 'stand', 'frames', 'places', 'people', 'table'].flatMap(k => readdirSync(`${R}assets/${k}`).filter(f => f.endsWith('.webp')).map(f => [`${k}/${f.slice(0, -5)}`, b64(`${k}/${f}`)]));
+const pics = ['cards', 'cuts', 'fore', 'stand', 'frames', 'places', 'people', 'moods', 'table'].flatMap(k => readdirSync(`${R}assets/${k}`).filter(f => f.endsWith('.webp')).map(f => [`${k}/${f.slice(0, -5)}`, b64(`${k}/${f}`)]));
 const sha = t => createHash('sha256').update(t).digest('hex'), FIRST = 4, REST = 6, parts = Array.from({ length: FIRST + REST }, () => ({ size: 0, of: [] })); for (const p of pics) { const n = parseInt(sha(p[0]).slice(0, 6), 16), t = parts[first(p[0]) ? n % FIRST : FIRST + (n % REST)]; t.size += p[1].length; t.of.push(p); }
 const [app, worker] = await Promise.all([js('src/ui/main.js'), js('src/ui/worker.js')]);
 

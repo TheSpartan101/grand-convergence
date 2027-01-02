@@ -7,7 +7,7 @@ function url(k) {
   if (urls[k]) return urls[k]; const bin = atob(window.GC_ASSETS[k]), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
   return (urls[k] = URL.createObjectURL(new Blob([a], { type: 'image/webp' })));
 }
-const SIZE = { cards: [600, 720], cuts: [300, 360], stand: [300, 360], frames: [720, 864], places: [1440, 810], people: [360, 360] }, CUT = /^(cuts|stand|frames)\/|^table\/(crest|egg|keep|seal|hud|lamp|medal|nest|rumour|bough|rosette|hand|hearth)/;
+const SIZE = { cards: [600, 720], cuts: [300, 360], stand: [300, 360], frames: [720, 864], places: [1440, 810], people: [360, 360], moods: [840, 156] }, CUT = /^(cuts|stand|frames|moods)\/|^table\/(crest|egg|keep|seal|hud|lamp|medal|nest|rumour|bough|rosette|hand|hearth)/;
 /** What is shown until then: for a painting, nine squares of the map's grid, lighting one after another; for a wide one, which lies behind words, plain colour; for anything cut out, nothing at all. */
 function standIn(k) {
   const [kind, id] = k.split('/'), [w, h] = SIZE[kind] || (/^wide-/.test(id) ? [1440, 810] : /^room-/.test(id) ? [1100, 440] : [900, 1080]), s = Math.min(w, h) * 0.07, cell = (i, x, y) => `<rect x="${w / 2 + (x - 1.5) * s * 1.3}" y="${h / 2 + (y - 1.5) * s * 1.3}" width="${s}" height="${s}" fill="#e0b764" opacity=".14"><animate attributeName="opacity" values=".14;.6;.14" dur="1.8s" begin="${i * 0.2}s" repeatCount="indefinite"/></rect>`;

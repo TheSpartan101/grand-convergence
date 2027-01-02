@@ -1,7 +1,7 @@
 // The table a match is played on: that it fits, that the beam tells the truth, and that a capture leaves nothing lying about.
-import { open, act, place, overflow } from './e2e-lib.mjs';
+import { open, act, place, overflow, playMatch } from './e2e-lib.mjs';
 import { chooseMove } from '../src/engine/ai.js';
-import { createMatch, play, score } from '../src/engine/rules.js';
+import { createMatch, play, score, winner } from '../src/engine/rules.js';
 const need = (ok, why) => { if (!ok) throw new Error(why); }, S = (p, f, a) => p.evaluate(f, a);
 /** What is on the screen, and whether any of it is off the edge or under something else. */
 const laid = p => S(p, () => {
@@ -15,6 +15,20 @@ const laid = p => S(p, () => {
 const beam = p => S(p, () => ({ a: document.querySelectorAll('.gems [data-k="a"]').length, z: document.querySelectorAll('.gems [data-k="z"]').length, sa: +document.querySelector('#sa').textContent, sz: +document.querySelector('#sz').textContent, says: document.querySelector('.turn').textContent, to: document.querySelector('.match').dataset.to, label: document.querySelector('.beam').getAttribute('aria-label') }));
 const begin = async (p, who = 'pim') => { await S(p, who => { const S = __GC.S; if (!S.scenes.includes('opening')) S.scenes.push('opening'); S.settings.skill = -1; const x = Object.assign(document.createElement('button'), {}); x.dataset.do = 'challenge:' + who; document.querySelector('#app').append(x); x.click(); x.remove(); }, who); await act(p, '[data-do="startMatch"]'); await p.waitForFunction(() => __GC.table?.() && !__GC.table().busy && __GC.table().st.turn === 0); };
 export const tableSuites = b => ({
+  /** Faces that move: a mouth goes while it talks and no longer, a capture shows on both faces, and the page afterwards knows who won. */
+  async faces(o) {
+    const p = await open(b, o), lit = () => S(p, () => { const f = document.querySelector('.scene .face'); return { talks: f.classList.contains('talks'), strip: !!f.querySelector('i'), goes: f.querySelector('i') && getComputedStyle(f.querySelector('i')).animationName }; });
+    const talk = async (who, text) => { await S(p, ([w, t]) => { document.documentElement.classList.remove('still'); document.body.classList.remove('still'); __GC.S.settings.motion = true; __GC.S.settings.speed = 1; __GC.scene([[w, t]]); }, [who, text]); await p.waitForSelector('.scene .face'); }, over = async () => { for (let i = 0; i < 6 && await p.locator('.scene').count(); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(40); } };
+    const long = 'This goes on for quite a while, because somebody has to stand here and say it, and it may as well be me.'; await talk('pim', long); let f = await lit(); need(f.talks && f.strip && f.goes === 'talks', 'Pim talks with his mouth shut: ' + JSON.stringify(f));
+    const at = await S(p, () => { const f = document.querySelector('.scene .face').getBoundingClientRect(), i = document.querySelector('.scene .face i').getBoundingClientRect(); return [(i.left - f.left) / f.width, (i.top - f.top) / f.height, i.width / f.width, i.height / f.height]; }); need(at.every((x, i) => Math.abs(x - [78, 102, 168, 156][i] / 360) < 0.006), 'the strip does not lie where it was cut from: ' + at);
+    await p.keyboard.press('Enter'); f = await lit(); need(!f.talks && f.goes === 'blinks', 'the line is out and his mouth still goes: ' + JSON.stringify(f)); await over(); await talk('pim', 'Short.'); await p.waitForFunction(() => !document.querySelector('.scene .face.talks')); await over();
+    await talk('tacet', long); f = await lit(); need(!f.talks && f.goes === 'peeks', 'a vow of silence: ' + JSON.stringify(f)); await over(); await talk('dealer', long); need(!(await lit()).strip, 'a mask has one expression'); await over();
+    await S(p, () => { __GC.S.settings.motion = false; }); await begin(p); await S(p, () => { const was = (window.__seen = []); window.__m = __GC.table().m; new MutationObserver(l => l.forEach(x => { const e = x.target; if (e.dataset.mood && e.matches('.sit .face')) was.push((e.closest('.sit.a') ? 0 : 1) + e.dataset.mood); })).observe(document.querySelector('.match'), { subtree: true, attributeFilter: ['data-mood'] }); });
+    await playMatch(p, 4); const { m, seen } = await S(p, () => ({ m: { cfg: window.__m.cfg, moves: window.__m.moves }, seen: window.__seen })); let st = createMatch(m.cfg); const took = new Set(); for (const mv of m.moves) { const log = []; st = play(st, mv, log); for (const e of log) if (e.t === 'capture') took.add(e.to); }
+    need(seen.includes('0think') && seen.includes('1think'), 'somebody plays without looking at their cards: ' + seen); for (const k of took) need(seen.includes(k + 'glad') && seen.includes(1 - k + 'cross'), `${k} took a card and it does not show: ${seen}`);
+    await p.waitForFunction(() => document.querySelector('.facing .face') || document.querySelector('.scene')); for (let i = 0; i < 40 && await p.locator('.scene').count(); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(30); } await p.waitForSelector('.facing .face'); const end = await S(p, () => [...document.querySelectorAll('.facing .face')].map(e => e.dataset.mood)), w = winner(st); need(end.join() === (w === 0 ? 'glad,cross' : w === 1 ? 'cross,glad' : ','), `${w} won, and the faces say ${end}`);
+    need(!(await S(p, () => [...document.querySelectorAll('.face i')].some(i => !/blob:/.test(getComputedStyle(i).backgroundImage)))), 'a face without its strip'); need(!p.errors.length, p.errors.join()); need(took.size, 'nobody took a card, so nothing was seen'); return p;
+  },
   /** One match on every shape of screen, and the score told right at every move of it. */
   async table(o) {
     const p = await open(b, o); await S(p, () => { __GC.S.settings.skill = -1; }); await begin(p); const sizes = o.touch ? [[390, 844], [375, 667], [360, 640], [320, 568], [412, 915], [768, 1024], [844, 390], [667, 375]] : [[1280, 800], [1024, 640], [1920, 1080], [1440, 900]];
