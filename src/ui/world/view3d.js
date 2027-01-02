@@ -15,6 +15,7 @@ import { furnish, build, stir, footings } from './dressing.js';
 import { groundTile, off, tree, tuft, cliff, CH, CP, PAD, SIDE } from './tiles.js';
 import * as Fete from './fete.js';
 import * as Delve from './delve.js';
+import * as Finds from './finds.js';
 import { Mesh, house, landmark, wheel } from './build3d.js';
 import { prop } from './sprites.js';
 import { palette } from './ground.js';
@@ -104,6 +105,7 @@ export function open3d(cv) {
   function makeSet(id) { const a = WD.area(id), [ox, oz] = map === 'over' ? WD.origin(id) : [0, 0], m = new Mesh(9000), lamps = [], spin = [], smoke = []; a?.objs.forEach((o, n) => { const p = palette(map, ox + o.x, oz + o.y); if (o.k === 'house') { lamps.push(...house(m, art, o, p, n, ox + o.x, oz + o.y)); if (['gable', 'snow', 'brick'].includes(p.kind)) smoke.push([ox + o.x + o.w * (p.kind === 'brick' ? 0.18 : n % 2 ? 0.22 : 0.78), 3.6, oz + o.y + o.h / 2 + 0.3, n]); } if (o.k === 'land') { const q = palette(map, ox + o.x, oz + o.y); lamps.push(...landmark(m, art, o, q, ox + o.x, oz + o.y, art(`tree-${q.kind}-0-${q.tree}`, () => tree(q.kind, 0, q)))); if (o.type === 'wheel') spin.push([ox + o.x + o.w / 2, 4.6, oz + o.y + o.h / 2 + 0.95]); if (o.type === 'furnace') smoke.push([ox + o.x + o.w / 2, 5, oz + o.y + o.h / 2, n]); } }); const pal = palette(map, ox + 20, oz + 16), F = a ? furnish(a, (x, y) => tileX(map, ox + x, oz + y), pal.kind, { cave: map !== 'over', lamps: WD.REGIONS[id]?.puzzle?.kind === 'lamp' }) : null; if (F) lamps.push(...build(m, art, F, ox, oz, pal)); const under = map !== 'over' && Delve.CAVERNS[map] ? Delve.plan(map, a, (x, y) => WD.tileAt(map, x, y)) : null; if (under) lamps.push(...Delve.build(m, art, under)); return { F, under, ox, oz, m: m.n ? V.mesh(m.done()) : null, lamps, spin, smoke }; }
 
   const lens = () => { const a = V.w / V.h, wide = Math.max(8.4, Math.min(17.5, a * 10)), fov = a > 1.15 ? 0.52 : 0.7, tall = wide / a; return { wide, fov, pitch: a > 1.15 ? 0.69 : 0.86, dist: tall / 2 / Math.tan(fov / 2), deep: a > 1.15 ? 4.2 : 6.5, reach: Math.max(13, Math.min(18, wide * 0.95)) }; };
+  let spills = [];
   const self = {
     slow: V.slow,
     fit(w, h, lean) { const dpr = Math.min(lean ? 1 : 2, window.devicePixelRatio || 1) * [1, 0.85, 0.6][lean]; V.size(Math.round(w * dpr), Math.round(h * dpr), lean); self.k = V.w / w; },
@@ -112,6 +114,8 @@ export function open3d(cv) {
     /** Where a tile is on the screen, in page pixels. */
     place(gx, gy) { const q = V.project(gx + 0.5, 0, gy + 0.5); return [q[0] / self.k, q[1] / self.k]; },
     reset() { wipe(); mood = null; cam = null; },
+    /** Something gives up what it was holding. */
+    spill(e) { spills.push({ ...e, map: G.S.world.map, t0: performance.now() }); },
     draw(R, now, still) {
       const S = G.S, w = S.world, t = Math.min(1, R.t), x = R.from[0] + (w.x - R.from[0]) * t, y = R.from[1] + (w.y - R.from[1]) * t, time = (now / 1000) % 4000, here = w.map === 'over' ? WD.regionAt(w.x, w.y) : w.map, nine = isOpen('unwritten');
       if (map !== w.map || openNine !== nine || sy > ATLAS * 0.86) { wipe(); map = w.map; openNine = nine; mood = null; cam = null; }
@@ -125,7 +129,7 @@ export function open3d(cv) {
       const ht = Math.sin(C.pitch) * C.dist, back = Math.cos(C.pitch) * C.dist, far = Math.min(24 * Math.max(1, out * 0.86), ht / Math.tan(Math.max(0.1, C.pitch - C.fov / 2)) - back), nearZ = back - ht / Math.tan(C.pitch + C.fov / 2) + 1, need = []; for (let j = Math.floor((cam[2] - far) / CH); j <= Math.floor((cam[2] + nearZ + 1.5) / CH); j++) { const dz = Math.max(-far, j * CH - cam[2]), half = (C.wide / 2) * ((C.dist - dz * Math.cos(C.pitch)) / C.dist) + 2; for (let i = Math.floor((cam[0] - half) / CH); i <= Math.floor((cam[0] + half) / CH); i++) { if (map !== 'over') { const a = WD.area(map); if ((i + 1) * CH < -6 || (j + 1) * CH < -6 || i * CH > a.w + 6 || j * CH > a.h + 6) continue; } need.push([Math.hypot((i + 0.5) * CH - cam[0], (j + 0.5) * CH - cam[2]), i, j]); } }
       need.sort((a, b) => a[0] - b[0]); need.length = Math.min(need.length, LAYERS); self.need = need.length; const t0 = performance.now(), budget = R.warm ? 7 : 500; const list = []; for (const [, i, j] of need) { const k = i + ',' + j; let c = chunks.get(k); if (!c && performance.now() - t0 < budget) { if (!free.length) { let worst = null, wd = -1; for (const [q, v] of chunks) { const d = Math.hypot((v.i + 0.5) * CH - cam[0], (v.j + 0.5) * CH - cam[2]); if (d > wd) { wd = d; worst = q; } } const v = chunks.get(worst); V.free(v.m); free.push(v.layer); chunks.delete(worst); } c = makeChunk(i, j); chunks.set(k, c); } if (c) { list.push(c.m); if (c.water) (C.water ||= []).push([c.water[0], Math.max(c.water[1], cam[2] - far), c.water[2], Math.min(c.water[3], cam[2] + nearZ + 1)]); } } R.warm = true;
       const ids = map === 'over' ? [...new Set([-1, 0, 1].flatMap(a => [-far, -far / 2, 0, nearZ + 6].map(b => [a * C.wide, b])).map(([a, b]) => regX(Math.round(cam[0] + a), Math.round(cam[2] + b))))].filter(isOpen) : [map], lights = [], L = (x, y, z, r, c, k = 1) => lights.push([x, y, z, r, rgb(c, 2.1 * k * mood.lamp)]);
-      D.n = 0; hot = []; bare = !!R.shot; let hung = 0;
+      D.n = 0; hot = []; bare = !!R.shot; let hung = 0; spills = still ? [] : spills.filter(e => now - e.t0 < Finds.LASTS[e.k] * 1000 && e.map === map); for (const e of spills) Finds.spill(D, art, e, (now - e.t0) / 1000, L);
       for (const id of ids) {
         let s = sets.get(id); if (!s) { s = makeSet(id); sets.set(id, s); } if (s.m) list.push(s.m); for (const [a, b, c, r, k = 1, fire] of s.lamps) L(a, b, c, r, fire === 1 ? '#ff7a2a' : fire || '#ffb45e', k);
         if (s.F && !bare) stir(D, art, s.F, s.ox, s.oz, { x: cam[0], half: C.wide * 0.72, top: cam[2] - far, foot: cam[2] + nearZ }, { time, still, lean: V.lean > 1, x: x + 0.5, z: y + 0.6, light: L, ground: (a, b) => WD.tileAt(map, a, b) }, birds); if (map === 'over' && Fete.CLOTH[id] && S.turned.includes(id) && (!bare || S.world.flags['fete:' + id])) hung += dress(s, id, S, R, now, still, C, time, list, L, [x + 0.5, y + 0.6, here]); if (s.under) Delve.stir(D, art, s.under, time, still, L, (a, b) => Math.abs(a - cam[0]) < C.wide * 0.8 + 2 && b > cam[2] - far - 1 && b < cam[2] + nearZ + 2); for (const q of s.spin) wheel(D, art, ...q, still ? 0.4 : time * 0.35);

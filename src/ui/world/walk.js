@@ -1,6 +1,6 @@
 // The walkable world on screen: camera, movement, taps, and handing encounters to encounters.js.
 import { arrival } from './arrival.js';
-import { G, $, $$, on, asset, silk, save, toast, scene, sheet } from '../core.js';
+import { G, $, $$, on, asset, silk, save, toast, scene, sheet, wait } from '../core.js';
 import { have } from '../pictures.js';
 import * as E from '../encounters.js';
 import * as snd from '../audio.js'; import { horn } from '../horn.js';
@@ -20,7 +20,7 @@ import { dressed } from './giants.js';
 import { mood as guardianMood } from '../../game/trials.js';
 import { traceFlat } from './traces.js';
 import { strip, endArt, flat } from './roots.js';
-import { lookRound, saying } from './around.js'; import { FLAGS } from './fete.js';
+import { lookRound, saying } from './around.js'; import { FLAGS } from './fete.js'; import { BEFORE } from './finds.js';
 import { canChoose } from '../../game/choices.js';
 import { isRead, news } from '../../game/signs.js';
 import { habit, traveller } from '../../game/growth.js';
@@ -135,13 +135,16 @@ function reach() {
 const VERB = { hill: o => (guardianMood(G.S, o.hold) === 'asleep' ? 'Look at ' : TRIALS[o.hold].verb || 'Knock on ') + TRIALS[o.hold].near, npc: o => `Talk to ${PEOPLE[o.id].name}`, folk: o => `Talk to ${FOLK[o.id].name}`, sign: () => 'Read the sign', root: () => 'Look at the root', house: o => (o.act === 'shop' ? 'Go in: ' : o.act === 'inn' ? 'Rest at ' : 'Look in: ') + o.name, chest: () => 'Open the chest', node: o => nodeVerb(o), lore: o => `Look at: ${o.name}`, site: o => `Look at: ${HOLDS[o.h].site.name}`, wild: () => 'Approach it slowly', trace: o => (isRead(G.S, o.card) ? 'Look again: ' : 'Look closer: ') + o.name.toLowerCase(), home: o => `Sit with ${called(G.S, o.id)}`, table: () => 'Sit at the table', door: () => 'Look at the door', gate: () => 'Look at the gate', bench: () => 'Use the binder’s bench', bloom: o => (at().flags['bloom:' + o.id] ? 'Look at the stems' : `Gather ${ELEMENTS[o.el].name.toLowerCase()} motes`) };
 const nodeVerb = o => { const z = WD.puzzleOf(o.set); return `Touch the ${z.names[o.i]} ${z.kind}`; };
 function hint() { const b = $('#wa'); if (!b || !R) return; const o = reach(); R.near = o; b.hidden = !o; if (o) b.textContent = VERB[o.k]?.(o) || 'Look'; saying(o ? b.textContent : ''); }
+const BLOOM = { ember: '#ff8a3a', tide: '#4ac8e8', gale: '#b8d4ff', stone: '#e0b060', lumen: '#fff0a0', umbra: '#b07aff' };
+/** Sends up what something was holding, where it stands. Resolves when it is time for whatever comes next: at once, if nothing here is to move. */
+const spill = o => async (k, c = '#ffc24a') => { const r = R; if (!r?.lit || !G.S.settings.motion) return; const [ox, oy] = at().map === 'over' ? WD.origin(o.area) : [0, 0]; r.lit.spill({ k, c, x: ox + o.x + 0.5, z: oy + o.y + 0.5, to: [at().x + 0.5, at().y + 0.6] }); if (!BEFORE[k]) return; r.busy = true; await wait(BEFORE[k]); r.busy = false; };
 function act(o = reach()) {
   if (!o || !R) return; const S = G.S; snd.play('tap'); if (!['house'].includes(o.k)) { const [ox, oy] = at().map === 'over' ? WD.origin(o.area) : [0, 0]; face(ox + o.x, oy + o.y); }
   const then = () => { goal(); hint(); save(); };
   if (o.k === 'npc') return E.talk(o.id); if (o.k === 'folk') return folkTalk(o.id).then(then); if (o.k === 'sign' || o.k === 'gate' || o.k === 'root') return scene([[null, J.words(S, o)]]); if (o.k === 'prop') return;
-  if (o.k === 'bench') return E.bench(o.h); if (o.k === 'bloom') { if (S.world.flags['bloom:' + o.id]) return scene([[null, 'You left the roots. They will be a while.']]); gatherBloom(o); return then(); }
+  if (o.k === 'bench') return E.bench(o.h); if (o.k === 'bloom') { if (S.world.flags['bloom:' + o.id]) return scene([[null, 'You left the roots. They will be a while.']]); spill(o)('bloom', BLOOM[o.el]); gatherBloom(o); return then(); }
   if (o.k === 'house') return o.act === 'shop' ? E.shop(o.shop) : o.act === 'inn' ? inn(o) : scene([[null, J.words(S, o)]]);
-  if (o.k === 'chest') return openChest(o).then(then); if (o.k === 'node') return useNode(o).then(then); if (o.k === 'lore') return readLore(o).then(then); if (o.k === 'site') return E.site(o.h).then?.(then); if (o.k === 'wild') return meetWild(o); if (o.k === 'home') return callOn(o).then(then); if (o.k === 'trace') return readSign(o).then(then); if (o.k === 'hill') return knock(o).then(then);
+  if (o.k === 'chest') return openChest(o, spill(o)).then(then); if (o.k === 'node') return useNode(o, spill(o)).then(then); if (o.k === 'lore') return readLore(o).then(then); if (o.k === 'site') return E.site(o.h).then?.(then); if (o.k === 'wild') return meetWild(o); if (o.k === 'home') return callOn(o).then(then); if (o.k === 'trace') return readSign(o).then(then); if (o.k === 'hill') return knock(o).then(then);
   if (o.k === 'table') return championship(); if (o.k === 'door') return E.gate().then(ok => { then(); if (ok) toast('The door stands open.'); }); void S;
 }
 on({ wact: () => holding() && act(), wmenu() { sheet(`<h2>The Ninefold</h2>${doors(['hints', 'halls', 'codex', 'settings', 'title'], 'go')}<p class="row" style="margin-top:14px"><button class="btn alt" data-do="close">Keep walking</button></p>`, { label: 'Menu' }); } });

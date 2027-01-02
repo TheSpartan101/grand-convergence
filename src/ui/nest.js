@@ -15,14 +15,12 @@ import { unlocked, lines, opensWith, room } from '../game/steps.js';
 import { STEPS } from '../data/steps.js';
 import { tutor } from './primer.js';
 import { eggSVG, nested, shells } from './eggs.js';
-import { PAL } from './chimera.js';
+import { risen } from './reveal.js';
 
 const Q = () => (G.pair ??= { a: null, b: null, dir: 'right', at: 'a' }), TURN = ['right', 'below', 'left', 'above'];
 const WHERE = { right: 'on the right', below: 'below', left: 'on the left', above: 'above' };
 /** Three knocks from inside, and then it opens (ms; the stylesheet keeps the same time). */
 const KNOCKS = [120, 560, 1000], OPENS = 1450;
-/** What flies out: crumbs of shell in the colours of both homes, and gold off the seam. */
-const flecks = () => Array.from({ length: 26 }, (_, i) => { const a = -Math.PI / 2 + ((i * 0.618) % 1 - 0.5) * 4.4, r = 130 + (i * 37 % 100) * 1.5; return `<i style="--x:${Math.round(Math.cos(a) * r)}px;--y:${Math.round(Math.sin(a) * r * 0.9)}px;--r:${i * 97 % 540 - 270}deg;--w:${5 + i * 7 % 9}px;--c:${['#ffe08a', 'var(--one)', 'var(--two)'][i % 3]};--d:${i % 5 * 22}ms"></i>`; }).join('');
 const nests = S => `<div class="nests">${[0, 1, 2].map(i => { const e = S.eggs[i]; if (!e && i >= room(S)) return `<div class="nestbox">${nested('', 'twigs')}<div class="hangtag bare"><p>With ${opensWith(['nest', 'nest2', 'nest3'][i])}</p></div></div>`; if (!e) return `<div class="nestbox">${nested('', 'twigs')}<div class="hangtag bare"><p>An empty nest</p></div></div>`; const left = e.need - e.had, p = parents(e.id).map(x => called(S, x)); return `<div class="nestbox">${nested(eggSVG(e.id, e.had, e.need), 'twigs')}<div class="hangtag"><p class="small">${esc(p[0])} and ${esc(p[1])}</p>${left > 0 ? `<p><b>${left} more ${left === 1 ? 'match' : 'matches'}</b></p>` : `<button class="btn hot" data-do="hatch:${e.id}">Hatch it</button>`}</div></div>`; }).join('')}</div>`;
 function pairing(S) {
   const q = Q(), slot = k => { const id = q[k]; return `<div class="pslot ${q.at === k ? 'on' : ''}">${id ? cardHTML(id, { el: 'button', attrs: `data-do="slot:${k}"`, plain: true }) : `<button class="empty" data-do="slot:${k}">${backHTML()}<span>Choose a card</span></button>`}</div>`; };
@@ -55,8 +53,7 @@ on({
   async hatch(id) {
     const S = G.S, k = hatch(id)?.born, told = k && !S.concords.includes(k); if (!N.open(S, id)) return; const got = P.sweepAch(S), c = hatch(id); save(); await Promise.race([painted(id), new Promise(r => setTimeout(r, 1500))]); // its parents' pictures may still be on their way
    
-    const [one, two] = parents(id).map(p => PAL[hatch(p).faction][1]);
-    sheet(`<div class="hatching" style="--sky:url(${asset('table', 'wide-hollow')});--bough:url(${asset('table', 'bough')});--one:${one};--two:${two}"><div class="stagebox"><div class="burst"></div><div class="eggy"><div class="within"></div>${nested(shells(id), 'twigs')}</div><div class="babe">${cardHTML(id)}</div><div class="flash"></div><div class="flecks" aria-hidden="true">${flecks()}</div></div><div class="after"><h1>${esc(c.name)}</h1><p><em>${esc(c.lore)}</em></p>${told ? bondWon(k) : ''}${c.ability ? `<p class="gold"><b>${ABILITIES[c.ability].name} is awake.</b></p>` : ''}${medalsWon(got)}<div class="row" style="justify-content:center">${nameField(id)}</div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn hot" data-do="close">Welcome it</button><button class="btn alt" data-do="inspect:${id}">Look closer</button></div></div></div>`, { label: `${c.name} has hatched` });
+    sheet(risen(id, { sky: asset('table', 'wide-hollow'), style: `--bough:url(${asset('table', 'bough')})`, first: `<div class="eggy"><div class="within"></div>${nested(shells(id), 'twigs')}</div>`, after: `<h1>${esc(c.name)}</h1><p><em>${esc(c.lore)}</em></p>${told ? bondWon(k) : ''}${c.ability ? `<p class="gold"><b>${ABILITIES[c.ability].name} is awake.</b></p>` : ''}${medalsWon(got)}<div class="row" style="justify-content:center">${nameField(id)}</div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn hot" data-do="close">Welcome it</button><button class="btn alt" data-do="inspect:${id}">Look closer</button></div>` }), { label: `${c.name} has hatched` });
     G.onClose = () => { G.onClose = null; if (G.at === 'nest') redo(true); announce(); }; for (const t of KNOCKS) wait(t).then(() => snd.play('tap')); await wait(OPENS); snd.play('opens'); snd.play('concord');
   },
   askFree(id) { sheet(`<h2>Let ${esc(called(G.S, id))} go?</h2><p>It leaves your cards and any hand it is in. Nothing is paid back. The same two parents can always make another, but not this one: its name and history go with it.</p><div class="row"><button class="btn hot" data-do="setFree:${id}">Let it go</button><button class="btn alt" data-do="inspect:${id}">Keep it</button></div>`); },

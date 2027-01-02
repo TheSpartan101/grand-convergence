@@ -2,6 +2,15 @@
 import { open } from './e2e-lib.mjs';
 const need = (ok, why) => { if (!ok) throw new Error(why); }, S = (p, f, a) => p.evaluate(f, a);
 export const feteSuites = b => ({
+  /** A chest with a card in it, moving and still: the chest opens, the card is shown and taken, and you can look closer and come back to it. One with only shards just says so. */
+  async finds(o) {
+    const p = await open(b, o), chest = (id, moving) => S(p, ([id, moving]) => { const S = __GC.S, W = __GC.world, q = W.area('lanternquay').objs.find(q => q.id === id), [i, j] = W.origin('lanternquay'), [dx, dy, dir] = [[0, 1, 2], [1, 0, 3], [-1, 0, 1], [0, -1, 0]].find(([a, c]) => W.walkable(S, 'over', i + q.x + a, j + q.y + c)); if (!S.scenes.includes('opening')) { S.scenes.push('opening'); S.beat.pim = 1; S.met.push('pim'); S.visited = ['lanternquay']; } S.owned = S.owned.filter(c => c !== 'tollgull'); S.known = S.known.filter(c => c !== 'tollgull'); delete S.world.flags['chest:' + id]; S.settings.motion = moving; if (moving) document.querySelectorAll('.still').forEach(e => e.classList.remove('still')); Object.assign(S.world, { map: 'over', x: i + q.x + dx, y: j + q.y + dy, dir, min: 900 }); window.__n = S.shards; __GC.go('cards'); __GC.go('world'); }, [id, moving]);
+    for (const moving of [false, true]) {
+      await chest('lq_wood', moving); await p.waitForFunction(() => __GC.walk?.lit?.ready, null, { timeout: 30000 }); await p.locator('[data-do="wact"]').first().click(); await p.waitForSelector('.reveal .babe .card', { timeout: 20000 }); need(/Toll Gull/.test(await p.locator('.reveal h1').innerText()) && /30 shards/.test(await p.locator('.reveal').innerText()), 'what it is, and what came with it'); need(await S(p, () => __GC.S.owned.includes('tollgull') && __GC.S.shards === window.__n + 30 && __GC.S.world.flags['chest:lq_wood'] === 1), 'it is yours already');
+      await p.waitForTimeout(moving ? 1900 : 100); await p.locator('.reveal [data-do="inspect:tollgull"]').click(); await p.waitForSelector('.insp'); await p.locator('.ov:not(.under) .x').click(); await p.waitForFunction(() => !document.querySelector('.insp')); need(await p.locator('.reveal').isVisible(), 'back to where you were'); await p.locator('.reveal [data-do="close"]').click(); await p.waitForFunction(() => !document.querySelector('.ov') && !__GC.walk.busy); need(!p.errors.length, p.errors.join(' '));
+    }
+    await chest('lq_pond', true); await p.waitForFunction(() => __GC.walk?.lit?.ready, null, { timeout: 30000 }); await p.locator('[data-do="wact"]').first().click(); await p.waitForFunction(() => [...document.querySelectorAll('.toast')].some(t => /shards/.test(t.textContent)), null, { timeout: 20000 }); need(!await p.locator('.ov').count(), 'nothing to take'); await p.waitForFunction(() => !__GC.walk.busy); return p;
+  },
   /** An egg opens along its gold, whichever way its parents were laid, and the card that was in it is left standing there with its name and its buttons. */
   async hatching(o) {
     const p = await open(b, o);

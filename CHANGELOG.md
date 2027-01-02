@@ -1,5 +1,16 @@
 # Changelog
 
+## Cycle 3, part 73: the moment you are given something
+
+**New**
+- **A card that comes to you has a moment of its own.** It rises out of the light in front of the country it comes from, with its name, its line, and who or what gave it to you. The rarer it is, the more the light changes colour. That now happens for cards out of chests, from people you have helped, from puzzles and mysteries, and for the one a choice leaves you. Before, most of those were one line of small text.
+- **The card you take from somebody you have beaten, and each new Vestige,** lights up in the same way on the page after the match. There is nothing extra to press.
+- **Chests open.** Light and shards burst out and bounce on the ground. Blooms swirl across to you, and a puzzle that comes right sends up its own colour and a ring along the ground.
+
+**Notes**
+- "Look closer" brings you back to the same moment when you have looked.
+- With Animation switched off there is no wait, and the card is simply shown.
+
 ## Cycle 3, part 72: the egg opens
 
 **New**
