@@ -2,6 +2,17 @@
 import { open } from './e2e-lib.mjs';
 const need = (ok, why) => { if (!ok) throw new Error(why); }, S = (p, f, a) => p.evaluate(f, a);
 export const feteSuites = b => ({
+  /** An egg opens along its gold, whichever way its parents were laid, and the card that was in it is left standing there with its name and its buttons. */
+  async hatching(o) {
+    const p = await open(b, o);
+    for (const [id, how] of [['x1.wickmoth.pyredrake', 'beside'], ['x2.leviathan.hollowstag', 'under']]) {
+      await S(p, id => { const S = __GC.S; S.tally.played = 40; S.scenes.push('opening', 'afterThree'); for (const k of ['pyredrake', 'hollowstag', 'leviathan', 'wickmoth']) if (!S.owned.includes(k)) S.owned.push(k); S.eggs = [{ id, had: 5, need: 5 }]; S.settings.motion = true; document.querySelectorAll('.still').forEach(e => e.classList.remove('still')); __GC.go('nest'); }, id);
+      await p.locator(`[data-do="hatch:${id}"]`).first().click(); await p.waitForSelector(`.ov .shells.${how} > div:nth-child(2) svg`); need(await p.locator('.ov .shells svg').count() === 2, 'two halves of shell');
+      await p.waitForFunction(() => getComputedStyle(document.querySelector('.ov .eggy')).visibility === 'hidden' && getComputedStyle(document.querySelector('.ov .after .btn')).opacity === '1'); await p.waitForTimeout(700); need(await S(p, id => __GC.S.owned.includes(id) && !__GC.S.eggs.length, id), 'it is yours'); need(await S(p, () => { const q = document.querySelector('.ov .sheet'); return q.scrollWidth - q.clientWidth; }) <= 0, 'nothing runs off the side');
+      const r = await p.locator('.ov [data-do="close"].btn').boundingBox(); need(r && r.width > 40, 'you can welcome it'); await p.locator('.ov [data-do="close"].btn').click(); await p.waitForSelector('.ov', { state: 'detached' }); need(!p.errors.length, p.errors.join(' '));
+    }
+    return p;
+  },
   /** Into all eight caves, at the finest drawing and the plainest, moving and still: each is furnished, you can walk in it, and nothing goes wrong. */
   async caves(o) {
     const p = await open(b, o); await S(p, () => { const S = __GC.S; S.scenes.push('opening'); S.beat.pim = 1; S.met.push('pim'); __GC.keepLit = 1; }); const ids = await S(p, () => Object.keys(__GC.world.CAVES)); need(ids.length === 8, 'eight caves');

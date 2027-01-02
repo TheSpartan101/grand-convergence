@@ -95,6 +95,7 @@ const FX = {
   shield: () => { hit('anvil', 0.24, 79); hit('glass', 0.14, up(4, 1), 0.02); }, boost: () => { hit('harp', 0.34, up(2, 1)); hit('harp', 0.34, up(4, 1), 0.08); }, hush: () => { hit('vibe', 0.28, up(2)); hit('vibe', 0.24, up(0), 0.11); },
   haul: () => { hit('rumble', 0.5, 48); hit('lute', 0.36, up(0, -1)); hit('lute', 0.3, up(2, -1), 0.16); hit('tick', 0.24, 58, 0.34); }, beam: () => { [0, 4, 9].forEach((d, i) => hit('choir', 0.11, up(d), i * 0.05, 0.5)); hit('glass', 0.14, up(11, 1), 0.12); },
   legend: () => { duck(2.6); hit('drum', 0.9, 33); hit('rumble', 0.5, 42); [0, 4, 7].forEach((d, i) => hit('horn', 0.34, up(d), i * 0.17, i === 2 ? 1.1 : 0.17)); [0, 2, 4].forEach(d => hit('strings', 0.13, up(d), 0.34, 1)); hit('bell', 0.3, up(0, -1), 0.34); },
+  opens: () => { hit('glass', 0.2, up(4, 1)); hit('glass', 0.16, up(7, 1), 0.05); hit('tick', 0.3, 70); hit('puff', 0.3, 78, 0.04); hit('harp', 0.3, up(0, 1), 0.06); },
   concord: () => { [0, 2, 4, 7, 9, 11].forEach((d, i) => hit('harp', 0.32, up(d), i * 0.075)); hit('glass', 0.2, up(9, 1), 0.45); hit('glass', 0.14, up(11, 1), 0.52); },
   fuse: () => { duck(2); [0, 2, 4].forEach(d => hit('strings', 0.14, up(d, -1), 0, 1.5)); [0, 1, 2, 4, 5, 7, 9, 11].forEach((d, i) => hit('harp', 0.28, up(d), 0.1 + i * 0.06)); hit('bell', 0.4, up(0), 0.62); hit('glass', 0.2, up(7, 1), 0.64); },
   storm: () => { hit('rumble', 0.9, 44); hit('rumble', 0.5, 38, 0.22); hit('puff', 0.4, 70, 0.04); }, coin: () => { hit('box', 0.26, 91); hit('box', 0.28, 96, 0.07); hit('anvil', 0.05, 98, 0.07); },
@@ -107,7 +108,7 @@ const FX = {
 /** Let an important moment be heard over the music. */
 function duck(secs) { const g = rig.duck.gain, t = ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(0.3, t, 0.06); g.setTargetAtTime(1, t + secs, 0.6); }
 /** The notes the effects of this place will want, found by playing them all to nobody. */
-function warm() { const real = hit, L = [], was = rig.duck; hit = (v, g, m) => L.push([v, m]); try { rig.duck = ctx.createGain(); for (const k of Object.keys(LAND)) FX.place(k); for (const n of ['tap', 'pick', 'shield', 'boost', 'hush', 'win', 'lose', 'concord']) FX[n](); for (let k = 0; k < 5; k++) FX.capture(k); FX.ten(0); } finally { hit = real; rig.duck = was; } return L; }
+function warm() { const real = hit, L = [], was = rig.duck; hit = (v, g, m) => L.push([v, m]); try { rig.duck = ctx.createGain(); for (const k of Object.keys(LAND)) FX.place(k); for (const n of ['tap', 'pick', 'shield', 'boost', 'hush', 'win', 'lose', 'concord', 'opens']) FX[n](); for (let k = 0; k < 5; k++) FX.capture(k); FX.ten(0); } finally { hit = real; rig.duck = was; } return L; }
 export function play(name, k) { if (!ctx || ctx.state !== 'running' || !vol.sfx) return; try { trim = GRAND[name] || 1; FX[name](k); } catch { /* never let sound break play */ } }
 /** The tune as far as someone knows it: the sleeping notes are left out. */
 export function hum(known, onNote = () => {}) { if (!ctx || ctx.state !== 'running') return; duck(5.5); const p = PLACES.title, s = 0.17; for (const [i, d, t, l] of tune(p)) setTimeout(() => { onNote(i, known.includes(i)); if (known.includes(i)) try { hit('harp', 0.6, pitch(p, d)); hit(i === MISSING ? 'bell' : 'box', 0.34, pitch(p, d, 1)); } catch { /* as above */ } void l; }, t * s * 1000); }

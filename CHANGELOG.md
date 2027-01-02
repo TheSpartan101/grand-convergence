@@ -1,5 +1,18 @@
 # Changelog
 
+## Cycle 3, part 72: the egg opens
+
+**New**
+- **An egg opens along its gold.** Three knocks from inside, with light building up under the shell. Then it parts where its two parents were joined: side by side, the two shells fall away left and right; one above the other, the top flies off. The card comes up out of the light, and crumbs of shell fly out in the colours of both homes.
+- It happens in the painted hollow, on the bough, in place of an empty purple page.
+- A sound for the shell.
+
+**Better**
+- On a computer, the buttons under a newly hatched card no longer fall off the bottom of the page.
+
+**Notes**
+- With Animation switched off, the card is simply there.
+
 ## Cycle 3, part 71: what is down there
 
 **New**
