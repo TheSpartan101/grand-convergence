@@ -30,7 +30,7 @@ import { isRead } from '../../game/signs.js';
 import { hour, light, heading, KEPT } from '../../world/hours.js';
 import { weather } from '../../world/weather.js';
 import { under, umbrella, brolly } from './rain.js';
-import { has } from '../../game/home.js';
+import { has } from '../../game/home.js'; import { look, figure } from '../../game/who.js';
 
 const { W, H, size } = WD, GLOW = { ember: '#f0673a', tide: '#3fb8e0', stone: '#e0b04a', gale: '#8fe0b8', lumen: '#ffe07a', umbra: '#b07ae0' };
 const sunAt = (x, y, z) => { const l = Math.hypot(x, y, z); return [x / l, y / l, z / l]; };
@@ -141,7 +141,7 @@ export function open3d(cv) {
         const a = WD.area(id), [ox, oz] = map === 'over' ? WD.origin(id) : [0, 0]; WD.things(S, id).forEach((o, n) => { const [lx, ly] = WD.spotOf(S, o), gx = ox + lx, gy = oz + ly; if (Math.abs(gx - cam[0]) > C.wide * 1.3 + 6 || gy - cam[2] < -far - 3 || gy - cam[2] > nearZ + 5 || !WD.present(S, o)) return; standing(o, gx, gy, n, L, now, still, S, w); });
       }
       if (map === 'over') for (const [a, b] of WD.adjacentPairs) if (P.isOpen(S, a) !== P.isOpen(S, b)) { const [p, q] = WD.border(a, b, P.isOpen(S, a)); D.stand(p + 0.5, 0, q + 0.6, 1.5, 1.95, propArt('gate', 0)); }
-      const mv = R.t < 1 && !still ? 1 + (R.stepN % 2) * 2 + (R.t > 0.5 ? 1 : 0) : still ? 0 : wink(now, 0), me = art(`p-you-${w.dir ?? 2}-${mv}`, () => person(LOOKS.you, w.dir ?? 2, mv, 'you')); you.q.n = twin.q.n = 0; if (!R.shot) { you.q.stand(x + 0.5, 0, y + 0.72, 1.66, 2.12, me, { ghost: true }); reflect(R, now, still, x, y, w.dir ?? 2, mv, C); } if (!R.shot && mood.rain > 0.3 && has(S, 'umbrella')) D.stand(x + 0.5, 1.56 + (still ? 0 : Math.sin(now / 430) * 0.05), y + 0.76, 1.9, 1.5, art('brolly', brolly), { ghost: true }); if (!R.shot && mood.night > 0.4) lights.unshift([x + 0.5 + [0, 0.5, 0, -0.5][w.dir ?? 2], 1.1, y + 1.25, mood.sun ? 5 : 8.5, rgb('#ffbe6e', mood.sun ? 1.5 : 4.2)]);
+      const mv = R.t < 1 && !still ? 1 + (R.stepN % 2) * 2 + (R.t > 0.5 ? 1 : 0) : still ? 0 : wink(now, 0), me = art(`p-${look(S)}-${w.dir ?? 2}-${mv}`, () => person(figure(S), w.dir ?? 2, mv, look(S))); you.q.n = twin.q.n = 0; if (!R.shot) { you.q.stand(x + 0.5, 0, y + 0.72, 1.66, 2.12, me, { ghost: true }); reflect(R, now, still, x, y, w.dir ?? 2, mv, C); } if (!R.shot && mood.rain > 0.3 && has(S, 'umbrella')) D.stand(x + 0.5, 1.56 + (still ? 0 : Math.sin(now / 430) * 0.05), y + 0.76, 1.9, 1.5, art('brolly', brolly), { ghost: true }); if (!R.shot && mood.night > 0.4) lights.unshift([x + 0.5 + [0, 0.5, 0, -0.5][w.dir ?? 2], 1.1, y + 1.25, mood.sun ? 5 : 8.5, rgb('#ffbe6e', mood.sun ? 1.5 : 4.2)]);
       if (R.alert) { const [rx, rz] = map === 'over' ? WD.origin(here) : [0, 0]; D.stand(rx + R.alert.x + 0.5, 2.05, rz + R.alert.y + 0.74, 0.95, 1.15, markArt('alert'), { flat: true }); }
       const late = map === 'over' && !KEPT[here] ? light(clock).night : 0; if (!still && late > 0.5 && !(mood.rain > 0.2)) afterDark(time, C, ids, here); if (!still && mood.air !== 'none') air(time, C, late > 0.5);
       for (let i = lights.length; i--;) { const [a, , b, r] = lights[i]; if (Math.abs(a - cam[0]) > C.wide * 0.62 + r || b + r < cam[2] - far || b - r > cam[2] + nearZ) lights.splice(i, 1); }
@@ -154,7 +154,7 @@ export function open3d(cv) {
   function reflect(R, now, still, x, y, dir, mv, C) {
     trail.push([now, x, y, dir, mv]); while (trail.length > 1 && trail[1][0] <= now - LATE) trail.shift(); let [, a, b, d, step] = still || Math.hypot(trail[0][1] - x, trail[0][2] - y) > 2 ? trail.at(-1) : trail[0];
     if (R.puddle) { const t = (now - R.puddle) / 1000, k = Math.min(1, t / 0.9); C.spot = [x + 0.5, y + 1.75, 1.25 * (still ? 1 : k * (2 - k))]; if (still || t > 0.5) { d = 2; const q = (t - 0.7) % 5; step = still ? 6 : q > 0 && q < 1.5 ? 6 + (Math.floor(q / 0.25) % 2) : wink(now, 3); } }
-    const grown = still ? 1 : Math.min(1, Math.max(0, (now - R.puddle) / 1000 - 0.3) * 1.6); twin.q.stand(a + 0.5, 0, b + 0.72, 1.66, 2.12 + (R.puddle ? 0.85 * grown : 0), art(`p-you-${d}-${step}`, () => person(LOOKS.you, d, step, 'you')), { ghost: true });
+    const grown = still ? 1 : Math.min(1, Math.max(0, (now - R.puddle) / 1000 - 0.3) * 1.6); twin.q.stand(a + 0.5, 0, b + 0.72, 1.66, 2.12 + (R.puddle ? 0.85 * grown : 0), art(`p-${look(G.S)}-${d}-${step}`, () => person(figure(G.S), d, step, look(G.S))), { ghost: true });
   }
   function standing(o, gx, gy, n, L, now, still, S, w) {
     const cx = gx + 0.5, [ow, oh] = size(o), bob = still ? 0 : Math.sin(now / 300 + n) * 0.05, mark = (k, h) => { if (bare) return; const look = k === 'look'; D.stand(cx, h + bob, gy + 0.76, look ? 0.5 : 0.62, look ? 0.5 : 0.78, markArt(k), { flat: true }); }, touch = (ww, h, z = gy + 0.72) => hot.push({ x: cx, z, w: ww, h, gx, gy });

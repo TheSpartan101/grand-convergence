@@ -1,5 +1,11 @@
 # Changelog
 
+## Cycle 3, part 98: who you are
+
+**Added**
+- **You**, a page of your own, from the title, the bar and the More menu: your portrait, your renown, your story so far, what people say about you, your crests, keepsakes, motes, medals and habits, and the cards you have played most.
+- Choose your name, whether people say he, she or they, where you grew up, and one of eight looks. Each look has its own portrait, expressions and walking figure, and any of them goes with any name. Nothing about a card or a rule depends on it, it can be changed at any time, and it stays in your save. Older saves keep the face they had.
+
 ## Cycle 3, part 97: only the pictures you need
 
 **Changed**

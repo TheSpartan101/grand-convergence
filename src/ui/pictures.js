@@ -21,8 +21,10 @@ function standIn(k) {
   const body = CUT.test(k) ? '' : `<rect width="${w}" height="${h}" fill="#2a1a34"/>${/^places\/|\/wide-|\/plate-cup$/.test(k) ? '' : Array.from({ length: 9 }, (_, i) => cell(i, i % 3, Math.floor(i / 3))).join('')}`;
   return MARK + encodeURIComponent(` xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`) + '#' + k;
 }
+/** You may look like any of eight people: wherever a page asks for 'you', it is given the one you chose. */
+let mine = () => 'you'; export const wearing = f => { mine = f; }; export const self = (kind, id) => (id === 'you' && (kind === 'people' || kind === 'moods') ? mine() : id);
 /** An address to show now. */
-export const picture = (kind, id) => { const k = kind + '/' + id; return has(k) ? url(k) : file(k) || (left() ? standIn(k) : ''); };
+export const picture = (kind, name, id = self(kind, name)) => { const k = kind + '/' + id; return has(k) ? url(k) : file(k) || (left() ? standIn(k) : ''); };
 /** Is it here yet? */
 export const here = (kind, id) => { const k = kind + '/' + id; if (!has(k) && file(k) && !ready.has(k)) fetched(k); return has(k) || ready.has(k); };
 /** Its address once it is here, for anything that draws with it; empty if there is no such picture. */

@@ -8,7 +8,7 @@ import { ELEMENTS, FACTIONS, RARITIES, ABILITIES } from '../engine/constants.js'
 import { glyph, ELEMENT, ABILITY } from './glyphs.js';
 import * as snd from './audio.js';
 import { plateURL, isBred, setCuts } from './chimera.js'; import { deepen } from './depth.js';
-import { picture, have, here } from './pictures.js';
+import { picture, have, here, wearing } from './pictures.js'; import { look } from '../game/who.js';
 import { faceHTML } from './faces.js';
 import { CARDS } from '../data/cards.js';
 import { fresh, makeStore } from '../game/save.js';
@@ -18,7 +18,7 @@ let local; try { local = window.localStorage; } catch { local = null; }
 export const store = makeStore(local || { getItem() { throw 0; }, setItem() { throw 0; }, removeItem() {} });
 /** A new game, which begins with animation off if that is what the device asks for. It can be switched on in Settings. */
 export const anew = () => { const s = fresh(); if (matchMedia('(prefers-reduced-motion:reduce)').matches) s.settings.motion = false; return s; };
-export const G = { S: store.load() || anew(), go: () => {}, started: false };
+export const G = { S: store.load() || anew(), go: () => {}, started: false }; wearing(() => look(G.S));
 export const save = () => { witness(G.S); const ok = store.write(G.S); if (store.elsewhere) return G.halt?.(); if (!ok && !G.warned) { G.warned = true; toast('This browser is not keeping saves. Use Settings to copy a save code.'); } };
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];

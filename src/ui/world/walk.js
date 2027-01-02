@@ -16,7 +16,7 @@ import { callOn } from './hearth.js';
 import { called } from '../../game/life.js';
 import { lookOf, folkTalk, useNode, openChest, readLore, meetWild, lookDown, inn, onArrive, gatherBloom, readSign, knock } from './things.js';
 import { TRIALS } from '../../data/trials.js'; import * as Mr from '../../game/mirror.js';
-import { dressed } from './giants.js';
+import { dressed } from './giants.js'; import { figure } from '../../game/who.js';
 import { mood as guardianMood } from '../../game/trials.js';
 import { traceFlat } from './traces.js';
 import { strip, endArt, flat } from './roots.js';
@@ -147,7 +147,7 @@ function act(o = reach()) {
   if (o.k === 'chest') return openChest(o, spill(o)).then(then); if (o.k === 'node') return useNode(o, spill(o)).then(then); if (o.k === 'lore') return readLore(o).then(then); if (o.k === 'site') return E.site(o.h).then?.(then); if (o.k === 'wild') return meetWild(o); if (o.k === 'home') return callOn(o).then(then); if (o.k === 'trace') return readSign(o).then(then); if (o.k === 'hill') return knock(o).then(then);
   if (o.k === 'table') return championship(); if (o.k === 'door') return E.gate().then(ok => { then(); if (ok) toast('The door stands open.'); }); void S;
 }
-on({ wact: () => holding() && act(), wmenu() { sheet(`<h2>The Ninefold</h2>${doors(['hints', 'halls', 'codex', 'settings', 'title'], 'go')}<p class="row" style="margin-top:14px"><button class="btn alt" data-do="close">Keep walking</button></p>`, { label: 'Menu' }); } });
+on({ wact: () => holding() && act(), wmenu() { sheet(`<h2>The Ninefold</h2>${doors(['you', 'hints', 'halls', 'codex', 'settings', 'title'], 'go')}<p class="row" style="margin-top:14px"><button class="btn alt" data-do="close">Keep walking</button></p>`, { label: 'Menu' }); } });
 
 // --- signs on the glass
 function place(force) { const w = at(), id = moodOf(), l = WD.locate(w.map, w.x, w.y); if (!l) return; const name = w.map !== 'over' ? WD.CAVES[w.map].name : WD.placeName(id, l.x, l.y); if (!force && name === R.place) return; if (id !== R.region) { R.region = id; if (!force) { snd.music(id); } if (id !== 'unwritten' || P.isOpen(G.S, id)) { if (!G.S.visited.includes(id)) { G.S.visited.push(id); arrival(id, force); } } } R.place = name; const e = $('#wp'); if (e) { e.parentNode.style.borderImageSource = `url(${silk(id)})`; e.parentNode.classList.toggle('pale', id === 'unwritten'); e.textContent = name; e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); } if (w.map === 'over' && !w.seen.includes(name)) { w.seen.push(name); save(); } }
@@ -192,9 +192,9 @@ function draw(now) {
   const areas = w.map === 'over' ? [...new Set([[X0, Y0], [X1, Y0], [X0, Y1 + 4], [X1, Y1 + 4]].map(([a, b]) => WD.regionAt(Math.max(0, Math.min(W * 3 - 1, a)), Math.max(0, Math.min(H * 3 - 1, b)))))] : [w.map];
   const marks = [], glows = []; for (const id of areas) { const a = WD.area(id); if (!a || (id === 'unwritten' && !P.isOpen(S, id))) continue; const [rx, ry] = w.map === 'over' ? WD.origin(id) : [0, 0]; WD.things(S, id).forEach((o, n) => { const [lx, ly] = WD.spotOf(S, o), gx = rx + lx, gy = ry + ly, [ow, oh] = size(o); if (gx > X1 + 2 || gy > Y1 + 7 || gx + ow < X0 - 2 || gy + oh < Y0 - 2 || !WD.present(S, o)) return; standing(o, gx, gy, n, id, put, marks, glows, now); }); }
   for (const [a, b] of WD.adjacentPairs) if (w.map === 'over' && P.isOpen(S, a) !== P.isOpen(S, b)) { const [p, q] = WD.border(a, b, P.isOpen(S, a)); put(prop('gate', 0, px), p + 0.5, q + 0.9, 0.5, 162 / 180); }
-  const step = R.t < 1 && !still() ? 1 + (R.stepN % 2) : 0; put(person(LOOKS.you, w.dir ?? 2, R.t < 0.75 ? step : 0, px), x + 0.5, y + 0.88, 0.5, 164 / 180);
+  const step = R.t < 1 && !still() ? 1 + (R.stepN % 2) : 0; put(person(figure(G.S), w.dir ?? 2, R.t < 0.75 ? step : 0, px), x + 0.5, y + 0.88, 0.5, 164 / 180);
   if (R.puddle) { // the one in the water, waving
-    const X = (x + 0.5) * px - ox, Y = (y + 0.9) * px - oy, c = person(LOOKS.you, 2, still() || now % 1400 < 700 ? 6 : 7, px); g.save(); g.beginPath(); g.ellipse(X, Y + 0.66 * px, px * 0.98, px * 0.86, 0, 0, 7); g.fillStyle = '#2b5f8a'; g.fill(); g.lineWidth = px * 0.05; g.strokeStyle = '#a9dcea'; g.stroke(); g.clip(); g.globalAlpha = 0.86; g.translate(X, Y); g.scale(1, -1); g.drawImage(c, -c.width / 2, -c.height * 164 / 180); g.restore();
+    const X = (x + 0.5) * px - ox, Y = (y + 0.9) * px - oy, c = person(figure(G.S), 2, still() || now % 1400 < 700 ? 6 : 7, px); g.save(); g.beginPath(); g.ellipse(X, Y + 0.66 * px, px * 0.98, px * 0.86, 0, 0, 7); g.fillStyle = '#2b5f8a'; g.fill(); g.lineWidth = px * 0.05; g.strokeStyle = '#a9dcea'; g.stroke(); g.clip(); g.globalAlpha = 0.86; g.translate(X, Y); g.scale(1, -1); g.drawImage(c, -c.width / 2, -c.height * 164 / 180); g.restore();
   }
   items.sort((a, b) => a[0] - b[0]); for (const [, c, a, b] of items) g.drawImage(c, Math.round(a), Math.round(b));
   mood(g, now, x, y, cx, cy, glows, w); for (const [kind, gx, gy] of marks) if (kind.startsWith('hill') || kind.startsWith('wild') || kind.startsWith('home') || kind.startsWith('trace') || kind.startsWith('st') || Math.abs(gx - x - 0.5) + Math.abs(gy + 1.4 - y) > 1.6 && !(w.map !== 'over' && WD.CAVES[w.map].dark && Math.hypot(gx - x, gy - y) > 5)) mark(g, kind, gx * px - ox, gy * px - oy, now);
