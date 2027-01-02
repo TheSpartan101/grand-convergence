@@ -4,10 +4,10 @@ import { Px, PT, ramp, pick, h2, vn, mix } from './px.js';
 import { T } from '../../world/build.js';
 
 const R = {}, r5 = c => (R[c] ??= ramp(c)), LIT = (a, b, t) => [...mix(a, b, t), 200];
-const blank = (w, h, f) => { const p = new Px(w + 2, h + 2); f((x, y, c, a) => p.set(x + 1, y + 1, c, a), p); return p.outline(); };
+export const blank = (w, h, f) => { const p = new Px(w + 2, h + 2); f((x, y, c, a) => p.set(x + 1, y + 1, c, a), p); return p.outline(); };
 /** A shape filled from a ramp: tone goes from light on the left to dark on the right, the way the sun stands. */
-const fill = (s, c, x0, y0, w, h, inside, more = () => 0) => { const A = r5(c); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (inside(x, y)) s(x0 + x, y0 + y, pick(A, 0.74 - (x / w) * 0.46 - (y / h) * 0.14 + more(x, y), x, y)); };
-const disc = (w, h) => (x, y) => ((x + 0.5) / w * 2 - 1) ** 2 + ((y + 0.5) / h * 2 - 1) ** 2 <= 1, all = () => true;
+export const fill = (s, c, x0, y0, w, h, inside, more = () => 0) => { const A = r5(c); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (inside(x, y)) s(x0 + x, y0 + y, pick(A, 0.74 - (x / w) * 0.46 - (y / h) * 0.14 + more(x, y), x, y)); };
+export const disc = (w, h) => (x, y) => ((x + 0.5) / w * 2 - 1) ** 2 + ((y + 0.5) / h * 2 - 1) ** 2 <= 1; const all = () => true;
 const leaves = (s, x0, y0, w, h, c, bloom, n = 5) => { fill(s, c, x0, y0, w, h, (x, y) => disc(w, h)(x, y) && h2(x + x0, y * 3) > 0.1, (x, y) => (h2(x >> 1, y >> 1) - 0.5) * 0.7); if (bloom) for (let i = 0; i < n; i++) { const x = x0 + 1 + Math.floor(h2(i, w) * (w - 3)), y = y0 + 1 + Math.floor(h2(w, i * 3) * (h - 3)); const B = r5(bloom); s(x, y, B[3]); s(x + 1, y, B[2]); s(x, y + 1, B[2]); } };
 const pot = (s, x, y, w, h, c = '#b8603c') => { fill(s, c, x, y + 2, w, h - 2, (a, b) => a >= b * 0.22 && a < w - b * 0.22); fill(s, c, x - 1, y, w + 2, 2, all, () => 0.16); };
 

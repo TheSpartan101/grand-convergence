@@ -17,7 +17,7 @@ export default {
       { k: 'cave', to: 'stacks', x: 15, y: 10, when: { flag: 'seq:cv' } }, { k: 'chest', id: 'cv_tarn', x: 38, y: 10, give: { card: 'cartographer', shards: 40 } }, { k: 'chest', id: 'cv_wood', x: 5, y: 26, give: { shards: 60 } },
       { k: 'wild', h: 'cairn', card: 'calmowl', x: 26, y: 12, spots: [[26, 12], [27, 27], [16, 23]] }] },
   puzzle: { id: 'cv', name: 'The office stones', kind: 'stone', order: [2, 3, 0, 1], names: ['book', 'candle', 'bell', 'bread'], colors: ['#7a8ab0', '#e0b860', '#b0a080', '#c98a5a'], done: 'Bell, bread, book and candle. In the cliff above the monastery, a door that has been a wall since the autumn becomes a door again. The stacks are open.', give: { card: 'cartographer', shards: 40 }, clue: 'Bell, bread, book, candle.' },
-  caves: { stacks: { name: 'The frozen stacks', region: 'cairn', dark: false, pal: { ground: '#8fa3b8', ground2: '#8498ae', rock: '#3a4a62', water: '#8fc4dc', water2: '#6fa3c0', plaza: '#b8c4cc' }, spec: { w: 26, h: 20, seed: 19, base: 'rock',
+  caves: { stacks: { name: 'The frozen stacks', region: 'cairn', dark: false, pal: { ground: '#8fa3b8', ground2: '#8498ae', rock: '#4e6486', water: '#8fc4dc', water2: '#6fa3c0', plaza: '#b8c4cc' }, spec: { w: 26, h: 20, seed: 19, base: 'rock',
     ops: [['room', 10, 16, 6, 3], ['ice', 6, 6, 14, 10], ['room', 11, 3, 4, 3], ['room', 3, 8, 3, 3], ['room', 20, 11, 4, 3]],
     objs: [{ k: 'cave', to: 'out', x: 12, y: 18 }, { k: 'site', h: 'cairn', x: 12, y: 3 },
       ...[[12, 8], [17, 7], [7, 9], [16, 13], [9, 14], [19, 10], [6, 13], [10, 6], [14, 11], [18, 15]].map(([x, y]) => ({ k: 'prop', type: 'shelf', x, y })),

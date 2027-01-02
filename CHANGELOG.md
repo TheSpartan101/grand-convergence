@@ -1,5 +1,26 @@
 # Changelog
 
+## Cycle 3, part 71: what is down there
+
+**New**
+- **The eight caves are eight different places.** They were black boxes with a tiled floor, all alike. Each now has its own stone, its own light, and its own things on the walls, along the foot of them and up on the rock:
+  - the tide caves: blue crystals, weed, smugglers' crates and nets, water dripping into rings on the floor;
+  - Under the Tree: toadstools that glow green, roots through the ceiling, shelves of preserves, fireflies;
+  - the dig: pit props, ribs standing out of the rock, old drawings in red earth;
+  - the drowned quarter: coral, columns, and jellyfish going by;
+  - the Under-Table: curtains, and dice and playing cards as large as you are;
+  - the frozen stacks: bookshelves, icicles and candles;
+  - the mould store: chains, furnace grates and sparks;
+  - the kite loft: kites overhead, pinned notes, and tall windows with the daylight coming through them.
+- Lamps on the walls, with flames that move.
+
+**Better**
+- **You can see yourself in there.** The side of a room nearest to you is cut down low, as in a doll's house. Before, standing by it hid all of you but your hair.
+
+**Notes**
+- Nothing stands in the way: a test checks every cave for things on people, chests and ways out, and in passages one step wide.
+- With Animation switched off, all of it keeps still. The flat view has the new colours of stone and nothing else.
+
 ## Cycle 3, part 70: the flags go up
 
 **New**

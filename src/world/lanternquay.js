@@ -30,7 +30,7 @@ export default {
       { k: 'cave', to: 'tidecave', x: 40, y: 23 }] },
   /** Sequence puzzle: the order is told somewhere else in the region, never beside the lamps. */
   puzzle: { id: 'lq', name: 'The harbour lamps', kind: 'lamp', order: [2, 0, 3, 1], names: ['green', 'red', 'white', 'blue'], colors: ['#6fd08c', '#f0573a', '#fff2c8', '#6fb4f0'], done: 'The four lamps burn in the old order. Across the harbour the lighthouse swings round, just once, and lights a crack in the sea wall with a card in it.', give: { card: 'heron', shards: 20 }, clue: 'White to greet you, green to guide you, blue to moor by, red to bide by.' },
-  caves: { tidecave: { name: 'The tide caves', region: 'lanternquay', dark: true, spec: { w: 24, h: 18, seed: 3, base: 'rock',
+  caves: { tidecave: { name: 'The tide caves', region: 'lanternquay', dark: true, pal: { ground: '#5a7482', ground2: '#4e6674', rock: '#2f4c5e', water: '#1f7a94', water2: '#14566c', plaza: '#6b8590' }, spec: { w: 24, h: 18, seed: 3, base: 'rock',
     ops: [['room', 9, 13, 5, 4], ['hall', 11, 13, 11, 8], ['room', 6, 5, 10, 4], ['crawl', 6, 6, 3, 6, 3, 11], ['room', 2, 11, 4, 4], ['crawl', 15, 6, 19, 6], ['room', 18, 4, 4, 5], ['water', 13, 6.5, 1.3, 1.2]],
     objs: [{ k: 'cave', to: 'out', x: 11, y: 16 }, { k: 'npc', id: 'smuggler', x: 20, y: 5 }, { k: 'chest', id: 'tc_1', x: 3, y: 13, give: { card: 'angler', shards: 40 } }, { k: 'lore', id: 'tc_mark', x: 8, y: 5, name: 'Smugglers’ tally', text: 'Chalk on the cave wall, very old: NINE LANDINGS. Someone has crossed out the N and tried to make it an E, and given up.' }, { k: 'sign', x: 13, y: 14, text: 'Scratched in the rock: “She’s in the far room. She likes a game. She does not like Corvane.”' }] } } },
 };
