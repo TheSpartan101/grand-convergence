@@ -1,5 +1,11 @@
 # Changelog
 
+## Cycle 3, part 104: the last plain windows
+
+**Changed**
+- The stopped clock has its face, no hands, and nine numbers to press; it looks at the one you are thinking of.
+- Choosing a home for a card, and calling on one who has a home, are on paper with a painting above, like the other windows.
+
 ## Cycle 3, part 103: what it has from them
 
 **Added**

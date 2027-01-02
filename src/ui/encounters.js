@@ -16,7 +16,7 @@ import { openMatch, endTable } from './match.js'; import { curtain } from './dea
 import { bondWon } from './bonds.js';
 import { grownFor } from '../game/rank.js';
 import { roseHTML, learnHTML } from './ranks.js';
-import { view, dialHTML, watchDial, turned, forkedHTML, askedHTML } from './choosing.js';
+import { view, dialHTML, watchDial, turned, forkedHTML, askedHTML, clockHTML } from './choosing.js';
 import { askTurning } from './think.js';
 import * as snd from './audio.js';
 import { CARD, EVOLUTIONS } from '../data/cards.js';
@@ -179,6 +179,7 @@ export async function site(h) {
   await scene([[null, s.text]]);
   if (s.needsCard) { if (S.owned.includes(s.needsCard)) return siteDone(h, s.then, s.card); return scene([[null, s.wrong]]); }
   const o = s.answer ? s.answer.options.map((x, i) => [x, i]) : s.choices.map((c, i) => [c.label, i]);
+  if (o.length === 9) return void sheet(clockHTML(h, s, i => `siteGo:${h}:${i}`), { label: s.name });
   sheet(askedHTML(h, s.name, s.answer?.ask || 'What do you do?', o.map(([t, i]) => [t, `siteGo:${h}:${i}`])), { label: s.name });
 }
 async function siteDone(h, text, card) { const S = G.S; await scene([[null, text]]); S.sites[HOLDS[h].site.id] = true; const isNew = P.grant(S, card); if (!isNew) S.shards += 60; P.sweepAch(S); save(); snd.play('concord'); toast(isNew ? `${CARD[card].name} joins your collection` : 'You already know this one. +60 shards'); G.refresh?.(); }
