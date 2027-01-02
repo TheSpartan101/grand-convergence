@@ -1,4 +1,5 @@
 // Simulation jobs. Each returns plain counts so chunks can be added together.
+import { ORDER } from '../src/game/gentle.js';
 import { rng } from '../src/engine/rng.js';
 import { randomHand, run } from './simlib.mjs';
 import { CARDS, CARD } from '../src/data/cards.js';
@@ -21,7 +22,7 @@ export function duel(a, b, rules, brd, games, seed) {
 /** A player of a given level with a given hand, against a story opponent at their own table. */
 export function story(npc, hand, level, games, seed) {
   const R = rng(seed), t = { n: 0, w: 0 };
-  for (let g = 0; g < games; g++) { const s = fresh(); s.opener[npc] = g % 2; s.beat[npc] = g % PEOPLE[npc].hands.length; const m = P.storyMatch(s, npc, { hand: hand === 'fair' ? randomHand(R) : hand }); m.ai.level = PEOPLE[npc].level; const r = run(m.cfg, [{ level }, m.ai], R); t.n++; if (r.w === 0) t.w++; }
+  for (let g = 0; g < games; g++) { const s = fresh(); s.learnt = ORDER.concat("base", "ice", "caldera", "void", "bramble"); s.opener[npc] = g % 2; s.beat[npc] = g % PEOPLE[npc].hands.length; const m = P.storyMatch(s, npc, { hand: hand === 'fair' ? randomHand(R) : hand }); m.ai.level = PEOPLE[npc].level; const r = run(m.cfg, [{ level }, m.ai], R); t.n++; if (r.w === 0) t.w++; }
   return t;
 }
 /** A player against a guardian. `hand`: five cards, or a weight for random fair hands of that weight. walked counts steps, held how often the player holds the guardian at the end. */

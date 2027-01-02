@@ -1,5 +1,19 @@
 # Changelog
 
+## Cycle 3, part 93: one new law at a time
+
+**Changed**
+- **No table on the road brings more than one law you have not met.** The second region used to hand you five at once. Now each match keeps the laws you know and adds one, and the offer says how many more are waiting. Special ground, like ice and brambles, comes after the laws. Nothing has gone: once you have met them all, every table is as it was, and a save that already has is not affected.
+
+**Fixed**
+- The offer of a match did not show what your choices and the creatures you have settled had changed on that table. It shows the real one now.
+
+## Cycle 3, part 92: shops and the bench
+
+**Changed**
+- **A shop is a place now.** Whoever keeps it stands at the counter and has something to say, and the cards stand on shelves with the price on a tag. A tag tells you how many more shards you need, and a card you have bought says "Yours".
+- **The binder's bench is painted**, with a mouse doing the fine stitching, and each pair to be bound lies on its own tray.
+
 ## Cycle 3, part 91: choosing made easy
 
 **Changed**

@@ -5,6 +5,7 @@ import { earned } from './rank.js';
 import { CARD, EVOLUTIONS, CONCORDS } from '../data/cards.js';
 import { PEOPLE, HOLDS, SPOILS_BLOCK, ACHIEVEMENTS } from '../data/world.js';
 import { CARRIED } from '../data/keepsakes.js';
+import { gentle } from './gentle.js';
 import { RECIPES, GIFTS, LAST_GIFT } from '../data/growth.js';
 import { FOLK } from '../data/folk.js';
 import { RARITIES, WEIGHT_LIMIT, rulesIn } from '../engine/constants.js';
@@ -60,7 +61,7 @@ export function opponentHand(s, npc, seed = 1) {
 /** What they actually put down: their hand, with a child or two of their own once you have beaten them. */
 export function bringing(s, npc) { const p = PEOPLE[npc], h = opponentHand(s, npc, s.tally.played + 1); return p.mirror ? h : theirChildren(h, p.hands.flat(), s.beat[npc] || 0, npc, residents(s, holdOf(npc)).map(r => r.id)); }
 /** The table an ordinary player in a region sits at. Champions keep theirs as it is; everyone else plays round whoever lives there. */
-export function tableOf(s, npc) { const hid = holdOf(npc) || 'unwritten', H = HOLDS[hid]; return PEOPLE[npc].keeper ? { rules: H.keeperRules || H.rules, board: H.board, lights: [] } : tableFor(s, hid, H.rules, H.board); }
+export function tableOf(s, npc) { const hid = holdOf(npc) || 'unwritten', H = HOLDS[hid], T = PEOPLE[npc].keeper ? { rules: H.keeperRules || H.rules, board: H.board, lights: [] } : tableFor(s, hid, H.rules, H.board); return { ...T, ...gentle(s.learnt, T.rules, T.board) }; }
 export function memoryOf(s, npc) { const m = s.seen[npc] || {}, n = Math.max(1, (s.beat[npc] || 0) + (s.lostTo[npc] || 0)); return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, Math.min(1, v / n)])); }
 
 export function condProblems(cond, cards) {

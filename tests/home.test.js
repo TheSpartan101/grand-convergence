@@ -1,3 +1,4 @@
+import { ORDER } from '../src/game/gentle.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as H from '../src/game/home.js';
@@ -16,7 +17,7 @@ import { deedsOf } from '../src/game/life.js';
 const OWN = ['wickmoth', 'tollgull', 'mosshog', 'kitefox', 'toad', 'heron', 'crab', 'scarab'];
 /** A save in which everyone who can appear has appeared. */
 const grown = open => { const s = fresh(); s.turned = open; for (const p of Object.keys(PEOPLE)) if (p !== 'x') s.beat[p] = 1; s.gate = true; return s; };
-const ready = () => { const s = fresh(); s.owned = [...OWN]; s.known = [...OWN]; s.hands[0].cards = OWN.slice(0, 5); s.visited = ['lanternquay', 'rootholm']; for (const c of OWN) s.stats[c] = { p: 1, w: 1, c: 1 }; s.tally.played = 10; return s; };
+const ready = (...a) => Object.assign(bare(...a), { learnt: [...ORDER, 'base', 'ice', 'caldera', 'void', 'bramble'] }), bare = () => { const s = fresh(); s.owned = [...OWN]; s.known = [...OWN]; s.hands[0].cards = OWN.slice(0, 5); s.visited = ['lanternquay', 'rootholm']; for (const c of OWN) s.stats[c] = { p: 1, w: 1, c: 1 }; s.tally.played = 10; return s; };
 
 test('a card can only go somewhere you know, with room, once it has played', () => {
   const s = ready(); assert.equal(H.sendProblem(s, 'heron', 'lanternquay'), ''); assert.ok(H.sendProblem(s, 'heron', 'cairn')); assert.ok(H.sendProblem(s, 'eel', 'lanternquay')); assert.ok(H.sendProblem(s, 'heron', 'unwritten')); delete s.stats.crab; assert.ok(H.sendProblem(s, 'crab'));

@@ -11,7 +11,8 @@ const finish = m => { if (m.cfg.rules.vow) m.cfg.vows = [0, 8]; let s = createMa
 
 test('a new player has met no rules, and playing a match teaches the ones in it', () => {
   const s = fresh(); assert.deepEqual(s.learnt, []); const m = finish(storyMatch(s, 'hob')); settle(s, m);
-  assert.deepEqual([...s.learnt].sort(), rulesIn(m.cfg.rules, m.cfg.board).sort()); assert.ok(s.learnt.includes('base') && s.learnt.includes('bramble'));
+  assert.deepEqual([...s.learnt].sort(), rulesIn(m.cfg.rules, m.cfg.board).sort()); assert.deepEqual([...s.learnt].sort(), ['base', 'converge'], 'one new law, not five');
+  for (let k = 0; k < 6; k++) { const n = s.learnt.length; settle(s, finish(storyMatch(s, 'hob'))); assert.ok(s.learnt.length <= n + 1); } assert.ok(s.learnt.includes('bramble') && s.learnt.includes('vow'));
   const n = s.learnt.length; settle(s, finish(storyMatch(s, 'hob'))); assert.equal(s.learnt.length, n, 'nothing is learnt twice');
 });
 test('every rule and kind of ground in every Hold has a key', () => { for (const H of Object.values(HOLDS)) for (const r of [H.rules, H.keeperRules || H.rules]) for (const k of rulesIn(r, H.board)) assert.ok(RULE_KEYS.includes(k), k); });

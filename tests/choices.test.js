@@ -1,3 +1,4 @@
+import { ORDER } from '../src/game/gentle.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as Ch from '../src/game/choices.js';
@@ -13,7 +14,7 @@ import { CHOICES } from '../src/data/choices.js';
 import { HOLDS, PEOPLE } from '../src/data/world.js';
 import { FOLK } from '../src/data/folk.js';
 
-const ready = () => { const s = fresh(); s.turned = ['lanternquay', 'rootholm']; s.visited = ['lanternquay', 'rootholm']; for (const p of ['pim', 'tamsin', 'burr', 'oona', 'hob']) s.beat[p] = 1; return s; };
+const ready = (...a) => Object.assign(bare(...a), { learnt: [...ORDER, 'base', 'ice', 'caldera', 'void', 'bramble'] }), bare = () => { const s = fresh(); s.turned = ['lanternquay', 'rootholm']; s.visited = ['lanternquay', 'rootholm']; for (const p of ['pim', 'tamsin', 'burr', 'oona', 'hob']) s.beat[p] = 1; return s; };
 const made = (h, k) => { const s = ready(); assert.ok(Ch.choose(s, h, k)); return s; };
 
 test('a decision can be made once, after the crest, and never undone', () => {
