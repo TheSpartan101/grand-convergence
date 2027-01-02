@@ -24,6 +24,13 @@ export function open(s, id) { const i = s.eggs.findIndex(e => e.id === id && e.h
 /** Let a child go. It leaves your cards and hands; the same pair can always make it again. */
 export function release(s, id) { if (!isBred(id) || !s.owned.includes(id)) return false; s.owned = s.owned.filter(c => c !== id); for (const h of s.hands) h.cards = h.cards.filter(c => c !== id); delete s.stats[id]; delete s.finish[id]; delete s.grow[id]; forget(s, id); return true; }
 /** The arrangements of b around a that touch at exactly ten. */
+/** A few pairs of this player's own cards that would touch at ten, wake something, and make a child they have not got. With `one`, pairs for that card. The choice stays put until the next match. */
+export function ideas(s, one = null, n = 3) {
+  const free = { ...s, shards: Infinity, eggs: [] }, able = s.owned.filter(c => hatch(c) && generation(c) < Math.min(GENERATIONS, lines(s))), R = rng(7 + 31 * (s.tally?.played || 0)), l = R.shuffle(able).slice(0, 40), used = new Set(), out = [];
+  for (const a of one ? [one] : l) { if (out.length >= n) break; if (!one && used.has(a)) continue;
+    for (const b of l) { if (a === b || used.has(b)) continue; const dir = tens(a, b).find(d => hatch(childId(a, b, d)).ability && !layProblem(free, a, b, d) && !s.eggs.some(e => e.id === childId(a, b, d))); if (!dir) continue; out.push({ a, b, dir, id: childId(a, b, dir) }); used.add(b); if (!one) { used.add(a); break; } if (out.length >= n) break; } }
+  return out;
+}
 export const tens = (a, b) => (canPair(a, b) ? ['right', 'below', 'left', 'above'].filter(d => cross(childId(a, b, d)).ten) : []);
 /** Printed ancestors, for the family tree and the deep-blood achievement. */
 export const ancestors = id => (isBred(id) ? parents(id).flatMap(ancestors) : [id]);

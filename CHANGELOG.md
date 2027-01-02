@@ -1,5 +1,19 @@
 # Changelog
 
+## Cycle 3, part 75: the nest by lamplight
+
+**New**
+- **The nest is a stage now.** It is bigger and lit from inside. Where your two cards touch there is a seam of light, and when the edges make ten it blazes gold. Two strands of light, one in each parent's colour, run into the outline of the child.
+- **Laying an egg is something to see.** The cards fold into the seam, the child's outline flies in after them, and an egg in both their colours lands in the twigs. Before, a line of text said that there was an egg.
+- **The nest suggests pairs.** Three pairs of your own cards that would make ten and wake an ability, as outlines. Press one and it is laid out for you. Choose a card first and the three are for that card. They change after every match, and never show a child you already have.
+
+**Better**
+- On a phone, the pair, the child and the button to lay the egg now fit on one screen.
+
+**Notes**
+- The egg is saved before you see it land, so closing the page halfway loses nothing.
+- With Animation switched off the egg is simply in its nest, as before.
+
 ## Cycle 3, part 74: getting better looks like getting better
 
 **New**

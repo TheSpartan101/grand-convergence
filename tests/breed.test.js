@@ -59,3 +59,15 @@ test('a fused pair still yours after a win leaves an egg; one of theirs does not
     const r = P.settle(s, m); if (!r.won) { assert.deepEqual(r.kept, []); continue; } for (const id of r.kept) { seen++; const [a, b] = parents(id); assert.ok(h.slice(0, 5).includes(a) && h.slice(0, 5).includes(b)); const x = st.cells.find(c => c.id === a), y = st.cells.find(c => c.id === b); assert.ok(x.owner === 0 && y.owner === 0 && st.cells[x.mate] === y); assert.ok(N.addEgg(s, id)); } }
   assert.ok(seen >= 5);
 });
+
+test('the nest suggests pairs you can lay today: yours, touching at ten, with something to wake, and no child you have', () => {
+  const s = fresh(); s.turned = ['lanternquay', 'rootholm', 'cindermarch', 'hollowmere', 'skarnspire']; s.shards = 0; s.owned = CARDS.slice(0, 60).map(c => c.id); let n = 0;
+  for (let k = 0; k < 40; k++) {
+    s.tally.played = k; const l = N.ideas(s); assert.deepEqual(l, N.ideas(s), 'the same until another match is played'); assert.ok(l.length <= 3); n += l.length; const all = l.flatMap(i => [i.a, i.b]); assert.equal(new Set(all).size, all.length, 'nobody twice');
+    for (const i of l) { assert.ok(s.owned.includes(i.a) && s.owned.includes(i.b)); assert.equal(i.id, childId(i.a, i.b, i.dir)); assert.ok(cross(i.id).ten && hatch(i.id).ability); assert.equal(N.layProblem({ ...s, shards: 1e6 }, i.a, i.b, i.dir), ''); }
+    if (l[0]) { s.owned.push(l[0].id); assert.ok(!N.ideas(s).some(i => i.id === l[0].id), 'not one you have'); s.owned.pop(); }
+  }
+  assert.ok(n > 80, 'there is nearly always something: ' + n);
+  for (const c of s.owned.slice(0, 20)) for (const i of N.ideas(s, c)) assert.equal(i.a, c, 'with a card chosen, pairs for that card');
+  const few = fresh(); few.owned = ['wickmoth']; assert.deepEqual(N.ideas(few), []); // one card, and nothing to pair it with
+});

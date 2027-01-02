@@ -1,5 +1,5 @@
 // The flags of a Hold that has been won: they go up once, while you watch and walk about, and after that they are simply there. And the caves, each with its own things in it.
-import { open } from './e2e-lib.mjs';
+import { open, overflow } from './e2e-lib.mjs';
 const need = (ok, why) => { if (!ok) throw new Error(why); }, S = (p, f, a) => p.evaluate(f, a);
 export const feteSuites = b => ({
   /** A chest with a card in it, moving and still: the chest opens, the card is shown and taken, and you can look closer and come back to it. One with only shards just says so. */
@@ -10,6 +10,13 @@ export const feteSuites = b => ({
       await p.waitForTimeout(moving ? 1900 : 100); await p.locator('.reveal [data-do="inspect:tollgull"]').click(); await p.waitForSelector('.insp'); await p.locator('.ov:not(.under) .x').click(); await p.waitForFunction(() => !document.querySelector('.insp')); need(await p.locator('.reveal').isVisible(), 'back to where you were'); await p.locator('.reveal [data-do="close"]').click(); await p.waitForFunction(() => !document.querySelector('.ov') && !__GC.walk.busy); need(!p.errors.length, p.errors.join(' '));
     }
     await chest('lq_pond', true); await p.waitForFunction(() => __GC.walk?.lit?.ready, null, { timeout: 30000 }); await p.locator('[data-do="wact"]').first().click(); await p.waitForFunction(() => [...document.querySelectorAll('.toast')].some(t => /shards/.test(t.textContent)), null, { timeout: 20000 }); need(!await p.locator('.ov').count(), 'nothing to take'); await p.waitForFunction(() => !__GC.walk.busy); return p;
+  },
+  /** The nest suggests a pair and lays it out when asked. Laying the egg is seen, and is kept before it is seen: closing the page half way through loses nothing. */
+  async laying(o) {
+    const p = await open(b, o); await S(p, () => { const S = __GC.S; S.tally.played = 40; S.scenes.push('opening', 'afterThree'); S.turned = ['lanternquay', 'rootholm', 'cindermarch', 'hollowmere']; S.shards = 900; S.learnt = []; for (const k of ['pyredrake', 'hollowstag', 'leviathan', 'wickmoth', 'nautilus', 'heron']) if (!S.owned.includes(k)) S.owned.push(k); S.settings.motion = true; document.querySelectorAll('.still').forEach(e => e.classList.remove('still')); __GC.go('nest'); });
+    need(await p.locator('.ideas button').count() === 3, 'three pairs to try'); need(await overflow(p) <= 0, 'it scrolls sideways'); const want = await p.locator('.ideas button').first().getAttribute('data-do'); await p.locator('.ideas button').first().click(); await p.waitForSelector('.brood.ten .seam'); need(await S(p, w => { const q = __GC.pair; return w === `idea:${q.a}|${q.b}|${q.dir}`; }, want), 'the pair is laid out as shown'); need(await p.locator('.pairing .join.ten').innerText().then(t => /= 10$/.test(t)), 'and makes ten');
+    await p.locator('[data-do="layEgg"]').click(); const now = await S(p, () => ({ eggs: __GC.S.eggs.length, kept: JSON.parse(localStorage.getItem('grand-convergence')).eggs.length, seen: !!document.querySelector('.laying .newegg svg'), shut: document.querySelector('.pairing').inert })); need(now.eggs === 1 && now.kept === 1, 'it is kept at once'); need(now.seen && now.shut, 'and seen, with nothing to press twice'); await p.waitForSelector('.nests .egg.landed', { timeout: 15000 }); need(!await p.locator('.laying').count() && await p.locator('.toast').count(), 'it is in its nest');
+    await S(p, () => { __GC.pair = { a: 'leviathan', b: 'heron', dir: 'right', at: 'b' }; __GC.go('nest'); }); if (await p.locator('[data-do="layEgg"]:not([disabled])').count()) { await p.locator('[data-do="layEgg"]').click(); await S(p, () => __GC.go('cards')); await p.waitForTimeout(3200); need(await S(p, () => __GC.at === 'cards' && __GC.S.eggs.length === 2), 'going somewhere else half way is no trouble'); } need(!p.errors.length, p.errors.join(' ')); return p;
   },
   /** An egg opens along its gold, whichever way its parents were laid, and the card that was in it is left standing there with its name and its buttons. */
   async hatching(o) {

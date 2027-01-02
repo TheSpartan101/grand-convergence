@@ -10,26 +10,31 @@ import * as P from '../game/progress.js';
 import { called } from '../game/life.js';
 import { CARDS } from '../data/cards.js';
 import { ABILITIES, RARITIES } from '../engine/constants.js';
-import { painted } from './chimera.js';
+import { painted, PAL } from './chimera.js';
 import { unlocked, lines, opensWith, room } from '../game/steps.js';
 import { STEPS } from '../data/steps.js';
 import { tutor } from './primer.js';
 import { eggSVG, nested, shells } from './eggs.js';
-import { risen } from './reveal.js';
+import { risen, flecks } from './reveal.js';
 
 const Q = () => (G.pair ??= { a: null, b: null, dir: 'right', at: 'a' }), TURN = ['right', 'below', 'left', 'above'];
 const WHERE = { right: 'on the right', below: 'below', left: 'on the left', above: 'above' };
+/** Two cards fold into the seam between them, and an egg lands in the twigs (ms; the stylesheet keeps the same time). */
+const FOLDS = 760, LANDS = 1180, RESTS = 2300;
 /** Three knocks from inside, and then it opens (ms; the stylesheet keeps the same time). */
 const KNOCKS = [120, 560, 1000], OPENS = 1450;
-const nests = S => `<div class="nests">${[0, 1, 2].map(i => { const e = S.eggs[i]; if (!e && i >= room(S)) return `<div class="nestbox">${nested('', 'twigs')}<div class="hangtag bare"><p>With ${opensWith(['nest', 'nest2', 'nest3'][i])}</p></div></div>`; if (!e) return `<div class="nestbox">${nested('', 'twigs')}<div class="hangtag bare"><p>An empty nest</p></div></div>`; const left = e.need - e.had, p = parents(e.id).map(x => called(S, x)); return `<div class="nestbox">${nested(eggSVG(e.id, e.had, e.need), 'twigs')}<div class="hangtag"><p class="small">${esc(p[0])} and ${esc(p[1])}</p>${left > 0 ? `<p><b>${left} more ${left === 1 ? 'match' : 'matches'}</b></p>` : `<button class="btn hot" data-do="hatch:${e.id}">Hatch it</button>`}</div></div>`; }).join('')}</div>`;
+const nests = S => `<div class="nests">${[0, 1, 2].map(i => { const e = S.eggs[i]; if (!e && i >= room(S)) return `<div class="nestbox">${nested('', 'twigs')}<div class="hangtag bare"><p>With ${opensWith(['nest', 'nest2', 'nest3'][i])}</p></div></div>`; if (!e) return `<div class="nestbox">${nested('', 'twigs')}<div class="hangtag bare"><p>An empty nest</p></div></div>`; const left = e.need - e.had, p = parents(e.id).map(x => called(S, x)); return `<div class="nestbox">${nested(eggSVG(e.id, e.had, e.need).replace('class="egg', `class="${G.fresh === e.id ? 'landed ' : ''}egg`), 'twigs')}<div class="hangtag"><p class="small">${esc(p[0])} and ${esc(p[1])}</p>${left > 0 ? `<p><b>${left} more ${left === 1 ? 'match' : 'matches'}</b></p>` : `<button class="btn hot" data-do="hatch:${e.id}">Hatch it</button>`}</div></div>`; }).join('')}</div>`;
 function pairing(S) {
   const q = Q(), slot = k => { const id = q[k]; return `<div class="pslot ${q.at === k ? 'on' : ''}">${id ? cardHTML(id, { el: 'button', attrs: `data-do="slot:${k}"`, plain: true }) : `<button class="empty" data-do="slot:${k}">${backHTML()}<span>Choose a card</span></button>`}</div>`; };
-  if (!q.a || !q.b) return `${nested(`<div class="pair right">${slot('a')}${slot('b')}</div>`)}<p class="tell">${q.a || q.b ? 'Now choose the other one below.' : 'Choose any two of your cards below. You keep them both.'}</p>`;
+  const light = (...l) => l.map((id, i) => { const p = PAL[hatch(id).faction]; return `--${i ? 'two' : 'one'}:${p[1]};--${i ? 'two' : 'one'}-lit:${p[2]}`; }).join(';');
+  if (!q.a || !q.b) { const one = q.a || q.b, l = N.ideas(S, one);
+    return `<div class="brood open"><div class="bed"><div class="lamp"></div>${nested(`<div class="pair right">${slot('a')}${slot('b')}<i class="seam"></i></div>`)}<p class="tell">${one ? 'Now choose the other one below.' : 'Choose any two of your cards below. You keep them both.'}</p></div>${l.length ? `<div class="ideas"><h2>${one ? `These make ten with ${esc(called(S, one))}` : 'These pairs make ten'}</h2><div>${l.map(i => `<button data-do="idea:${i.a}|${i.b}|${i.dir}" style="${light(i.a, i.b)}"><span class="halo"></span>${cardHTML(i.id, { veil: true, plain: true })}<small>${one ? esc(called(S, i.b)) : `${esc(called(S, i.a))} and ${esc(called(S, i.b))}`}</small></button>`).join('')}</div></div>` : ''}</div>`; }
   const x = canPair(q.a, q.b) && cross(childId(q.a, q.b, q.dir)), bad = N.layProblem(S, q.a, q.b, q.dir), t = N.tens(q.a, q.b), first = q.dir === 'left' || q.dir === 'above' ? ['b', 'a'] : ['a', 'b'];
-  if (!x) return `${nested(`<div class="pair right">${slot('a')}${slot('b')}</div>`)}<p class="gold tell">${esc(bad)}</p>`; const c = x.card;
-  return `<div class="brood"><div>${nested(`<div class="pair ${q.dir === 'left' || q.dir === 'right' ? 'right' : 'below'}">${slot(first[0])}${slot(first[1])}<b class="join ${x.ten ? 'ten' : ''}">${x.near[0]} + ${x.near[1]} = ${x.near[0] + x.near[1]}</b></div>`)}
+  if (!x) return `<div class="bed"><div class="lamp"></div>${nested(`<div class="pair right">${slot('a')}${slot('b')}<i class="seam"></i></div>`)}<p class="gold tell">${esc(bad)}</p></div>`; const c = x.card;
+  return `<div class="brood ${x.ten ? 'ten' : ''}" style="${light(q[first[0]], q[first[1]])}"><div class="bed"><div class="lamp"></div>${nested(`<div class="pair ${q.dir === 'left' || q.dir === 'right' ? 'right' : 'below'}">${slot(first[0])}${slot(first[1])}<i class="seam"></i><b class="join ${x.ten ? 'ten' : ''}">${x.near[0]} + ${x.near[1]} = ${x.near[0] + x.near[1]}</b></div>`)}
     <div class="chips" role="group" aria-label="Where the second card lies">${TURN.map(d => `<button data-do="lie:${d}" class="${q.dir === d ? 'on' : ''}">${esc(d[0].toUpperCase() + d.slice(1))}${t.includes(d) ? ' <span class="tenmark">10</span>' : ''}</button>`).join('')}</div></div>
-    <div class="soon">${cardHTML(c.id, { veil: true, plain: true })}</div>
+    <svg class="strands" viewBox="0 0 100 200" preserveAspectRatio="none" aria-hidden="true">${['M0 40C46 40 52 100 100 100', 'M0 160C46 160 52 100 100 100'].map((d, i) => `<path class="${i ? 'two' : 'one'}" d="${d}"/><path class="${i ? 'two' : 'one'} run" d="${d}"/>`).join('')}</svg>
+    <div class="soon"><span class="halo"></span>${cardHTML(c.id, { veil: true, plain: true })}</div>
     <div class="grow"><h2>${esc(c.name)}</h2><p class="dim">${RARITIES[c.rarity].name}, weight ${RARITIES[c.rarity].weight}</p><p>${x.ten ? (c.ability ? `<b class="gold">The edges make ten, so ${ABILITIES[c.ability].name} wakes.</b> ${ABILITIES[c.ability].text}` : 'The edges make ten, but neither parent has an ability to wake.') : t.length ? `The edges make ${x.near[0] + x.near[1]}. Lay the second card ${t.map(d => WHERE[d]).join(' or ')} and they make ten.` : 'These two never touch at ten, so no ability will wake.'}</p>${x.trimmed ? '<p class="dim">Its parents are too strong for one card to hold. Its highest numbers have been lowered to fit.</p>' : ''}<p class="dim">Its element comes from ${esc(x.lead.name)}.</p>${bad ? `<p class="gold">${esc(bad)}</p>` : ''}<button class="btn hot" data-do="layEgg" ${bad ? 'disabled' : ''}>Lay the egg, ${N.cost(c.id)} shards</button></div></div>`;
 }
 /** Before the first crest: the hollow is there, and nobody has lit the lamps for you yet. */
@@ -49,7 +54,15 @@ const redo = top => { const y = $('.screen').scrollTop; G.go('nest'); $('.screen
 on({
   slot: k => { Q().at = k; redo(); }, lie: d => { Q().dir = d; redo(); }, pairWith(id) { closeSheet(); G.pair = { a: id, b: null, dir: 'right', at: 'b' }; G.go('nest'); },
   mate(id) { const q = Q(); q[q.at] = id; if (q.at === 'a' && !q.b) q.at = 'b'; if (q.a && q.b) { const t = N.tens(q.a, q.b); if (t.length && !t.includes(q.dir)) q.dir = t[0]; } redo(q.a && q.b); if (q.a && q.b) $('.pairing').scrollIntoView({ block: 'center' }); },
-  layEgg() { const q = Q(), e = N.lay(G.S, q.a, q.b, q.dir); if (!e) return; G.pair = null; save(); snd.play('place'); toast(`An egg. It hatches after ${e.need} matches.`); redo(true); },
+  idea(a) { const [x, y, d] = a.split('|'), q = Q(); if (q.b === x) Object.assign(q, { a: y, b: x, dir: { left: 'right', right: 'left', above: 'below', below: 'above' }[d], at: 'a' }); else Object.assign(q, { a: x, b: y, dir: d, at: 'b' }); redo(); $('.pairing').scrollIntoView({ block: 'center' }); },
+  async layEgg() {
+    const q = Q(), e = N.lay(G.S, q.a, q.b, q.dir); if (!e) return; G.pair = null; save(); const said = () => toast(`An egg. It hatches after ${e.need} matches.`), at = $('.pairing'), lair = $('.pairing .lair');
+    if (G.S.settings.motion && lair) { // it is laid and kept already: this is only how it looks
+      at.inert = true; lair.insertAdjacentHTML('beforeend', `<div class="newegg">${eggSVG(e.id, 0, e.need)}</div><div class="flash"></div><div class="flecks" aria-hidden="true">${flecks()}</div>`); at.classList.add('laying'); lair.scrollIntoView({ block: 'center' });
+      snd.play('boost'); wait(FOLDS).then(() => at.isConnected && snd.play('opens')); wait(LANDS).then(() => at.isConnected && snd.play('place')); await wait(RESTS); if (!at.isConnected) return said();
+    } else snd.play('place');
+    G.fresh = e.id; said(); redo(true); G.fresh = null;
+  },
   async hatch(id) {
     const S = G.S, k = hatch(id)?.born, told = k && !S.concords.includes(k); if (!N.open(S, id)) return; const got = P.sweepAch(S), c = hatch(id); save(); await Promise.race([painted(id), new Promise(r => setTimeout(r, 1500))]); // its parents' pictures may still be on their way
    
