@@ -103,19 +103,19 @@ document.addEventListener('click', keepSpare, true); addEventListener('popstate'
 /** Dialogue. lines: [personId|null, text, plate?][]. Resolves when the last line is dismissed; `last` is what its button says. */
 export function scene(lines, last = 'Close') {
   return new Promise(done => {
-    let i = -1, timer = 0; const el = document.createElement('button'); el.className = 'scene'; el.innerHTML = '<span class="hear" aria-live="polite"></span>'; document.body.append(el); if (G.horn) { el.insertAdjacentHTML('afterend', G.horn('over')); el.nextSibling.addEventListener('click', () => el.focus()); } // read aloud a line at a time, not a letter at a time
+    let i = -1, timer = 0; const el = document.createElement('button'); el.className = 'scene'; el.innerHTML = '<span class="hear" aria-live="polite"></span>'; document.body.append(el); if (G.horn) { el.insertAdjacentHTML('afterend', G.horn('over')); el.nextSibling.addEventListener('click', () => el.focus()); } let past = null; if (lines.length > 3) { past = Object.assign(document.createElement('button'), { className: 'btn alt sm passby', textContent: 'Skip' }); document.body.append(past); past.onclick = e => { e.stopPropagation(); clearInterval(timer); timer = 0; i = lines.length; next(); }; } // read aloud a line at a time, not a letter at a time
     /** The whole line takes up its room from the start, so the page does not grow while it is being said. */
     const write = k => { $('p', el).innerHTML = `${esc(lines[i][1].slice(0, k))}<span>${esc(lines[i][1].slice(k))}</span>`; };
     const hush = () => $('.face', el)?.classList.remove('talks');
     const next = () => {
       if (timer) { clearInterval(timer); timer = 0; hush(); write(lines[i][1].length); return; }
-      if (++i >= lines.length) { document.removeEventListener('keydown', key, true); if (el.nextSibling?.matches?.('.horn.over')) el.nextSibling.remove(); el.remove(); return done(); }
+      if (++i >= lines.length) { document.removeEventListener('keydown', key, true); past?.remove(); if (el.nextSibling?.matches?.('.horn.over')) el.nextSibling.remove(); el.remove(); return done(); }
       const [who, text, pic] = lines[i], P = PEOPLE[who] || FOLK[who]; if (pic) { el.classList.add('plated'); const old = $('.folio:not(.gone)', el); old?.classList.add('gone'); const wide = Array.isArray(pic), src = wide ? asset(...pic) : asset('table', 'plate-' + pic), n = document.createElement('span'); n.className = wide ? 'folio broad' : 'folio'; n.innerHTML = `<img class="far" src="${src}" alt=""><span><img src="${src}" alt=""></span>`; el.append(n); setTimeout(() => old?.remove(), 900); }
-      $('.box', el)?.remove(); el.insertAdjacentHTML('beforeend', `<span class="box ${P ? '' : 'aside'}" style="border-image-source:url(${asset('table', 'hud-page')})">${P ? faceHTML(faceOf(who)) : ''}<span>${P ? `<span class="sp ${from(who) === 'unwritten' ? 'pale' : ''}" style="border-image-source:url(${silk(from(who))})">${esc(P.name)}</span>` : ''}<p aria-hidden="true"></p><span class="nx">${i < lines.length - 1 ? 'Continue' : last}</span></span></span>`); el.focus(); $('.hear', el).textContent = (P ? P.name + ': ' : '') + text;
+      $('.box', el)?.remove(); el.insertAdjacentHTML('beforeend', `<span class="box ${P ? '' : 'aside'}" style="border-image-source:url(${asset('table', 'hud-page')})">${P ? faceHTML(faceOf(who)) : ''}<span>${P ? `<span class="sp ${from(who) === 'unwritten' ? 'pale' : ''}" style="border-image-source:url(${silk(from(who))})">${esc(P.name)}</span>` : ''}<p aria-hidden="true"></p><span class="nx" ${lines.length > 3 ? `data-at="${i + 1} of ${lines.length}"` : ''}>${i < lines.length - 1 ? 'Continue' : last}</span></span></span>`); el.focus(); $('.hear', el).textContent = (P ? P.name + ': ' : '') + text;
       if (!G.S.settings.motion) return write(text.length); write(0);
       let k = 0; if (who !== 'tacet' && /\p{L}/u.test(text)) $('.face', el)?.classList.add('talks'); timer = setInterval(() => { k += 2; write(k); if (P && k % 6 === 0) snd.play('talk', who); if (k >= text.length) { clearInterval(timer); timer = 0; hush(); } }, 22 / G.S.settings.speed);
     };
-    const key = e => { if (!el.isConnected) return document.removeEventListener('keydown', key, true); if (['Enter', ' ', 'Escape', 'z', 'e'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); next(); } };
+    const key = e => { if (e.target === past) return; if (!el.isConnected) return document.removeEventListener('keydown', key, true); if (['Enter', ' ', 'Escape', 'z', 'e'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); next(); } };
     document.addEventListener('keydown', key, true); el.addEventListener('click', e => { e.stopPropagation(); snd.unlock(); next(); }); next();
   });
 }

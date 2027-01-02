@@ -500,3 +500,6 @@ button.item.pz,button.item.pz:hover{background:none;box-shadow:none}.item.pz{bor
 
 /* The small windows */
 .atable{margin-top:0}.ways3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.ways3 button{display:grid;gap:6px;align-content:start;padding:16px 14px;border:0;border-radius:9px;background:linear-gradient(#4a2c50,#2c1832);color:#f3e7d2;font:16px/1.3 var(--b);text-align:left;box-shadow:0 0 0 2px #c89c50,0 7px 14px #0008;cursor:pointer}.ways3 b{font:700 21px/1.1 var(--t);color:#f6dc96}.ways3 .end{background:linear-gradient(#8c2430,#4c1020)}.ways3 button:hover{filter:brightness(1.15)}@media(max-width:600px){.ways3{grid-template-columns:1fr}}
+/* Skipping, looking a card up, and plainer lettering */
+.passby{position:fixed;z-index:61;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));min-height:44px}.nx[data-at]::before{content:attr(data-at) " ";opacity:.6;margin-right:10px}.seek{margin:12px 0}.seek input{flex:1 1 200px;padding:0 14px;border:1px solid #c89c50;border-radius:8px;background:#1d1020;color:var(--ink);font:17px var(--b);max-width:320px;min-height:44px}.seek [aria-pressed=true]{background:var(--gold);color:#2b1a14}
+.clear{--t:var(--b)}.clear body{letter-spacing:.03em;word-spacing:.12em;line-height:1.6}

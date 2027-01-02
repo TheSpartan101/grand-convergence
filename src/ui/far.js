@@ -10,7 +10,7 @@ const BASE = document.querySelector('meta[name="board"]')?.content || '', F = { 
 export const far = !!BASE;
 /** Where the game lives by itself and has a board for the whole world. A copy that may not go online points there, and one that is there already says nothing. */
 const SITE = 'https://grand-convergence.grandconvergence.workers.dev/', away = (words, c = '') => `<a${c} href="${SITE}" target="_blank" rel="noopener">${words}</a>`;
-export const siteLine = () => (far ? '' : `<p class="elsewhere">${away('Play at the game’s own address, with a board for the whole world')}</p>`);
+export const siteLine = () => (far ? '' : `<p class="elsewhere">${away('One new table a day, the same for everyone. See how you did against the world')}</p>`);
 export const siteSave = () => (far ? '' : `<p class="dim">To carry on at ${away('the game’s own address')}, copy a code here and paste it into Settings there.</p>`);
 export const siteBox = () => (far ? '' : `<section class="abroad"><h3>The world’s board</h3><p>This copy of the game cannot go online, so the scores here are only yours and your friends’. At the game’s own address there is a board for everybody who plays.</p><div class="row">${away('Open it', ' class="btn alt"')}<button class="btn alt" data-do="copySave">Copy my save code</button></div><p class="dim">A new game starts there. To carry this one on, today’s score and all, copy your save code and paste it into Settings there.</p></section>`);
 let redraw = () => {}; export const onFar = f => (redraw = f);

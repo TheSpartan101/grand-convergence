@@ -1,5 +1,17 @@
 # Changelog
 
+## Cycle 3, part 95: what a fresh pair of eyes asked for
+
+**Added**
+- Long scenes, the opening among them, can be skipped, and say how far through you are.
+- Collection: a search by name or ability, and a button for only the cards you have found.
+- Settings: plainer lettering, with ordinary letters for titles and more room between words.
+- The preview of a move shows the sum when it takes by ten, and the table warns you before the Stormwheel turns.
+
+**Changed**
+- The first page says what the world's board is.
+- Browsers keep the pictures between visits instead of asking about them again each time.
+
 ## Cycle 3, part 94: the small windows
 
 **Changed**
