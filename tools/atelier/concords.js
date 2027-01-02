@@ -148,8 +148,7 @@ const scenes = {
     // what both of them say
     for (const [x, y] of [[32, 126], [262, 148]]) { const d = Math.hypot(O[0] - x, O[1] - y), u = [(O[0] - x) / d, (O[1] - y) / d]; glow(C, [[x, y], [O[0] - u[0] * 40, O[1] - u[1] * 40]], 2.2, '#ffe080', 1); const e = [O[0] - u[0] * 36, O[1] - u[1] * 36]; C.fill([[e[0] + u[0] * 9, e[1] + u[1] * 9], [e[0] - u[1] * 6, e[1] + u[0] * 6], [e[0] + u[1] * 6, e[1] - u[0] * 6]], '#fff4c0'); }
     cast(C, 'weathercock', -30, 250, 0.98, { at: [150, 311], f: -1, tint: '#141c50', k: 0.34, from: 10, rim: '#fff8e0', r: 0.18 });
-    if (!empty) { const W = { W: [[-4, -3], [-2, 4], [0, -1], [2, 4], [4, -3]], E: [[3, -4], [-3, -4], [-3, 0], [2, 0], [-3, 0], [-3, 4], [3, 4]], S: [[3, -3], [-2, -4], [-3, -1], [3, 1], [2, 4], [-3, 3]], N: [[-3, 4], [-3, -4], [3, 4], [3, -4]] }; // it is seen from the other side here, so its letters are painted again the right way round
-      for (const [q, x, y] of [['W', -98.6, 176.5], ['E', 38.6, 176.5], ['S', 11.2, 196.1], ['N', -73.1, 166.7]]) { ball(C, x, y, 9.4, ['#3c4070', '#8088b0', '#c8ccd8', '#f4ecd8', '#ffffff'], { hatch: 0 }); W[q].slice(1).forEach((b, i) => { const a = W[q][i]; C.line([[x + a[0], y + a[1]], [x + (a[0] + b[0]) / 2, y + (a[1] + b[1]) / 2], [x + b[0], y + b[1]]], 1.7); }); } }
+    if (!empty) { const x = -129.96, y = 272.5; ball(C, x, y, 13.7, ['#0c3440', '#1c7878', '#5cc4a8', '#c8f4cc', '#ffffff'], { lw: 1.7 }); C.fill(limb(T('5,-6,1.8 -4,-6,1.8 -4,0,1.8 3,0,1.8 -4,0,1.8 -4,6,1.8 5,6,1.8', x, y, 0.98).split(' ').map(k => k.split(',').map(Number))), '#fffbe0'); } // it is seen from the other side here, so its E is painted again the right way round
     cast(C, 'stormwheel', 325, 322, 0.94, { at: [150, 344], tint: '#141c50', k: 0.3, from: 170, rim: '#fff8e0', r: 0.16 });
     K.motes(C, 120, ['#d8e8ff', '#a8c4f0'], { kind: 'rain', x: [-170, 470], y: [0, 350], dir: 1.9, a: 0.5 }); return END;
   },

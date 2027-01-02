@@ -1,5 +1,24 @@
 # Changelog
 
+## Cycle 3, part 76: seventeen cards, painted again
+
+**New art**
+- **I laid all hundred cards side by side and painted the seventeen plainest again.** They were small, polite and far away. Each now has one big face and one clear joke, taken from its own line:
+  - Cindermarch: the Ember Whelp hatching out of a loaf, the Kettle Knight in blue enamel, and Old Mortar with his medals, his rug, and the noon loaf going over the wall;
+  - Skarnspire: the Lariat of Rain, a storm with a cowhand on the other end, the Cloud Ram shorn on one side only, the Spark Fledgling arriving feet first, the Brave Windsock holding on, the Kite Fox not looking down at who has the string, and the Weathercock;
+  - Hollowmere: Choirmaster Carp conducting, and the Marsh Fiddler playing for the side it has just beaten;
+  - Lanternquay: the Toll Gull with your coin in its beak, and the Night Ferry, which has a face;
+  - Rootholm: the Cartwheel Snail carrying a road with houses on it, and the Acorn Squire, whose shadow is already an oak;
+  - and, of no country, the Sphinx of the Short Answer with her chin on her paw and the Sand Clerk, who is an hour short.
+- **Every place picture with one of them in it has been painted again to match**, and so have their stand-up figures on the table and their bred children.
+
+**Mended**
+- When a card reaches its last rank, the line that says so now waits until the stamp has landed.
+- On a phone, the Rules and Leave buttons no longer sit under the sound button while somebody is speaking after a match.
+
+**Notes**
+- No numbers or rules have changed, and a card you own is the same card.
+
 ## Cycle 3, part 75: the nest by lamplight
 
 **New**
