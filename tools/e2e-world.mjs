@@ -259,6 +259,12 @@ export const worldSuites = b => ({
     return p;
   },
   /** Who you are: a name, a word for you, a home and a face, kept in the save and worn everywhere; and a page of everything you carry. */
+  async led(o) {
+    const p = await open(b, o); await S(p, () => { const S = __GC.S; S.scenes.push('opening'); S.met.push('pim'); S.beat.pim = 1; __GC.go('world'); }); await p.waitForTimeout(400); const at = () => S(p, () => [__GC.S.world.x, __GC.S.world.y]), box = await p.locator('#wc').boundingBox(), mid = [box.x + box.width / 2, box.y + box.height / 2];
+    const ways = await S(p, () => { const G = __GC, w = G.S.world; return [[1, 0], [-1, 0], [0, -1], [0, 1]].map(([a, b]) => { let n = 0; while (n < 9 && G.world.walkable(G.S, w.map, w.x + a * (n + 1), w.y + b * (n + 1))) n++; return [n, a, b]; }).sort((a, b) => b[0] - a[0])[0]; }), [n, a, c] = ways, was = await at(); need(n >= 4, 'nowhere to walk here');
+    await p.mouse.move(mid[0] + a * 46, mid[1] + c * 46); await p.mouse.down(); await p.waitForTimeout(2600); const far = await at(), went = Math.hypot(far[0] - was[0], far[1] - was[1]); await p.mouse.up(); need(went >= 3, `held for two seconds and went ${went} steps`); await p.waitForTimeout(450); const rest = await at(); await p.waitForTimeout(500); need((await at()).join() === rest.join(), 'it goes on walking after you let go');
+    await p.mouse.move(mid[0] - a * 90, mid[1] - c * 90); await p.mouse.down(); await p.waitForTimeout(1500); await p.mouse.up(); await p.waitForTimeout(300); const back = await at(); need((back[0] - rest[0]) * a + (back[1] - rest[1]) * c < 0, 'it does not turn round for the finger'); return p;
+  },
   async beside(o) {
     const p = await open(b, o); await S(p, () => { const S = __GC.S; S.scenes.push('opening'); S.owned.push('whelp', 'voltsteed'); S.known.push(...S.owned); __GC.go('cards'); }); const say = () => p.locator('.verdict').innerText();
     await S(p, () => { const e = Object.assign(document.createElement('button'), { hidden: true }); e.dataset.do = 'inspect:voltsteed'; document.body.append(e); e.click(); e.remove(); }); await act(p, '[data-do="beside:voltsteed"]'); const one = await say(); need(/Voltsteed/.test(one), 'it says nothing of the card it was opened from: ' + one);

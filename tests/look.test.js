@@ -23,3 +23,10 @@ test('a closed road and someone who is not there yet are not given away', () => 
 test('where something is reads as a sentence would', () => {
   assert.equal(where({ steps: 0, way: 'north' }), 'right beside you, north'); assert.equal(where({ steps: 1, way: 'east' }), '1 step, east'); assert.equal(where({ steps: 7, way: 'south-west' }), '7 steps, south-west'); assert.equal(where({ steps: null, way: 'west' }), 'west, no way there from here');
 });
+test('asked for somewhere with no way to it, you go as near as there is ground, and never further off than you were', () => {
+  const S = fresh(), from = WD.arrival('lanternquay'), off = ([x, y], to) => Math.hypot(x - to[0], y - to[1]); let got = 0, none = 0;
+  for (let j = -12; j <= 12; j += 3) for (let i = -12; i <= 12; i += 3) { const to = [from[0] + i, from[1] + j], straight = WD.path(S, 'over', from, to), p = WD.path(S, 'over', from, to, { close: true });
+    if (straight) { assert.deepEqual(p, straight); continue; } if (!p) { none++; continue; } got++; assert.ok(off(p.at(-1), to) < off(from, to)); for (const [x, y] of p) assert.ok(WD.walkable(S, 'over', x, y)); }
+  assert.ok(got > 3, `${got} of ${got + none}`);
+});
+

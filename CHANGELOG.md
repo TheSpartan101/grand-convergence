@@ -1,5 +1,13 @@
 # Changelog
 
+## Cycle 3, part 105: led by the finger
+
+**Added**
+- In the world, hold a finger or the mouse down and you keep walking towards it until you let go. A single tap still walks to the place you tapped.
+
+**Changed**
+- Tap somewhere that can't be reached and you go as near as there is ground to stand on, where there used to be only a message.
+
 ## Cycle 3, part 104: the last plain windows
 
 **Changed**
