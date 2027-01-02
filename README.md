@@ -39,6 +39,7 @@ Controls: arrows or WASD to walk, E or Space to use what is in front of you, L t
 - **The painting of a region:** `tools/atelier/lands.js`, then `npm run art -- wide-<region>`. It stands behind the pages, the table and the banners. `node tools/scenes.mjs <region>` photographs the walkable one, to compare.
 - **A new place:** edit the region's `ops` and `objs`. `tests/map.test.js` walks the whole map and names anything that cannot be reached.
 - **A keepsake, habit, binding or regional gift:** `src/data/keepsakes.js` and `src/data/growth.js`. A keepsake also needs its effect in `rules.js`; `tests/growth.test.js` checks each one and that motes, standing and levels can still all be reached.
+- **A hint:** the words are in `src/data/hints.js`, three steps each; `src/game/hints.js` decides from the save which ones apply. `tests/hints.test.js` checks that the last step is true and the first two do not give it away.
 - **A lesson:** `src/data/lessons.js`. **What opens when:** `src/data/steps.js`.
 - **The room behind a page:** `tools/atelier/parlours.js`, then `npm run art -- wide-in-<page>`. Its windows are in `panes.js`.
 - **Balance:** `node tools/breed-check.mjs` measures bred cards against printed ones.  `node tools/keep-check.mjs` measures what each keepsake is worth.  `node tools/road-check.mjs` plays every opponent with a sensible hand. `ONLY=isaura HAND=roc,voltsteed,kitefox,swift,drummer` tries another.

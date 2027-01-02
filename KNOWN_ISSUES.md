@@ -13,6 +13,7 @@
 | 22 | Low | A score proves the match, not that it was somebody's first go | Each code is played through before it goes up. Somebody could still practise in another browser first. A change to how the opponents think also makes codes from before it fail, so such a change should wait for a new day |
 | 20 | Low | Looking somebody up in the Book of Kin is a search by chance | It thinks of 2,500 cards and shows the twelve strongest that fit. A rare kind may take a few tries, and it does not promise the strongest there is |
 | 19 | Medium | No beginner has tried the lessons | Each was checked by the engine and taken in a browser. Whether the words are clear to somebody who has never played is not known |
+| 23 | Low | Nobody who was really stuck has used the hints | Every answer is checked against the game's own data. Whether the first nudge is enough, or says too much, is a guess |
 | 18 | Medium | No one has listened to the music and said whether it is any good | It was written and checked by measurement: every note is in its scale, in tune and free of long clashes with its chord, and every piece is about as loud as its neighbours. That goes for the quiet, lively and music-box versions too. Whether it is pleasant is for ears. Not tried through a real phone's speaker |
 | 5 | Medium | No online play | One device, or match codes |
 | 6 | Low | Opponents do not weigh Reach threats when judging a position | They see them once they search far enough ahead |
