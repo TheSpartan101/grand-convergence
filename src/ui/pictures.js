@@ -5,7 +5,7 @@ const urls = {}, due = new Map(), MARK = 'data:image/svg+xml,%3Csvg%20id%3D%22la
 const file = k => (window.GC_PICS?.[k] ? `pics/${k}.${window.GC_PICS[k]}.webp` : ''), ready = new Set(), asked = new Map();
 /** Fetch one and say when it is here. A lost connection is given three more chances. */
 const fetched = k => asked.get(k) || asked.set(k, new Promise(ok => { let n = 0; const go = () => { const i = new Image(); i.onload = () => { ready.add(k); ok(file(k)); }; i.onerror = () => { if (++n > 3) { asked.delete(k); ok(''); } else setTimeout(go, 800 * 2 ** n); }; i.src = file(k) + (n ? '?' + n : ''); }; go(); })).get(k);
-addEventListener('error', e => { const i = e.target, n = +(i.dataset?.tries || 0); if (i.tagName === 'IMG' && /^pics\//.test(i.getAttribute('src') || '') && n < 4) { i.dataset.tries = n + 1; setTimeout(() => i.isConnected && (i.src = i.getAttribute('src').split('?')[0] + '?' + (n + 1)), 800 * 2 ** n); } }, true);
+globalThis.addEventListener?.('error', e => { const i = e.target, n = +(i.dataset?.tries || 0); if (i.tagName === 'IMG' && /^pics\//.test(i.getAttribute('src') || '') && n < 4) { i.dataset.tries = n + 1; setTimeout(() => i.isConnected && (i.src = i.getAttribute('src').split('?')[0] + '?' + (n + 1)), 800 * 2 ** n); } }, true);
 /** Fetch what is likely to be wanted next, unless the player has asked their browser to save data. */
 export const ahead = names => { if (window.GC_PICS && !navigator.connection?.saveData) for (const k of names) if (file(k)) fetched(k); };
 const has = k => !!window.GC_ASSETS?.[k], left = () => window.GC_LEFT > 0;
