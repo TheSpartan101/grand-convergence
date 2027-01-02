@@ -37,10 +37,13 @@ const MAKE = {
   reed: f => held(f, (n, h) => (n % 2 ? 1 : 0.62) / n ** 1.15 * (0.5 + peak(h, 1100, 900)), [-6, 7], 20),
   flute: f => breath(held(f, n => [0, 1, 0.3, 0.13, 0.04, 0.02][n] || 0), f, 0.11),
   horn: f => held(f, (n, h) => (h < 420 ? 1 : 420 / h) ** 1.5 / n ** 0.25, [0, 3], 18),
+  brass: f => held(f, (n, h) => (h < 900 ? 1 : (900 / h) ** 1.35) / n ** 0.45, [-5, 0, 6], 22),
   choir: f => held(f, (n, h) => (1 / n) * (0.12 + peak(h, 620, 260) + 0.5 * peak(h, 1040, 200) + 0.14 * peak(h, 2500, 400)) * 1.6, [-9, -3, 4, 10], 20),
   strings: f => held(f, (n, h) => (1 / n) * (h < 900 ? 1 : (900 / h) ** 1.6), [-8, 0, 7], 22),
   drum: f => { const x = new Float32Array(Math.floor(RATE * 0.5)), n = noiseFrom(5); let p = 0, l = 0; for (let i = 0; i < x.length; i++) { const t = i / RATE; p += (2 * Math.PI * f * (1 + 1.3 * Math.exp(-t * 38))) / RATE; l += (n() - l) * 0.24; x[i] = Math.sin(p) * Math.exp(-t * 9) + l * 0.9 * Math.exp(-t * 46); } return x; },
   shaker: () => { const x = new Float32Array(Math.floor(RATE * 0.12)), n = noiseFrom(11); let a = 0; for (let i = 0; i < x.length; i++) { const t = i / RATE, v = n(); x[i] = (v - a) * Math.min(1, t * 90) * Math.exp(-t * 48); a += (v - a) * 0.5; } return x; },
+  snare: () => { const x = new Float32Array(Math.floor(RATE * 0.26)), n = noiseFrom(17); let a = 0, p = 0; for (let i = 0; i < x.length; i++) { const t = i / RATE, v = n(); a += (v - a) * 0.28; p += (2 * Math.PI * (176 + 90 * Math.exp(-t * 60))) / RATE; x[i] = (v - a) * 0.8 * Math.exp(-t * 21) + Math.sin(p) * 0.55 * Math.exp(-t * 26); } return x; },
+  crash: () => { const x = new Float32Array(Math.floor(RATE * 2.4)), n = noiseFrom(29); let a = 0; for (let i = 0; i < x.length; i++) { const t = i / RATE, v = n(); a += (v - a) * 0.55; x[i] = (v - a) * Math.min(1, t * 220) * (0.75 * Math.exp(-t * 2.4) + 0.25 * Math.exp(-t * 11)); } return x; },
   tick: f => struck(f, 0.14, [[1, 0.8, 0.09], [2.7, 0.4, 0.05]], 0.9, 0.6),
   anvil: f => struck(f, 1.1, [[1, 0.5, 0.9], [1.58, 0.45, 0.7], [2.24, 0.4, 0.55], [2.92, 0.35, 0.4], [4.16, 0.3, 0.25], [5.43, 0.2, 0.16]], 0.8, 0.8),
   // what the world is made of
@@ -49,7 +52,7 @@ const MAKE = {
   crackle: () => { const x = new Float32Array(Math.floor(RATE * 0.5)), n = noiseFrom(23); let v = 0; for (let i = 0; i < x.length; i++) { const t = i / RATE; if (n() > 0.9965 + t * 0.005) v = n(); x[i] = v * Math.exp(-t * 4); v *= 0.86; } return x; },
   rumble: f => { const x = new Float32Array(Math.floor(RATE * 1.6)), n = noiseFrom(31); let a = 0, b = 0; for (let i = 0; i < x.length; i++) { const t = i / RATE; a += (n() - a) * (f / 3500); b += (a - b) * (f / 3500); x[i] = b * Math.min(1, t * 30) * Math.exp(-t * 2.6) * (1 + 0.5 * Math.sin(t * 31) * Math.sin(t * 13)); } return x; },
 };
-export const HELD = new Set(['reed', 'flute', 'horn', 'choir', 'strings']), VOICES = Object.keys(MAKE), FLAT = new Set(['shaker', 'crackle']); // FLAT: has no pitch of its own
+export const HELD = new Set(['reed', 'flute', 'horn', 'brass', 'choir', 'strings']), VOICES = Object.keys(MAKE), FLAT = new Set(['shaker', 'crackle', 'snare', 'crash']); // FLAT: has no pitch of its own
 /** One note, as loud at its loudest as any other instrument's. */
 export function voice(name, midi) {
   const x = MAKE[name](hz(midi)); let top = 0; for (const v of x) top = Math.max(top, Math.abs(v)); const g = top ? 0.9 / top : 0, held = HELD.has(name), tail = Math.min(x.length, 600);

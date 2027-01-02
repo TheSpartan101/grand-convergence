@@ -1,6 +1,6 @@
 // Plays the music, the places and the effects. What is played is in `sound/score.js`; what it is played on, in `sound/voices.js`. No recordings.
-import { RATE, HELD, voice, near, hiss } from '../sound/voices.js';
-import { PLACES, MANNERS, bar, length, pitch, tune, loudness, MISSING } from '../sound/score.js';
+import { RATE, HELD, FLAT, voice, near, hiss } from '../sound/voices.js';
+import { PLACES, MANNERS, bar, length, pitch, tune, loudness, MISSING, BARS } from '../sound/score.js';
 
 let ctx, rig, vol = { sfx: 0.7, music: 0.35, air: 0.5 }, mood = null, stage = null, air = null, pour = null, timer = 0, hears = () => ({}), heat = 2, trouble = 0, keep = { piece: null, manner: 'written' };
 const piece = () => keep.piece || mood; // what is played: the place's own music, unless the player has chosen some
@@ -29,7 +29,7 @@ function prepare(list) { for (const [v, m] of list) if (!bank.has(key(v, m)) && 
 function work() { busy = 0; const t = todo.shift(); if (!t) return; note(...t); if (todo.length) busy = setTimeout(work, 15); }
 /** Put one note into the air at time `t`. */
 function sound(r, to, { voice: v, midi, g, len = 1, pan = 0 }, t) {
-  const c = r.c, s = c.createBufferSource(), a = c.createGain(), held = HELD.has(v), rate = 2 ** ((midi - near(v, midi)) / 12), wide = len > 1.4; s.buffer = note(v, midi); s.playbackRate.value = v === 'shaker' || v === 'crackle' ? 1 : rate; let last = a;
+  const c = r.c, s = c.createBufferSource(), a = c.createGain(), held = HELD.has(v), rate = 2 ** ((midi - near(v, midi)) / 12), wide = len > 1.4; s.buffer = note(v, midi); s.playbackRate.value = FLAT.has(v) ? 1 : rate; let last = a;
   if (pan && c.createStereoPanner) { last = c.createStereoPanner(); last.pan.value = pan; a.connect(last); } last.connect(to); s.connect(a);
   if (held) { const up = wide ? 0.16 : 0.045, off = wide ? 0.5 : 0.14; s.loop = true; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + up); a.gain.setValueAtTime(g, Math.max(t + up, t + len)); a.gain.linearRampToValueAtTime(0, Math.max(t + up, t + len) + off); if (!wide) r.sway.connect(s.playbackRate); s.start(t, (midi * 0.37) % 1.9); s.stop(Math.max(t + up, t + len) + off + 0.03); s.onended = () => { try { r.sway.disconnect(s.playbackRate); } catch { /* it was never joined */ } }; }
   else { a.gain.setValueAtTime(g, t); s.start(t); if (v === 'bass') { a.gain.setValueAtTime(g, t + len); a.gain.linearRampToValueAtTime(0, t + len + 0.12); s.stop(t + len + 0.14); } }
@@ -37,7 +37,7 @@ function sound(r, to, { voice: v, midi, g, len = 1, pan = 0 }, t) {
 
 // --- music
 const now = () => { try { return hears() || {}; } catch { return {}; } };
-function enter(name) { const g = ctx.createGain(), manner = keep.manner; g.gain.value = loudness(name, manner); g.connect(rig.duck); stage = { name, manner, g, n: 0, next: 0 }; const o = { ...now(), manner }; for (let b = 0; b < 16; b++) prepare(bar(name, b, o).map(e => [e.voice, e.midi])); prepare(warm()); }
+function enter(name) { const g = ctx.createGain(), manner = keep.manner; g.gain.value = loudness(name, manner); g.connect(rig.duck); stage = { name, manner, g, n: 0, next: 0 }; const o = { ...now(), manner }; for (let b = 0; b < BARS; b++) prepare(bar(name, b, o).map(e => [e.voice, e.midi])); prepare(warm()); }
 function exit(st, secs = 1.3) { if (!st) return; const t = ctx.currentTime; st.g.gain.cancelScheduledValues(t); st.g.gain.setTargetAtTime(0, t, secs / 3); setTimeout(() => st.g.disconnect(), 9000); }
 function tick() {
   timer = setTimeout(tick, 110); if (!ctx || ctx.state !== 'running' || document.hidden) return; const t = ctx.currentTime;

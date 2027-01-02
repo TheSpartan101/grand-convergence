@@ -1,5 +1,13 @@
 # Changelog
 
+## Cycle 3, part 99: tunes you can hum
+
+**Changed**
+- Every one of the thirteen pieces has a hook of its own, heard twice at the start, again in the middle, and twice more at the end with everybody in. Before, a new player heard half of each piece with hardly any tune, because the nine-note melody is almost silent until Holds are won. That melody is still there, in the middle of every piece, and still wakes note by note.
+- The title, the Nine Lamps Cup and every duel open with the same climb. Lanternquay is a shanty, the Cindermarch a march, Skarnspire a jig.
+- Three new instruments (brass, a snare and a cymbal) bring the big finish. Hollowmere, Cairn and the blank square stay quiet.
+- The melody now stands in front of what is under it. At an ordinary table it had been about 11 dB behind. All pieces, played all four ways, are set to the same loudness.
+
 ## Cycle 3, part 98: who you are
 
 **Added**
