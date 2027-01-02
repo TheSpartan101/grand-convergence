@@ -1,3 +1,4 @@
+import { nextGoal } from '../game/journal.js';
 import { ABILITIES } from '../engine/constants.js';
 import { HOMES } from './reveal.js';
 import { hatch, isBred } from '../engine/breed.js'; import { vista, lookAbout, logo } from './vista.js';
@@ -53,7 +54,7 @@ const copyOut = async (t, what = 'The old save') => { try { await navigator.clip
 const SCREENS = {
   title() {
     if (G.halted) return away(store.peek()); if (store.trouble) return stuck(store.trouble); const S = G.S, has = S.scenes.includes('opening'), hand = S.hands[S.active]?.cards || [], five = has && hand.length === 5 ? hand : ['weaver', 'pyredrake', 'leviathan', 'heron', 'hollowstag']; snd.music('title'); // your own hand, once you have one
-    app().innerHTML = `<div class="screen title">${vista(five.concat(S.owned.filter(c => !five.includes(c) && !isBred(c)).slice(-4)), true)}${horn('over')}<div class="in grand"><header>${logo()}<p class="lead">Eight Holds. One blank square. Five cards in your hand.</p></header><div class="fan" aria-hidden="true">${five.map((id, i) => cardHTML(id, { attrs: `style="--i:${i - 2};--n:${i}"` })).join('')}</div><nav>${S.live ? '<button class="btn hot" data-do="resume">Return to your match</button>' : ''}<button class="btn ${S.live ? '' : 'hot'}" data-do="${has ? 'go:world' : 'newGame'}">${has ? 'Continue' : 'Begin'}</button><button class="btn alt" data-do="go:you">Who you are</button><button class="btn alt" data-do="go:halls">The Halls</button><button class="btn alt" data-do="go:settings">Settings</button>${siteLine()}</nav></div></div>`; lookAbout();
+    app().innerHTML = `<div class="screen title">${vista(five.concat(S.owned.filter(c => !five.includes(c) && !isBred(c)).slice(-4)), true)}${horn('over')}<div class="in grand"><header>${logo()}${has ? `<p class="lead next"><b>Next</b> ${esc(S.live ? 'Your match is still on the table.' : nextGoal(S))}</p>` : '<p class="lead">Eight Holds. One blank square. Five cards in your hand.</p>'}</header><div class="fan" aria-hidden="true">${five.map((id, i) => cardHTML(id, { attrs: `style="--i:${i - 2};--n:${i}"` })).join('')}</div><nav>${S.live ? '<button class="btn hot" data-do="resume">Return to your match</button>' : ''}<button class="btn ${S.live ? '' : 'hot'}" data-do="${has ? 'go:world' : 'newGame'}">${has ? 'Continue' : 'Begin'}</button><button class="btn alt" data-do="go:you">Who you are</button><button class="btn alt" data-do="go:halls">The Halls</button><button class="btn alt" data-do="go:settings">Settings</button>${siteLine()}</nav></div></div>`; lookAbout();
   },
   cards() {
     const S = G.S;

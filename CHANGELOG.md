@@ -2,6 +2,9 @@
 
 ## Cycle 3, part 107: a bolder table
 
+**Added**
+- Once you have begun, the first page tells you what comes next, or that a match is still on the table.
+
 **Changed**
 - The music of an ordinary match has a horn on the tune instead of a reed, runs faster, gallops from the first card, and is joined by brass and a snare as the board fills. Its hook climbs where it used to fall away. Keepers' matches are quicker too, with brass on the tune.
 
