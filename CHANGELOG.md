@@ -3,8 +3,12 @@
 ## Cycle 3, part 69: a beginning and an end
 
 **New**
-- **Every match opens properly.** You and whoever you are playing face each other across a brass dial, its needle spins, and it settles on the one who goes first. Meanwhile the cards are dealt out from the middle into the two trays. It takes a second and a half, and touching anything ends it at once.
+- **The way to the table.** When you agree to a match, card backs fly in and close over the world, and then turn away one after another with the table underneath. It used to be a plain cut.
+- **Every match opens properly.** You and whoever you are playing face each other across a brass dial, its needle spins, and it settles on the one who goes first. Meanwhile the cards are dealt out from the middle into the two trays. The whole of it takes about two seconds, and touching anything once the needle is out ends it.
 - **The last card down is a moment.** The winner's cards rise and glow one after another, their stones with them, and the others go dark. When the score is level and the heart decides it, the heart bursts.
+
+**Changed**
+- On the page that asks you before a match, your hand lies in the green tray and theirs, when you are shown it, in the red one, as they will at the table.
 
 **Notes**
 - The needle shows who opens; it does not choose. That is settled as it always was: by the match, or by you if you have learnt to give the word.

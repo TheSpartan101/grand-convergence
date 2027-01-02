@@ -86,6 +86,7 @@ const MANNER = [['lute', 0.16], ['vibe', 0.16], ['reed', 0.075], ['tick', 0.16],
 const GRAND = { win: 0.62, legend: 0.68, ten: 0.72, fuse: 0.72, lose: 0.75, concord: 0.8, storm: 0.7, tap: 1.7, shield: 1.5, talk: 1.5, step: 1.6, pick: 1.3 };
 const sum = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 const FX = {
+  riffle: () => { for (let i = 0; i < 9; i++) hit('shaker', 0.1 + i * 0.008, 64 + (i % 3) * 3, i * 0.036); hit('puff', 0.3, 66, 0.3); hit('drum', 0.3, 47, 0.42); },
   spin: (s = 0.8) => { for (let i = 0; i < 11; i++) { const k = i / 11; hit('tick', 0.2 - k * 0.06, 86 - i, s * (1 - (1 - k) ** 0.42)); } hit('shaker', 0.14, 60); }, chosen: p => { hit('drum', 0.4, 45); hit('lute', 0.34, up(p ? 3 : 4, 0)); hit('lute', 0.26, up(p ? 5 : 7, 0), 0.07); },
   tap: () => hit('tick', 0.16, 82), pick: () => { hit('shaker', 0.16, 60); hit('lute', 0.2, up(4, 1)); },
   place: e => { hit('drum', 0.62, 43); hit('tick', 0.3, 64); LAND[e]?.(); },

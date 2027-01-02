@@ -62,7 +62,7 @@ function pinchable(cv) {
   cv.addEventListener('wheel', e => { if (!holding()) return; e.preventDefault(); zoomTo(R.far * Math.exp(Math.max(-60, Math.min(60, e.deltaMode ? e.deltaY * 20 : e.deltaY)) / 420)); }, { passive: false });
 }
 const moodOf = () => (at().map === 'over' ? WD.regionAt(at().x, at().y) : WD.CAVES[at().map].region);
-const holding = () => R && !R.busy && !$('.ov') && !$('.scene');
+const holding = () => R && !R.busy && !$('.ov,.scene,.veil');
 
 // --- movement
 const KEY = { ArrowUp: 0, w: 0, W: 0, ArrowRight: 1, d: 1, D: 1, ArrowDown: 2, s: 2, S: 2, ArrowLeft: 3, a: 3, A: 3 };
