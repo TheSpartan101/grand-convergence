@@ -58,6 +58,8 @@ export const sprig = (C, spine, ramps, o = {}) => streamer(C, spine, ramps, { ey
 /** A broad leaf. */
 export const leaf = (C, x, y, a, L, w, ramp, curl = 0.3, o = {}) => C.tuft(x, y, a * Math.PI / 180, L, w, ramp, curl, { ragged: 0, peak: 0.42, tip: 0.8, barbs: 0.45, ...o });
 /** Something round and ripe, or a bead, or a pearl. */
+/** A rowing boat, for somebody already sitting there: its near side, `w` across, with the rim at y. The hands on the rim are other people's. */
+export function hull(C, x, y, w) { const k = w / 100, W = ['#3c1c1c', '#8c4c2c', '#e09850', '#ffe0a0', '#ffffff'], GH = ['#0c4c60', '#1c8c90', '#50c8b8', '#a0f0d8', '#f4fff8'], t = q => T(q, x, y, k); solid(C, [shape(t('-58,-9! -28,2 0,4 28,2 58,-9! 50,16 30,29 -30,29 -50,16'))], W, { R: 12 * k, lw: 1.9, hatch: 0.4, amb: 0.42, tex: (a, b) => (fbm(a / 20, b / 2.4) - 0.5) * 0.8 }); for (const v of [11, 19]) C.line(curve(t(`${-50 + v * 0.3},${v - 7},1 -26,${v + 1},1 0,${v + 3},1 26,${v + 1},1 ${50 - v * 0.3},${v - 7},1`), false, 9), 1.2, '#3c1c1c', 0.8); solid(C, [limb(t('-59,-10').concat(`,${2.6 * k} `, t('-28,1'), `,${3 * k} `, t('0,3'), `,${3 * k} `, t('28,1'), `,${3 * k} `, t('59,-10'), `,${2.6 * k}`))], W, { R: 3 * k, lw: 1.5, amb: 0.5 }); for (const u of [-40, 38]) for (const d of [0, 1, 2]) solid(C, [limb(`${t(`${u + d * 4},${-7 + (Math.abs(u) < 39 ? 1 : 0)}`)},${2 * k} ${t(`${u + d * 4},2`)},${1.9 * k}`)], GH, { R: 2, lw: 1, amb: 0.55, hatch: 0 }); }
 export const ball = (C, x, y, r, ramp, o = {}) => solid(C, [oval(x, y, r, o.ry ?? r)], ramp, { R: r, gloss: 0.9, hatch: 0.25, lw: 0.55, ...o });
 /** Heads of beasts, in profile, looking right; length about 1. */
 const HEAD = {

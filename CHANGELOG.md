@@ -9,7 +9,15 @@
 - On a card's own page, on its full-size painting, when somebody gives you a card, and when an egg hatches. Bred cards have it too.
 
 **New art**
-- **Six more of the plainest cards, painted again:** the Cliff Swift, who is still wearing the egg it fell out of; the Wickmoth, arms folded, waiting for the flame to come round; the Lantern Heron, still on duty in front of a boarded-up harbour, with a family on its head; the Archive Moth, very large, halfway through a sentence; the Slag Golem, holding the ceiling up so the statues can sleep; and the Ossuary Jackal, who has dug up a question.
+- **Seventeen more of the plainest cards, painted again**, each with one big face and one joke from its own line:
+  - Lanternquay: the Fogbell Ferryman, who keeps ringing for passengers and has not looked behind him; the Ledger Cat, and the mouse who owes it; the Wickmoth, arms folded, waiting for the flame to come round; the Lantern Heron, still on duty, with a family on its head;
+  - Hollowmere: the Glass Angler, which is open for business;
+  - Rootholm: the Stag Beetle Herald, at the end of his breath, and the king, a little behind;
+  - Cindermarch: the Brass Mantis, reaching round for its own key; the Cinder Hare; the Hearthhound, with one eye on the teapot; the Salamander Crown, and yesterday's applicants; the Slag Golem, holding the ceiling up so the statues can sleep;
+  - Skarnspire: the Eye of Calm, asleep, with the thunder on tiptoe all round it; the Cliff Swift, still wearing the egg it fell out of;
+  - the Ossuary: the Borrowed Face, which has another one underneath; the Nameless Shade, waving, with room left on its label; the Archive Moth, halfway through a sentence; the Jackal, who has dug up a question.
+- **Tilt the Borrowed Face** and the second one comes out from behind the first.
+- Every place picture with one of them in it has been painted again to match.
 - The Odd Bun is the same dough as the other eight now.
 
 **Mended**
@@ -19,7 +27,7 @@
 **Notes**
 - With Animation switched off, cards are flat, as before, and the first page is a still picture.
 - Turning a card about is not the same as pressing it: a press still opens the painting.
-- All this needed 0.5 MB more, and 0.1 MB more before you can play.
+- All this needed 0.4 MB more, and 0.1 MB more before you can play.
 
 ## Cycle 3, part 76: seventeen cards, painted again
 

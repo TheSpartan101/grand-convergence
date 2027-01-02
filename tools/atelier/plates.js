@@ -31,10 +31,10 @@ import strikes from './strikes.js';
 import story from './story.js';
 import endings from './endings.js';
 export const PLATES = { ...legends, ...lantern, ...kiln, ...choir, ...root, ...storm, ...lost, ...faces, ...table, ...nursery, ...honours, ...crests, ...seals, ...desk, ...cup, ...rooms, ...rumours, ...stairwell, ...world, ...hollow, ...parlours, ...lands, ...atlas, ...guardians, ...mysteries, ...concords, ...keeps, ...brass, ...strikes, ...story, ...endings };
-/** One layer of the first page: 'back', 'far', 'mid' or 'near'. */
-export function layer(name) { margin(WIDE); try { return paint('wide-title', name); } finally { margin(0); } }
+/** One layer of the first page: 'back', 'far', 'mid' or 'near'. Wide glows are left out of all but the sky: soft transparency is most of what a picture weighs, and the page lights its own lamps. */
+export function layer(name) { margin(WIDE); try { return paint('wide-title', name, 34); } finally { margin(0); } }
 /** A picture wider than a card, for a whole screen: painted with room to either side. */
 export function wide(id) { margin(WIDE); try { return paint(id); } finally { margin(0); } }
 /** The subject alone and whole, with nothing cut off at the edge of the card: for its entrance at the table. */
 export function stand(id) { margin(80); try { return paint(id, 'body'); } finally { margin(0); } }
-export function paint(id, only) { let n = 7; for (const c of id) n = (n * 31 + c.charCodeAt(0)) % 9973; const C = new Canvas2(n + 1); C.split = !!only; const o = PLATES[id](C) || {}; if (only) { C.layers = C.layers.filter(l => l.name === only); C.to(only); varnish(C, { ...o, vig: 0, bloom: 0 }); return C; } C.flat(); varnish(C, o); return C; }
+export function paint(id, only, lamps = 0) { let n = 7; for (const c of id) n = (n * 31 + c.charCodeAt(0)) % 9973; const C = new Canvas2(n + 1); C.split = !!only; if (lamps && only !== 'back') { const light = C.light; C.light = (x, y, r, ...o) => { if (r < lamps) light.call(C, x, y, r, ...o); }; } const o = PLATES[id](C) || {}; if (only) { C.layers = C.layers.filter(l => l.name === only); C.to(only); varnish(C, { ...o, vig: 0, bloom: 0 }); return C; } C.flat(); varnish(C, o); return C; }
