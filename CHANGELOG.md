@@ -1,5 +1,14 @@
 # Changelog
 
+## Cycle 3, part 82: two pictures put back
+
+**Changed**
+- The **Beacon Saint** and the **Anemone Abbess** have their older paintings again. The new ones in part 81 were funnier. The old ones were better, seen side by side. Their children in the nest go back with them.
+- Eight more repaints were tried (the Walking Light, the Weaver, the Nautilus Cathedral, the Stormwheel, the Hourglass Scarab, the Furnace Colossus, the Stray Light and the Anvil Saint) and not used, for the same reason.
+
+**Fixed**
+- People with bushy white brows kept losing them when they smiled, and people with beards had nowhere to show what they thought. They use their eyes now. So does the Harbourmaster.
+
 ## Cycle 3, part 81: eight people who are cards
 
 **Changed**
