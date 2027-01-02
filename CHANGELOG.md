@@ -1,5 +1,13 @@
 # Changelog
 
+## Cycle 3, part 66: the night shift
+
+**Changed**
+- **The Sunken Idol** has been caught with its mouth full. One eye is asleep. The other has seen you.
+- **The Antler Shrine** has a candle on every point. The worried little candles in front are the people who counted.
+- **The Odd Bun** is somebody in a bun costume, who was told it would only take a minute.
+- **The Forgotten** nets what people say and keeps it in jars inside its cloak, in case anybody comes back for it.
+
 ## Cycle 3, part 65: nudges that say something
 
 **Changed**
