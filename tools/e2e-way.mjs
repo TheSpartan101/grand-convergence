@@ -56,6 +56,16 @@ export const waySuites = b => ({
     need(await S(p, () => [...document.querySelectorAll('.hints button')].every(b => b.getBoundingClientRect().height >= 40)), 'every button is big enough to press'); await S(p, () => { __GC.go('cards'); __GC.go('hints'); }); need((await says('seq:rh')).length === 3, 'it remembers what you have been told'); await act(p, '.hints [data-do="go:world"]'); await p.waitForSelector('#wc'); return p;
   },
   /** The world from further away: by button, by key, by wheel and by two fingers, and it is remembered. */
+  /** Every page with a painted banner: it stays a banner, and its picture stays off its words. */
+  async banners(o) {
+    const p = await open(b, o); await S(p, () => { const s = __GC.S; s.scenes.push('opening'); s.turned = ['lanternquay', 'rootholm']; s.visited = ['lanternquay', 'rootholm']; s.tally.played = 30; s.tally.won = 20; }); let seen = 0;
+    for (const at of ['hints', 'day', 'puzzles', 'custom', 'letters', 'book']) {
+      await S(p, at => __GC.go(at), at); await wait(p, 150);
+      const l = await S(p, () => [...document.querySelectorAll('header.sign')].map(e => { const r = e.getBoundingClientRect(), words = [...e.querySelectorAll('h1,p,blockquote')].flatMap(x => { const g = document.createRange(); g.selectNodeContents(x); return [...g.getClientRects()]; }), hid = [...e.querySelectorAll('img')].map(i => i.getBoundingClientRect()).some(i => words.some(x => Math.min(i.right, x.right) - Math.max(i.left, x.left) > 6 && Math.min(i.bottom, x.bottom) - Math.max(i.top, x.top) > 4)); return [Math.round(r.height), hid]; }));
+      need(l.length, at + ' has a banner'); for (const [h, hid] of l) { seen++; need(h <= 450, `the banner of ${at} is ${h} high`); need(!hid, `the picture on the banner of ${at} stands on its words`); }
+    }
+    need(seen >= 6, 'all of them were looked at'); return p;
+  },
   async distance(o) {
     const p = await open(b, o); await S(p, () => { __GC.S.scenes.push('opening'); __GC.go('world'); }); await p.waitForFunction(() => __GC.walk?.lit?.at || __GC.walk?.cam); const far = () => S(p, () => __GC.walk.far), usual = o.touch ? 1.35 : 1, gap = () => S(p, () => { const L = __GC.walk.lit, w = __GC.S.world; return L.place(w.x + 1, w.y)[0] - L.place(w.x, w.y)[0]; });
     need(await far() === usual && await S(p, () => __GC.S.settings.zoom === undefined), 'it stands where it suits the screen until you say'); await wait(p, 300); const before = await gap(); await act(p, '[data-do="zoom:1"]'); await wait(p, 300); need(await far() > usual && await gap() < before * 0.9, 'out shows more'); for (let i = 0; i < 3 && await p.locator('[data-do="zoom:1"]').isEnabled(); i++) await act(p, '[data-do="zoom:1"]'); need(await far() === 1.8 && await p.locator('[data-do="zoom:1"]').isDisabled(), 'as far as it goes');

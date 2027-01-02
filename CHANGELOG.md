@@ -1,5 +1,14 @@
 # Changelog
 
+## Cycle 3, part 83: the Day's Table, put back
+
+**Fixed**
+- **The banner of the Day's Table filled the whole screen**, and on a phone the Sand Clerk stood on its title. That had been so since part 68: the needle that decides who begins was given the same name in the styles as this banner, and lent it its square shape. The needle has that name to itself now.
+
+**Checks**
+- A new browser suite opens every page with a painted banner, on a computer and a phone, and makes sure that the banner stays a banner and its picture stays off its words. It fails on the old page and passes on this one.
+- The check on a card going up a rank no longer depends on winning the match it plays.
+
 ## Cycle 3, part 82: nine of the great ones, face to face
 
 **Changed**
