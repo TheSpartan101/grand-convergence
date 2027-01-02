@@ -1,0 +1,35 @@
+# Every check there is, on many machines at once: the rules and data in one place, and the game itself played in a real browser in fourteen shares.
+# It only reads the repository. Nothing is published from here.
+name: Checks
+on:
+  push: { branches: [newcomer] }
+  workflow_dispatch:
+concurrency: { group: 'checks-${{ github.ref }}', cancel-in-progress: true }
+permissions: { contents: read }
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm test
+  game:
+    name: game ${{ matrix.share }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix: { share: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: node tools/build.mjs
+      - run: node tools/e2e.mjs
+        env: { SHARE: '${{ matrix.share }}/14' }

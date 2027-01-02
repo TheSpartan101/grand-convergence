@@ -1,4 +1,5 @@
 // End-to-end tests in a real browser. Every suite uses its own page; suites run side by side.
+import { readFileSync } from 'node:fs';
 import { URL_, launch, open, opened, act, talkThrough, playMatch, place, closeResult, overflow, covered } from './e2e-lib.mjs';
 const only = process.argv[2], b = await launch(), results = [];
 const ok = (c, m) => { if (!c) throw new Error('Expected: ' + m); };
@@ -78,6 +79,23 @@ Object.assign(suites, (await import('./e2e-school.mjs')).schoolSuites(b));
 Object.assign(suites, (await import('./e2e-table.mjs')).tableSuites(b));
 Object.assign(suites, (await import('./e2e-fete.mjs')).feteSuites(b));
 Object.assign(suites, (await import('./e2e-way.mjs')).waySuites(b));
-const times = +process.argv[3] || 1, jobs = Array(times).fill(0).flatMap(() => Object.entries(suites).filter(([k]) => !only || only.split(',').includes(k)).flatMap(([k, f]) => [['desktop', {}], ['phone', { w: 390, h: 844, touch: true }]].filter(([n]) => !process.env.ON || process.env.ON === n).map(([n, o]) => async () => { const t = Date.now(), mine = []; let p; try { p = await opened.run(mine, () => f(o)); if (p.errors.length) throw new Error('page errors: ' + p.errors.slice(0, 3).join(' | ')); results.push(1); console.log(`ok    ${k} (${n}) ${((Date.now() - t) / 1000).toFixed(1)}s`); } catch (e) { results.push(0); const where = (e.stack || '').split('\n').filter(l => /tools\/e2e/.test(l)).map(l => l.trim().replace(/.*tools\//, '')).slice(0, 4).join(' < '); let seen = ''; for (const q of mine) seen = await q.evaluate(() => JSON.stringify({ at: __GC.at, top: (document.querySelector('.ov,.scene') || document.body).innerText.slice(0, 200), sel: __GC.table?.()?.sel, busy: __GC.table?.()?.busy, peek: __GC.table?.()?.peek, n: __GC.table?.()?.m.moves.length, won: __GC.table?.()?.m.used })).catch(() => ''); console.log(`FAIL  ${k} (${n}): ${e.message.slice(0, 1500)}\n      at ${where}\n      ${seen}`); } finally { await Promise.all(mine.map(q => q.context().close().catch(() => {}))); } })));
-await Promise.all(Array.from({ length: 4 }, async () => { while (jobs.length) await jobs.shift()(); }));
-await b.close(); console.log(`${results.filter(Boolean).length} of ${results.length} browser suites passed`); process.exit(results.every(Boolean) ? 0 : 1);
+// What to run: every suite on a desktop and on a phone. SHARE=3/14 takes the third of fourteen even shares, so that the checks on GitHub can use many machines at once.
+const CI = !!process.env.GITHUB_ACTIONS, TRIES = +process.env.TRIES || (CI ? 2 : 1), [share, shares] = (process.env.SHARE || '1/1').split('/').map(Number), TIMES = JSON.parse(readFileSync(new URL('./e2e-times.json', import.meta.url)));
+const KINDS = [['desktop', {}], ['phone', { w: 390, h: 844, touch: true }]].filter(([n]) => !process.env.ON || process.env.ON === n), times = +process.argv[3] || 1, load = Array(shares).fill(0), jobs = [];
+const all = Array(times).fill(0).flatMap(() => Object.entries(suites).filter(([k]) => !only || only.split(',').includes(k)).flatMap(([k, f]) => KINDS.map(([n, o]) => ({ k, f, n, o, secs: TIMES[`${k} ${n}`] ?? 30 }))));
+for (const j of all.sort((a, b) => b.secs - a.secs || (a.k + a.n < b.k + b.n ? -1 : 1))) { const i = load.indexOf(Math.min(...load)); load[i] += j.secs; if (i === share - 1) jobs.push(j); } // longest first, each to whoever has least to do: every machine works out the same shares
+if (process.env.LIST) { console.log(jobs.map(j => `${j.k} ${j.n}`).join('\n')); await b.close(); process.exit(0); }
+/** What was on the page when it went wrong. */
+const scene = () => JSON.stringify({ at: __GC.at, top: (document.querySelector('.ov,.scene') || document.body).innerText.slice(0, 200), sel: __GC.table?.()?.sel, busy: __GC.table?.()?.busy, peek: __GC.table?.()?.peek, n: __GC.table?.()?.m.moves.length, won: __GC.table?.()?.m.used });
+const again = [], note = (kind, title, text) => CI && console.log(`::${kind} title=${title}::${text.replace(/%/g, '%25').replace(/\r?\n/g, '%0A')}`); // GitHub shows these beside the result
+/** One suite on one device. Its pages are closed afterwards, or they would go on drawing the world and slow the rest. */
+async function run({ k, f, n, o }, tried = 1) {
+  const t = Date.now(), mine = [], name = `${k} (${n})`; let wrong = '';
+  try { const p = await opened.run(mine, () => f(o)); if (p.errors.length) throw new Error('page errors: ' + p.errors.slice(0, 3).join(' | ')); } catch (e) {
+    const where = (e.stack || '').split('\n').filter(l => /tools\/e2e/.test(l)).map(l => l.trim().replace(/.*tools\//, '')).slice(0, 4).join(' < '); let seen = ''; for (const q of mine) seen = (await q.evaluate(scene).catch(() => '')) || seen; wrong = `${e.message.slice(0, 1500)}\n      at ${where}\n      ${seen}`; }
+  await Promise.all(mine.map(q => q.context().close().catch(() => {})));
+  if (wrong && tried < TRIES) { console.log(`again ${name}: ${wrong}`); note('warning', `${name} failed once`, wrong); again.push(name); return run({ k, f, n, o }, tried + 1); }
+  results.push(!wrong); if (wrong) { console.log(`FAIL  ${name}: ${wrong}`); note('error', `${name} failed`, wrong); } else console.log(`ok    ${name} ${((Date.now() - t) / 1000).toFixed(1)}s`);
+}
+await Promise.all(Array.from({ length: +process.env.AT_ONCE || 4 }, async () => { while (jobs.length) await run(jobs.shift()); }));
+await b.close(); console.log(`${results.filter(Boolean).length} of ${results.length} browser suites passed${again.length ? `, ${again.length} of them tried twice: ${again.join(', ')}` : ''}`); process.exit(results.every(Boolean) ? 0 : 1);

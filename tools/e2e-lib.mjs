@@ -1,5 +1,5 @@
 // Shared browser-test helpers. The player here really clicks the page; only the choice of move comes from the engine.
-import pw from '/opt/node22/lib/node_modules/playwright/index.js';
+const pw = (await import('/opt/node22/lib/node_modules/playwright/index.js').catch(() => import('playwright'))).default; // this machine's own, or the one the checks on GitHub install
 import { createMatch, play, isOver, legalMoves, score } from '../src/engine/rules.js';
 import { chooseMove } from '../src/engine/ai.js';
 import { STEPS } from '../src/data/steps.js';
