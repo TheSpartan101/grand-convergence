@@ -44,9 +44,9 @@ export const KEEPERS = {
 };
 /** What to do next. Chosen in game/hints.js by how far the story has got. */
 export const NEXT = {
-  pim: ['There’s somebody small on the docks who’d like a game.', 'It’s me. I’m on the docks, by the water. Come and find me.', 'Walk down to the docks in Lanternquay and click or tap on Pim. That’s me.'],
+  pim: ['You don’t have to go far. I can see you from here.', 'Look for a yellow coat and a red scarf. It’s me! I’ve got my cards with me.', 'I’m in Lanternquay, a few steps up from where you started. Click or tap on me.'],
   wins: ['{keeper} won’t play just anybody. People round here have to have heard of you first.', 'Beat {left} in {hold}. It doesn’t matter who, so start with whoever looks friendly.', 'Try {who}, {place}. {others}'],
-  ready: ['{keeper} will play you now. That’s what all of it was for.', 'You’ll find {keeper} {place}. Have a look at the local rules first, because they’re different here.', 'Talk to {keeper}, and choose the match for the crest. If you lose, have a look at “Beating {keeper}”, further down.'],
+  ready: ['Before you go charging in, {keeper} gets to pick the rules round here. Have you got a hand that suits them?', 'You’ll find {keeper} {place}. You get to see the rules before you agree to anything.', 'Talk to {keeper}, and choose the match for the crest. If you lose, have a look at “Beating {keeper}”, further down.'],
   court: ['You’ve got all eight crests, and there’s still one square on the map you’ve never stood in.', 'It’s the middle one. They hold the Grand Championship there.', 'Walk to the middle of the map. You have to beat Ansel Grey, then Magpie Oduya, and then whoever’s left.'],
   door: ['All the way round the map, people have been counting to the same number and stopping one short.', 'How many squares has the map got? Count the one you’re standing in.', 'Turn the dial on the door to nine.'],
   table: ['The door’s open. Somebody’s on the other side of it, and they’ve been tidying up.', 'They’re at the table in the middle of the map. You’ve seen their handwriting before.', 'Sit down and beat them. After that there’s one more chair, and one more match.'],

@@ -43,3 +43,7 @@ test('what has been asked for is kept with the save, and goes no further than th
   const s = stuck(), id = 'seq:rh'; assert.equal(H.asked(s, 'sign:key'), 1, 'a sign has said its first line'); assert.equal(H.asked(s, id), 0); assert.equal(H.askedAny(s), false); for (let i = 0; i < 5; i++) H.ask(s, id); assert.equal(H.asked(s, id), 3); const t = importCode(exportCode(s)); assert.equal(H.asked(t, id), 3); assert.equal(t.shards, s.shards, 'asking is free');
 });
 test('everybody and everything a hint sends you to is somewhere', () => { for (const id of [...Object.keys(FOLK), ...Object.values(HOLDS).filter(h => h.keeper).map(h => h.keeper)]) assert.ok(H.whereIs(id), id); for (const h of nine) assert.ok(H.whereIs('seq:' + REGIONS[h].puzzle.id) && (!TRIALS[h] || H.whereIs('guard:' + h)) && puzzleOf(REGIONS[h].puzzle.id), h); });
+test('no nudge only says over again what the line above it says', () => {
+  const words = x => new Set(x.toLowerCase().replace(/[^a-z ]/g, ' ').split(/\s+/).filter(w => w.length > 4)), s = fresh(), same = [], look = () => { const h = H.nextHint(s), a = words(h.name), b = [...words(h.says[0])]; if (b.length && b.filter(w => a.has(w)).length / b.length > 0.34) same.push(`${h.name} / ${h.says[0]}`); };
+  look(); s.beat.pim = 1; s.met.push('pim'); look(); for (const k of Object.keys(PEOPLE).filter(k => HOLDS.lanternquay.people.includes(k) && !PEOPLE[k].keeper)) s.beat[k] = 1; s.beat.pim = 3; look(); assert.deepEqual(same, []);
+});

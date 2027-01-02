@@ -1,5 +1,10 @@
 # Changelog
 
+## Cycle 3, part 65: nudges that say something
+
+**Changed**
+- Two of Pim's first nudges only said over again what the line above them said. The very first one now helps you find him, and the one before a Keeper warns you who picks the rules. A test looks for this from now on.
+
 ## Cycle 3, part 64: for when you are stuck
 
 **Added**
