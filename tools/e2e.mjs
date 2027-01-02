@@ -79,7 +79,7 @@ Object.assign(suites, (await import('./e2e-school.mjs')).schoolSuites(b));
 Object.assign(suites, (await import('./e2e-table.mjs')).tableSuites(b));
 Object.assign(suites, (await import('./e2e-fete.mjs')).feteSuites(b));
 Object.assign(suites, (await import('./e2e-way.mjs')).waySuites(b));
-// What to run: every suite on a desktop and on a phone. SHARE=3/14 takes the third of fourteen even shares, so that the checks on GitHub can use many machines at once.
+// What to run: every suite on a desktop and on a phone. SHARE=3/10 takes the third of ten even shares, so that the checks on GitHub can use many machines at once.
 const CI = !!process.env.GITHUB_ACTIONS, TRIES = +process.env.TRIES || (CI ? 2 : 1), [share, shares] = (process.env.SHARE || '1/1').split('/').map(Number), TIMES = JSON.parse(readFileSync(new URL('./e2e-times.json', import.meta.url)));
 const KINDS = [['desktop', {}], ['phone', { w: 390, h: 844, touch: true }]].filter(([n]) => !process.env.ON || process.env.ON === n), times = +process.argv[3] || 1, load = Array(shares).fill(0), jobs = [];
 const all = Array(times).fill(0).flatMap(() => Object.entries(suites).filter(([k]) => !only || only.split(',').includes(k)).flatMap(([k, f]) => KINDS.map(([n, o]) => ({ k, f, n, o, secs: TIMES[`${k} ${n}`] ?? 30 }))));
