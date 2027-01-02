@@ -6,7 +6,7 @@ import { LESSONS } from '../src/data/lessons.js';
 import { ABILITIES } from '../src/engine/constants.js';
 import { fresh } from '../src/game/save.js';
 import { sweepAch } from '../src/game/progress.js';
-import { DRAWERS, along, nearest } from '../src/game/medals.js';
+import { DRAWERS, along, nearest, coming } from '../src/game/medals.js';
 import { HEARTHS } from '../src/game/home.js';
 
 test('every medal lies in one drawer, and no drawer holds a medal there is not', () => {
@@ -26,3 +26,8 @@ test('the three nearest come nearest first, without what is done and without the
   const s = fresh(); s.survival = 4; s.puzzles = Array(7).fill(0).map((_, i) => 'p' + i); s.stats.heron = { p: 9, w: 9, c: 0, h: 0 }; s.beat = { wren1: 1 }; assert.deepEqual(nearest(s), ['survive5', 'gilt', 'puzzle10']); s.ach.push('survive5'); assert.deepEqual(nearest(s).slice(0, 2), ['gilt', 'puzzle10']); assert.ok(!nearest(s).includes('million') && !nearest(s).includes('everyone'));
 });
 test('the Inkwell in the margin has read as many abilities as there are', () => { assert.equal(Object.keys(ABILITIES).length, 12); });
+
+test('after a match, the medal it moved furthest is the one that is mentioned, and a won one never is', () => {
+  const s = fresh(), now = along(s); assert.equal(now.half[0], 7); assert.equal(coming(s, { ...now, half: [5, 50] }), 'half'); assert.equal(coming(s, now), nearest(s)[0] || null);
+  s.ach.push('half'); assert.equal(coming(s, { ...now, half: [5, 50] }), null, 'a medal already won was called the next one');
+});

@@ -1,5 +1,10 @@
 # Changelog
 
+## Cycle 3, part 101: where that leaves you
+
+**Added**
+- The page after a match ends with three short lines: the renown you gained and how much more brings the next habit, the medal that match moved furthest, and what would move the story on.
+
 ## Cycle 3, part 100: you can tell who you are playing
 
 **Changed**

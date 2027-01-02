@@ -31,3 +31,5 @@ export function along(s) {
 }
 /** The three you are nearest to, nearest first. The Book of Kin's two are left to the Book: one evening there can write hundreds of thousands. */
 export const nearest = s => Object.entries(along(s)).filter(([k, [n, of]]) => !s.ach.includes(k) && n < of && k !== 'everyone' && k !== 'million').sort(([, a], [, b]) => b[0] / b[1] - a[0] / a[1]).slice(0, 3).map(([k]) => k);
+/** The unfinished medal this match brought nearest, or else the one you are nearest to. */
+export function coming(s, was) { const now = along(s), step = k => now[k][0] / now[k][1] - (was[k]?.[0] || 0) / now[k][1], l = Object.keys(now).filter(k => !s.ach.includes(k) && now[k][0] < now[k][1] && now[k][0] > (was[k]?.[0] || 0) && k !== 'everyone' && k !== 'million').sort((a, b) => step(b) - step(a)); return l[0] || nearest(s)[0] || null; }
