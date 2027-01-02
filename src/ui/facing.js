@@ -2,10 +2,10 @@
 // A side-by-side child keeps the left half of one parent and the right half of the other, each broken through its own middle. Read off the paintings by eye; change a line here if a card is repainted the other way round.
 import { isBred, parents } from '../engine/breed.js';
 const set = s => new Set(s.split(' '));
-const LEFT = set('tollgull eel leviathan mosshog hollowstag pyredrake weathercock eclipse reedpiper'), RIGHT = set('cloudram beaconsaint straylight cartographer heron duelist orsolya maren ysmere grove vael drummer skywhale voltsteed caelith papercrow redacted abbess bramblearcher carp snail walker');
+const LEFT = set('tollgull leviathan mosshog hollowstag pyredrake weathercock eclipse reedpiper'), RIGHT = set('cloudram beaconsaint straylight cartographer heron duelist orsolya maren ysmere grove vael drummer skywhale voltsteed caelith papercrow redacted abbess bramblearcher carp snail walker');
 const NONE = set('walkinglight nautilus key scarab blank ninth stormwheel'), LOW = set('mosshog eclipse drownedbell nightferry acorn mortar'), THIN = set('colossus'); // THIN: a head too small for half of it to be seen beside the break
 /** Where to break one that is the upper half of two, if its own middle would go through its eyes. In a picture 360 high. */
-export const BELOW = { swift: 207, shade: 216, salamander: 229, calmowl: 212, cinderhare: 199, ledgercat: 194 };
+export const BELOW = { swift: 207, shade: 216, salamander: 229, calmowl: 212, cinderhare: 199, ledgercat: 194, pearlfry: 190, eel: 187, lampling: 206, blightsquire: 226 };
 /** Where the face is: 'L', 'R', 'C' for a face the break runs through, so half of it shows either way, or '' for none. A child has whatever face its parents could give it. */
 export function facing(id) {
   if (isBred(id)) { const [a, b] = parents(id); if (id[1] === '1') return facing(a) || facing(b) ? 'C' : ''; const s = stack(a, b); return s === 'hat' ? facing(b) : s === 'feet' ? facing(a) : LOW.has(a) || !facing(a) ? facing(b) : facing(a); }

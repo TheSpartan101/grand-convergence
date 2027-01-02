@@ -1,5 +1,28 @@
 # Changelog
 
+## Cycle 3, part 79: everybody turns round and looks at you
+
+**New art**
+- **All forty-eight people have been painted again, face to face.** Before, forty-six of them were one head in profile with different hats. Now each has a head, eyes, nose, mouth and hair of their own, and an expression: Pim is missing a tooth and delighted about it, Dunya has had enough, Ambrose Tull expects rain, Cantor Bly is halfway through a note, and Brother Tacet has a finger to his lips.
+- **They hold what they are known for, large enough to see:** Nyx's lantern, Jonna's hammer, Madame Sable's fan of cards, the Night Foreman's clock, Sister Thistle's bees.
+- Two people who share a name now share a face. Look closely.
+- The cards people hold are whole cards. They used to fill in only one corner.
+
+## Cycle 3, part 78: fur, feathers and scales
+
+**New art**
+- **Animals feel like animals now.** The brush has learned to paint a coat: every hair takes its colour from the light that falls just there, edges are shaggy where a beast is shaggy, and there are feathers and scales done the same way. Nineteen creatures have been painted again with it: the Hearthhound, the Cinder Hare, the Ledger Cat, the Kite Fox, the Ossuary Jackal, the Cloud Ram, the Sphinx of the Short Answer, the Antler Shrine, the Burrow King, the two moths, the Eye of Calm, the Toll Gull, the Lantern Heron, the Cliff Swift, the Glass Angler, the Salamander Crown, the Ember Whelp and the Kiln Warden.
+- **Five more of the plainest cards, painted again:**
+  - the Bellows Toad, under a tablecloth, holding a sign;
+  - the Pearl Fry, showing everybody what it found, including those who have brought a fork;
+  - the Eel of Nine Knots, which has tied the ninth;
+  - the Lampling, with a bottle cap for a crown and a match for a sceptre, which is never to be lit;
+  - the Blighted Squire, in bed, being nursed by a wood that has not forgiven him.
+- Their bred children have all of it too, and every place picture with one of them in it has been painted again.
+
+**Notes**
+- The card frames are saved a little smaller, so the download before you can play has not grown.
+
 ## Cycle 3, part 77: a first page that is alive, and cards you can look into
 
 **New**

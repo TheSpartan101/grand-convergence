@@ -30,7 +30,7 @@ def graphite(im,size): # a painting as somebody would have sketched it: the line
     out=Image.new('RGBA',g.size,(74,64,58,0)); out.putalpha(a); return out
 def go(j):
     im=Image.open(r+'.cache/atelier/%s.png'%j)
-    if j.startswith('frame-'): kind,i,size,o='frames',j[6:],(720,864),dict(quality=70,alpha_quality=80)
+    if j.startswith('frame-'): kind,i,size,o='frames',j[6:],(720,864),dict(quality=60,alpha_quality=74)
     elif j.startswith('cut-egg-'): kind,i,size,o='table',j[4:],(360,432),dict(quality=74,alpha_quality=86)
     elif j.startswith('cut-keep-'): kind,i,size,o='table',j[4:],(240,288),dict(quality=78,alpha_quality=86)
     elif j.startswith(('cut-crest-','cut-seal-')): kind,i,size,o='table',j[4:],(300,300) if 'crest' in j else (176,176),dict(quality=78,alpha_quality=86); b=im.getchannel('A').point(lambda a:255*(a>10)).getbbox(); q=max(b[2]-b[0],b[3]-b[1])//2+6; x,y=(b[0]+b[2])//2,(b[1]+b[3])//2; im=im.crop((x-q,y-q,x+q,y+q))
