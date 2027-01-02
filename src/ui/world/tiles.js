@@ -7,7 +7,7 @@ export const CH = 8, CP = CH * PT, PAD = 8, SIDE = CP + PAD * 2; // each square 
 const INK = [24, 15, 28], ramps = new Map(), R5 = (c, k) => { const q = c + (k || ''); let r = ramps.get(q); if (!r) ramps.set(q, (r = ramp(c, k))); return r; };
 const KIND = { lanternquay: 'grass', rootholm: 'moss', ossuary: 'sand', hollowmere: 'marsh', gloamgate: 'dusk', cairn: 'snow', cindermarch: 'ash', skarnspire: 'grass', unwritten: 'paper' };
 const SOFT = new Set([T.ground, T.tree, T.road, T.water, T.ice]);
-/** One square of ground, eight tiles a side. What the shader needs to know is in the alpha: 255 is land, 230 a deck with water under it, and from 60 to 164 water, by how far it is from the shore. */
+/** One square of ground, eight tiles a side. What the shader needs to know is in the alpha: 255 is land, 248 is paved or trodden land where rain can lie, 244 is ice, 230 a deck with water under it, and from 60 to 164 water, by how far it is from the shore. */
 export function groundTile(map, cx, cy, open) {
   const P = new Px(SIDE, SIDE), X0 = cx * CH, Y0 = cy * CH, raw = (x, y) => { const t = tileAt(map, x, y); return t === T.paper || (!open && map === 'over' && regionAt(x, y) === 'unwritten') ? T.paper : t === T.tree ? T.ground : t; };
   const near = [], pals = [], regs = []; for (let y = -2; y < CH + 2; y++) for (let x = -2; x < CH + 2; x++) near.push(raw(X0 + x, Y0 + y)); const at = (x, y) => near[(y + 2) * (CH + 4) + x + 2];
@@ -17,7 +17,7 @@ export function groundTile(map, cx, cy, open) {
   for (let y = -PAD; y < CP + PAD; y++) for (let x = -PAD; x < CP + PAD; x++) {
     const gx = x + X0 * PT, gy = y + Y0 * PT; let tx = Math.floor(gx / PT), ty = Math.floor(gy / PT); const t = k(x, y); // colours of neighbouring regions run into each other
     const c0 = (ty - Y0 + 1) * (CH + 2) + tx - X0 + 1; let p = pals[c0] ??= palette(map, tx, ty), rg = regs[c0] ??= map === 'over' ? regionAt(tx, ty) : 'cave'; if (edge) { const q = 2.6, nx = Math.floor(gx / PT + (vn(gx / 21, gy / 21 + 3) - 0.5) * 2 * q), ny = Math.floor(gy / PT + (vn(gx / 21 + 9, gy / 21) - 0.5) * 2 * q), o = regionAt(nx, ny); if (o && o !== rg) { rg = o; p = palette(map, nx, ny); } }
-    const u = x + PAD, v = y + PAD; if (map === 'over' && off(tx, ty)) { P.set(u, v, beyond(gx, gy)); continue; } if (t === T.paper) { P.set(u, v, paper(gx, gy, map)); continue; } P.set(u, v, surface(t, gx, gy, p, KIND[rg] || rg, k, x, y), t === T.water ? 60 + Math.round(Math.min(26, shore[(y + E) * W + x + E]) * 4) : t === T.plank ? 230 : 255);
+    const u = x + PAD, v = y + PAD; if (map === 'over' && off(tx, ty)) { P.set(u, v, beyond(gx, gy)); continue; } if (t === T.paper) { P.set(u, v, paper(gx, gy, map)); continue; } P.set(u, v, surface(t, gx, gy, p, KIND[rg] || rg, k, x, y), t === T.water ? 60 + Math.round(Math.min(26, shore[(y + E) * W + x + E]) * 4) : t === T.plank ? 230 : t === T.ice ? 244 : t === T.road || t === T.plaza || t === T.floor ? 248 : 255);
   }
   return P;
 }

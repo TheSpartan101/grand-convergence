@@ -148,6 +148,12 @@ To add another: an entry in `TRIALS`, a law in `LAWS` with `setup`, `next` and `
 
 `src/world/hours.js` keeps the time in `world.min`, in minutes since the journey began; `pass` moves it on and `until` rests. `KEPT` lists the regions that keep an hour of their own. `light` says how much dawn, day, dusk and night there is, and `atHour` in `src/ui/world/view3d.js` lays that over the region's own mood. Nothing in the rules, the people or the shops may depend on the hour. The browser suite is `hours`.
 
+## The weather
+
+`src/world/weather.js` works the weather out from `world.min` and the region, so nothing is saved. `SKY` says what falls in each region, how often, and how wet the ground always is there. A day has four parts of six hours, and each has one `spell` or none. `weather(s, region)` gives `{ kind, fall, more, wet }`, each number from 0 to 1, and `sky` puts it into words.
+
+`under` in `src/ui/world/rain.js` lays a spell over the light of the place, and `umbrella` decides who remembered one. In `gl.js`, `pool` decides which pixels of ground hold water. The same function cuts holes in the upside-down land, which is how a puddle can show what stands beside it. Paved ground has alpha 248 in a ground square, and ice 244. Nothing in the rules, the people or the shops may depend on the weather. The browser suite is `weather`.
+
 ## The edge of the world
 
 Past the last tile of the Ninefold, `beyond` in `src/ui/world/tiles.js` paints the chart's border, its torn margin and the table. Nothing stands there and nobody can walk there.

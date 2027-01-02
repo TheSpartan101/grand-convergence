@@ -1,5 +1,25 @@
 # Changelog
 
+## Cycle 3, part 85: weather
+
+**New**
+- **It rains.** A shower comes in over Lanternquay, Rootholm or Skarnspire now and then, goes off again after an hour or two, and leaves the streets wet for a while. The first one of a journey reaches the harbour just as the lamps are being lit.
+- **Wet streets shine.** The lamps are drawn out across the stones, and puddles lie in the hollows with the houses and the people standing in them upside down. Rain makes rings in the puddles and on the water.
+- **Ice is a mirror**, in Cairn and wherever else there is any.
+- Hollowmere was always wet and now looks it. In Gloamgate the streets have never dried, though nobody can remember it raining. Cairn has snowstorms, the Ossuary has sandstorms, and some days the ash comes down thick in the Cindermarch. The air stays clearer round you, so you can always see where you are.
+- **About two people in three remembered an umbrella.** If the Stray Umbrella is one of your cards, it comes out with you when it rains, and nobody is holding it.
+- You can hear the rain, over the sea or the wind of the place. It answers to the same volume as they do.
+- The small sky over a place's name shows what is falling, and Look around says it in words.
+
+**Unchanged**
+- Weather is only to look at and listen to. No match, person or shop depends on it, time still stands still when you do, and there is none of it underground.
+- The reflections are for devices that can manage them. Where the world has to be drawn more simply, the streets still get wet and the lamps still shine on them.
+
+**Checks**
+- New tests: the weather comes and goes without a jump, rains less often than not, is always the same for the same hour, and a journey begins dry.
+- A new browser suite walks through rain, drizzle, snow, a wet street and a cave, in the painted world and in the plain one.
+- The worldwide board's suite now waits for a new portrait to arrive before it looks at it. It had been looking too soon, and failed once because of that.
+
 ## Cycle 3, part 84: a book, a cabinet, and words you can read
 
 **Changed**

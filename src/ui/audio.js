@@ -2,7 +2,7 @@
 import { RATE, HELD, voice, near, hiss } from '../sound/voices.js';
 import { PLACES, MANNERS, bar, length, pitch, tune, loudness, MISSING } from '../sound/score.js';
 
-let ctx, rig, vol = { sfx: 0.7, music: 0.35, air: 0.5 }, mood = null, stage = null, air = null, timer = 0, hears = () => ({}), heat = 2, trouble = 0, keep = { piece: null, manner: 'written' };
+let ctx, rig, vol = { sfx: 0.7, music: 0.35, air: 0.5 }, mood = null, stage = null, air = null, pour = null, timer = 0, hears = () => ({}), heat = 2, trouble = 0, keep = { piece: null, manner: 'written' };
 const piece = () => keep.piece || mood; // what is played: the place's own music, unless the player has chosen some
 const bank = new Map(), todo = []; let busy = 0; // notes already worked out, and those still to do
 
@@ -46,7 +46,7 @@ function tick() {
       if (!stage) enter(piece()); const o = { ...now(), heat: stage.name === mood ? heat : 2, manner: stage.manner }, first = stage.next === 0; if (first && bar(stage.name, 0, o).some(e => !bank.has(key(e.voice, e.midi)))) return weather(t); // the first bar waits until its notes are ready
       if (stage.next < t) stage.next = t + (first ? 0.12 : 0.06); if (stage.next < t + 0.4) { for (const e of bar(stage.name, stage.n, o)) sound(rig, stage.g, e, Math.max(t, stage.next + e.at)); stage.next += length(stage.name, stage.manner); stage.n++; }
     }
-    weather(t);
+    weather(t); shower(t);
   } catch (e) { if (!trouble++) console.warn('The music stopped: ' + e.message); stage = null; if (trouble > 3) mood = null; } // never let sound break play
 }
 const restart = () => { exit(stage); stage = null; todo.length = 0; if (bank.size > 220) bank.clear(); };
@@ -64,7 +64,7 @@ const AIR = {
   sea: [[6, 0.16, 0.5, 0.11, 0.75, 1100], ['drip', 74, 79, 0.05, 9], ['bell', 67, 67, 0.045, 17], ['drum', 38, 40, 0.07, 7]], wood: [[5, 0.5, 0.13, 0.07, 0.6, 2600], ['bird', 88, 98, 0.1, 5], ['tick', 70, 76, 0.05, 11]],
   sand: [[7, 0.3, 0.3, 0.06, 0.85, 1500], ['bell', 49, 49, 0.06, 26], ['shaker', 60, 60, 0.05, 6]], cave: [[6, 0.1, 0.3, 0.05, 0.5, 600], ['drip', 76, 91, 0.13, 2.6], ['drip', 69, 74, 0.1, 5]],
   evening: [[6, 0.12, 0.22, 0.05, 0.4, 500], ['tick', 74, 74, 0.03, 4], ['bird', 62, 64, 0.035, 15]], peak: [[7, 0.4, 0.34, 0.08, 0.9, 1300], ['bell', 64, 64, 0.05, 21]], forge: [[5, 0.05, 0.75, 0.3, 0.35, 320], ['crackle', 60, 60, 0.3, 1.9], ['anvil', 76, 79, 0.05, 6.5], ['puff', 50, 55, 0.14, 4.5]],
-  gale: [[5, 0.45, 0.42, 0.16, 0.9, 1900], ['rumble', 40, 46, 0.5, 14], ['anvil', 91, 94, 0.02, 7]], paper: [[6, 0.7, 0.05, 0.04, 0.8, 4000], ['tick', 90, 96, 0.03, 8]],
+  gale: [[5, 0.45, 0.42, 0.16, 0.9, 1900], ['rumble', 40, 46, 0.5, 14], ['anvil', 91, 94, 0.02, 7]], paper: [[6, 0.7, 0.05, 0.04, 0.8, 4000], ['tick', 90, 96, 0.03, 8]], rain: [[7, 0.75, 0.2, 0.07, 0.3, 4200], ['drip', 79, 96, 0.05, 0.8], ['drip', 67, 74, 0.05, 2.2]],
 };
 const BIRD = (r, to, m, g, t) => { const n = 2 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) sound(r, to, { voice: 'flute', midi: m + [0, 3, -2, 5][(i * 3 + n) % 4], g: g * (1 - i * 0.12), len: 0.045, pan: 0.5 }, t + i * 0.13); };
 function breeze(r, kind, t) {
@@ -73,6 +73,8 @@ function breeze(r, kind, t) {
   return { kind, g, now, at: now.map(e => t + e[4] * (0.3 + Math.random())), end() { const q = c.currentTime; g.gain.cancelScheduledValues(q); g.gain.setTargetAtTime(0, q, 0.5); s.stop(q + 3); o.stop(q + 3); setTimeout(() => g.disconnect(), 4000); } };
 }
 function settle() { const k = PLACES[mood]?.air; if (!rig || air?.kind === k) return; air?.end(); air = k ? breeze(rig, k, ctx.currentTime + 0.02) : null; if (air) prepare(air.now.flatMap(([v, a, b]) => (v === 'bird' ? [] : [[v, a], [v, b]]))); }
+/** Rain falls over whatever else is to be heard in a place, as hard as it is raining. */
+function shower(t) { const k = rig ? now().rain || 0 : 0; if (k < 0.1) { pour?.end(); pour = null; return; } if (!pour) { pour = breeze(rig, 'rain', t + 0.02); prepare(pour.now.flatMap(([v, a, b]) => [[v, a], [v, b]])); } if (Math.abs((pour.k || 0) - k) > 0.02) { pour.k = k; pour.g.gain.cancelScheduledValues(t); pour.g.gain.setTargetAtTime(0.35 + 0.65 * k, t, 1.2); } weather(t, rig, pour); }
 function weather(t, r = rig, a = air) { if (!a) return; a.now.forEach(([v, lo, hi, g, every], i) => { if (a.at[i] > t + 0.4) return; if (a.at[i] > t) { const m = lo + Math.floor(Math.random() * (hi - lo + 1)); if (v === 'bird') BIRD(r, a.g, m, g, a.at[i]); else sound(r, a.g, { voice: v, midi: m, g: g * (0.6 + 0.6 * Math.random()), pan: Math.random() * 1.4 - 0.7 }, a.at[i]); } a.at[i] = Math.max(t, a.at[i]) + every * (0.5 + Math.random()); }); }
 
 // --- effects: played on the same instruments, and in the key of whatever music is playing
@@ -115,10 +117,10 @@ export function hum(known, onNote = () => {}) { if (!ctx || ctx.state !== 'runni
 /** What is going on, for the tests. */
 export const state = () => ({ on: ctx?.state || 'off', mood, playing: stage?.name || null, manner: stage?.manner || null, keep: { ...keep }, bars: stage?.n || 0, air: air?.kind || null, heat, bank: bank.size, todo: todo.length, trouble, vol });
 /** Play a place, or an effect, into a file instead of a speaker. Used by tools/listen.mjs. */
-export async function rehearse({ place, effect, arg, secs = 20, rate = 44100, music: m = 0.35, sfx = 0.7, air: w = 0, ...o }) {
+export async function rehearse({ place, effect, arg, secs = 20, rate = 44100, music: m = 0.35, sfx = 0.7, air: w = 0, rain = 0, ...o }) {
   const c = new OfflineAudioContext(2, Math.floor(secs * rate), rate), r = build(c), old = [ctx, rig, mood]; bank.clear(); r.mus.gain.value = m * 1.3; r.sfx.gain.value = sfx * 1.15; r.weather.gain.value = w * 0.5; ctx = c; rig = r; mood = place || 'match';
   try {
-    trim = GRAND[effect] || 1; if (effect) FX[effect](arg); else { const g = c.createGain(); g.gain.value = loudness(place, o.manner); g.connect(r.duck); if (m) for (let n = o.from || 0, t = 0.05; t < secs; n++, t += length(place, o.manner)) for (const e of bar(place, n, o)) sound(r, g, e, t + e.at); if (w && PLACES[place].air) { const a = breeze(r, PLACES[place].air, 0); for (let t = 0; t < secs; t += 0.2) weather(t, r, a); } }
+    trim = GRAND[effect] || 1; if (effect) FX[effect](arg); else { const g = c.createGain(); g.gain.value = loudness(place, o.manner); g.connect(r.duck); if (m) for (let n = o.from || 0, t = 0.05; t < secs; n++, t += length(place, o.manner)) for (const e of bar(place, n, o)) sound(r, g, e, t + e.at); if (w) for (const k of [PLACES[place].air, rain && 'rain']) if (k) { const a = breeze(r, k, 0); for (let t = 0; t < secs; t += 0.2) weather(t, r, a); } }
     const b = await c.startRendering(); return [b.getChannelData(0), b.getChannelData(1)];
   } finally { [ctx, rig, mood] = old; bank.clear(); }
 }

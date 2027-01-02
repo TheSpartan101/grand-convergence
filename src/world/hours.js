@@ -3,7 +3,7 @@
 export const START = 14.5 * 60, STEP = 2, MATCH = 45, DAY = 1440;
 /** Places that keep an hour of their own. It has been late in the evening in Gloamgate for three hundred years, and nobody has drawn the sun in the Unwritten. */
 export const KEPT = { gloamgate: 21.5, unwritten: 13 };
-const minutes = s => (Number.isFinite(s.world.min) && s.world.min >= 0 ? s.world.min : START);
+export const minutes = s => (Number.isFinite(s.world.min) && s.world.min >= 0 ? s.world.min : START);
 export const hour = (s, region) => KEPT[region] ?? (minutes(s) % DAY) / 60;
 export function pass(s, m) { s.world.min = minutes(s) + m; }
 /** Rest until this hour comes round again. Returns how many hours that was. */
