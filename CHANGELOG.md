@@ -1,5 +1,15 @@
 # Changelog
 
+## Cycle 3, part 74: getting better looks like getting better
+
+**New**
+- **When you choose what a rank brings, the card shows it.** Light goes up the card, and each edge that has changed says by how much: +1 here, −1 there. At the fifth rank it is stamped *Master*.
+- **A card that earns a rank in a match is shown, in its light,** with its five gold studs and a button to choose straight away. Before, it was a line of text that told you to go and find its page. In "What they learnt", a card that has just gone up has a gold edge.
+
+**Notes**
+- No numbers, costs or rules have changed.
+- With Animation switched off the new numbers simply appear.
+
 ## Cycle 3, part 73: the moment you are given something
 
 **New**
