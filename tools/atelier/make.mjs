@@ -47,9 +47,9 @@ def go(j):
     elif j.startswith('stand-'): im=im.crop(im.getchannel('A').point(lambda a:255*(a>10)).getbbox()); k=min(760/im.width,760/im.height); kind,i,size,o='stand',j[6:],(round(im.width*k),round(im.height*k)),dict(quality=72,alpha_quality=80)
     elif j.startswith('who-'): kind,i,size,o='people',j[4:],(360,360),dict(quality=76); im=im.crop((0,0,im.width,im.width)); im=ImageOps.mirror(im) if j in left else im
     elif j.startswith('board-'): kind,i,size,o='table',j,(900,1080),dict(quality=66)
-    elif j.startswith('plate-'): kind,i,size,o='table',j,(900,1080),dict(quality=72)
+    elif j.startswith('plate-'): kind,i,size,o='table',j,(900,1080),dict(quality=67)
     elif j.startswith('wide-atlas-'): kind,i,size,o='table',j[5:],(800,582),dict(quality=70); im=im.crop((0,472,2560,2334))
-    elif j.startswith('wide-') and not j.startswith('wide-in-'): kind,i,size,o=('table',j,(1920,1080),dict(quality=74)) if j in ('wide-title','wide-hollow') else ('places',j[5:],(420,504) if j.startswith('wide-kin-') else (1200,675) if j.startswith('wide-pair-') else (1440,810),dict(quality=72)); im=im.crop((680,680,1880,2120)) if j.startswith('wide-kin-') else im.crop((0,680,2560,2120))
+    elif j.startswith('wide-') and not j.startswith('wide-in-'): kind,i,size,o=('table',j,(1920,1080),dict(quality=74)) if j in ('wide-title','wide-hollow') else ('places',j[5:],(420,504) if j.startswith('wide-kin-') else (1200,675) if j.startswith('wide-pair-') else (1440,810),dict(quality=66 if j.startswith('wide-pair-') else 72)); im=im.crop((680,680,1880,2120)) if j.startswith('wide-kin-') else im.crop((0,680,2560,2120))
     elif j.startswith('wide-in-'): kind,i,size,o='places',j[5:],(1440,810),dict(quality=72,alpha_quality=80); im=glaze(im.crop((0,680,2560,2120)),panes[j[8:]])
     elif j.startswith('room-'): kind,i,size,o='table',j,(1100,440),dict(quality=72); im=im.crop((0,480,1200,960))
     elif j.startswith('rumour-'): kind,i,size,o='table',j,(400,278),dict(quality=50,alpha_quality=46); im=graphite(im.crop((0,232,1200,1066)),size)

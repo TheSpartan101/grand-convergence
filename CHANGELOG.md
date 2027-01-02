@@ -1,10 +1,19 @@
 # Changelog
 
-## Cycle 3, part 82: two pictures put back
+## Cycle 3, part 82: seven of the great ones, face to face
 
 **Changed**
-- The **Beacon Saint** and the **Anemone Abbess** have their older paintings again. The new ones in part 81 were funnier. The old ones were better, seen side by side. Their children in the nest go back with them.
-- Eight more repaints were tried (the Walking Light, the Weaver, the Nautilus Cathedral, the Stormwheel, the Hourglass Scarab, the Furnace Colossus, the Stray Light and the Anvil Saint) and not used, for the same reason.
+- **Seven grand cards painted again**, in the rich engraved manner of the legendaries, and now they look at you:
+  - **Caelith, the Unlanding** has the lightning in her fist, four wings open, and her skirts are streams of flame;
+  - the **Beacon Saint** stands the height of the sky, with a lighthouse's halo, and keeps a small red boat in the turn of her cloak;
+  - the **Anemone Abbess** is at prayer in the middle of her own petals, holding a pearl, with a congregation of shrimp carrying candles;
+  - the **Saltglass Duelist** is an old soldier now, with the broken sea standing up behind her, and the sword throws a rainbow;
+  - the **Bramble Archer** is aiming at you, and winking;
+  - the **Blind Cartographer** holds out the whole Ninefold, with the blank in the middle;
+  - the **Tempest Drummer** has a thundercloud for hair, and lightning on both sticks.
+- These replace the jokier pictures of six of them from part 81. Side by side, the grand ones were better.
+- The map room, the Halls and the Missing Page (one of the Concords) show the new pictures, and so do their children in the nest.
+- Eight more repaints were tried (the Walking Light, the Weaver, the Nautilus Cathedral, the Stormwheel, the Hourglass Scarab, the Furnace Colossus, the Stray Light and the Anvil Saint) and not used. Side by side, the old ones were better.
 
 **Fixed**
 - People with bushy white brows kept losing them when they smiled, and people with beards had nowhere to show what they thought. They use their eyes now. So does the Harbourmaster.
