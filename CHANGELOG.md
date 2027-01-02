@@ -1,5 +1,10 @@
 # Changelog
 
+## Cycle 3, part 94: the small windows
+
+**Changed**
+- The rules at a table, leaving a match, looking around, letters, puzzles, a shared table and letting a creature go all have their place behind them now, or the card they are about. Leaving a match says under each button what will happen.
+
 ## Cycle 3, part 93: one new law at a time
 
 **Changed**
