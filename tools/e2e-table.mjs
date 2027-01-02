@@ -29,6 +29,18 @@ export const tableSuites = b => ({
     }
     need(await overflow(p) <= 0, 'and nothing scrolls sideways'); return p;
   },
+  /** How a match begins: the needle settles on whoever opens, a touch ends it at once, and with Animation off there is none of it. */
+  async deal(o) {
+    const p = await open(b, o), go = first => S(p, first => { const S = __GC.S; if (!S.scenes.includes('opening')) S.scenes.push('opening'); S.settings.skill = -1; S.opener = { ...S.opener, pim: first }; S.habits = [...new Set([...S.habits, 'word'])]; __GC.go('halls'); for (const d of ['challenge:pim', 'startMatch']) { const x = document.createElement('button'); x.dataset.do = d; document.querySelector('#app').append(x); x.click(); x.remove(); } }, first);
+    await go(0); need(await S(p, () => !document.querySelector('.deal') && !__GC.table().busy), 'with Animation off a match starts at once'); await S(p, () => { __GC.S.settings.motion = true; __GC.S.settings.speed = 0.3; document.documentElement.classList.remove('still'); });
+    for (const first of [0, 1]) {
+      await go(first); await p.waitForSelector('.deal.named'); const t = await S(p, () => { const d = document.querySelector('.deal'), r = d.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(d.querySelector('.dial img:last-child')).transform); return { opens: __GC.table().m.cfg.first, needle: Math.round(Math.atan2(m.b, m.a) * 180 / Math.PI), says: d.querySelector('p').textContent, to: d.className, in: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, bare: [...d.querySelectorAll('img')].some(i => !i.naturalWidth), turn: document.querySelector('.turn').textContent }; });
+      need(t.opens === first && t.needle === (first ? 90 : -90) && t.to.includes(first ? 'to-z' : 'to-a') && t.says === (first ? 'Pim Oster opens' : 'You open') && t.in && !t.bare && t.turn === 'The deal', 'the needle tells the truth: ' + JSON.stringify(t));
+      await p.waitForFunction(() => !document.querySelector('.deal') && !__GC.table().busy && __GC.table().st.turn === 0, null, { timeout: 15000 }); need(await S(p, () => __GC.table().m.moves.length) === first, 'and the one it names goes first');
+    }
+    await go(0); await p.waitForSelector('.deal'); await p.mouse.click(5, 300); need(await p.waitForFunction(() => !document.querySelector('.deal') && !__GC.table().busy, null, { timeout: 600 }).then(() => 1, () => 0), 'a touch ends it'); need((await S(p, () => [...document.querySelectorAll('#hm .slot')].map(e => getComputedStyle(e).opacity))).join() === '1,1,1,1,1', 'with every card in its place');
+    await go(0); await p.waitForSelector('.deal'); await S(p, () => __GC.go('halls')); await p.waitForTimeout(600); need(await S(p, () => !document.querySelector('.deal')), 'and leaving in the middle of it leaves nothing behind'); return p;
+  },
   /** With the animation on: the blow lands, the stone is carried up, and all of it is cleared away. */
   async blows(o) {
     const p = await open(b, o); await S(p, () => { __GC.S.settings.motion = true; document.documentElement.classList.remove('still'); window.seen = {}; new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(e => { for (const c of ['blow', 'mote', 'took']) if (e.classList?.contains(c)) { seen[c] = (seen[c] || 0) + 1; const i = e.querySelector('img'); if (!i?.src) seen.bare = c; } }))).observe(document.body, { childList: true, subtree: true }); });

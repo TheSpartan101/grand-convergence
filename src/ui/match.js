@@ -16,7 +16,7 @@ import { nick } from '../game/life.js';
 import { lesson } from '../game/lesson.js';
 import { foretell, tell } from '../game/foretell.js';
 import { entrance, leave } from './entrance.js';
-import { meeting } from './bonds.js';
+import { meeting } from './bonds.js'; import { opening, closing } from './deal.js';
 import { settled } from '../game/rank.js';
 
 /** Matches with nothing at stake: they are never kept half-played, and may be left at any time. */
@@ -36,8 +36,8 @@ let M = null; // { m, st, shown, sel, busy, done, token }
 /** The beam over the board: whose turn it is, and one stone for every card that counts, round for yours and pointed for theirs. Places and colours belong to the player, so at a shared table they stay put when the hands change over. */
 const beam = () => `<div class="beam" id="tl" role="img"><b id="sa">5</b><div><span class="turn"></span><span class="gems"></span></div><b id="sz">5</b></div>`;
 function tally() {
-  const e = $('#tl'); if (!e) return; const { m, st } = M, s = score(st), over = isOver(st), to = M.vowing ?? (over || m.kind === 'replay' ? -1 : st.turn), local = m.kind === 'local', was = e.dataset.to, g = $('.gems', e), n = s[0] + s[1];
-  const text = m.kind === 'replay' ? 'Replay' : over ? 'Nine cards down' : local ? (to ? 'Player two' : 'Player one') : to === 0 ? (M.vowing === 0 ? 'Make your vow' : 'Your turn') : 'Their turn';
+  const e = $('#tl'); if (!e) return; const { m, st } = M, s = score(st), over = isOver(st), to = M.vowing ?? (over || M.deals || m.kind === 'replay' ? -1 : st.turn), local = m.kind === 'local', was = e.dataset.to, g = $('.gems', e), n = s[0] + s[1];
+  const text = m.kind === 'replay' ? 'Replay' : over ? 'Nine cards down' : M.deals ? 'The deal' : local ? (to ? 'Player two' : 'Player one') : to === 0 ? (M.vowing === 0 ? 'Make your vow' : 'Your turn') : 'Their turn';
   e.dataset.to = to; $('.turn', e).textContent = text; e.setAttribute('aria-label', `${text}. ${myName(m)} ${s[0]}, ${foeName(m)} ${s[1]}.`);
   while (g.children.length < n) g.append(document.createElement('i')); while (g.children.length > n) g.lastChild.remove();
   [...g.children].forEach((x, i) => { const k = i < s[0] ? 'a' : 'z'; if (x.dataset.k !== k) { if (x.dataset.k) { x.classList.remove('lands'); void x.offsetWidth; x.classList.add('lands'); } x.dataset.k = k; } });
@@ -66,7 +66,17 @@ export function openMatch(m, onEnd) {
     <div class="side z">${across ? `<img src="${asset('people', across)}" alt="">` : ''}<div class="grow"><div class="who">${esc(foeName(m))}</div>${m.sub ? `<div class="sub">${esc(m.sub)}</div>` : `<div class="sub inforce" style="--n:${Object.keys(RULES).filter(k => m.cfg.rules[k]).length || 1}">${(l => (l.length ? l : ['base']).map(k => sealPic(k)).join('') + `<span>${l.map(k => RULES[k].name).join(', ') || 'Classic rules'}</span>`)(Object.keys(RULES).filter(k => m.cfg.rules[k]))}</div>`}</div>${keepChip(m, 1)}${horn('far')}<button class="btn alt sm" data-do="rules">Rules</button><button class="btn alt sm" data-do="leave">Leave</button></div>
     ${m.kind === 'lesson' ? '<section class="teach" id="teach" role="status"></section>' : ''}${across ? sitter(across, 'z') : beast ? `<div class="looms ${m.trial ? 'vast' : ''}" aria-hidden="true"><img src="${asset('cuts', beast)}" alt=""></div>` : ''}${hot ? '' : sitter('you', 'a')}<div class="hand theirs" id="hz"></div>${beam()}<div class="board" id="bd" style="background-image:url(${asset('table', 'board-' + hold)})"></div><div class="hand mine" id="hm"></div>
     <div class="aids" id="aids"></div><div class="side a">${horn('near')}<span class="grow say" id="s2" style="background:none;padding:0;text-align:left" role="status"></span></div><div class="say" id="sy" role="status"></div></div>`;
-  M.hot = hot; snd.music(m.trial || PEOPLE[m.npc]?.keeper || m.kind === 'cup' ? 'duel' : 'match'); draw(); vows();
+  M.hot = hot; snd.music(m.trial || PEOPLE[m.npc]?.keeper || m.kind === 'cup' ? 'duel' : 'match'); draw(); begins(m, across, beast, hot);
+}
+/** A new match opens with the two players, the needle and the deal; one taken up again goes straight on. */
+async function begins(m, across, beast, hot) {
+  const k = M.token, f = m.cfg.first;
+  if (!m.moves.length && !m.cfg.vows && !FREE.includes(m.kind)) {
+    M.busy = M.deals = true; tally(); const them = across ? asset('people', across) : beast ? asset('cuts', beast) : '';
+    await opening(f, [{ name: myName(m), pic: hot ? '' : asset('people', 'you') }, { name: foeName(m), pic: them, cut: !across }], f || hot ? `${f ? foeName(m) : myName(m)} opens` : 'You open');
+    if (M?.token !== k) return; M.busy = M.deals = false;
+  }
+  vows();
 }
 /** The Vow: second player first, then the opener. Vows live in cfg so replays and saves carry them. */
 async function vows() {
@@ -183,7 +193,7 @@ function counts(cell, to) {
   if (M.m.kind !== 'replay') { const e = $(`.match .sit.${to ? 'a' : 'z'}`); if (e) { e.classList.remove('hurt'); void e.offsetWidth; e.classList.add('hurt'); } }
 }
 function badge(el, t, ten) { if (!el) return; const s = document.createElement('span'); s.className = 'why' + (ten ? ' ten' : ''); s.textContent = t; const r = el.getBoundingClientRect(), b = $('#bd').getBoundingClientRect(); s.style.left = r.left - b.left + r.width / 2 + 'px'; s.style.top = r.top - b.top + r.height / 2 + 'px'; $('#bd').append(s); const w = s.offsetWidth / 2 + 6, x = r.left + r.width / 2; /* never over the edge of the screen */ s.style.left = Math.max(w, Math.min(innerWidth - w, x)) - b.left + 'px'; setTimeout(() => s.remove(), 1100); }
-function finish() { const m = M.m, st = M.st; M.busy = true; draw(); const w = winner(st); const kept = [0, 1].filter(p => vowKept(st, p)); if (kept.length) say(kept.map(p => `${p === bottom() ? 'Your' : 'Their'} vow is kept, +1.`).join(' ')); if (score(st)[0] === score(st)[1]) { $('[data-cell="4"] .card')?.classList.add('pulse'); $('[data-cell="4"]')?.classList.add(w === 0 ? 'win' : 'lose'); say('<b>Level.</b> The heart decides.'); } snd.play(m.kind === 'local' || w === 0 ? 'win' : 'lose'); const k = M.token, cb = M.onEnd; setTimeout(() => { if (M?.token === k) cb?.(m, 'over'); }, G.S.settings.motion ? 1100 : 300); }
+function finish() { const m = M.m, st = M.st; M.busy = true; draw(); const w = winner(st); const kept = [0, 1].filter(p => vowKept(st, p)); if (kept.length) say(kept.map(p => `${p === bottom() ? 'Your' : 'Their'} vow is kept, +1.`).join(' ')); if (score(st)[0] === score(st)[1]) { $('[data-cell="4"] .card')?.classList.add('pulse'); $('[data-cell="4"]')?.classList.add(w === 0 ? 'win' : 'lose'); say('<b>Level.</b> The heart decides.'); fx.burst(4, st.cells[4]?.def.element, undefined, true); } closing(st.cells.map(c => c?.owner), w); snd.play(m.kind === 'local' || w === 0 ? 'win' : 'lose'); const k = M.token, cb = M.onEnd; setTimeout(() => { if (M?.token === k) cb?.(m, 'over'); }, G.S.settings.motion ? Math.max(800, 1250 / G.S.settings.speed) : 300); }
 
 /** Preview: what would this placement do, straight from the engine. */
 function peek(i) {

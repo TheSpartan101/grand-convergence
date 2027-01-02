@@ -1,5 +1,16 @@
 # Changelog
 
+## Cycle 3, part 69: a beginning and an end
+
+**New**
+- **Every match opens properly.** You and whoever you are playing face each other across a brass dial, its needle spins, and it settles on the one who goes first. Meanwhile the cards are dealt out from the middle into the two trays. It takes a second and a half, and touching anything ends it at once.
+- **The last card down is a moment.** The winner's cards rise and glow one after another, their stones with them, and the others go dark. When the score is level and the heart decides it, the heart bursts.
+
+**Notes**
+- The needle shows who opens; it does not choose. That is settled as it always was: by the match, or by you if you have learnt to give the word.
+- A match taken up again half-way goes straight on, and puzzles, lessons, letters and replays have no opening.
+- With Animation switched off there is none of this, and a match starts at once. It also keeps to the speed you have set.
+
 ## Cycle 3, part 68: the table
 
 **Changed**
