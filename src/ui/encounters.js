@@ -15,6 +15,7 @@ import { openMatch, endTable } from './match.js'; import { curtain } from './dea
 import { bondWon } from './bonds.js';
 import { grownFor } from '../game/rank.js';
 import { roseHTML, learnHTML } from './ranks.js';
+import { dialHTML, watchDial, turned, forkedHTML, askedHTML } from './choosing.js';
 import { askTurning } from './think.js';
 import * as snd from './audio.js';
 import { CARD, EVOLUTIONS } from '../data/cards.js';
@@ -140,7 +141,7 @@ export async function once(id) { if (G.S.scenes.includes(id)) return; G.S.scenes
 export function evolveSheet(id) {
   return new Promise(done => {
     const e = EVOLUTIONS[id]; G.evo = { id, done };
-    sheet(`<h2>${esc(CARD[id].name)} is ready to change</h2><p>${esc(e.prompt)}</p><div class="cards big" style="justify-content:start">${e.into.map((x, i) => `<div>${cardHTML(x)}<div class="nm">${esc(CARD[x].name)}</div><button class="btn sm" style="width:100%;margin-top:8px" data-do="evolve:${x}">${esc(e.paths[i])}</button></div>`).join('')}</div><p class="dim">Neither path is stronger. The choice is for keeps, though much later there may be a way to walk the other road. You keep ${esc(CARD[id].name)} either way.</p><button class="btn alt sm" data-do="evolveLater">Not yet</button>`, { hold: true, label: 'Choose a path' });
+    sheet(forkedHTML(id, e), { hold: true, label: 'Choose a path' });
   });
 }
 on({ evolve(x) { const { id, done } = G.evo; P.evolve(G.S, id, x); P.sweepAch(G.S); save(); snd.play('concord'); closeSheet(); toast(`${CARD[x].name} joins your collection`); done(); }, evolveLater() { closeSheet(); G.evo.done(); }, evoOpen(id) { closeSheet(); evolveSheet(id).then(() => G.refresh?.()); } });
@@ -176,7 +177,7 @@ export async function site(h) {
   await scene([[null, s.text]]);
   if (s.needsCard) { if (S.owned.includes(s.needsCard)) return siteDone(h, s.then, s.card); return scene([[null, s.wrong]]); }
   const o = s.answer ? s.answer.options.map((x, i) => [x, i]) : s.choices.map((c, i) => [c.label, i]);
-  sheet(`<h2>${esc(s.name)}</h2><p>${esc(s.answer?.ask || 'What do you do?')}</p><div class="row">${o.map(([t, i]) => `<button class="btn" data-do="siteGo:${h}:${i}">${esc(t)}</button>`).join('')}</div>`, { label: s.name });
+  sheet(askedHTML(h, s.name, s.answer?.ask || 'What do you do?', o.map(([t, i]) => [t, `siteGo:${h}:${i}`])), { label: s.name });
 }
 async function siteDone(h, text, card) { const S = G.S; await scene([[null, text]]); S.sites[HOLDS[h].site.id] = true; const isNew = P.grant(S, card); if (!isNew) S.shards += 60; P.sweepAch(S); save(); snd.play('concord'); toast(isNew ? `${CARD[card].name} joins your collection` : 'You already know this one. +60 shards'); G.refresh?.(); }
 export function shop(h) { const S = G.S, s = HOLDS[h].shop; sheet(`<header class="sign" style="background-image:linear-gradient(90deg,#1c0f22f0,#1c0f2266 60%,#1c0f2200),url(${asset('places', h)})"><div><h2>${esc(s.name)}</h2><p>Every card is on view and sold once. No packs, no chance.</p></div><b>${S.shards} shards</b></header><div class="cards">${s.stock.map(c => { const p = Gr.price(S, c), own = S.owned.includes(c); return `<div>${cardHTML(c, { el: 'button', attrs: `data-do="inspectAny:${c}"`, plain: true })}<div class="nm">${esc(CARD[c].name)}</div><button class="btn sm" style="width:100%;margin-top:6px" data-do="buy:${h}:${c}" ${own || S.shards < p ? 'disabled' : ''}>${own ? 'Owned' : p + ' shards'}</button></div>`; }).join('')}</div>`, { wide: true, label: s.name }); }
@@ -184,13 +185,13 @@ export function shop(h) { const S = G.S, s = HOLDS[h].shop; sheet(`<header class
 export async function gate() {
   if (G.S.gate) return true;
   await scene([[null, 'A door, standing by itself. Where the lock should be there is a dial, from one to nine.']]);
-  sheet(`<h2>The door in the middle of the map</h2><p>Every Keeper gave you a number. The door wants the one nobody gave you.</p><div class="row">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="btn" data-do="gateTry:${n}">${n}</button>`).join('')}</div>`, { label: 'The door' }); return false;
+  sheet(`<div class="penned dialled">${dialHTML('gateTry')}<div><h2>The door in the middle of the map</h2><p>Every Keeper gave you a number. The door wants the one nobody gave you.</p><p class="dim">Turn the dial. You can try as often as you like.</p></div></div>`, { label: 'The door' }); watchDial(); return false;
 }
 on({
   talk: n => talk(n), challenge: n => { closeSheet(); challenge(n); }, feat: h => feat(h), gauntlet: h => gauntlet(h), site: h => site(h), shop: h => shop(h), buy(a) { const [h, c] = a.split(':'); if (P.buy(G.S, c, Gr.price(G.S, c))) { P.sweepAch(G.S); save(); snd.play('coin'); shop(h); } },
   async gossip(n) { closeSheet(); await scene([[n, PEOPLE[n].gossip]]); }, async testimony(h) { closeSheet(); await scene([[HOLDS[h].keeper, HOLDS[h].testimony]]); },
   siteGo(a) { const [h, i] = a.split(':'), s = HOLDS[h].site; closeSheet(); if (s.answer) return +i === s.answer.right ? siteDone(h, s.then, s.card) : scene([[null, s.wrong]]); const c = s.choices[+i]; return c.card ? siteDone(h, c.then, c.card) : scene([[null, c.then]]); },
-  async gateTry(n) { closeSheet(); if (n !== '5') { snd.play('hush'); return scene([[null, `The dial turns to ${n}, considers it, and turns itself back.`]]); } snd.play('concord'); G.S.gate = true; save(); await scene(SCENES.gateRight); G.refresh?.(); G.onGate?.(); },
+  async gateTry(n) { if (!(await turned(n))) return; closeSheet(); if (n !== '5') { snd.play('hush'); return scene([[null, `The dial turns to ${n}, considers it, and turns itself back.`]]); } snd.play('concord'); G.S.gate = true; save(); await scene(SCENES.gateRight); G.refresh?.(); G.onGate?.(); },
 });
 /** What it has done with you, and what you call it. */
 on({ nameSet(id, t) {

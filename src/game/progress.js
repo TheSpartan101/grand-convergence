@@ -6,6 +6,7 @@ import { CARD, EVOLUTIONS, CONCORDS } from '../data/cards.js';
 import { PEOPLE, HOLDS, SPOILS_BLOCK, ACHIEVEMENTS } from '../data/world.js';
 import { CARRIED } from '../data/keepsakes.js';
 import { RECIPES, GIFTS, LAST_GIFT } from '../data/growth.js';
+import { FOLK } from '../data/folk.js';
 import { RARITIES, WEIGHT_LIMIT, rulesIn } from '../engine/constants.js';
 import { createMatch, play, winner, score, handWeight, validateHand } from '../engine/rules.js';
 import { onward } from '../engine/laws.js';
@@ -202,6 +203,7 @@ export function sources(id) {
     if (!SPOILS_BLOCK.has(id)) for (const p of h.people) if (PEOPLE[p].hands.some(x => x.includes(id))) { const n = PEOPLE[p].secret ? 'someone' : PEOPLE[p].name; add(`Won from ${n} in ${h.name}`, ['who', PEOPLE[p].secret ? '' : p], n[0].toUpperCase() + n.slice(1), `Win it in ${h.name}`); }
     if (h.shop?.stock.includes(id)) add(`${h.shop.name}, ${h.name}`, ['place', k], h.shop.name, h.name);
   }
+  for (const [k, F] of Object.entries(FOLK)) if (F.trade?.get === id) add(`Swapped by ${F.name} in ${HOLDS[F.trade.hold].name} for ${CARD[F.trade.give].name}`, ['who', k], F.name, `Would swap it for ${CARD[F.trade.give].name}, in ${HOLDS[F.trade.hold].name}`);
   return out.length ? out.slice(0, 3) : one('One of your first cards.', ['who', 'you']);
 }
 export const whereFrom = id => sources(id).map(s => s.t.replace(/\.$/, '')).join('. ') + '.';

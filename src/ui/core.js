@@ -2,7 +2,7 @@
 import { hatch } from '../engine/breed.js';
 import { numbers, settled, waiting } from '../game/rank.js';
 import { nick, called, NAME_MAX, rosettes } from '../game/life.js';
-import { PEOPLE, HOLDS, ACHIEVEMENTS } from '../data/world.js';
+import { PEOPLE, HOLDS, ACHIEVEMENTS } from '../data/world.js'; import { FOLK } from '../data/folk.js';
 import { regionAt, CAVES } from '../world/index.js'; import { whereIs } from '../game/hints.js';
 import { ELEMENTS, FACTIONS, RARITIES, ABILITIES } from '../engine/constants.js';
 import { glyph, ELEMENT, ABILITY } from './glyphs.js';
@@ -110,7 +110,7 @@ export function scene(lines, last = 'Close') {
     const next = () => {
       if (timer) { clearInterval(timer); timer = 0; hush(); write(lines[i][1].length); return; }
       if (++i >= lines.length) { document.removeEventListener('keydown', key, true); if (el.nextSibling?.matches?.('.horn.over')) el.nextSibling.remove(); el.remove(); return done(); }
-      const [who, text, pic] = lines[i], P = PEOPLE[who]; if (pic) { el.classList.add('plated'); const old = $('.folio:not(.gone)', el); old?.classList.add('gone'); const wide = Array.isArray(pic), src = wide ? asset(...pic) : asset('table', 'plate-' + pic), n = document.createElement('span'); n.className = wide ? 'folio broad' : 'folio'; n.innerHTML = `<img class="far" src="${src}" alt=""><span><img src="${src}" alt=""></span>`; el.append(n); setTimeout(() => old?.remove(), 900); }
+      const [who, text, pic] = lines[i], P = PEOPLE[who] || FOLK[who]; if (pic) { el.classList.add('plated'); const old = $('.folio:not(.gone)', el); old?.classList.add('gone'); const wide = Array.isArray(pic), src = wide ? asset(...pic) : asset('table', 'plate-' + pic), n = document.createElement('span'); n.className = wide ? 'folio broad' : 'folio'; n.innerHTML = `<img class="far" src="${src}" alt=""><span><img src="${src}" alt=""></span>`; el.append(n); setTimeout(() => old?.remove(), 900); }
       $('.box', el)?.remove(); el.insertAdjacentHTML('beforeend', `<span class="box ${P ? '' : 'aside'}" style="border-image-source:url(${asset('table', 'hud-page')})">${P ? faceHTML(faceOf(who)) : ''}<span>${P ? `<span class="sp ${from(who) === 'unwritten' ? 'pale' : ''}" style="border-image-source:url(${silk(from(who))})">${esc(P.name)}</span>` : ''}<p aria-hidden="true"></p><span class="nx">${i < lines.length - 1 ? 'Continue' : last}</span></span></span>`); el.focus(); $('.hear', el).textContent = (P ? P.name + ': ' : '') + text;
       if (!G.S.settings.motion) return write(text.length); write(0);
       let k = 0; if (who !== 'tacet' && /\p{L}/u.test(text)) $('.face', el)?.classList.add('talks'); timer = setInterval(() => { k += 2; write(k); if (P && k % 6 === 0) snd.play('talk', who); if (k >= text.length) { clearInterval(timer); timer = 0; hush(); } }, 22 / G.S.settings.speed);
@@ -125,7 +125,7 @@ export const land = id => (HOLDS[id] ? asset('places', id) : asset('table', 'wid
 export const behind = room => { const w = G.S.world, id = w.map === 'over' ? regionAt(w.x, w.y) : CAVES[w.map]?.region; return `class="screen roomy r-${room}" style="--sky:url(${land(id)});--room:url(${asset('places', 'in-' + room)})"`; };
 /** The silk of a Hold, and the Hold somebody is from. */
 export const silk = hold => asset('table', 'hud-silk-' + hold), from = id => PEOPLE[id]?.hold || whereIs(id)?.hold || 'lanternquay';
-export const faceOf = id => PEOPLE[id]?.face || id.replace(/\d$/, '');
+export const faceOf = id => PEOPLE[id]?.face || (FOLK[id] ? id : id.replace(/\d$/, ''));
 /** The caption under a card: the name you gave it, with its kind below. */
 export const caption = id => { const n = nick(G.S, id), k = esc(hatch(id).name); return n ? `<span class="nick">${esc(n)}</span><small>${k}</small>` : k; };
 /** A small form to name a card, used wherever the moment comes up. */

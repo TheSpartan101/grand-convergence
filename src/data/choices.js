@@ -10,10 +10,10 @@ export const CHOICES = {
       [null, 'They both look at you. Neither of them wants to decide.']],
     ask: 'One green shoot',
     ways: {
-      grow: { act: 'Let it grow', means: 'The root runs east across the wood again. The paths go on moving at night, and the brambles thicken: four on every ordinary table here.',
+      grow: { by: 'burr', act: 'Let it grow', means: 'The root runs east across the wood again. The paths go on moving at night, and the brambles thicken: four on every ordinary table here.',
         then: [[null, 'You fold Tamsin’s fingers back over the knife. By the time you turn round the shoot is as thick as your arm, and running.'], ['burr', 'There it goes. Look at it. I do hope there’s somebody in.'], ['tamsin', 'I’m going to need a lot more bandages.'], [null, 'A bud opens by your foot. Something on long legs steps out of it, and decides on you.']],
         gift: 'x1.mosshog.hollowstag', walls: [[0, 1], [7, 8], [2, 5], [3, 6]], mark: 'You let the old root grow back.' },
-      cut: { act: 'Cut it back', means: 'The shoot is cut, and the old root is laid as a path. Everything here stays where it was put, and the brambles let go: none on any ordinary table here.',
+      cut: { by: 'tamsin', act: 'Cut it back', means: 'The shoot is cut, and the old root is laid as a path. Everything here stays where it was put, and the brambles let go: none on any ordinary table here.',
         then: [[null, 'One stroke. It comes away clean, and smells of rain. All through the wood there is a sound like a great many people sitting down.'], ['tamsin', 'Hear that? That’s the paths stopping. Forty years I’ve lived with that noise.'], ['burr', 'It won’t hurt for long. It won’t remember. … I think that’s the part I don’t like.'], [null, 'Something that had been living in the old wood climbs out with everything it owns, and decides on you.']],
         gift: 'x1.beetle.bramblearcher', walls: [], mark: 'You cut the shoot, and the paths stand still.' },
     },

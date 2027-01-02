@@ -7,6 +7,7 @@ import { chooseMove } from '../src/engine/ai.js';
 import { PEOPLE, HOLDS } from '../src/data/world.js';
 import { PUZZLES } from '../src/data/puzzles.js';
 import { CARDS } from '../src/data/cards.js';
+import { FOLK } from '../src/data/folk.js';
 import { scoreMoves } from '../src/engine/ai.js';
 
 function playOut(m, mine = 5, theirs = 1) { let s = createMatch(m.cfg); while (!isOver(s)) { const mv = chooseMove(s, { level: s.turn ? theirs : mine, maxNodes: 9000, seed: m.moves.length + 3 }); m.moves.push({ card: mv.card, cell: mv.cell }); s = play(s, mv); } return m; }
@@ -72,7 +73,7 @@ test('a card is shown in its best corner, with the two edges that look inwards',
 } });
 test('wherever a card can be had there is a name and a picture to go with it', () => { for (const c of CARDS) {
   const l = sources(c.id); assert.ok(l.length >= 1 && l.length <= 3, c.id);
-  for (const s of l) { assert.ok(s.name && !/undefined/.test(s.name + s.sub + s.t), c.id); assert.ok(['who', 'place', 'card'].includes(s.pic[0]), c.id); if (s.pic[0] === 'who' && s.pic[1]) assert.ok(s.pic[1] === 'you' || PEOPLE[s.pic[1]], s.pic[1]); }
+  for (const s of l) { assert.ok(s.name && !/undefined/.test(s.name + s.sub + s.t), c.id); assert.ok(['who', 'place', 'card'].includes(s.pic[0]), c.id); if (s.pic[0] === 'who' && s.pic[1]) assert.ok(s.pic[1] === 'you' || PEOPLE[s.pic[1]] || FOLK[s.pic[1]], s.pic[1]); }
 } });
 test('staged champions: only the last stage turns the Hold, and losing it starts again', () => {
   const s = fresh(); s.turned = ['lanternquay', 'ossuary', 'gloamgate']; const one = storyMatch(s, 'adaeze'); assert.equal(one.kind, 'stage'); let r; for (let k = 0; k < 40 && !r?.won; k++) r = settle(s, playOut(storyMatch(s, 'adaeze'))); assert.equal(r.stage, 0); assert.equal(r.turned, null); assert.ok(!s.beat.adaeze); assert.equal(r.spoils.length, 0);

@@ -1,5 +1,5 @@
 // What happens when you use something in the world that is not a card match with a known player.
-import { G, $, on, esc, cardHTML, sheet, closeSheet, save, toast, scene } from '../core.js';
+import { G, $, on, esc, asset, cardHTML, sheet, closeSheet, save, toast, scene } from '../core.js';
 import * as snd from '../audio.js';
 import { reveal } from '../reveal.js';
 import * as E from '../encounters.js';
@@ -25,6 +25,7 @@ import { has } from '../../game/home.js';
 import { called } from '../../game/life.js';
 import * as Ch from '../../game/choices.js';
 import { CHOICES } from '../../data/choices.js';
+import { view, swapHTML, waysHTML, hoursHTML, REST } from '../choosing.js';
 
 const PLAIN = [['#c98f66', '#2a1a14', '#5a7a8a', 'none'], ['#8a5a3c', '#1c1210', '#8c5a3a', 'cap'], ['#e2b592', '#8c5a2c', '#5a6a4a', 'scarf']];
 export const lookOf = o => (o.k === 'folk' ? FOLK[o.id].look : LOOKS[o.id] || LOOKS[PEOPLE[o.id].face] || LOOKS[o.id.replace(/\d$/, '')] || PLAIN[o.id.length % 3]);
@@ -35,7 +36,7 @@ export async function openChest(o, spill = async () => {}) { const f = G.S.world
 /** The one decision a region asks of you. Nothing is settled until a button that says what it does is pressed, and you can come back later. */
 export async function decide(hold) {
   const C = CHOICES[hold]; await scene(C.scene);
-  sheet(`<h2>${esc(C.ask)}</h2><div class="ways">${Object.entries(C.ways).map(([k, w]) => `<div><h3>${esc(w.act)}</h3><p>${esc(w.means)}</p><button class="btn hot" data-do="decide:${hold}.${k}">${esc(w.act)}</button></div>`).join('')}</div><p class="dim">There is no wrong answer, and no going back on it. Champions’ tables do not change.</p><div class="row"><button class="btn alt" data-do="close">Think about it</button></div>`, { label: C.ask });
+  sheet(`${waysHTML(C, hold)}<p class="dim">Champions’ tables do not change.</p><div class="row"><button class="btn alt" data-do="close">Think about it</button></div>`, { label: C.ask });
 }
 on({ async decide(a) {
   const [hold, k] = a.split('.'), r = Ch.choose(G.S, hold, k); if (!r) return closeSheet(); P.sweepAch(G.S); save(); closeSheet(); snd.play(k === 'cut' ? 'hush' : 'boost'); G.refresh?.(); await scene(r.way.then); snd.play('concord');
@@ -49,20 +50,19 @@ export async function useNode(o, spill = async () => {}) {
   q.push(o.i); snd.play('capture', q.length + 1); if (q.length === z.order.length) { w.flags['seq:' + o.set] = 1; await spill('right', z.colors?.[o.i]); await scene([[null, z.done]]); await gift(z.give); }
 }
 export async function folkTalk(id) {
-  const S = G.S, F = FOLK[id], w = S.world, line = J.saying(S, F), q = F.quest && QUESTS[F.quest], st = q && w.quests[F.quest]; w.spoke[id] = 1; if (F.clue && !w.clues.includes(F.clue)) { w.clues.push(F.clue); }
+  const S = G.S, F = FOLK[id], w = S.world, line = J.saying(S, F), q = F.quest && QUESTS[F.quest], st = q && w.quests[F.quest]; say = t => scene([[id, t]]); w.spoke[id] = 1; if (F.clue && !w.clues.includes(F.clue)) { w.clues.push(F.clue); }
   if (q && st !== 'done') {
-    if (P.met(S, q.after) && P.met(S, q.need) && st === 'on') { w.quests[F.quest] = 'done'; save(); await say(F, q.done); await gift(q.give, `${F.name} gives you`); return; }
-    if (P.met(S, q.after)) { if (!st) { w.quests[F.quest] = 'on'; save(); await say(F, q.ask); toast(`New in your journal: ${q.name}`); if (P.met(S, q.need)) return folkTalk(id); return; } return say(F, q.ask); }
+    if (P.met(S, q.after) && P.met(S, q.need) && st === 'on') { w.quests[F.quest] = 'done'; save(); await say(q.done); await gift(q.give, `${F.name} gives you`); return; }
+    if (P.met(S, q.after)) { if (!st) { w.quests[F.quest] = 'on'; save(); await say(q.ask); toast(`New in your journal: ${q.name}`); if (P.met(S, q.need)) return folkTalk(id); return; } return say(q.ask); }
   }
-  if (F.trade && !S.owned.includes(F.trade.get)) { await say(F, line); return tradeSheet(id); } return say(F, line);
+  if (F.trade && !S.owned.includes(F.trade.get)) { await say(line); return tradeSheet(id); } return say(line);
 }
-const say = (F, t) => scene([[null, `${F.name}: ${t}`]]);
-function tradeSheet(id) { const S = G.S, F = FOLK[id], t = F.trade, has = S.owned.includes(t.give); sheet(`<h2>Trade with ${esc(F.name)}</h2><div class="row" style="align-items:center;gap:18px;margin:10px 0"><div style="width:130px">${cardHTML(t.give, { plain: true })}<div class="nm">${esc(CARD[t.give].name)}</div></div><h3>for</h3><div style="width:130px">${cardHTML(t.get, { plain: true })}<div class="nm">${esc(CARD[t.get].name)}</div></div></div><p class="dim">${has ? 'You give the card up. It leaves your hands and your collection, though it can be won again.' : `You do not have ${esc(CARD[t.give].name)}. ${esc(P.whereFrom(t.give))}`}</p><div class="row"><button class="btn hot" data-do="tradeGo:${id}" ${has && S.owned.length > 5 ? '' : 'disabled'}>Make the trade</button><button class="btn alt" data-do="close">Not today</button></div>`, { label: 'Trade' }); }
+function tradeSheet(id) { const S = G.S, F = FOLK[id], t = F.trade, has = S.owned.includes(t.give); sheet(`${swapHTML(id, F, t, WD.regionAt(S.world.x, S.world.y), has, has ? 'You give the card up. It leaves your hands and your collection, though it can be won again.' : `You do not have ${CARD[t.give].name}. ${P.whereFrom(t.give)}`)}<div class="row"><button class="btn hot" data-do="tradeGo:${id}" ${has && S.owned.length > 5 ? '' : 'disabled'}>Make the trade</button><button class="btn alt" data-do="close">Not today</button></div>`, { label: 'Trade' }); }
 on({ tradeGo(id) { const t = FOLK[id].trade; closeSheet(); if (P.trade(G.S, t)) { save(); snd.play('concord'); toast(`${CARD[t.get].name} joins your collection`); const bad = E.roadProblem(); if (bad) setTimeout(() => toast('Your hand is a card short now. Open Hands to fill it.'), 1800); G.refresh?.(); } } });
 export async function inn(o) {
   const S = G.S, live = Object.entries(J.gossipFor(S)).slice(0, 1).map(x => x[1]); await scene([[null, `${o.name}. You take the chair by the window. ${live[0] || 'Nobody has any news, which is news in itself.'}`]]);
   const id = o.area || WD.regionAt(S.world.x, S.world.y); if (KEPT[id]) return scene([[null, id === 'gloamgate' ? 'You ask what time breakfast is. They look at the window, and then at you, quite kindly.' : 'There is nobody here to ask about a room.']]);
-  const now = hour(S, id), rest = [['Sleep until morning', 7.5], ['Sit up until the lamps are lit', 19.4], ['Wait for the dead of night', 23.5]].filter(([, h]) => Math.abs(h - now) > 0.75); sheet(`<h2>${esc(o.name)}</h2><p>It is ${when(S, id)}. The chair is comfortable, and there is a bed upstairs with your name on it, spelt wrong.</p><div class="list">${rest.map(([t, h]) => `<button class="btn" data-do="restTo:${h}">${t}</button>`).join('')}<button class="btn alt" data-do="close">Be on your way</button></div>`, { label: o.name });
+  const now = hour(S, id), rest = REST.filter(h => Math.abs(h - now) > 0.75); sheet(`${view(asset('places', 'inn'), o.name, `<p>It is ${when(S, id)}. The chair is comfortable, though it’s taken. There is a bed with your name on it, spelt wrong.</p>`, 'lofty')}${hoursHTML(id, rest)}<div class="row"><button class="btn alt" data-do="close">Be on your way</button></div>`, { label: o.name });
 }
 on({ restTo(h) { closeSheet(); until(G.S, +h); save(); snd.play('hush'); G.dial?.(); toast(+h < 12 ? 'You sleep well. Somebody has left tea.' : 'You let the hours go by.'); } });
 /** A Vestige met in the open: one match against a hand of its own kind. Win and it comes with you. */

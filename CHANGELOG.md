@@ -1,5 +1,21 @@
 # Changelog
 
+## Cycle 3, part 90: everybody has a face
+
+**New**
+- **Thirty new portraits.** Everyone you can talk to out in the world has one now. Until today only the card players did, and the rest were a line of writing. Each has a face of their own and the thing they will not stop talking about: Nan Oster keeps spare cards in her hair, a gull has gone to sleep on Old Barnaby, and the Burrow King gives Fennimore his orders from on top of his hat.
+- They blink, and their mouths move while they talk, like everybody else.
+- An errand in the journal shows who asked you, and so does its hint.
+- **Trades are listed among the ways to get a card.** They were missing from "Who has one".
+
+## Cycle 3, part 89: making up your mind
+
+**Changed**
+- **The dial on the door in the middle of the map is a dial.** It was nine square buttons. The numbers go round a brass ring, the hand follows your eye or your finger, and it turns and settles before anyone says what came of it.
+- **The fork a card comes to is a painting of one**, with morning down one road and night down the other. The card stands between the two it could become.
+- **The inn has a room**, with a bed turned down for you and a cat in the good chair. The three times you can wait for are the same street in that light.
+- A trade lays both cards on the cloth. A question, and the one thing each region asks of you, are written on paper under a painting of the place, next to whoever wants it done.
+
 ## Cycle 3, part 88: a page for every card
 
 **Changed**
