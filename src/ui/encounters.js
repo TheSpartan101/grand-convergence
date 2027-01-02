@@ -1,9 +1,9 @@
 // Everything that can happen between the player and the world: talking, shops, sites, feats, results, choices.
 // Screens and the overworld both call these; none of them know where they were opened from.
 import { risen, HOMES } from './reveal.js';
-import { G, $, on, esc, asset, land, cardHTML, caption, nameField, sheet, closeSheet, save, toast, scene, setInspectExtra, inspect, faceOf, rulesHTML, medalsWon, keepPic } from './core.js';
+import { G, $, on, esc, asset, land, cardHTML, caption, nameField, sheet, closeSheet, save, toast, scene, inspect, faceOf, rulesHTML, medalsWon, keepPic } from './core.js';
 import { faceHTML } from './faces.js';
-import { isBred, hatch } from '../engine/breed.js';
+import { hatch } from '../engine/breed.js';
 import { addEgg } from '../game/nest.js';
 import { opening, room } from '../game/steps.js';
 import { openedHTML, showMe } from './primer.js';
@@ -11,11 +11,10 @@ import { countUp, wroteHTML, wroteStrip } from './kinparts.js';
 import { worthHTML } from './worth.js';
 import { record } from '../game/day.js';
 import { written } from '../game/kin.js';
-import { family } from './family.js';
 import { openMatch, endTable } from './match.js'; import { curtain } from './deal.js';
-import { bondWon, knows } from './bonds.js';
-import { grownFor, numbers } from '../game/rank.js';
-import { rankHTML, roseHTML, learnHTML } from './ranks.js';
+import { bondWon } from './bonds.js';
+import { grownFor } from '../game/rank.js';
+import { roseHTML, learnHTML } from './ranks.js';
 import { askTurning } from './think.js';
 import * as snd from './audio.js';
 import { CARD, EVOLUTIONS } from '../data/cards.js';
@@ -33,9 +32,9 @@ import { pass, MATCH } from '../world/hours.js';
 import { ELEMENT, glyph } from './glyphs.js';
 import { ELEMENTS } from '../engine/constants.js';
 import * as Gr from '../game/growth.js';
-import { homeOf, residents, mention, sendProblem } from '../game/home.js';
+import { residents, mention } from '../game/home.js';
 import { TALK, TABLES, CHILD } from '../data/hearths.js';
-import { rename, nick, called, deedsOf, deedText } from '../game/life.js';
+import { rename, nick, called, deedText } from '../game/life.js';
 
 
 let back = () => G.go('world'); export const setBack = f => (back = f); export const goBack = () => { endTable(); closeSheet(); save(); back(); };
@@ -194,23 +193,12 @@ on({
   async gateTry(n) { closeSheet(); if (n !== '5') { snd.play('hush'); return scene([[null, `The dial turns to ${n}, considers it, and turns itself back.`]]); } snd.play('concord'); G.S.gate = true; save(); await scene(SCENES.gateRight); G.refresh?.(); G.onGate?.(); },
 });
 /** What it has done with you, and what you call it. */
-const lifeHTML = id => { const l = deedsOf(G.S, id); return `<section class="life">${nameField(id, 'insp')}${l.length ? `<h3>What it has done</h3><ul>${l.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '<p class="dim">Nothing to its name yet. Take it to a table.</p>'}</section>`; };
 on({ nameSet(id, t) {
   const box = t.closest('.naming'), had = nick(G.S, id); if (!box || !rename(G.S, id, box.querySelector('input').value)) return; const now = nick(G.S, id), got = P.sweepAch(G.S); save();
   if (now !== had) snd.play(now ? 'concord' : 'hush'); if (got.length) toast(`Achievement: ${got.map(a => ACHIEVEMENTS[a].name).join(', ')}`); if (box.dataset.where === 'insp') { G.refresh?.(); return inspect(id); } if (now) box.innerHTML = `<b class="gold">${esc(now)} it is.</b>`;
 } });
 /** New lines in your cards' histories, with the chance to name one that has just earned it. */
 const deedsHTML = l => { if (!l?.length) return ''; const big = { turn: 4, many: 3, close: 3, nine: 3, pair: 2, first: 1 }, all = l.slice().sort((a, b) => big[b[1].k] - big[a[1].k]), best = all.filter(([id], i) => all.findIndex(x => x[0] === id) === i), show = best.slice(0, G.S.tally.played > 1 ? 3 : 1), ask = show.find(([id]) => !nick(G.S, id)); return `<section class="life"><h3>They will remember this</h3><ul class="deeds">${show.map(([id, d]) => `<li><span aria-hidden="true">${cardHTML(id, { plain: true })}</span><span><b class="gold">${esc(called(G.S, id))}.</b> ${esc(deedText(G.S, d))}</span></li>`).join('')}</ul>${all.length > show.length ? `<p class="dim">And ${all.length - show.length} more, in your cards’ own pages.</p>` : ''}${ask ? `<div class="row"><span>Give ${esc(hatch(ask[0]).name)} a name?</span>${nameField(ask[0])}</div>` : ''}</section>`; };
-// Extra detail for the inspector: how the card has served you, where it is found, how it changes.
-setInspectExtra((id, hidden) => {
-  if (hidden) return `Not yet found. ${P.whereFrom(id)}`;
-  const S = G.S, own0 = S.owned.includes(id), q = S.stats[id], a = P.analyse(id, own0 ? numbers(S, id) : undefined), e = P.evolution(S, id), own = S.owned.includes(id), home = homeOf(S, id), no = own && sendProblem(S, id);
-  const other = e?.chosen && e.into.find(x => x !== e.chosen), f = Object.entries(P.FINISHES);
-  return `${home ? `<p class="gold"><b>Lives in ${esc(HOLDS[home.hold].name)}.</b> Visit it there. Win a match against it and it comes back with you.</p>` : ''}${own ? rankHTML(id) : ''}${own || home ? lifeHTML(id) : ''}${knows(S, id)}<div class="cols" style="gap:4px 20px"><div><h3>Strengths</h3><ul>${a.strong.map(x => `<li>${x}</li>`).join('')}</ul></div><div><h3>Weaknesses</h3><ul>${a.weak.map(x => `<li>${x}</li>`).join('')}</ul></div></div><p class="dim">${esc(P.whereFrom(id))}</p>
-  ${own ? `<p>${q ? `Played ${q.p}, won ${q.w}, captured ${q.c} with its own edges.` : 'You have not played this card yet.'}</p><div class="chips">${f.map(([k, v]) => { const ok = P.finishOpen(S, id, k); return `<button class="${(S.finish[id] || 'plain') === k ? 'on' : ''}" ${ok ? '' : 'disabled style="opacity:.5"'} data-do="finish:${id}:${k}">${v.name}${ok ? '' : v.cup ? ' (win the Cup with it)' : v.wet ? ' (beat your reflection with it)' : ` (${v.wins} wins)`}</button>`; }).join('')}</div>` : ''}
-  ${own ? `<p class="row"><button class="btn alt sm" data-do="homeFor:${id}" ${no ? 'disabled' : ''}>Find it a home</button><span class="dim small">${no ? esc(no) : 'It would leave your hands and live in a region you know.'}</span></p>` : ''}${isBred(id) ? family(id, own) : own ? `<p><button class="btn alt sm" data-do="pairWith:${id}">Breed this card</button></p>` : ''}${e && own ? `<h3 style="margin-top:12px">Two paths</h3>${e.chosen ? `<p>You chose ${esc(CARD[e.chosen].name)}.</p>${S.owned.includes(other) ? '' : S.turned.length >= 8 || Gr.habit(S, 'second') ? `<button class="btn sm" data-do="road:${id}" ${S.shards < P.OTHER_ROAD ? 'disabled' : ''}>Walk the other road, ${P.OTHER_ROAD} shards</button>` : ''}` : `<p>${esc(e.ask)}: ${e.have} of ${e.need}</p><div class="meter"><i style="width:${100 * e.have / e.need}%"></i></div>${e.ready ? `<button class="btn sm" style="margin-top:8px" data-do="evoOpen:${id}">Choose its path</button>` : ''}`}` : ''}`;
-});
-on({ finish(a) { const [id, f] = a.split(':'); if (!P.finishOpen(G.S, id, f)) return; G.S.finish[id] = f; save(); inspect(id); G.refresh?.(); }, road(id) { if (P.takeOtherRoad(G.S, id)) { save(); snd.play('concord'); inspect(id); G.refresh?.(); } } });
 /** A binder's bench: two bindings each, known only there. */
 export function bench(h) {
   const S = G.S, own = Object.keys(ELEMENTS).filter(e => S.motes[e]); const side = (id, how, tag) => `<figure class="${how}">${cardHTML(id, { el: 'button', attrs: `data-do="inspectAny:${id}"`, plain: true })}<figcaption>${tag}</figcaption></figure>`;

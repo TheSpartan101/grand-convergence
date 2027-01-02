@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { VERSION, fresh, migrate, makeStore, exportCode, importCode } from '../src/game/save.js';
-import { champ, storyMatch, settle, isOpen, available, evolve, canEvolve, mirrorHand, buy, chooseEnding, takeOtherRoad, digest, condProblems, opponentHand, whereFrom, analyse } from '../src/game/progress.js';
+import { champ, storyMatch, settle, isOpen, available, evolve, canEvolve, mirrorHand, buy, chooseEnding, takeOtherRoad, digest, condProblems, opponentHand, whereFrom, sources, analyse } from '../src/game/progress.js';
 import { createMatch, play, isOver, validateHand } from '../src/engine/rules.js';
 import { chooseMove } from '../src/engine/ai.js';
 import { PEOPLE, HOLDS } from '../src/data/world.js';
@@ -65,6 +65,15 @@ test('every puzzle has exactly one winning first move, and it is the recorded on
   for (const p of PUZZLES.filter(p => p.left <= 5)) { let s = createMatch(p.cfg); for (const m of p.moves) s = play(s, m); assert.equal(s.turn, 0); const w = scoreMoves(s, { depth: p.left, exact: false }).filter(m => m.v > 0); assert.equal(w.length, 1, p.id); assert.deepEqual({ card: w[0].card, cell: w[0].cell }, p.key); }
 });
 test('inspector text exists for every card', () => { for (const c of CARDS) { assert.ok(whereFrom(c.id).length > 5); const a = analyse(c.id); assert.ok(a.strong.length && a.weak.length); } });
+test('a card is shown in its best corner, with the two edges that look inwards', () => { for (const c of CARDS) {
+  const a = analyse(c.id), two = a.inward.map(([d, n]) => { assert.equal(n, c.values[d]); return n; }), best = Math.max(...[[1, 2], [2, 3], [0, 1], [0, 3]].map(([x, y]) => c.values[x] + c.values[y]));
+  assert.ok([0, 2, 6, 8].includes(a.seat)); assert.equal(two[0] + two[1], best);
+  for (const [d] of a.inward) { const row = Math.floor(a.seat / 3) + [-1, 0, 1, 0][d], col = (a.seat % 3) + [0, 1, 0, -1][d]; assert.ok(row >= 0 && row < 3 && col >= 0 && col < 3, `${c.id}: edge ${d} looks off the board`); }
+} });
+test('wherever a card can be had there is a name and a picture to go with it', () => { for (const c of CARDS) {
+  const l = sources(c.id); assert.ok(l.length >= 1 && l.length <= 3, c.id);
+  for (const s of l) { assert.ok(s.name && !/undefined/.test(s.name + s.sub + s.t), c.id); assert.ok(['who', 'place', 'card'].includes(s.pic[0]), c.id); if (s.pic[0] === 'who' && s.pic[1]) assert.ok(s.pic[1] === 'you' || PEOPLE[s.pic[1]], s.pic[1]); }
+} });
 test('staged champions: only the last stage turns the Hold, and losing it starts again', () => {
   const s = fresh(); s.turned = ['lanternquay', 'ossuary', 'gloamgate']; const one = storyMatch(s, 'adaeze'); assert.equal(one.kind, 'stage'); let r; for (let k = 0; k < 40 && !r?.won; k++) r = settle(s, playOut(storyMatch(s, 'adaeze'))); assert.equal(r.stage, 0); assert.equal(r.turned, null); assert.ok(!s.beat.adaeze); assert.equal(r.spoils.length, 0);
   const two = storyMatch(s, 'adaeze', { step: 1 }); assert.equal(two.kind, 'story'); assert.notDeepEqual(two.cfg.hands[1], one.cfg.hands[1]); assert.equal(two.cfg.board.cells[4], 'caldera'); r = null; for (let k = 0; k < 40 && !r?.won; k++) r = settle(s, playOut(storyMatch(s, 'adaeze', { step: 1 }))); assert.equal(r.turned, 'cindermarch'); assert.ok(s.beat.adaeze);

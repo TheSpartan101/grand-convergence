@@ -3,7 +3,7 @@ import { hatch, isBred } from '../engine/breed.js'; import { vista, lookAbout } 
 import { bredOwned, printed } from '../game/nest.js';
 import { anew, inTime, backHTML, behind, keepPic, G, $, $$, on, esc, asset, papered, cardHTML, caption, sheet, closeSheet, save, toast, scene, store, faceOf, inspect } from './core.js';
 import { endTable, replayMatch } from './match.js';
-import * as E from './encounters.js';
+import * as E from './encounters.js'; import './about.js';
 import { tuneHTML, mannerHTML, pieces } from './tune.js'; import { horn, sound } from './horn.js'; import { raised } from '../game/hush.js';
 import { lessonsHTML, tutor } from './primer.js';
 import { siteLine, siteSave } from './far.js';

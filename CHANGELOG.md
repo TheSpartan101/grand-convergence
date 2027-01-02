@@ -1,5 +1,19 @@
 # Changelog
 
+## Cycle 3, part 88: a page for every card
+
+**Changed**
+- **A card's own page is painted now.** It was a plain purple box with lists in it. The card stands in front of the place it is from, and its name, story and ability are on an index card beside it.
+- **Where it sits best is shown, not just said**: the card lies in its best corner on a small painted board, with arrows from the two edges that have something to do there.
+- **Who has one**: up to three faces or places, each with a name, where there used to be a run of sentences. A card you have not found yet has a page too, with its shadow and where to look.
+- **What it wears**: every finish is tried on the card itself, including the ones it has not earned, with what it would take.
+- Its matches, wins and captures are three figures you can read at a glance. Its two paths are shown as the two cards, in shadow until you have seen them.
+- **Arrows lead straight to the next card**, and so do the arrow keys on a keyboard.
+
+**Fixed**
+- On a slow device, one quick tap could move you a whole step between two pictures, and the puddle from part 87 came along with you. Any step ends it now.
+- "An 8", not "a 8", and "north, east and south", not "north and east and south".
+
 ## Cycle 3, part 87: the one in the puddles
 
 **New**

@@ -179,29 +179,32 @@ export function chooseEnding(s, which) { s.ending ??= which; const c = which ===
 export const unmet = s => Object.keys(CONCORDS).filter(k => !s.concords.includes(k) && CONCORDS[k].pair.every(c => s.owned.includes(c)));
 export function analyse(id, v = CARD[id].values) {
   const c = CARD[id], D = ['north', 'east', 'south', 'west'], hi = Math.max(...v), lo = Math.min(...v), sum = v.reduce((a, b) => a + b, 0);
-  const list = f => v.map((x, i) => (f(x) ? D[i] : null)).filter(Boolean).join(' and ');
+  const list = f => v.map((x, i) => (f(x) ? D[i] : null)).filter(Boolean).join(', ').replace(/, (\w+)$/, ' and $1');
   const strong = [], weak = [];
-  strong.push(`Hits hard to the ${list(x => x === hi)} (${hi}).`); if (lo <= 3) strong.push(`Its low ${lo} topples a ${10 - lo} under the Law of Ten.`);
-  const corner = [[1, 2, 'top left'], [2, 3, 'top right'], [0, 1, 'bottom left'], [0, 3, 'bottom right']].map(([a, b, n]) => [v[a] + v[b], n]).sort((a, b) => b[0] - a[0])[0]; strong.push(`Best corner: ${corner[1]}.`);
+  strong.push(`Hits hard to the ${list(x => x === hi)} (${hi}).`); if (lo <= 3) strong.push(`Its low ${lo} topples ${lo === 2 ? 'an' : 'a'} ${10 - lo} under the Law of Ten.`);
+  const corner = [[1, 2, 'top left', 0], [2, 3, 'top right', 2], [0, 1, 'bottom left', 6], [0, 3, 'bottom right', 8]].map(([a, b, n, at]) => [v[a] + v[b], n, at, [[a, v[a]], [b, v[b]]]]).sort((a, b) => b[0] - a[0])[0]; strong.push(`Best corner: ${corner[1]}.`);
   weak.push(`Exposed to the ${list(x => x === lo)}.`); weak.push(`Any ${10 - hi} turns its ${hi} under the Law of Ten.`);
-  return { sum, strong, weak };
+  return { sum, strong, weak, seat: corner[2], inward: corner[3] };
 }
-export function whereFrom(id) {
-  if (isBred(id)) return `Bred from ${parents(id).map(c => hatch(c).name).join(' and ')}.`;
-  if (id === 'ninth' || id === 'dealer') return 'Given at the end of the story.';
-  const parent = Object.entries(EVOLUTIONS).find(([, e]) => e.into.includes(id)); if (parent) return `A path taken by ${CARD[parent[0]].name}.`;
-  if (RECIPES[id]) return `Bound at the binder’s bench in ${HOLDS[RECIPES[id].hold].name}, from ${RECIPES[id].from.map(c => CARD[c].name).join(' and ')}.`;
-  if (id === LAST_GIFT.card) return 'Given to someone all eight regions call their own.';
-  const gift = Object.keys(GIFTS).find(h => GIFTS[h].card === id); if (gift) return `Given by ${PEOPLE[HOLDS[gift].keeper].name} to someone ${HOLDS[gift].name} calls its own.`;
-  const out = []; if (SIGNS[id]) out.push(`Leaves a sign in ${HOLDS[SIGNS[id].hold].name}`);
-  for (const h of Object.values(HOLDS)) {
-    if (h.feat?.card === id) out.push(`Feat in ${h.name}`); if (h.gauntlet?.card === id) out.push(`${h.gauntlet.name}, ${h.name}`);
-    if (h.site?.card === id || h.site?.choices?.some(c => c.card === id)) out.push(`Something to find in ${h.name}`);
-    if (!SPOILS_BLOCK.has(id)) for (const p of h.people) if (PEOPLE[p].hands.some(x => x.includes(id))) out.push(`Won from ${PEOPLE[p].secret ? 'someone' : PEOPLE[p].name} in ${h.name}`);
-    if (h.shop?.stock.includes(id)) out.push(`${h.shop.name}, ${h.name}`);
+/** Where a card can be had, at most three places: what to say of each, a picture to put beside it, and the two lines of it that matter. */
+export function sources(id) {
+  const one = (t, pic, name = t.replace(/\.$/, ''), sub = '') => [{ t, pic, name, sub }];
+  if (isBred(id)) return one(`Bred from ${parents(id).map(c => hatch(c).name).join(' and ')}.`, ['card', parents(id)[0]]);
+  if (id === 'ninth' || id === 'dealer') return one('Given at the end of the story.', ['place', 'unwritten']);
+  const parent = Object.entries(EVOLUTIONS).find(([, e]) => e.into.includes(id)); if (parent) return one(`A path taken by ${CARD[parent[0]].name}.`, ['card', parent[0]], CARD[parent[0]].name, 'This is one of its two paths');
+  if (RECIPES[id]) return one(`Bound at the binder’s bench in ${HOLDS[RECIPES[id].hold].name}, from ${RECIPES[id].from.map(c => CARD[c].name).join(' and ')}.`, ['place', RECIPES[id].hold], `The binder’s bench, ${HOLDS[RECIPES[id].hold].name}`, `Bound from ${RECIPES[id].from.map(c => CARD[c].name).join(' and ')}`);
+  if (id === LAST_GIFT.card) return one('Given to someone all eight regions call their own.', ['place', 'all']);
+  const gift = Object.keys(GIFTS).find(h => GIFTS[h].card === id); if (gift) return one(`Given by ${PEOPLE[HOLDS[gift].keeper].name} to someone ${HOLDS[gift].name} calls its own.`, ['who', HOLDS[gift].keeper], PEOPLE[HOLDS[gift].keeper].name, `Gives it to someone ${HOLDS[gift].name} calls its own`);
+  const out = [], add = (t, pic, name, sub) => out.push({ t, pic, name, sub }); if (SIGNS[id]) { const n = HOLDS[SIGNS[id].hold].name; add(`Leaves a sign in ${n}`, ['place', SIGNS[id].hold], 'It leaves a sign', `In ${n}`); }
+  for (const [k, h] of Object.entries(HOLDS)) {
+    if (h.feat?.card === id) add(`Feat in ${h.name}`, ['place', k], h.feat.name, `Feat in ${h.name}`); if (h.gauntlet?.card === id) add(`${h.gauntlet.name}, ${h.name}`, ['place', k], h.gauntlet.name, h.name);
+    if (h.site?.card === id || h.site?.choices?.some(c => c.card === id)) add(`Something to find in ${h.name}`, ['place', k], 'Something to find', `In ${h.name}`);
+    if (!SPOILS_BLOCK.has(id)) for (const p of h.people) if (PEOPLE[p].hands.some(x => x.includes(id))) { const n = PEOPLE[p].secret ? 'someone' : PEOPLE[p].name; add(`Won from ${n} in ${h.name}`, ['who', PEOPLE[p].secret ? '' : p], n[0].toUpperCase() + n.slice(1), `Win it in ${h.name}`); }
+    if (h.shop?.stock.includes(id)) add(`${h.shop.name}, ${h.name}`, ['place', k], h.shop.name, h.name);
   }
-  return out.slice(0, 3).join('. ') + (out.length ? '.' : 'One of your first cards.');
+  return out.length ? out.slice(0, 3) : one('One of your first cards.', ['who', 'you']);
 }
+export const whereFrom = id => sources(id).map(s => s.t.replace(/\.$/, '')).join('. ') + '.';
 export { ACHIEVEMENTS, RARITIES, validateHand };
 
 /** How far through the Grand Championship: 0 to 3 finals won, in order. */
