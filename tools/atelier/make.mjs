@@ -8,7 +8,7 @@ const root = new URL('../..', import.meta.url).pathname, out = root + '.cache/at
 const left = Object.keys(FACES).filter(i => /\bf: -1/.test(FACES[i])).map(i => 'who-' + i);
 const grand = new Set(CARDS.filter(c => c.rarity === 'legendary').map(c => c.id));
 const list = want ? want.split(',') : execFileSync('node', [root + 'tools/atelier/pull.mjs', out, '--list'], { encoding: 'utf8' }).trim().split(','), jobs = [...(frames ? ['frame-lantern', 'frame-choir', 'frame-root', 'frame-kiln', 'frame-storm', 'frame-lost', 'frame-none', 'frame-back'] : []), ...(want === 'none' ? [] : list.flatMap(i => (/^(who|board|tile|plate|room|rumour|wide|fore|title)-/.test(i) ? [i] : /^(egg-|nest-|keep-|hud-|sheet-|crest-|seal-|lamp-|medal$|rosette$|bough$|hand-arms$|forge-rail$)/.test(i) ? ['cut-' + i] : [i, 'cut-' + i, 'fore-' + i, ...(grand.has(i) ? ['stand-' + i] : [])])))];
-if (!process.argv.includes('--again')) console.log(execFileSync('node', [root + 'tools/atelier/pull.mjs', out, jobs.join(',')], { encoding: 'utf8', maxBuffer: 1e8 }).split('\n').filter(l => /FAIL|rror/.test(l)).join('\n') || `${jobs.length} painted`);
+if (!process.argv.includes('--again')) console.log(execFileSync('node', [root + 'tools/atelier/pull.mjs', out, jobs.map(j => (j === 'title-dealer' ? 'cut-dealer' : j)).join(',')], { encoding: 'utf8', maxBuffer: 1e8 }).split('\n').filter(l => /FAIL|rror/.test(l)).join('\n') || `${jobs.length} painted`);
 execFileSync('python3', ['-c', `
 import sys,os,json
 from PIL import Image,ImageOps,ImageDraw,ImageFilter,ImageChops
@@ -29,7 +29,7 @@ def graphite(im,size): # a painting as somebody would have sketched it: the line
     edge=Image.new('L',(w//8,h//8),0); ImageDraw.Draw(edge).rounded_rectangle((3,1,w//8-4,h//8-3),9,fill=255); a=ImageChops.multiply(a,edge.filter(ImageFilter.GaussianBlur(2.4)).resize(g.size,Image.BICUBIC))
     out=Image.new('RGBA',g.size,(74,64,58,0)); out.putalpha(a); return out
 def go(j):
-    im=Image.open(r+'.cache/atelier/%s.png'%j)
+    im=Image.open(r+'.cache/atelier/%s.png'%('cut-dealer' if j=='title-dealer' else j))
     if j.startswith('frame-'): kind,i,size,o='frames',j[6:],(720,864),dict(quality=60,alpha_quality=74)
     elif j.startswith('cut-egg-'): kind,i,size,o='table',j[4:],(360,432),dict(quality=74,alpha_quality=86)
     elif j.startswith('cut-keep-'): kind,i,size,o='table',j[4:],(240,288),dict(quality=78,alpha_quality=86)
@@ -40,10 +40,15 @@ def go(j):
     elif j in ('cut-hand-arms','cut-forge-rail'): kind,i,size,o='table',j[4:],(750,900),dict(quality=74,alpha_quality=84)
     elif j=='cut-bough': kind,i,size,o='table','bough',(1500,330),dict(quality=74,alpha_quality=84); im=im.crop((0,590,1200,854))
     elif j=='cut-rosette': kind,i,size,o='table','rosette',(200,260),dict(quality=78,alpha_quality=86); im=im.crop((212,136,988,1145))
+    elif j=='title-dealer': # his light is painted in, so that no phone has to work it out again sixty times a second
+      kind,i,size,o='table',j,(1000,1060),dict(quality=60,alpha_quality=80)
+      fig=im.resize((800,960),Image.LANCZOS); im=Image.new('RGBA',size,(0,0,0,0)); al=Image.new('L',size,0); al.paste(fig.getchannel('A'),(100,100))
+      for blur,c,k in ((30,(255,176,80),.9),(6,(255,226,160),1)): g=Image.new('RGBA',size,c+(0,)); g.putalpha(al.filter(ImageFilter.GaussianBlur(blur)).point(lambda v,k=k:int(v*k))); im.alpha_composite(g)
+      im.alpha_composite(fig,(100,100)) # the First Dealer over the first page: the card's own figure, cut-dealer, at a size to tower
     elif j=='cut-medal': kind,i,size,o='table','medal',(360,432),dict(quality=76,alpha_quality=86)
     elif j.startswith('cut-nest-'): kind,i,size,o='table',j[4:],(720,456),dict(quality=70,alpha_quality=80); im=im.crop((0,520,1200,1280))
     elif j.startswith('cut-'): kind,i,size,o='cuts',j[4:],(300,360),dict(quality=74,alpha_quality=84)
-    elif j.startswith('title-'): kind,i,size,o='table',j,(1600,900),dict(quality=60,alpha_quality=86); im=im.crop((0,680,2560,2120))
+    elif j.startswith('title-'): kind,i,size,o='table',j,(1600,900),dict(quality=60,alpha_quality=86) if j=='title-back' else dict(quality=40,alpha_quality=70,method=6); im=im.crop((0,680,2560,2120))
     elif j.startswith('fore-'): kind,i,size,o='fore',j[5:],(300,360),dict(quality=1,alpha_quality=52); a=im.getchannel('A').point(lambda v:0 if v<22 else v); im=Image.new('RGBA',im.size,(0,0,0,0)); im.putalpha(a) # only where there is something before the creature: its colours are the painting's
     elif j.startswith('stand-'): im=im.crop(im.getchannel('A').point(lambda a:255*(a>10)).getbbox()); k=min(760/im.width,760/im.height); kind,i,size,o='stand',j[6:],(round(im.width*k),round(im.height*k)),dict(quality=72,alpha_quality=80)
     elif j.startswith('who-'): kind,i,size,o='people',j[4:],(360,360),dict(quality=76); im=im.crop((0,0,im.width,im.width)); im=ImageOps.mirror(im) if j in left else im

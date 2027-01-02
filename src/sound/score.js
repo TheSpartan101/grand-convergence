@@ -7,7 +7,7 @@ const GAIT = { 8: [2, 2, 4, 2, 6, 4, 2, 2, 8], 6: [2, 2, 2, 2, 4, 2, 2, 2, 6], 1
 /** A tune is written 'note.length', and '-' is a rest. Both of a place's own tunes are four bars long. `bars` are sixteen chords, as steps of the scale.
  *  arp: [instrument, loudness, octave, [step in the bar, note of the chord]...]; beat: [instrument, loudness, note, steps in the bar, from how much heat]. */
 const P = {
-  title: { root: 50, mode: ion, per: 8, step: 0.25, bars: '0 5 4 0 3 0 1 4 0 5 4 0 5 3 4 4', lead: ['horn', 0.46], echo: ['choir', 0.2], own: '9.3 8.1 7.4|4.6 5.2|5.3 6.1 7.4|8.8', turn: '9.2 11.2 9.4|7.6 5.2|6.2 8.2 6.4|4.8', pad: ['strings', 0.15], low: ['bass', 0.5, [0, 4]], arp: [['harp', 0.24, 1, [0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 3], [6, 2], [7, 1]], ['box', 0.1, 2, [2, 2], [6, 1]]] },
+  title: { root: 50, mode: aeo, per: 8, step: 0.2, bold: true, bars: '0 5 6 0 3 0 5 6 0 5 6 0 5 3 6 6', lead: ['horn', 0.56], echo: ['choir', 0.2], own: '10.3 9.1 7.4|5.3 6.1 7.2 9.2|8.3 7.1 6.2 8.2|7.8', turn: '9.2 11.2 9.4|7.6 5.2|7.2 9.2 7.4|8.8', pad: ['strings', 0.15], low: ['bass', 0.62, [0, 3, 6]], arp: [['lute', 0.24, 0, [0, 0], [1, 0], [2, 2], [3, 0], [4, 3], [5, 0], [6, 2], [7, 0]], ['harp', 0.15, 2, [2, 2], [3, 3], [6, 1], [7, 2]]], beat: [['drum', 0.44, 38, [0, 3, 6], 0], ['drum', 0.17, 50, [1, 2, 4, 5, 7], 0], ['snare', 0.11, 60, [4], 1]] },
   lanternquay: { root: 50, mode: mix, per: 6, step: 0.2, bars: '0 5 4 0 3 0 6 4 0 5 4 0 3 6 4 4', lead: ['reed', 0.4], echo: ['lute', 0.34], own: '7.2 7.1 8.2 9.1|7.3 4.3|6.2 6.1 8.2 6.1|4.6', turn: '5.2 7.1 9.3|8.2 6.1 8.3|6.2 8.1 11.2 9.1|8.6', pad: ['strings', 0.07], low: ['bass', 0.55, [0, 3]], arp: [['lute', 0.27, 1, [1, 1], [2, 2], [4, 1], [5, 2]]], beat: [['drum', 0.24, 45, [0], 0], ['shaker', 0.1, 60, [2, 3, 5], 0]], air: 'sea' },
   rootholm: { root: 48, mode: ion, per: 8, step: 0.27, bars: '0 5 4 0 3 1 4 0 0 5 4 0 3 3 1 4', lead: ['flute', 0.3], echo: ['harp', 0.42], own: '5.2 7.2 9.4|8.3 7.1 5.4|4.2 6.2 8.4|7.8', turn: '7.1 8.1 7.2 5.4|7.2 9.2 10.4|8.2 10.2 8.2 5.2|6.8', pad: ['strings', 0.11], low: ['bass', 0.46, [0, 5]], arp: [['harp', 0.28, 1, [0, 0], [2, 2], [3, 3], [4, 4], [6, 3], [7, 2]]], air: 'wood' },
   ossuary: { root: 49, mode: phr, per: 10, step: 0.27, bars: '0 5 6 0 1 0 6 0 0 5 6 0 5 1 6 0', lead: ['reed', 0.36], echo: ['flute', 0.17], own: '7.1 8.1 9.4 8.4|7.6 4.4|6.1 7.1 8.4 6.4|7.10', turn: '9.4 10.2 9.4|8.1 9.1 8.4 5.4|6.4 8.2 6.4|4.10', pad: ['choir', 0.15], low: ['bass', 0.52, [0, 6]], arp: [['harp', 0.14, 0, [0, 0], [4, 2], [6, 1]]], beat: [['drum', 0.34, 41, [0, 6], 0], ['drum', 0.13, 53, [3, 4, 8, 9], 0]], air: 'sand' },
@@ -25,7 +25,7 @@ const P = {
 /** The part you go away humming: four bars that ask and four that answer, over chords of their own. The title, the Cup and every duel open with the same climb, a fifth up and a turn;
  *  each Hold has its own. The opening bars of the answer are the ask again, because a tune is remembered by being heard twice. */
 const HOOKS = {
-  title: { chords: ['0 4 5 3', '0 5 4 0'], ask: '0.2 4.3 3.1 2.1 3.1|4.3 5.1 6.2 4.2|7.3 6.1 5.2 2.2|3.3 4.1 5.4', answer: '0.2 4.3 3.1 2.1 3.1|7.3 6.1 5.4|8.3 9.1 8.2 6.2|7.8' },
+  title: { chords: ['0 5 6 4', '0 5 6 0'], ask: '0.2 4.3 3.1 2.1 3.1|7.3 6.1 5.2 7.2|8.3 7.1 6.2 8.2|8.2 7.1 6.1 4.4', answer: '0.2 4.3 3.1 2.1 3.1|7.3 6.1 5.2 7.2|8.2 9.1 8.1 10.4|7.8' },
   lanternquay: { chords: ['0 0 6 3', '0 0 6 0'], ask: '4.1 4.1 4.1 4.2 2.1|4.1 4.1 4.1 7.3|8.2 7.1 6.2 4.1|5.2 4.1 3.3', answer: '4.1 4.1 4.1 4.2 2.1|4.1 4.1 4.1 7.3|8.2 9.1 8.2 6.1|7.6' },
   rootholm: { chords: ['0 3 0 4', '0 3 4 0'], ask: '4.2 2.1 4.1 7.2 4.2|5.3 4.1 5.2 3.2|4.2 2.1 4.1 7.2 4.2|8.3 7.1 8.4', answer: '4.2 2.1 4.1 7.2 4.2|5.2 7.1 5.1 3.4|4.1 6.1 8.2 9.1 8.1 6.2|7.8' },
   ossuary: { chords: ['0 1 0 6', '0 1 6 0'], ask: '4.2 5.1 4.1 2.2 4.4|5.2 4.1 3.1 1.2 3.4|4.2 5.1 4.1 2.2 0.4|6.3 5.1 4.2 6.4', answer: '4.2 5.1 4.1 2.2 4.4|5.2 4.1 3.1 1.2 3.4|6.2 8.1 6.1 5.2 3.4|4.2 2.1 1.1 0.6' },
@@ -40,7 +40,7 @@ const HOOKS = {
   duel: { chords: ['0 5 4 0', '0 5 4 0'], ask: '0.2 4.3 3.1 2.1 3.1|5.3 4.1 5.2 7.2|8.3 7.1 6.2 4.2|7.3 6.1 7.4', answer: '7.2 11.3 10.1 9.1 10.1|12.3 11.1 9.4|8.2 9.1 8.1 6.4|7.8' },
 };
 /** How much to turn each one down so that none is louder than its neighbours: measured with tools/listen.mjs. */
-export const PLACES = P, LOUD = { title: 0.53, lanternquay: 0.56, rootholm: 0.61, ossuary: 0.66, hollowmere: 0.76, gloamgate: 0.58, cairn: 0.84, cindermarch: 0.45, skarnspire: 0.51, unwritten: 1.41, cup: 0.58, match: 0.56, duel: 0.42 };
+export const PLACES = P, LOUD = { title: 0.46, lanternquay: 0.56, rootholm: 0.61, ossuary: 0.66, hollowmere: 0.76, gloamgate: 0.58, cairn: 0.84, cindermarch: 0.45, skarnspire: 0.51, unwritten: 1.41, cup: 0.58, match: 0.56, duel: 0.42 };
 /** The same for the other ways of playing it, on top of that. */
 const LIFT = {
   quiet: { title: 1.2, lanternquay: 0.95, rootholm: 1.18, ossuary: 0.84, hollowmere: 1.07, gloamgate: 1.44, cairn: 1.18, cindermarch: 1.27, skarnspire: 1.32, unwritten: 0.9, cup: 1.23, match: 0.89, duel: 1.33 },
@@ -92,11 +92,11 @@ export function bar(name, n, { known = [], heat = 2, night = false, manner = 'wr
   } else {
     const line = form === 'own' || form === 'turn' ? p[form] : p.hook[form], bars = line[b % 4]; let k = 0; for (const [d, l] of bars) {
       sing(form === 'turn' && round % 2 ? p.echo : p.lead, d, k, l, big ? 1.08 : 1); if (d !== null && ((big && l > 1) || (form === 'turn' && all))) sing(p.echo, under(d), k, l, big ? 0.85 : 0.7);
-      if (big && grand && d !== null) sing(['brass', 0.16, 1], d, k, l); k += l; }
+      if ((big || (p.bold && p.hook[form])) && grand && d !== null) sing(['brass', big ? 0.18 : 0.13, 1], d, k, l); k += l; }
     const [d, l] = bars.at(-1); if (b % 4 === 3 && l >= p.per / 2 && d !== null && !big && p.echo) [4, 2, 4].forEach((q, i) => i < l / 2 - 1 && sing(p.echo, lower(c + q + 7), p.per - l + 1 + i + Math.floor(l / 4), 1, 0.8)); // somebody always answers a long note
   }
   // The last time round everybody is in: a snare, a cymbal at the top, and a roll to bring them there.
-  if (grand && heat >= 1) { const half = Math.floor(p.per / 2); if (big) { put('snare', 0.17, 60, half, 1, 0.1); if (p.per > 6) put('snare', 0.08, 60, p.per - 1, 1, 0.1); put('drum', 0.34, 38, 0, 2); } if (b === 24 || (b === 28 && round % 2)) put('crash', 0.2, 60, 0, 6, -0.2); if (b === 23) for (let k = half; k < p.per; k++) { put('snare', 0.07 + 0.1 * (k - half) / half, 60, k, 1, 0.1); put('drum', 0.2 + 0.2 * (k - half) / half, 41, k, 1); } }
+  if (grand && heat >= 1) { const half = Math.floor(p.per / 2); if (big) { put('snare', 0.17, 60, half, 1, 0.1); if (p.per > 6) put('snare', 0.08, 60, p.per - 1, 1, 0.1); put('drum', 0.34, 38, 0, 2); } if (b === 24 || (p.bold && (b === 0 || b === 8)) || (b === 28 && round % 2)) put('crash', 0.2, 60, 0, 6, -0.2); if (b === 23) for (let k = half; k < p.per; k++) { put('snare', 0.07 + 0.1 * (k - half) / half, 60, k, 1, 0.1); put('drum', 0.2 + 0.2 * (k - half) / half, 41, k, 1); } }
   return out;
 }
 export const length = (name, manner) => P[name].per * dress(name, manner).step;

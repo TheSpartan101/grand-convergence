@@ -1,5 +1,14 @@
 # Changelog
 
+## Cycle 3, part 106: a bolder beginning
+
+**Changed**
+- The first page: the First Dealer towers over the whole world, with stars for a face and light behind, and the name of the game is in gold across it. Your cards circle behind. The scenery behind is packed smaller, so the page needs only 0.09 MB more before it opens.
+- The title music is in a minor key, faster, with drums from the first note, brass on the tune and a climb that keeps going up. The Cup and the duels still begin with the same four notes.
+
+**Fixed**
+- On a slow connection the page after a first match could show a medal before its picture had arrived.
+
 ## Cycle 3, part 105: led by the finger
 
 **Added**
