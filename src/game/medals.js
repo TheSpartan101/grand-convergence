@@ -16,7 +16,7 @@ export const DRAWERS = [
   ['At the table', 'z', ['first', 'ten', 'chain3', 'deep', 'heart', 'sweep', 'humble', 'concord', 'concordAll']],
   ['The cards you keep', 'a', ['evolve', 'master', 'gilt', 'named', 'half', 'home', 'hearths']],
   ['The nest and the Book', 'p', ['bred', 'woken', 'kin', 'line', 'blood', 'rosette', 'million', 'everyone']],
-  ['The road', 'a', ['taught', 'chose', 'sign', 'signs', 'guardian', 'puzzle10', 'survive5', 'cup', 'wren', 'champion', 'end']],
+  ['The road', 'a', ['taught', 'chose', 'sign', 'signs', 'guardian', 'puzzle10', 'survive5', 'cup', 'beside', 'wren', 'champion', 'end']],
 ];
 const most = l => Math.max(0, ...l);
 /** Medal → [so far, in all], for those that come bit by bit and have been begun. */

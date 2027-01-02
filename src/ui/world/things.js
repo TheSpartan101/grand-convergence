@@ -16,6 +16,7 @@ import { handWeight } from '../../engine/rules.js';
 import { WEIGHT_LIMIT } from '../../engine/constants.js';
 import { rng } from '../../engine/rng.js';
 import * as Si from '../../game/signs.js';
+import * as Mr from '../../game/mirror.js';
 import * as Tr from '../../game/trials.js';
 import { TRIALS } from '../../data/trials.js';
 import { KEPT, hour, when, until } from '../../world/hours.js';
@@ -68,6 +69,11 @@ on({ restTo(h) { closeSheet(); until(G.S, +h); save(); snd.play('hush'); G.dial?
 export function meetWild(o) {
   const S = G.S, c = CARD[o.card], R = rng(c.name.length * 77 + S.tally.played), kin = CARDS.filter(x => x.faction === c.faction && x.id !== o.card && x.rarity !== 'legendary'); let hand; for (let k = 0; k < 400; k++) { hand = [o.card, ...R.shuffle(kin).slice(0, 4).map(x => x.id)]; const w = handWeight(hand); if (w <= WEIGHT_LIMIT && w >= 7) break; }
   const level = Math.max(1, Math.min(5, 1 + Math.floor(S.turned.length / 2) + (S.settings.skill || 0))); E.ask(() => ({ road: true, beast: o.card, hold: o.h, title: `A wild Vestige: ${c.name}`, rules: { ...HOLDS[o.h].rules, abilities: true }, board: HOLDS[o.h].board, level, note: `<br>${esc(c.lore)}`, start: () => E.begin({ cfg: { hands: [E.activeHand().slice(), hand], rules: { ...HOLDS[o.h].rules, abilities: true }, board: HOLDS[o.h].board, first: S.tally.played % 2, keep: [S.hands[S.active].keep || null, null] }, moves: [], kind: 'wild', wild: o.card, hold: o.h, resume: 'world', vsName: c.name, vs: 'Wild ' + c.name, ai: { level, style: 'opportunist' } }) }));
+}
+/** Your own reflection, in the puddle at your feet, with your own five cards. */
+export async function lookDown(region) {
+  const S = G.S, M = Mr.MIRROR, lines = Mr.won(S) ? M.again : Mr.lost(S) ? M.lost : M.first; await scene(lines.map(t => [null, t]));
+  E.ask(() => { const x = Mr.mirrorMatch(S, region); return { road: true, hold: region, title: M.name, rules: x.cfg.rules, level: x.ai.level, law: M, pic: 'puddle', start: () => E.begin(x) }; });
 }
 /** A guardian, as large as a hill. It sleeps until the region's stones are awake and its crest is yours. */
 export async function knock(o) {

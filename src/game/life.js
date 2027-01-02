@@ -62,7 +62,7 @@ export function mend(s) {
 }
 
 const th = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'), and = l => (l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' : '') + l.at(-1);
-const PLACES = { 'A stranger': 'against a stranger', 'Draft duel': 'in a draft duel', 'The Chimera Show': 'at the Chimera Show', 'Your own table': 'at your own table' };
+const PLACES = { 'A stranger': 'against a stranger', 'Your reflection': 'against your own reflection', 'Draft duel': 'in a draft duel', 'The Chimera Show': 'at the Chimera Show', 'Your own table': 'at your own table' };
 const by = vs => { if (!vs) return ''; const t = String(vs).slice(0, 40); return ', ' + (PEOPLE[vs] ? 'against ' + PEOPLE[vs].name : PLACES[t] || (t.startsWith('Wild ') ? 'against a wild ' + t.slice(5) : t.startsWith('Survival') ? 'in ' + t : 'against ' + t)); };
 /** One deed as a plain sentence. The caller must escape it. */
 export function deedText(s, d) {

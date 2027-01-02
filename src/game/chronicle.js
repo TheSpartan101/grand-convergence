@@ -24,14 +24,14 @@ const VISIT = {
   skarnspire: 'The ground stopped at Skarnspire. The town did not.',
   unwritten: 'You stepped off the edge of the drawing. It held.',
 };
-const KINDS = ['visit', 'turn', 'beat', 'chose', 'trial', 'found', 'seq', 'myst', 'pair', 'cave', 'bred', 'name', 'home', 'back', 'gone', 'cup', 'gate', 'end'], SMALL = ['beat', 'cave'];
+const KINDS = ['visit', 'turn', 'beat', 'chose', 'trial', 'found', 'seq', 'myst', 'pair', 'cave', 'bred', 'name', 'home', 'back', 'gone', 'cup', 'mirror', 'gate', 'end'], SMALL = ['beat', 'cave'];
 
 /** Everything worth writing down that is true of this save now, roughly in the order such things happen. */
 function facts(s) {
   const gifts = Object.entries(s.chose).map(([h, w]) => CHOICES[h]?.ways[w]?.gift), f = s.world.flags, on = p => Object.keys(f).filter(k => k.startsWith(p) && f[k]).map(k => k.slice(p.length));
   return [...s.visited.filter(h => VISIT[h]).map(h => 'visit:' + h), ...Object.keys(s.beat).filter(p => s.beat[p] && PEOPLE[p]).map(p => 'beat:' + p), ...on('cave:').filter(c => CAVES[c]).map(c => 'cave:' + c), ...on('seq:').filter(puzzleOf).map(q => 'seq:' + q), ...s.turned.filter(h => h !== 'unwritten' && HOLDS[h]).map(h => 'turn:' + h),
     ...Object.entries(s.chose).map(([h, w]) => `chose:${h}.${w}`), ...Object.keys(SIGNS).filter(c => f['sign:' + c] && has(s, c)).map(c => 'found:' + c), ...Object.keys(TRIALS).filter(h => trialWins(s, h)).map(h => 'trial:' + h), ...on('myst:').filter(m => MYSTERIES[m]).map(m => 'myst:' + m), ...s.concords.filter(k => CONCORDS[k]).map(k => 'pair:' + k),
-    ...[...s.owned, ...s.homes.map(h => h.id)].filter(c => isBred(c) && !gifts.includes(c)).map(c => 'bred:' + c), ...Object.keys(s.names).map(c => 'name:' + c), ...(s.cups ? ['cup:1'] : []), ...(s.gate ? ['gate:1'] : []), ...(s.ending ? ['end:' + s.ending] : [])];
+    ...[...s.owned, ...s.homes.map(h => h.id)].filter(c => isBred(c) && !gifts.includes(c)).map(c => 'bred:' + c), ...Object.keys(s.names).map(c => 'name:' + c), ...(s.cups ? ['cup:1'] : []), ...(f.mirror ? ['mirror:1'] : []), ...(s.gate ? ['gate:1'] : []), ...(s.ending ? ['end:' + s.ending] : [])];
 }
 /** Write down whatever is new. Returns how many entries were added. An entry is [what, how many matches had been played (-1: before the book was kept), a name worth keeping]. */
 export function witness(s) {
@@ -62,6 +62,7 @@ export function tell(s, [k, n, name]) {
     if (t === 'back') return e('', `${card(a)} came back to your hand.`, ['cards', a]);
     if (t === 'gone') return e('A departure', `You let ${name || hatch(a).name} go. It looked back once.`, ['cards', a]);
     if (t === 'cup') return e('The Nine Lamps Cup', 'Eight players, three rounds, and your name on the base with a space left after it.', null);
+    if (t === 'mirror') return e('Beside yourself', 'You beat your reflection at cards. It took it better than you would have.', ['places', 'puddle']);
     if (t === 'gate') return e('The door in the middle', 'You told it the number, and it opened.', ['places', 'unwritten']);
     if (t === 'end') return e('The ninth square', a === 'write' ? 'You wrote in it.' : 'You left it blank, and sat down.', ['places', 'unwritten']);
   } catch { /* an entry from another version */ } return null;

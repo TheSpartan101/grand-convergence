@@ -15,6 +15,7 @@
 | 19 | Medium | No beginner has tried the lessons | Each was checked by the engine and taken in a browser. Whether the words are clear to somebody who has never played is not known |
 | 23 | Low | Nobody who was really stuck has used the hints | Every answer is checked against the game's own data. Whether the first nudge is enough, or says too much, is a guess |
 | 18 | Medium | No one has listened to the music and said whether it is any good | It was written and checked by measurement: every note is in its scale, in tune and free of long clashes with its chord, and every piece is about as loud as its neighbours. That goes for the quiet, lively and music-box versions too. Whether it is pleasant is for ears. Not tried through a real phone's speaker |
+| 24 | Low | Nobody but the game itself has played the reflection | How hard it is was measured with computer players. Whether people find it without the hint is not known |
 | 5 | Medium | No online play | One device, or match codes |
 | 6 | Low | Opponents do not weigh Reach threats when judging a position | They see them once they search far enough ahead |
 | 12 | Low | Fused pairs favour whoever makes one | In simulation, the only side to fuse wins about 60% of matches, and 26 to 47% of pairs are taken whole |

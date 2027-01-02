@@ -1,5 +1,20 @@
 # Changelog
 
+## Cycle 3, part 87: the one in the puddles
+
+**New**
+- **Somebody lives in the puddles.** Where the streets are wet, your own reflection runs along under you, a fraction of a second late. Stand still somewhere open and the water gathers round your feet, the view leans in, and it turns to face you and waves.
+- **Look down and it will play you.** It holds your own five cards turned left to right, ranks and all, and whatever you play, it plays the same card in the square opposite, for as long as it can. The middle column has no square opposite, so there it has to think for itself. The Hold's other laws still count, apart from the three that would move the squares or need a word given first.
+- At the table it sits upside down, and its cards are painted back to front. Take one and it turns the right way round.
+- **Wet Ink**, a new finish with rain on it, for the five cards that beat it. There is a medal, *Beside yourself*, and a line in the chronicle.
+- It gets sharper each time you beat it. In 240 trial matches a careless player won about one in three and a careful one more than nine in ten, before that.
+- A new painting: what you see if you look down.
+- A hint in three steps, for when it is wet and you have not found it yet.
+- It is there with Animation off, in the plain view, and on slow devices, where the puddle shows you and nothing else.
+
+**Changed**
+- The small figure of you in the world wears the same yellow scarf as your portrait.
+
 ## Cycle 3, part 86: something to write on
 
 **Changed**

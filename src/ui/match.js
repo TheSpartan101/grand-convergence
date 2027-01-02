@@ -9,6 +9,7 @@ import { KEEPSAKES } from '../data/keepsakes.js';
 import { TRIALS } from '../data/trials.js';
 import { LAWS, RING, turnEdge, onward } from '../engine/laws.js';
 import { glyph, ELEMENT } from './glyphs.js';
+import { echo } from '../game/mirror.js';
 import { askMove, askVow, askSolve } from './think.js';
 import * as snd from './audio.js'; import { horn } from './horn.js';
 import * as fx from './fx.js';
@@ -51,7 +52,7 @@ const myName = m => (m.kind === 'local' ? 'Player one' : 'You');
 
 const keepChip = (m, p) => (m.cfg.keep?.[p] ? `<button class="btn alt sm kc${p}" data-do="keepInfo:${m.cfg.keep[p]}" title="${KEEPSAKES[m.cfg.keep[p]].name}">${keepPic(m.cfg.keep[p])}<span>${KEEPSAKES[m.cfg.keep[p]].name}</span></button>` : '');
 /** Habits that help at the table: only on the road, once each per match, and only on your turn. */
-const ROAD = ['story', 'stage', 'feat', 'gauntlet', 'wild', 'home', 'trial'], lastMine = m => { let t = m.cfg.first, at = -1; m.moves.forEach((_, i) => { if (t === 0) at = i; t = 1 - t; }); return at; };
+const ROAD = ['story', 'stage', 'feat', 'gauntlet', 'wild', 'home', 'trial', 'mirror'], lastMine = m => { let t = m.cfg.first, at = -1; m.moves.forEach((_, i) => { if (t === 0) at = i; t = 1 - t; }); return at; };
 function aids() {
   const e = $('#aids'); if (!e) return; const { m, st } = M, on = ROAD.includes(m.kind), H = G.S.habits, used = m.used || {}, mine = on && myTurn(), left = st.open - st.placed;
   e.innerHTML = (on ? keepChip(m, 0) : '') + (on && H.includes('nerves') && !used.back ? `<button class="btn alt sm" data-do="takeBack" ${mine && lastMine(m) >= 0 ? '' : 'disabled'}>Take back</button>` : '') + (on && H.includes('count') && !used.count ? `<button class="btn alt sm" data-do="countOut" ${mine && left <= 4 ? '' : 'disabled'}>Count it out</button>` : '');
@@ -61,10 +62,10 @@ export function openMatch(m, onEnd) {
   const token = {}; let st = createMatch(m.cfg); for (const mv of m.moves) st = play(st, mv);
   M = { m, st, sel: null, busy: false, token, onEnd, peek: null };
   const hot = m.kind === 'local' || m.kind === 'letter';
-  const hold = HOLDS[m.hold] ? m.hold : 'title', sitter = (who, k) => `<div class="sit ${k}" aria-hidden="true">${faceHTML(who)}</div>`;
+  const hold = HOLDS[m.hold] ? m.hold : 'title', twin = m.kind === 'mirror', sitter = (who, k) => `<div class="sit ${k}" aria-hidden="true">${faceHTML(who, { cls: twin && k === 'z' ? 'wet' : '' })}</div>`;
   const beast = m.trial ? TRIALS[m.trial].card : m.wild || (m.home && !isBred(m.home) ? m.home : null), across = m.npc || m.face ? faceOf(m.npc || m.face) : hot || beast || m.home || ['puzzle', 'lesson'].includes(m.kind) ? null : 'stranger';
-  $('#app').innerHTML = `<div class="match bgd ${m.kind === 'lesson' ? 'teaching' : ''} ${m.kind === 'lesson' && !m.show ? 'alone' : ''} ${['heart', 'vow'].includes(m.lesson) ? 'counted' : ''}" style="background-image:linear-gradient(#0c061466,#0c0614a6),url(${land(hold)});${['beam', 'tray-a', 'tray-z', 'gem-a', 'gem-z', 'point'].map(k => `--${k}:url(${asset('table', 'hud-' + k)})`).join(';')}">
-    <div class="side z">${across ? faceHTML(across) : ''}<div class="grow"><div class="who">${esc(foeName(m))}</div>${m.sub ? `<div class="sub">${esc(m.sub)}</div>` : `<div class="sub inforce" style="--n:${Object.keys(RULES).filter(k => m.cfg.rules[k]).length || 1}">${(l => (l.length ? l : ['base']).map(k => sealPic(k)).join('') + `<span>${l.map(k => RULES[k].name).join(', ') || 'Classic rules'}</span>`)(Object.keys(RULES).filter(k => m.cfg.rules[k]))}</div>`}</div>${keepChip(m, 1)}${horn('far')}<button class="btn alt sm" data-do="rules">Rules</button><button class="btn alt sm" data-do="leave">Leave</button></div>
+  $('#app').innerHTML = `<div class="match bgd ${twin ? 'twinned' : ''} ${m.kind === 'lesson' ? 'teaching' : ''} ${m.kind === 'lesson' && !m.show ? 'alone' : ''} ${['heart', 'vow'].includes(m.lesson) ? 'counted' : ''}" style="background-image:linear-gradient(#0c061466,#0c0614a6),url(${land(hold)});${['beam', 'tray-a', 'tray-z', 'gem-a', 'gem-z', 'point'].map(k => `--${k}:url(${asset('table', 'hud-' + k)})`).join(';')}">
+    <div class="side z">${across ? faceHTML(across, { cls: twin ? 'wet' : '' }) : ''}<div class="grow"><div class="who">${esc(foeName(m))}</div>${m.sub ? `<div class="sub">${esc(m.sub)}</div>` : `<div class="sub inforce" style="--n:${Object.keys(RULES).filter(k => m.cfg.rules[k]).length || 1}">${(l => (l.length ? l : ['base']).map(k => sealPic(k)).join('') + `<span>${l.map(k => RULES[k].name).join(', ') || 'Classic rules'}</span>`)(Object.keys(RULES).filter(k => m.cfg.rules[k]))}</div>`}</div>${keepChip(m, 1)}${horn('far')}<button class="btn alt sm" data-do="rules">Rules</button><button class="btn alt sm" data-do="leave">Leave</button></div>
     ${m.kind === 'lesson' ? '<section class="teach" id="teach" role="status"></section>' : ''}${across ? sitter(across, 'z') : beast ? `<div class="looms ${m.trial ? 'vast' : ''}" aria-hidden="true"><img src="${asset('cuts', beast)}" alt=""></div>` : ''}${hot ? '' : sitter('you', 'a')}<div class="hand theirs" id="hz"></div>${beam()}<div class="board" id="bd" style="background-image:url(${asset('table', 'board-' + hold)})"></div><div class="hand mine" id="hm"></div>
     <div class="aids" id="aids"></div><div class="side a">${horn('near')}<span class="grow say" id="s2" style="background:none;padding:0;text-align:left" role="status"></span></div><div class="say" id="sy" role="status"></div></div>`;
   M.hot = hot; snd.music(m.trial || PEOPLE[m.npc]?.keeper || m.kind === 'cup' ? 'duel' : 'match'); draw(); begins(m, across, beast, hot);
@@ -124,8 +125,8 @@ async function proceed() {
   if (M.m.judge && M.st.turn !== 0) { M.busy = true; return draw(); }
   if (M.m.kind === 'letter' && M.st.turn !== 0) { M.onEnd?.(M.m, 'sent'); return; }
   if (M.m.kind === 'local' || M.st.turn === 0) { M.busy = false; draw(); say(M.m.kind === 'local' ? `<b>${M.st.turn ? 'Player two' : 'Player one'}</b>, choose a card.` : M.m.prompt || (M.m.kind === 'story' && !G.S.tally.played ? lesson(M.st) : M.m.moves.length ? 'Your turn. Choose a card.' : 'You open. Choose a card.')); return; }
-  M.busy = true; draw(); say(`${esc(foeName(M.m))} is thinking.`); feels(1, 'think');
-  const [mv] = await Promise.all([askMove(M.st, { ...M.m.ai, seed: M.m.moves.length * 31 + (M.m.seed || Date.now() % 9973) }), wait(620)]);
+  const twin = M.m.kind === 'mirror', same = twin && echo(M.st, M.m.moves.at(-1)); M.busy = true; draw(); say(same ? 'It does the same.' : twin ? 'It can’t do the same. It has to think.' : `${esc(foeName(M.m))} is thinking.`); feels(1, same ? '' : 'think');
+  const [mv] = await Promise.all([same || askMove(M.st, { ...M.m.ai, seed: M.m.moves.length * 31 + (M.m.seed || Date.now() % 9973) }), wait(620)]);
   if (M?.token !== k) return; await commit(mv);
 }
 /** What a card's ranks have made of it at this table: its numbers before anything happened to them, and how many studs it wears. */

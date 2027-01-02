@@ -12,6 +12,8 @@ import { HEARTHS, residents, has } from './home.js';
 import { isRead, nearly, shows } from './signs.js';
 import { mood } from './trials.js';
 import { aim, unbeaten } from './journal.js';
+import { weather } from '../world/weather.js';
+import { WET, FEW, won as reflected, lost } from './mirror.js';
 import * as P from './progress.js';
 
 const key = id => 'ask:' + id, list = l => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`), low = t => t.replace(/^The /, 'the '), at1 = n => (/^Under /.test(n) ? 'under ' + n.slice(6) : `${/bones|pond|tarn|stones/.test(n) ? 'by' : 'in'} ${low(n)}`), first = F => F.name.split(',')[0];
@@ -53,6 +55,7 @@ export function holdHints(s, h) {
   for (const [id, m] of Object.entries(MYSTERIES)) { const got = m.clues.filter(c => s.world.clues.includes(c)), rest = m.clues.filter(c => !got.includes(c)), spot = c => { const who = Object.keys(FOLK).find(k => FOLK[k].clue === c); return { who, ...whereIs(who || c) }; }, l = rest.map(spot).filter(x => x.hold === h); if (!got.length || !rest.length || !l.length) continue; const x = l[0];
     out.push({ id: `myst:${id}:${x.who || rest.find(c => whereIs(c)?.hold === h)}`, name: m.name, pic: ['myst', id], says: [`There’s a piece of this somewhere in ${low(H.name)}.`, x.who ? 'It’s something a person knows. They don’t know it’s important.' : x.cave ? 'It’s something to look at, and it isn’t outdoors.' : 'It’s something to look at, and it’s out in the open.', x.who ? `Talk to ${first(FOLK[x.who])}, ${x.place}.` : `Look around ${x.place}${x.cave ? '' : '. Press Look when you’re there'}.`], now: `You have ${got.length} of its ${m.clues.length} pieces.`, at: x }); }
   if (!s.turned.includes(h) && (s.met.includes(k) || P.beatenIn(s, h) >= P.KNOWN)) out.push({ id: 'keeper:' + h, name: 'Beating ' + K.name, pic: ['people', k], says: [KEEPERS[k], H.tip, `These are the cards to expect: ${list([...new Set(K.hands.flat())].map(c => CARD[c].name))}.`], now: s.lostTo[k] ? `You’ve lost to them ${s.lostTo[k] === 1 ? 'once' : s.lostTo[k] === 2 ? 'twice' : s.lostTo[k] + ' times'}. Nobody’s counting. Well, I am.` : '', at: whereIs(k) });
+  if (s.tally.won >= FEW && !reflected(s) && weather(s, h).wet >= WET) out.push({ id: 'puddle:' + h, name: 'Something in the puddles', pic: ['places', 'puddle'], says: ['Have you looked at the ground lately? The streets are wet and there’s somebody in there.', 'It’s always a bit late when you’re walking. Stop somewhere wet, out in the open, and let it catch up.', 'It plays your own cards, and it puts each one in the square opposite yours. The middle column hasn’t got an opposite, so save that for when you want it to have to think.'], now: lost(s) ? 'It has beaten you at your own cards. Try a different hand: it’ll be stuck with that one too.' : '' });
   return out;
 }
 /** Pairs with a history, where you have at least one of the two. The pairs you could try now come first. */

@@ -14,8 +14,8 @@ import { tree, house, person, prop, landmark } from './sprites.js';
 import { paintChunk, palette, CH } from './ground.js';
 import { callOn } from './hearth.js';
 import { called } from '../../game/life.js';
-import { lookOf, folkTalk, useNode, openChest, readLore, meetWild, inn, onArrive, gatherBloom, readSign, knock } from './things.js';
-import { TRIALS } from '../../data/trials.js';
+import { lookOf, folkTalk, useNode, openChest, readLore, meetWild, lookDown, inn, onArrive, gatherBloom, readSign, knock } from './things.js';
+import { TRIALS } from '../../data/trials.js'; import * as Mr from '../../game/mirror.js';
 import { dressed } from './giants.js';
 import { mood as guardianMood } from '../../game/trials.js';
 import { traceFlat } from './traces.js';
@@ -130,16 +130,16 @@ function reach() {
   const S = G.S, w = at(), l = WD.locate(w.map, w.x, w.y); if (!l?.a) return null;
   for (const o of l.a.objs) if (o.k === 'house' && w.dir === 0) { const [x, y] = doorOf(o); if (x === l.x && y === l.y) return { ...o, area: l.id }; }
   const [a, b] = DIR[w.dir ?? 2], f = WD.objectAt(S, w.map, w.x + a, w.y + b); if (f && !['cave', 'land', 'prop'].includes(f.k)) return f;
-  for (const [i, j] of DIR) { const o = WD.objectAt(S, w.map, w.x + i, w.y + j); if (o && !['cave', 'land', 'house', 'prop'].includes(o.k)) return o; } return null;
+  for (const [i, j] of DIR) { const o = WD.objectAt(S, w.map, w.x + i, w.y + j); if (o && !['cave', 'land', 'house', 'prop'].includes(o.k)) return o; } return R.puddle ? { k: 'puddle' } : null;
 }
-const VERB = { hill: o => (guardianMood(G.S, o.hold) === 'asleep' ? 'Look at ' : TRIALS[o.hold].verb || 'Knock on ') + TRIALS[o.hold].near, npc: o => `Talk to ${PEOPLE[o.id].name}`, folk: o => `Talk to ${FOLK[o.id].name}`, sign: () => 'Read the sign', root: () => 'Look at the root', house: o => (o.act === 'shop' ? 'Go in: ' : o.act === 'inn' ? 'Rest at ' : 'Look in: ') + o.name, chest: () => 'Open the chest', node: o => nodeVerb(o), lore: o => `Look at: ${o.name}`, site: o => `Look at: ${HOLDS[o.h].site.name}`, wild: () => 'Approach it slowly', trace: o => (isRead(G.S, o.card) ? 'Look again: ' : 'Look closer: ') + o.name.toLowerCase(), home: o => `Sit with ${called(G.S, o.id)}`, table: () => 'Sit at the table', door: () => 'Look at the door', gate: () => 'Look at the gate', bench: () => 'Use the binder’s bench', bloom: o => (at().flags['bloom:' + o.id] ? 'Look at the stems' : `Gather ${ELEMENTS[o.el].name.toLowerCase()} motes`) };
+const VERB = { puddle: () => (Mr.won(G.S) || Mr.lost(G.S) ? 'Play your reflection' : 'Look down'), hill: o => (guardianMood(G.S, o.hold) === 'asleep' ? 'Look at ' : TRIALS[o.hold].verb || 'Knock on ') + TRIALS[o.hold].near, npc: o => `Talk to ${PEOPLE[o.id].name}`, folk: o => `Talk to ${FOLK[o.id].name}`, sign: () => 'Read the sign', root: () => 'Look at the root', house: o => (o.act === 'shop' ? 'Go in: ' : o.act === 'inn' ? 'Rest at ' : 'Look in: ') + o.name, chest: () => 'Open the chest', node: o => nodeVerb(o), lore: o => `Look at: ${o.name}`, site: o => `Look at: ${HOLDS[o.h].site.name}`, wild: () => 'Approach it slowly', trace: o => (isRead(G.S, o.card) ? 'Look again: ' : 'Look closer: ') + o.name.toLowerCase(), home: o => `Sit with ${called(G.S, o.id)}`, table: () => 'Sit at the table', door: () => 'Look at the door', gate: () => 'Look at the gate', bench: () => 'Use the binder’s bench', bloom: o => (at().flags['bloom:' + o.id] ? 'Look at the stems' : `Gather ${ELEMENTS[o.el].name.toLowerCase()} motes`) };
 const nodeVerb = o => { const z = WD.puzzleOf(o.set); return `Touch the ${z.names[o.i]} ${z.kind}`; };
 function hint() { const b = $('#wa'); if (!b || !R) return; const o = reach(); R.near = o; b.hidden = !o; if (o) b.textContent = VERB[o.k]?.(o) || 'Look'; saying(o ? b.textContent : ''); }
 const BLOOM = { ember: '#ff8a3a', tide: '#4ac8e8', gale: '#b8d4ff', stone: '#e0b060', lumen: '#fff0a0', umbra: '#b07aff' };
 /** Sends up what something was holding, where it stands. Resolves when it is time for whatever comes next: at once, if nothing here is to move. */
 const spill = o => async (k, c = '#ffc24a') => { const r = R; if (!r?.lit || !G.S.settings.motion) return; const [ox, oy] = at().map === 'over' ? WD.origin(o.area) : [0, 0]; r.lit.spill({ k, c, x: ox + o.x + 0.5, z: oy + o.y + 0.5, to: [at().x + 0.5, at().y + 0.6] }); if (!BEFORE[k]) return; r.busy = true; await wait(BEFORE[k]); r.busy = false; };
 function act(o = reach()) {
-  if (!o || !R) return; const S = G.S; snd.play('tap'); if (!['house'].includes(o.k)) { const [ox, oy] = at().map === 'over' ? WD.origin(o.area) : [0, 0]; face(ox + o.x, oy + o.y); }
+  if (!o || !R) return; const S = G.S; snd.play('tap'); if (o.k === 'puddle') return lookDown(moodOf()).then(hint); if (!['house'].includes(o.k)) { const [ox, oy] = at().map === 'over' ? WD.origin(o.area) : [0, 0]; face(ox + o.x, oy + o.y); }
   const then = () => { goal(); hint(); save(); };
   if (o.k === 'npc') return E.talk(o.id); if (o.k === 'folk') return folkTalk(o.id).then(then); if (o.k === 'sign' || o.k === 'gate' || o.k === 'root') return scene([[null, J.words(S, o)]]); if (o.k === 'prop') return;
   if (o.k === 'bench') return E.bench(o.h); if (o.k === 'bloom') { if (S.world.flags['bloom:' + o.id]) return scene([[null, 'You left the roots. They will be a while.']]); spill(o)('bloom', BLOOM[o.el]); gatherBloom(o); return then(); }
@@ -171,8 +171,13 @@ function frame(now) {
   if (R.cv.clientWidth !== R.w || R.cv.clientHeight !== R.h) fit();
   pace(now - R.was || 16); if (crawl(now - R.was || 16)) return; R.was = now;
   const fast = R.path.length > 7 || G.fastWalk; if (R.t < 1) { R.t += dt / ((still() ? 24 : fast ? 95 : 150) / (habit(G.S, 'stride') ? 1.5 : 1)); if (R.t >= 1) { R.t = 1; landed(); if (!R) return; } }
-  if (!holding()) R.tap = undefined; if (R.t >= 1 && holding()) { const [ia, ib] = DIR[w.dir ?? 2], slide = R.moved && WD.tileAt(w.map, w.x, w.y) === T.ice && WD.walkable(G.S, w.map, w.x + ia, w.y + ib), d = slide ? w.dir : Object.keys(R.keys)[0] ?? R.tap; if (!slide) R.tap = undefined; if (slide && R.path.length) R.path.shift(); if (d !== undefined) tryStep(+d); else if (R.path.length) { const [x, y] = R.path.shift(), k = DIR.findIndex(([a, b]) => a === x - w.x && b === y - w.y); if (k < 0 || !tryStep(k)) R.path = []; } else if (R.goto) arrive(); if (R.t >= 1) R.bumped && !Object.keys(R.keys).length && (R.bumped = 0); }
+  ponder(now, dt, w); if (!holding()) R.tap = undefined; if (R.t >= 1 && holding()) { const [ia, ib] = DIR[w.dir ?? 2], slide = R.moved && WD.tileAt(w.map, w.x, w.y) === T.ice && WD.walkable(G.S, w.map, w.x + ia, w.y + ib), d = slide ? w.dir : Object.keys(R.keys)[0] ?? R.tap; if (!slide) R.tap = undefined; if (slide && R.path.length) R.path.shift(); if (d !== undefined) tryStep(+d); else if (R.path.length) { const [x, y] = R.path.shift(), k = DIR.findIndex(([a, b]) => a === x - w.x && b === y - w.y); if (k < 0 || !tryStep(k)) R.path = []; } else if (R.goto) arrive(); if (R.t >= 1) R.bumped && !Object.keys(R.keys).length && (R.bumped = 0); }
   R.lit ? R.lit.draw(R, now, still()) : draw(now); R.raf = requestAnimationFrame(frame);
+}
+/** Stand still for a moment where the ground is wet, with nothing else to do there and nothing in front of you, and your reflection has time for you. */
+function ponder(now, dt, w) {
+  if (R.t < 1 || R.path.length || R.goto || Object.keys(R.keys).length) { R.idle = 0; if (R.puddle) { R.puddle = 0; hint(); } return; }
+  if (!holding() || R.puddle) return; R.idle = (R.idle || 0) + dt; if (R.idle > (still() ? 300 : 1000) && !R.near && Mr.comes(G.S, w.map, moodOf()) && [1, 2].every(j => WD.walkable(G.S, w.map, w.x, w.y + j))) { R.puddle = now; if (!still()) snd.play('hush'); hint(); }
 }
 function draw(now) {
   const { g, px, dpr } = R, S = G.S, w = at(), t = Math.min(1, R.t), x = R.from[0] + (w.x - R.from[0]) * t, y = R.from[1] + (w.y - R.from[1]) * t, vw = R.w / R.ts, vh = R.h / R.ts, lim = w.map === 'over' ? [W * 3, H * 3] : [WD.area(w.map).w, WD.area(w.map).h];
@@ -188,6 +193,9 @@ function draw(now) {
   const marks = [], glows = []; for (const id of areas) { const a = WD.area(id); if (!a || (id === 'unwritten' && !P.isOpen(S, id))) continue; const [rx, ry] = w.map === 'over' ? WD.origin(id) : [0, 0]; WD.things(S, id).forEach((o, n) => { const [lx, ly] = WD.spotOf(S, o), gx = rx + lx, gy = ry + ly, [ow, oh] = size(o); if (gx > X1 + 2 || gy > Y1 + 7 || gx + ow < X0 - 2 || gy + oh < Y0 - 2 || !WD.present(S, o)) return; standing(o, gx, gy, n, id, put, marks, glows, now); }); }
   for (const [a, b] of WD.adjacentPairs) if (w.map === 'over' && P.isOpen(S, a) !== P.isOpen(S, b)) { const [p, q] = WD.border(a, b, P.isOpen(S, a)); put(prop('gate', 0, px), p + 0.5, q + 0.9, 0.5, 162 / 180); }
   const step = R.t < 1 && !still() ? 1 + (R.stepN % 2) : 0; put(person(LOOKS.you, w.dir ?? 2, R.t < 0.75 ? step : 0, px), x + 0.5, y + 0.88, 0.5, 164 / 180);
+  if (R.puddle) { // the one in the water, waving
+    const X = (x + 0.5) * px - ox, Y = (y + 0.9) * px - oy, c = person(LOOKS.you, 2, still() || now % 1400 < 700 ? 6 : 7, px); g.save(); g.beginPath(); g.ellipse(X, Y + 0.66 * px, px * 0.98, px * 0.86, 0, 0, 7); g.fillStyle = '#2b5f8a'; g.fill(); g.lineWidth = px * 0.05; g.strokeStyle = '#a9dcea'; g.stroke(); g.clip(); g.globalAlpha = 0.86; g.translate(X, Y); g.scale(1, -1); g.drawImage(c, -c.width / 2, -c.height * 164 / 180); g.restore();
+  }
   items.sort((a, b) => a[0] - b[0]); for (const [, c, a, b] of items) g.drawImage(c, Math.round(a), Math.round(b));
   mood(g, now, x, y, cx, cy, glows, w); for (const [kind, gx, gy] of marks) if (kind.startsWith('hill') || kind.startsWith('wild') || kind.startsWith('home') || kind.startsWith('trace') || kind.startsWith('st') || Math.abs(gx - x - 0.5) + Math.abs(gy + 1.4 - y) > 1.6 && !(w.map !== 'over' && WD.CAVES[w.map].dark && Math.hypot(gx - x, gy - y) > 5)) mark(g, kind, gx * px - ox, gy * px - oy, now);
   if (R.alert) { const [rx, ry] = w.map === 'over' ? WD.origin(moodOf()) : [0, 0]; mark(g, 'alert', (rx + R.alert.x + 0.5) * px - ox, (ry + R.alert.y - 0.9) * px - oy, now); } void dpr;

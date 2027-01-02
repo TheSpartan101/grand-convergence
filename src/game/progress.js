@@ -140,6 +140,7 @@ export function settle(s, m) {
     const T = TRIALS[m.trial], n = trialWins(s, m.trial); s.world.flags['trial:' + m.trial] = n + 1; out.trial = n + 1;
     if (!n) { out.shards += 60; if (!s.keeps.includes(T.keep)) { s.keeps.push(T.keep); out.keepsake = T.keep; } if (grant(s, T.card)) out.cards.push(T.card); } else out.spoils = T.hand.filter(c => !has(s, c) && !EVOLVED.has(c));
   }
+  if (m.kind === 'mirror') { const f = s.world.flags, k = won ? 'mirror' : 'mirrorlost'; f[k] = (f[k] || 0) + 1; if (won) { out.wet = mine.filter(id => s.owned.includes(id) && !s.stats[id].wet); for (const id of out.wet) s.stats[id].wet = 1; } }
   if (m.kind === 'home' && m.home) { const who = called(s, m.home); out.notes.push(won && winBack(s, m.home) ? `${who} is coming with you.` : `${who} stays where it is. It does not seem to hold it against you.`); }
   if (m.kind === 'survival') { if (won) s.survival = Math.max(s.survival, m.step + 1); }
   if (depth(s)) { out.wrote = write(s, [...d.held, ...mine.filter(id => !m.moves.some(x => x.card === id))]); out.sealed = sealUp(s); }
@@ -157,7 +158,7 @@ export function settle(s, m) {
 export function sweepAch(s) {
   const got = [], A = (k, ok) => { if (ok && !s.ach.includes(k)) { s.ach.push(k); got.push(k); } };
   A('concord', s.concords.length > 0); A('concordAll', s.concords.length >= Object.keys(CONCORDS).length); A('half', printed(s.known).length >= 50); const kids = s.known.filter(isBred); A('bred', kids.length > 0); A('kin', kids.some(c => hatch(c).born)); A('master', Object.values(s.grow).some(l => l.length >= 4)); A('woken', kids.some(c => hatch(c).ability)); A('line', kids.some(c => generation(c) === 2)); A('blood', kids.some(c => new Set(ancestors(c).map(a => CARD[a].faction)).size >= 4)); A('evolve', Object.keys(s.paths).length > 0);
-  A('taught', taughtAll(s)); A('million', written(s) >= 1e6); A('everyone', written(s) >= TOTAL); A('puzzle10', s.puzzles.length >= 10); A('cup', s.cups > 0); A('end', !!s.ending); A('named', Object.keys(s.names).length > 0); A('home', s.homes.length > 0); A('rosette', Object.values(s.deeds).some(l => l.some(d => d.k === 'rosette'))); A('chose', Object.keys(s.chose).length > 0); A('hearths', HEARTHS.every(h => residents(s, h).length)); const signs = readSigns(s); A('guardian', Object.keys(TRIALS).some(h => trialWins(s, h))); A('sign', signs.some(x => x.state === 'yours')); A('signs', signs.filter(x => x.state === 'yours').length >= Object.keys(SIGNS).length); A('champion', !!s.beat.wren5);
+  A('taught', taughtAll(s)); A('million', written(s) >= 1e6); A('everyone', written(s) >= TOTAL); A('puzzle10', s.puzzles.length >= 10); A('cup', s.cups > 0); A('beside', s.world.flags.mirror > 0); A('end', !!s.ending); A('named', Object.keys(s.names).length > 0); A('home', s.homes.length > 0); A('rosette', Object.values(s.deeds).some(l => l.some(d => d.k === 'rosette'))); A('chose', Object.keys(s.chose).length > 0); A('hearths', HEARTHS.every(h => residents(s, h).length)); const signs = readSigns(s); A('guardian', Object.keys(TRIALS).some(h => trialWins(s, h))); A('sign', signs.some(x => x.state === 'yours')); A('signs', signs.filter(x => x.state === 'yours').length >= Object.keys(SIGNS).length); A('champion', !!s.beat.wren5);
   return got;
 }
 export function evolution(s, id) { const e = EVOLUTIONS[id]; if (!e || !s.owned.includes(id)) return null; const q = s.stats[id] || { p: 0, w: 0, c: 0, h: 0 }, have = { plays: q.p, wins: q.w, captures: q.c, held: q.h }[e.goal]; return { ...e, have: Math.min(have, e.need), ready: have >= e.need && !s.paths[id], chosen: s.paths[id] || null }; }
@@ -168,8 +169,8 @@ export function takeOtherRoad(s, id) { const e = evolution(s, id), o = e?.chosen
 export function buy(s, id, price) { if (has(s, id) || s.shards < price) return false; s.shards -= price; return grant(s, id); }
 
 /** Finishes are cosmetic and are earned by playing the card, never bought. */
-export const FINISHES = { plain: { name: 'Plate', wins: 0 }, sepia: { name: 'First Print', wins: 4 }, gilt: { name: 'Gilt', wins: 12 }, noct: { name: 'Nocturne', cup: true } };
-export const finishOpen = (s, id, f) => f === 'plain' || (f === 'noct' ? !!s.stats[id]?.cup : (s.stats[id]?.w || 0) >= FINISHES[f].wins);
+export const FINISHES = { plain: { name: 'Plate', wins: 0 }, sepia: { name: 'First Print', wins: 4 }, gilt: { name: 'Gilt', wins: 12 }, noct: { name: 'Nocturne', cup: true }, wet: { name: 'Wet Ink', wet: true } };
+export const finishOpen = (s, id, f) => f === 'plain' || (f === 'noct' ? !!s.stats[id]?.cup : f === 'wet' ? !!s.stats[id]?.wet : (s.stats[id]?.w || 0) >= FINISHES[f].wins);
 
 export function chooseEnding(s, which) { s.ending ??= which; const c = which === 'write' ? 'ninth' : 'dealer'; if (which === 'write' && !s.turned.includes('unwritten')) s.turned.push('unwritten'); const g = grant(s, c); sweepAch(s); return g ? c : null; }
 

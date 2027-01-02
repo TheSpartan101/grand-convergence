@@ -1,4 +1,5 @@
 // "Look around": the view put into words, with a way to walk to anything in it. Useful to anyone lost, and the only view there is for someone who cannot see the picture.
+import { comes } from '../../game/mirror.js';
 import { G, $, esc, on, sheet, closeSheet } from '../core.js';
 import { around, where, list } from '../../world/look.js';
 import { goTo } from './walk.js';
@@ -15,7 +16,7 @@ const row = t => `<button class="item look" data-do="walkto:${t.to[0]}.${t.to[1]
 export function lookRound() {
   const w = G.S.world, v = around(G.S, w.map, w.x, w.y); if (!v) return;
   const can = v.free.length === 4 ? 'The ground is open all round you.' : v.free.length ? `You can step ${list(v.free)}.` : 'There is nowhere to step from here.';
-  sheet(`<h2>${esc(v.place)}</h2><p>It is ${when(G.S, w.map === 'over' ? regionAt(w.x, w.y) : CAVES[w.map].region)}. ${w.map === 'over' ? said(regionAt(w.x, w.y)) : ''}${v.region && v.region !== v.place ? `In ${esc(v.region)}. ` : ''}${v.ground ? `You are standing on ${v.ground}. ` : ''}${can}</p>${v.things.length ? `<h3>In sight</h3><div class="list looks">${v.things.map(row).join('')}</div>` : '<p>Nothing in sight but the ground.</p>'}${v.ways.length ? `<h3>Further off</h3><div class="list looks">${v.ways.map(row).join('')}</div>` : ''}<p class="dim small">Choose one to walk there.</p>`, { wide: true, label: 'Looking around' });
+  sheet(`<h2>${esc(v.place)}</h2><p>It is ${when(G.S, w.map === 'over' ? regionAt(w.x, w.y) : CAVES[w.map].region)}. ${w.map === 'over' ? said(regionAt(w.x, w.y)) : ''}${v.region && v.region !== v.place ? `In ${esc(v.region)}. ` : ''}${v.ground ? `You are standing on ${v.ground}. ` : ''}${w.map === 'over' && comes(G.S, w.map, regionAt(w.x, w.y)) ? 'There’s a puddle at your feet, and you’re in it. Stand still a moment. ' : ''}${can}</p>${v.things.length ? `<h3>In sight</h3><div class="list looks">${v.things.map(row).join('')}</div>` : '<p>Nothing in sight but the ground.</p>'}${v.ways.length ? `<h3>Further off</h3><div class="list looks">${v.ways.map(row).join('')}</div>` : ''}<p class="dim small">Choose one to walk there.</p>`, { wide: true, label: 'Looking around' });
 }
 on({ look: () => lookRound(), walkto(to) { const [x, y] = to.split('.').map(Number); closeSheet(); goTo(x, y); } });
 /** Say what is in reach when it changes, for someone listening. The button itself is silent. */
